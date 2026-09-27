@@ -22,6 +22,7 @@ depends on and whether it is part of the seed or backlog.
 | `platform/Players` | Join/leave/respawn signals | server | `core/Signal` | seed |
 | `platform/Runner` | Realm boot (server/client) | server, client | `core/Capability`, `core/Manifest` | seed |
 | `test/testkit` | Assert harness and test doubles | test | — | seed |
+| `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
 | `games/orb-rush` | First game (migration pending) | all | — | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a

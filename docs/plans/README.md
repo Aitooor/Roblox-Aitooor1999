@@ -4,12 +4,12 @@
 |---|---|---|---|
 | 1 | `2026-09-27-framework-kernel` | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh` | done |
 | 2 | `2026-09-27-framework-game-generator` | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md` | done |
+| 3 | `2026-09-27-framework-feedback-hud` | `capabilities/Feedback` (HUD + toasts), optional realm capability parts | done |
 
 ## Pending plan series (planned, not written yet)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 3 | `framework-feedback-hud` | `capabilities/Feedback` + `ui/Hud`; migrate the HUD |
 | 4 | `framework-world` | `capabilities/Worldgen` + `Environment` + `Collectables`; automatic map; migrate the world |
 | 5 | `framework-data-progression` | `capabilities/Persistence` + `Economy` + `Progress` + `Reward`; migrate the data layer |
 | 6 | `framework-shop-monetization` | `capabilities/Shop` + `Monetization` + `Analytics` |
@@ -56,4 +56,23 @@ The final fresh-context review found **no Critical and four Important** items, a
 game broke `stylua --check`; the generated project with a capability was never built (and the fixture
 lacked the realm folders); the spec's rojo detection could silently skip the build checks; and the game
 folder was `src/games/<Name>` instead of the spec's kebab-case `src/games/<slug>`.
+
+## Plan 3 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- The plan's client sketch (Task 4) had two bugs — a broken `setStat` and a toast loop that stored labels
+  on the returned API and used an invalid `for ... in api`. Fixed in the plan before execution: the public
+  API stays `{ notify, setStat }` and the internals live in closures.
+- The plan's `Toasts` test asserted an "oldest expires first" ordering that is false when toasts are pushed
+  back-to-back; rewritten with staggered pushes (`tick` between them).
+- `capabilities/Feedback/client/init.lua` is the capability's entry point, so the folder maps to the
+  `Feedback` instance Rojo expects.
+- `luau-analyze` narrows `configured` to `table` after the type check in `Panel`, so the row loop needed an
+  explicit `configured :: { any }` cast. That landed in a follow-up commit because the first Task 3 commit
+  happened while the gate was red: a `./scripts/verify.sh | tail` pipeline masked the gate's exit code.
+  From then on the gate's own exit code is checked.
+- **`ui/Hud` and the Orb Rush HUD migration were not done here.** `Feedback` owns the HUD per the spec's
+  catalog, and Orb Rush only gains a framework host at the cutover (Plan 7); building a separate `ui/Hud`
+  now would duplicate `Feedback`'s panel.
 

@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/new-game.sh`: generates a game (manifest, realm hosts and its per-game Rojo project) from a
   list of capabilities; `tests/scripts/new-game.spec.sh` covers it end to end.
 - `docs/guides/how-to-create-a-game.md`.
+- `capabilities/Feedback` (client-only): a pure toast queue and a pure panel spec, plus the HUD/toast
+  renderer; realm capability parts are now optional, so a capability without a server part composes
+  cleanly.
 
 ### Changed
 
