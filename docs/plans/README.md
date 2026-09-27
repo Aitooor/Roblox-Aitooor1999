@@ -12,13 +12,41 @@
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
 | 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world | done |
 | 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | done |
-| 11 | `2026-09-27-framework-retention` | `DailyRewards` (streak) and `Leaderboard` (persistent ranking) | in progress |
+| 11 | `2026-09-27-framework-retention` | `DailyRewards` (streak) and `Leaderboard` (persistent ranking) | done |
 
 ## Series status
 
 All ten plans are written and executed. The notes below are grouped with the most recent plans first (10, 9)
 and the original series in order (1–8); each section lists that plan's deviations, its review findings and
 the deferred minors.
+
+## Plan 11 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- `scripts/new-game.sh` gained **`--refresh <Name>`**: it regenerates a game's Rojo project from the
+  capabilities its own manifest already declares, so adding a capability is a manifest edit plus one
+  command instead of hand-written JSON. Without it, the plan's own Task 3 had no way to map the new
+  capabilities (see the Critical below).
+- `DailyRewards` claims **on join** by default (`AutoClaim = true`), so the reward is real without a UI
+  nobody built; a game with its own claim calendar sets it to `false`.
+- `Leaderboard` caches the page (15 s) and publishes only when a score actually changed, so a HUD
+  refreshing it does not spend the store's quota.
+
+The final fresh-context review found **1 Critical and 4 Important**, all fixed in one commit
+(`fix(leaderboard): derive the project from the manifest, and never claim a place beyond the page`):
+
+- **Critical:** the Rojo project mapped **neither** new capability, so `Capability.assemble` threw and the
+  place **could not boot** — and `tests/scripts/place-structure.spec.mjs` checked a **hardcoded** capability
+  list, so it passed while the game was broken. The check now derives the list from the game's manifest (the
+  same source the generator refreshes from), which is the check that would have caught it.
+- `Board.place` gave a precise place to a player outside the page we hold (always "101st") and disagreed
+  with `Board.top` about ties; `top` now carries the shared `Place` and `place` returns nil beyond the page.
+- `place` read a full page per call and `publish` wrote every player every interval with its errors
+  swallowed; both are fixed.
+
+Deferred: the board has **no UI yet** (it is an API awaiting a client part), and the daily claim has no
+"claim" button either — it simply happens on join.
 
 ## Plan 10 — execution notes
 

@@ -19,11 +19,23 @@ Assert.equal(top[2].UserId, "a", "a tie breaks on the id")
 Assert.equal(top[3].UserId, "c", "and stays stable")
 Assert.equal(Board.top(entries, 99)[4].UserId, "d", "a limit above the board size keeps everyone")
 
--- A place is competition-style: ties share it.
-Assert.equal(Board.place(entries, 100), 2, "a tie with one higher score")
+-- A place is competition-style, and the list agrees with place(): ties share one.
+Assert.equal(top[1].Place, 1, "the highest score is first")
+Assert.equal(top[2].Place, 2, "a tie shares the place of the better score")
+Assert.equal(top[3].Place, 2, "both tied players are second, even if the list orders them")
+Assert.equal(Board.top(entries, 99)[4].Place, 4, "the fourth entry is fourth")
+Assert.equal(Board.place(entries, 100), 2, "place agrees with the list")
+Assert.equal(Board.place(entries, 100), top[2].Place, "the two views never disagree")
+
+-- The place rule itself.
 Assert.equal(Board.place(entries, 1000), 1, "the top place")
 Assert.equal(Board.place(entries, 5), 5, "below everyone")
 Assert.equal(Board.place({}, 7), 1, "an empty board has one place, and it is the first")
+
+-- A page can only answer inside itself: beyond it, there is no place to give.
+Assert.equal(Board.place(entries, 5, 4), nil, "a place past the limit is unknown")
+Assert.equal(Board.place(entries, 250, 4), 1, "a place inside the limit is given")
+Assert.equal(Board.place(entries, 100, 4), 2, "and so is a shared one")
 
 -- Nothing to order is no error, and the input is not mutated.
 Assert.equal(#Board.top({}, 10), 0, "an empty board is empty")

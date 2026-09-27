@@ -1,7 +1,7 @@
 --!strict
 -- Leaderboard (server): publishes a score to an OrderedDataStore and answers the top N.
--- The ranking rules are pure; this only reads and writes, and never throws into the
--- game when the store is unhappy.
+-- The ranking rules are pure; this only reads and writes, caches the page so a HUD
+-- refreshing it does not spend quota, and never throws into the game.
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -13,6 +13,7 @@ local Leaderboard = { Id = "Leaderboard" }
 
 local DEFAULT_STORE = "FrameworkBoard_v1"
 local PAGE = 100
+local CACHE_SECONDS = 15
 
 function Leaderboard.Init(ctx: any): any
     local persistence = ctx.get("Persistence")
@@ -24,7 +25,8 @@ function Leaderboard.Init(ctx: any): any
         settings = ctx.Config.Leaderboard
     end
     local publishSeconds = tonumber(settings.PublishSeconds) or 60
-    local topCount = tonumber(settings.TopCount) or 10
+    local topCount = math.max(1, math.floor(tonumber(settings.TopCount) or 10))
+    local cacheSeconds = tonumber(settings.CacheSeconds) or CACHE_SECONDS
 
     local ok, store = pcall(function()
         return DataStoreService:GetOrderedDataStore(settings.Store or DEFAULT_STORE)
@@ -43,44 +45,68 @@ function Leaderboard.Init(ctx: any): any
         return economy.get(player)
     end
 
-    local function read(count: number): { Board.Entry }
+    local cached: { entries: { Board.Entry }, at: number } = { entries = {}, at = 0 }
+
+    -- One page, reused: reading it per call would spend the store's read quota for no
+    -- new information.
+    local function page(): { Board.Entry }
+        local now = os.clock()
+        if now - cached.at < cacheSeconds and #cached.entries > 0 then
+            return cached.entries
+        end
         if not store then
             return {}
         end
+
         local okPage, pages = pcall(function()
-            return store:GetSortedAsync(false, math.clamp(count, 1, PAGE))
+            return store:GetSortedAsync(false, PAGE)
         end)
         if not okPage then
             log:error(`Leaderboard: could not read the board ({pages})`)
-            return {}
+            return cached.entries
         end
 
         local entries: { Board.Entry } = {}
         for _, entry in ipairs((pages :: DataStorePages):GetCurrentPage()) do
-            entries[#entries + 1] = { UserId = tostring(entry.key), Score = entry.value }
+            entries[#entries + 1] = { UserId = tostring(entry.key), Score = entry.value, Place = 0 }
         end
-        return Board.top(entries, count)
+        cached.entries = Board.top(entries, PAGE)
+        cached.at = now
+        return cached.entries
     end
+
+    local published: { [Player]: number } = {}
+
+    Players.PlayerRemoving:Connect(function(player: Player)
+        published[player] = nil
+    end)
 
     return {
         refreshSeconds = publishSeconds,
         score = scoreOf,
         top = function(count: number?): { Board.Entry }
-            return read(count or topCount)
+            return Board.top(page(), math.clamp(count or topCount, 1, PAGE))
+        end,
+        -- nil when the player is not inside the page we hold, instead of a wrong place.
+        place = function(player: Player): number?
+            return Board.place(page(), scoreOf(player), PAGE)
         end,
         publish = function(player: Player): number
             local score = scoreOf(player)
+            if published[player] == score then
+                return score
+            end
             if store then
-                pcall(function()
+                local okWrite, err = pcall(function()
                     store:SetAsync(tostring(player.UserId), score)
                 end)
+                if not okWrite then
+                    log:error(`Leaderboard: could not publish {player.Name} ({err})`)
+                    return score
+                end
             end
+            published[player] = score
             return score
-        end,
-        -- The real board is bigger than one page, so a place is "inside the top PAGE,
-        -- or beyond it"; a page is what the API gives in one read.
-        place = function(player: Player): number
-            return Board.place(read(PAGE), scoreOf(player))
         end,
     }
 end

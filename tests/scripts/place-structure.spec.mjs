@@ -1,13 +1,14 @@
-// Builds Orb Rush and checks the shape of the built place. The gate can otherwise
-// only prove that Rojo *can* build: a host that came out as a ModuleScript, or a
-// leftover of the deleted layout, would only show up in Studio — which is exactly
-// what this catches.
+// Builds Orb Rush and checks the shape of the built place. The gate can otherwise only
+// prove that Rojo *can* build: a host that came out as a ModuleScript, a capability the
+// manifest declares but the project never maps, or a leftover of the deleted layout
+// would only show up in Studio (or in a boot crash) — which is what this catches.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { test } from "node:test";
 
+const GAME = "src/games/orb-rush/shared/Game.lua";
 const BUILT = "build/place-structure.rbxlx";
 
 function rojo() {
@@ -31,7 +32,21 @@ function hasItem(xml, klass, name) {
     return pattern.test(xml);
 }
 
+// The capabilities come from the game's own manifest, never from a list kept here: a
+// hardcoded list is what let an unmapped capability pass this check before.
+function declaredCapabilities() {
+    const manifest = readFileSync(GAME, "utf8");
+    const block = manifest.match(/Capabilities = \{([\s\S]*?)\n\s*\}/);
+    assert.ok(block, `${GAME} declares a Capabilities block`);
+    return [...block[1].matchAll(/"([A-Za-z0-9_]+)"/g)].map((match) => match[1]);
+}
+
+const capabilities = declaredCapabilities();
 const binary = rojo();
+
+test("the manifest declares capabilities", () => {
+    assert.ok(capabilities.length > 0, "the game composes at least one capability");
+});
 
 test("the hosted game builds and its instances are what makes it run", { skip: binary === undefined }, () => {
     mkdirSync("build", { recursive: true });
@@ -49,8 +64,8 @@ test("the hosted game builds and its instances are what makes it run", { skip: b
         assert.ok(hasItem(xml, "ModuleScript", "Runner"), "the realm runner is mapped");
         assert.ok(hasItem(xml, "ModuleScript", "Game"), "the game manifest is mapped");
 
-        // Every capability the game declares, mapped for the realm it has.
-        for (const capability of ["Persistence", "Economy", "Collectables", "Worldgen", "Hud", "Feedback"]) {
+        // Every capability the manifest declares must be mapped, or the boot dies.
+        for (const capability of capabilities) {
             assert.ok(hasItem(xml, "ModuleScript", capability), `capability ${capability} is mapped`);
         }
 

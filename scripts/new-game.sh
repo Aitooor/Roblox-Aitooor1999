@@ -14,9 +14,23 @@ cd "$(dirname "$0")/.."
 NAME="${1:-}"
 if [ -z "$NAME" ]; then
     echo "usage: scripts/new-game.sh <Name> [Capability...]" >&2
+    echo "       scripts/new-game.sh --refresh <Name>   regenerate a game's Rojo project" >&2
     exit 2
 fi
 shift
+
+# --refresh regenerates only the project file, from the capabilities the game's own
+# manifest already declares, so adding a capability does not mean hand-writing JSON.
+REFRESH=0
+if [ "$NAME" = "--refresh" ]; then
+    REFRESH=1
+    NAME="${1:-}"
+    if [ -z "$NAME" ]; then
+        echo "usage: scripts/new-game.sh --refresh <Name>" >&2
+        exit 2
+    fi
+    shift
+fi
 
 CAPABILITIES=()
 while [ "$#" -gt 0 ]; do
@@ -33,13 +47,31 @@ SLUG="$(printf '%s' "$NAME" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g' | tr '[:upper
 GAME_DIR="src/games/$SLUG"
 PROJECT="projects/$SLUG.project.json"
 
-if [ -e "$GAME_DIR" ]; then
-    echo "error: $GAME_DIR already exists" >&2
-    exit 1
-fi
-if [ -e "$PROJECT" ]; then
-    echo "error: $PROJECT already exists" >&2
-    exit 1
+if [ "$REFRESH" -eq 1 ]; then
+    if [ ! -f "$GAME_DIR/shared/Game.lua" ]; then
+        echo "error: $GAME_DIR/shared/Game.lua does not exist, so there is nothing to refresh" >&2
+        exit 1
+    fi
+    # The manifest is the source of truth: read the capabilities it already declares.
+    CAPABILITIES=()
+    while IFS= read -r capability; do
+        CAPABILITIES[${#CAPABILITIES[@]}]="$capability"
+    done < <(sed -n '/Capabilities = {/,/}/p' "$GAME_DIR/shared/Game.lua" | grep -oE '"[A-Za-z0-9_]+"' | tr -d '"')
+    if [ "${#CAPABILITIES[@]}" -eq 0 ]; then
+        echo "error: could not read any capability from $GAME_DIR/shared/Game.lua" >&2
+        exit 1
+    fi
+    echo "refreshing $PROJECT for $NAME (${#CAPABILITIES[@]} capabilities)"
+else
+    if [ -e "$GAME_DIR" ]; then
+        echo "error: $GAME_DIR already exists" >&2
+        echo "hint: scripts/new-game.sh --refresh $NAME regenerates its project instead" >&2
+        exit 1
+    fi
+    if [ -e "$PROJECT" ]; then
+        echo "error: $PROJECT already exists" >&2
+        exit 1
+    fi
 fi
 
 # A capability must have a shared descriptor: it is what makes the capability
@@ -58,9 +90,13 @@ if [ "${#CAPABILITIES[@]}" -gt 0 ]; then
     done
 fi
 
-mkdir -p "$GAME_DIR/shared" "$GAME_DIR/server" "$GAME_DIR/client" projects
+if [ "$REFRESH" -eq 0 ]; then
+    mkdir -p "$GAME_DIR/shared" "$GAME_DIR/server" "$GAME_DIR/client"
+fi
+mkdir -p projects
 
 # --- manifest -----------------------------------------------------------------
+if [ "$REFRESH" -eq 0 ]; then
 {
     echo "--!strict"
     echo "-- Composition: which capabilities this game uses, plus its config."
@@ -106,6 +142,7 @@ mkdir -p "$GAME_DIR/shared" "$GAME_DIR/server" "$GAME_DIR/client" projects
     echo ""
     echo "Runner.startClient(Game)"
 } > "$GAME_DIR/client/Bootstrap.client.lua"
+fi
 
 # --- Rojo project -------------------------------------------------------------
 # Rojo resolves $path from the project file's directory, hence ../src.
@@ -173,7 +210,11 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     printf '}\n'
 } > "$PROJECT"
 
-echo "created $GAME_DIR and $PROJECT"
+if [ "$REFRESH" -eq 1 ]; then
+    echo "refreshed $PROJECT"
+else
+    echo "created $GAME_DIR and $PROJECT"
+fi
 if [ "${#CAPABILITIES[@]}" -gt 0 ]; then
     echo "capabilities: ${CAPABILITIES[*]}"
 else
