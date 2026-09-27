@@ -76,6 +76,12 @@ else
     echo "skip: luau not installed"
 fi
 
+step "shell specs"
+while IFS= read -r spec; do
+    echo "--- $spec"
+    bash "$spec" || fail=1
+done < <(find tests -name '*.spec.sh' | sort)
+
 if [ "$fail" -ne 0 ]; then
     echo "VERIFY FAILED"
     exit 1
