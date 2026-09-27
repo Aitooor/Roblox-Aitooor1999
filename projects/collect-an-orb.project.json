@@ -9,7 +9,7 @@
         "$className": "Folder",
         "Core": { "$path": "../src/framework/core" },
         "Platform": { "$path": "../src/framework/platform/shared" },
-        "Capabilities": {
+        "Capability": {
           "$className": "Folder",
           "Persistence": { "$path": "../src/framework/capabilities/Persistence/shared" },
           "Economy": { "$path": "../src/framework/capabilities/Economy/shared" },
@@ -38,7 +38,7 @@
       "Framework": {
         "$className": "Folder",
         "Platform": { "$path": "../src/framework/platform/server" },
-        "Capabilities": {
+        "Capability": {
           "$className": "Folder",
           "Persistence": { "$path": "../src/framework/capabilities/Persistence/server" },
           "Economy": { "$path": "../src/framework/capabilities/Economy/server" },
@@ -66,7 +66,7 @@
         "Framework": {
           "$className": "Folder",
           "Platform": { "$path": "../src/framework/platform/client" },
-          "Capabilities": {
+          "Capability": {
             "$className": "Folder",
             "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
             "Hud": { "$path": "../src/framework/capabilities/Hud/client" },

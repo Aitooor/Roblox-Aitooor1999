@@ -10,8 +10,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Backend = require(ReplicatedStorage.Framework.Capabilities.Persistence.Backend)
-local Schema = require(ReplicatedStorage.Framework.Capabilities.Persistence.Schema)
+local Backend = require(ReplicatedStorage.Framework.Capability.Persistence.Backend)
+local Schema = require(ReplicatedStorage.Framework.Capability.Persistence.Schema)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 local DataStoreBackend = require(script.DataStoreBackend)
 local MemoryBackend = require(script.MemoryBackend)

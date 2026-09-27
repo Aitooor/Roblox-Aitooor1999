@@ -4,7 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Prestige = require(ReplicatedStorage.Framework.Capabilities.Rebirth.Prestige)
+local Prestige = require(ReplicatedStorage.Framework.Capability.Rebirth.Prestige)
 
 local Rebirth = { Id = "Rebirth" }
 

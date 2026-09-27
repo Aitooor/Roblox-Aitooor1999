@@ -1,7 +1,7 @@
 --!strict
 -- Client boot: same shape as the server runner, reading the client capability
--- modules from StarterPlayerScripts.Framework.Capabilities and the shared code
--- from ReplicatedStorage.Framework.Capabilities. The folders are awaited with a
+-- modules from StarterPlayerScripts.Framework.Capability and the shared code
+-- from ReplicatedStorage.Framework.Capability. The folders are awaited with a
 -- timeout, so a missing capability fails with a clear message instead of yielding
 -- forever.
 
@@ -43,7 +43,7 @@ local function loadParts(capabilities: { string }): { Capability.Part }
     end
     local realmCapabilities = frameworkFolder:WaitForChild("Capabilities", REPLICATION_TIMEOUT_SECONDS)
     if not realmCapabilities then
-        error("Framework.Capabilities did not replicate in time", 2)
+        error("Framework.Capability did not replicate in time", 2)
     end
 
     local sharedFramework = ReplicatedStorage:WaitForChild("Framework", REPLICATION_TIMEOUT_SECONDS)

@@ -4,7 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Milestones = require(ReplicatedStorage.Framework.Capabilities.Progress.Milestones)
+local Milestones = require(ReplicatedStorage.Framework.Capability.Progress.Milestones)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 
 local Progress = { Id = "Progress" }

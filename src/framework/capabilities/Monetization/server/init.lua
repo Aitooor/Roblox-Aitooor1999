@@ -8,8 +8,8 @@ local Players = game:GetService("Players")
 local PolicyService = game:GetService("PolicyService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Catalog = require(ReplicatedStorage.Framework.Capabilities.Monetization.Catalog)
-local Receipts = require(ReplicatedStorage.Framework.Capabilities.Monetization.Receipts)
+local Catalog = require(ReplicatedStorage.Framework.Capability.Monetization.Catalog)
+local Receipts = require(ReplicatedStorage.Framework.Capability.Monetization.Receipts)
 
 local Monetization = { Id = "Monetization" }
 

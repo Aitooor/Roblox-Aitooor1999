@@ -7,8 +7,8 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local DayCycle = require(ReplicatedStorage.Framework.Capabilities.Environment.DayCycle)
-local Spec = require(ReplicatedStorage.Framework.Capabilities.Environment.Spec)
+local DayCycle = require(ReplicatedStorage.Framework.Capability.Environment.DayCycle)
+local Spec = require(ReplicatedStorage.Framework.Capability.Environment.Spec)
 
 local Environment = { Id = "Environment" }
 

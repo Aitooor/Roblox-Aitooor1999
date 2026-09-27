@@ -10,8 +10,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Claim = require(ReplicatedStorage.Framework.Capabilities.Collectables.Claim)
-local Plan = require(ReplicatedStorage.Framework.Capabilities.Collectables.Plan)
+local Claim = require(ReplicatedStorage.Framework.Capability.Collectables.Claim)
+local Plan = require(ReplicatedStorage.Framework.Capability.Collectables.Plan)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 local Util = require(ReplicatedStorage.Framework.Core.Util)
 

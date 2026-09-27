@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
-local Mix = require(ReplicatedStorage.Framework.Capabilities.Audio.Mix)
+local Mix = require(ReplicatedStorage.Framework.Capability.Audio.Mix)
 
 local Audio = { Id = "Audio" }
 local DEFINITION = { Folder = "Audio", Events = { "Play" }, Functions = {} }

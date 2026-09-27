@@ -4,7 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Countdown = require(ReplicatedStorage.Framework.Capabilities.Timers.Countdown)
+local Countdown = require(ReplicatedStorage.Framework.Capability.Timers.Countdown)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 
 local Timers = { Id = "Timers" }

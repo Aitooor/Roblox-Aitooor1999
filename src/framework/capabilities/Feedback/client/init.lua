@@ -5,8 +5,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Panel = require(ReplicatedStorage.Framework.Capabilities.Feedback.Panel)
-local Toasts = require(ReplicatedStorage.Framework.Capabilities.Feedback.Toasts)
+local Panel = require(ReplicatedStorage.Framework.Capability.Feedback.Panel)
+local Toasts = require(ReplicatedStorage.Framework.Capability.Feedback.Toasts)
 local Util = require(ReplicatedStorage.Framework.Core.Util)
 
 local REFRESH_SECONDS = 0.1

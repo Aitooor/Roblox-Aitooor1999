@@ -9,8 +9,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Offers = require(ReplicatedStorage.Framework.Capabilities.Shop.Offers)
-local Checkout = require(ReplicatedStorage.Framework.Capabilities.Shop.Checkout)
+local Offers = require(ReplicatedStorage.Framework.Capability.Shop.Offers)
+local Checkout = require(ReplicatedStorage.Framework.Capability.Shop.Checkout)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 
 local Shop = { Id = "Shop" }

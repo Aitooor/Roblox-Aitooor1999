@@ -174,7 +174,7 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     printf '        "$className": "Folder",\n'
     printf '        "Core": { "$path": "../src/framework/core" },\n'
     printf '        "Platform": { "$path": "../src/framework/platform/shared" },\n'
-    printf '        "Capabilities": {\n          "$className": "Folder"'
+    printf '        "Capability": {\n          "$className": "Folder"'
     emit_realm_capabilities shared "          "
     printf '        }\n'
     printf '      },\n'
@@ -186,7 +186,7 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     printf '      "Framework": {\n'
     printf '        "$className": "Folder",\n'
     printf '        "Platform": { "$path": "../src/framework/platform/server" },\n'
-    printf '        "Capabilities": {\n          "$className": "Folder"'
+    printf '        "Capability": {\n          "$className": "Folder"'
     emit_realm_capabilities server "          "
     printf '        }\n'
     printf '      },\n'
@@ -199,7 +199,7 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     printf '        "Framework": {\n'
     printf '          "$className": "Folder",\n'
     printf '          "Platform": { "$path": "../src/framework/platform/client" },\n'
-    printf '          "Capabilities": {\n            "$className": "Folder"'
+    printf '          "Capability": {\n            "$className": "Folder"'
     emit_realm_capabilities client "            "
     printf '          }\n'
     printf '        },\n'

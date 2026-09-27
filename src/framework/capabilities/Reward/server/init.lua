@@ -4,7 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Rewards = require(ReplicatedStorage.Framework.Capabilities.Reward.Rewards)
+local Rewards = require(ReplicatedStorage.Framework.Capability.Reward.Rewards)
 
 local Reward = { Id = "Reward" }
 local DEFAULT_TABLE: Rewards.Table = { [1] = { coins = 10 }, [10] = { coins = 50 } }

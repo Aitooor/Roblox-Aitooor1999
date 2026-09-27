@@ -7,7 +7,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Board = require(ReplicatedStorage.Framework.Capabilities.Leaderboard.Board)
+local Board = require(ReplicatedStorage.Framework.Capability.Leaderboard.Board)
 
 local Leaderboard = { Id = "Leaderboard" }
 local DEFINITION = { Folder = "Leaderboard", Events = { "State" }, Functions = {} }

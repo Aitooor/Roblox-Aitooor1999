@@ -6,7 +6,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Stats = require(ReplicatedStorage.Framework.Capabilities.Hud.Stats)
+local Stats = require(ReplicatedStorage.Framework.Capability.Hud.Stats)
 
 local Hud = { Id = "Hud" }
 local DEFINITION = { Folder = "Hud", Events = { "Stats" }, Functions = {} }

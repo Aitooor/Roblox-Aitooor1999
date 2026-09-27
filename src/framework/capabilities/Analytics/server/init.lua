@@ -9,7 +9,7 @@
 local AnalyticsService = game:GetService("AnalyticsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Funnel = require(ReplicatedStorage.Framework.Capabilities.Analytics.Funnel)
+local Funnel = require(ReplicatedStorage.Framework.Capability.Analytics.Funnel)
 
 local Analytics = { Id = "Analytics" }
 

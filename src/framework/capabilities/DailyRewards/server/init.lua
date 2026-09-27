@@ -5,7 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Streak = require(ReplicatedStorage.Framework.Capabilities.DailyRewards.Streak)
+local Streak = require(ReplicatedStorage.Framework.Capability.DailyRewards.Streak)
 
 local DailyRewards = { Id = "DailyRewards" }
 local DEFINITION = { Folder = "DailyRewards", Events = { "State" }, Functions = { "Claim" } }

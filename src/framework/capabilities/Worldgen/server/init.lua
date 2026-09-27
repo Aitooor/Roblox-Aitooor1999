@@ -9,8 +9,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Chunks = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Chunks)
-local Layout = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Layout)
+local Chunks = require(ReplicatedStorage.Framework.Capability.Worldgen.Chunks)
+local Layout = require(ReplicatedStorage.Framework.Capability.Worldgen.Layout)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 local Util = require(ReplicatedStorage.Framework.Core.Util)
 

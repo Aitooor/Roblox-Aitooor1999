@@ -5,7 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Ledger = require(ReplicatedStorage.Framework.Capabilities.Economy.Ledger)
+local Ledger = require(ReplicatedStorage.Framework.Capability.Economy.Ledger)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 
 local Economy = { Id = "Economy" }

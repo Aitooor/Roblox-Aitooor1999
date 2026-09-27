@@ -8,8 +8,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
-local Menu = require(ReplicatedStorage.Framework.Capabilities.Ui.Menu)
-local Theme = require(ReplicatedStorage.Framework.Capabilities.Ui.Theme)
+local Menu = require(ReplicatedStorage.Framework.Capability.Ui.Menu)
+local Theme = require(ReplicatedStorage.Framework.Capability.Ui.Theme)
 
 local Ui = { Id = "Ui" }
 
