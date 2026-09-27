@@ -1,0 +1,75 @@
+{
+  "name": "CoinRush",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": { "$path": "../src/framework/core" },
+        "Platform": { "$path": "../src/framework/platform/shared" },
+        "Capabilities": {
+          "$className": "Folder",
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/shared" },
+          "Economy": { "$path": "../src/framework/capabilities/Economy/shared" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/shared" },
+          "Reward": { "$path": "../src/framework/capabilities/Reward/shared" },
+          "Collectables": { "$path": "../src/framework/capabilities/Collectables/shared" },
+          "Worldgen": { "$path": "../src/framework/capabilities/Worldgen/shared" },
+          "Environment": { "$path": "../src/framework/capabilities/Environment/shared" },
+          "Feedback": { "$path": "../src/framework/capabilities/Feedback/shared" },
+          "Hud": { "$path": "../src/framework/capabilities/Hud/shared" },
+          "Analytics": { "$path": "../src/framework/capabilities/Analytics/shared" },
+          "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/shared" },
+          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/shared" },
+          "Audio": { "$path": "../src/framework/capabilities/Audio/shared" },
+          "Timers": { "$path": "../src/framework/capabilities/Timers/shared" }
+        }
+      },
+      "Games": { "$className": "Folder", "CoinRush": { "$path": "../src/games/coin-rush/shared" } }
+    },
+
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": { "$path": "../src/framework/platform/server" },
+        "Capabilities": {
+          "$className": "Folder",
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/server" },
+          "Economy": { "$path": "../src/framework/capabilities/Economy/server" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/server" },
+          "Reward": { "$path": "../src/framework/capabilities/Reward/server" },
+          "Collectables": { "$path": "../src/framework/capabilities/Collectables/server" },
+          "Worldgen": { "$path": "../src/framework/capabilities/Worldgen/server" },
+          "Environment": { "$path": "../src/framework/capabilities/Environment/server" },
+          "Hud": { "$path": "../src/framework/capabilities/Hud/server" },
+          "Analytics": { "$path": "../src/framework/capabilities/Analytics/server" },
+          "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/server" },
+          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/server" },
+          "Audio": { "$path": "../src/framework/capabilities/Audio/server" },
+          "Timers": { "$path": "../src/framework/capabilities/Timers/server" }
+        }
+      },
+      "Games": { "$className": "Folder", "CoinRush": { "$path": "../src/games/coin-rush/server" } }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": { "$path": "../src/framework/platform/client" },
+          "Capabilities": {
+            "$className": "Folder",
+            "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
+            "Hud": { "$path": "../src/framework/capabilities/Hud/client" },
+            "Audio": { "$path": "../src/framework/capabilities/Audio/client" }
+          }
+        },
+        "Games": { "$className": "Folder", "CoinRush": { "$path": "../src/games/coin-rush/client" } }
+      }
+    }
+  }
+}
