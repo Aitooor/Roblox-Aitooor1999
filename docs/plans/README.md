@@ -144,3 +144,27 @@ The final fresh-context review found **3 Critical and 4 Important**, all fixed i
   and the pickup rule had no test (it is now the pure `Collectables/shared/Claim.lua`, covered by
   `tests/capabilities/CollectablesClaim.spec.luau`).
 
+## Plan 6 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- `Shop/shared/Checkout.lua` was added so the purchase decision is **pure and tested**: the plan only had
+  the pure catalogue, which left Review Focus #2 (unaffordable / maxed) with no test. It takes the pricing
+  function by injection, because a pure module cannot require another.
+- `Monetization` grants and records in memory and persists **once**, undoing the in-memory grant when the
+  write fails — the plan's original two-save order could confirm a receipt without paying it.
+- `Analytics.logEconomy` ignores an unknown flow instead of throwing, matching its own "it never throws".
+
+The final fresh-context review found **1 Critical and 4 Important**, all fixed in one commit:
+
+- **Critical:** the receipt was persisted before the coins in **two separate saves**, so a paid purchase could
+  be silently lost (the retry saw the recorded receipt, confirmed, and paid nothing). One write now covers
+  both, and a failed write is undone via `Persistence.restore` so Roblox's retry can pay it.
+- **Important:** `Analytics` threw into gameplay on an unknown flow (and its signature disagreed with the
+  plan); the shop purchase path had no test (now the pure `Checkout`, which also gave the refusal reasons
+  their own assertions); `Catalog.normalise` silently kept the last of two entries sharing an id; and a
+  `Growth` below 1 could make each level cheaper and round a price down to zero.
+
+Process note: the Shop test file was swept into the plan's own commit (`git add -A`) instead of the feature
+commit, so the ledger's "task 1 tests" line points at a file that landed one commit earlier.
+

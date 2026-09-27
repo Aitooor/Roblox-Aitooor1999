@@ -58,24 +58,23 @@ function Monetization.Init(ctx: any): any
             return Enum.ProductPurchaseDecision.NotProcessedYet
         end
 
-        local decision = Receipts.resolve(product, receiptInfo.PurchaseId, persistence.get(player))
+        local before = persistence.get(player)
+        local decision = Receipts.resolve(product, receiptInfo.PurchaseId, before)
         if not decision.grant then
             -- Already paid: confirm it so Roblox stops retrying.
             return Enum.ProductPurchaseDecision.PurchaseGranted
         end
 
-        -- Record the receipt durably first, then pay. A crash between the two can
-        -- only replay an unpaid receipt, never pay one twice.
-        persistence.markReward(player, decision.key)
-        if not persistence.save(player) then
-            return Enum.ProductPurchaseDecision.NotProcessedYet
-        end
-
+        -- Grant and record in memory, then persist once: one write covers both, so
+        -- a receipt can never be recorded without its grant. If the write fails,
+        -- the in-memory grant is undone and Roblox retries.
         if decision.coins > 0 then
             economy.add(player, decision.coins, product.Id)
-            if not persistence.save(player) then
-                log:error(`granted {product.Id} to {player.Name} but could not save it yet`)
-            end
+        end
+        persistence.markReward(player, decision.key)
+        if not persistence.save(player) then
+            persistence.restore(player, before)
+            return Enum.ProductPurchaseDecision.NotProcessedYet
         end
 
         return Enum.ProductPurchaseDecision.PurchaseGranted

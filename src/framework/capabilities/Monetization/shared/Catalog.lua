@@ -44,6 +44,14 @@ function Catalog.normalise(config: any): Catalog
 
     local catalog: Catalog = { Passes = {}, Products = {} }
     local usedAssets: { [number]: string } = {}
+    local usedIds: { [string]: boolean } = {}
+
+    local function claimId(id: string)
+        if usedIds[id] then
+            error(`two catalogue entries share the id {id}`, 2)
+        end
+        usedIds[id] = true
+    end
 
     local passes = configured.Passes
     if passes ~= nil then
@@ -53,6 +61,7 @@ function Catalog.normalise(config: any): Catalog
         local passList = passes :: { any }
         for _, entry in ipairs(passList) do
             local id = idOf(entry)
+            claimId(id)
             local asset = assetId(entry.AssetId, `pass {id}`)
             if usedAssets[asset] then
                 error(`asset {asset} is used by both {usedAssets[asset]} and {id}`, 2)
@@ -70,6 +79,7 @@ function Catalog.normalise(config: any): Catalog
         local productList = products :: { any }
         for _, entry in ipairs(productList) do
             local id = idOf(entry)
+            claimId(id)
             local asset = assetId(entry.AssetId, `product {id}`)
             if usedAssets[asset] then
                 error(`asset {asset} is used by both {usedAssets[asset]} and {id}`, 2)

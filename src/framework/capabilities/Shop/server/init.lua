@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Offers = require(ReplicatedStorage.Framework.Capabilities.Shop.Offers)
+local Checkout = require(ReplicatedStorage.Framework.Capabilities.Shop.Checkout)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 
 local Shop = { Id = "Shop" }
@@ -42,20 +43,16 @@ function Shop.Init(ctx: any): any
                 return false, "unknown offer"
             end
 
-            local step = Offers.next(offer, levelOf(player, offer))
-            if not step then
-                return false, "already at the maximum level"
-            end
-
-            if economy.get(player) < step.cost then
-                return false, "not enough coins"
+            local decision = Checkout.decide(offer, levelOf(player, offer), economy.get(player), Offers.next)
+            if not decision.ok then
+                return false, decision.reason
             end
 
             -- Server order: take the coins first, then record the level, so a
             -- failure on the second step can never hand out a free upgrade.
-            economy.add(player, -step.cost, `shop_{offer.Id}`)
-            persistence.setCounter(player, Offers.levelKey(offer), step.level)
-            purchased:fire(player, offer.Id, step.level)
+            economy.add(player, -decision.cost, `shop_{offer.Id}`)
+            persistence.setCounter(player, Offers.levelKey(offer), decision.nextLevel)
+            purchased:fire(player, offer.Id, decision.nextLevel)
             return true, nil
         end,
     }

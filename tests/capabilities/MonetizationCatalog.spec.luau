@@ -50,5 +50,15 @@ Assert.isTrue(
     }),
     "two things cannot share an asset id"
 )
+Assert.isTrue(
+    rejects({
+        Monetization = { Products = { { Id = "A", AssetId = 1, Coins = 1 }, { Id = "A", AssetId = 2, Coins = 2 } } },
+    }),
+    "two products cannot share an id"
+)
+Assert.isTrue(
+    rejects({ Monetization = { Passes = { { Id = "A", AssetId = 1 }, { Id = "A", AssetId = 2 } } } }),
+    "two passes cannot share an id"
+)
 
 print("Monetization/Catalog tests passed")

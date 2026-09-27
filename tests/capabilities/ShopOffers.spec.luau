@@ -46,4 +46,16 @@ Assert.isTrue(rejects({ Shop = { Offers = { { Id = "Bad", MaxLevel = 0 } } } }),
 Assert.isTrue(rejects({ Shop = { Offers = { { Id = "coins" } } } }), "an offer may not take the balance's name")
 Assert.isTrue(rejects({ Shop = { Offers = { { Id = "A" }, { Id = "A" } } } }), "two offers cannot share an id")
 
+-- A growth below one would make every level cheaper and could round to a free
+-- upgrade, so it is refused.
+Assert.isTrue(
+    rejects({ Shop = { Offers = { { Id = "Cheap", BaseCost = 10, Growth = 0.5 } } } }),
+    "a shrinking price is refused"
+)
+
+-- With a growth of at least one the price never falls below the base price.
+local flat = Offers.normalise({ Shop = { Offers = { { Id = "Flat", BaseCost = 10, Growth = 1, MaxLevel = 99 } } } })
+Assert.equal(Offers.cost(flat.Flat, 98), 10, "a flat price never drops")
+Assert.isTrue(Offers.cost(speed, speed.MaxLevel - 1) >= speed.BaseCost, "a price never drops below the base")
+
 print("Shop/Offers tests passed")

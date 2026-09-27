@@ -163,6 +163,11 @@ function Persistence.Init(ctx: any): any
             return updated
         end,
         save = save,
+        -- Puts a profile back exactly as it was, so a caller that could not persist
+        -- a change can undo it in memory instead of leaving a half-applied grant.
+        restore = function(player: Player, profile: Schema.Profile)
+            cache[player] = profile
+        end,
     }
 end
 

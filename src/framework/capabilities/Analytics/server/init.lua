@@ -25,14 +25,15 @@ function Analytics.Init(ctx: any): any
 
     return {
         steps = steps,
-        -- flow is "source" (coins earned) or "sink" (coins spent).
+        -- flow is "source" (coins earned) or "sink" (coins spent). Anything else is
+        -- ignored: this capability reports, it never breaks the game that calls it.
         logEconomy = function(player: Player, flow: string, amount: number, balance: number)
+            if flow ~= "source" and flow ~= "sink" then
+                return
+            end
             local flowType = if flow == "sink"
                 then Enum.AnalyticsEconomyFlowType.Sink
                 else Enum.AnalyticsEconomyFlowType.Source
-            if flow ~= "sink" and flow ~= "source" then
-                error(`unknown economy flow: {flow}`, 2)
-            end
             pcall(function()
                 AnalyticsService:LogEconomyEvent(
                     player,

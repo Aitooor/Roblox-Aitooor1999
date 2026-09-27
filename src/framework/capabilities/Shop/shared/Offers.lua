@@ -60,6 +60,16 @@ local function positive(value: any, fallback: number, label: string): number
     return value
 end
 
+-- A growth below one would make each level cheaper and could round a price down to
+-- nothing, so a price curve may only stay flat or rise.
+local function growth(value: any, fallback: number, label: string): number
+    local resolved = positive(value, fallback, label)
+    if resolved < 1 then
+        error(`{label} must be at least 1 (a price may not shrink)`, 3)
+    end
+    return resolved
+end
+
 local function build(configured: any): Offer
     if type(configured) ~= "table" then
         error("an offer must be a table", 3)
@@ -85,7 +95,7 @@ local function build(configured: any): Offer
         Effect = if type(effect) == "string" then effect else id,
         PerLevel = positive(configured.PerLevel, 2, `offer {id}: PerLevel`),
         BaseCost = whole(configured.BaseCost, 100, `offer {id}: BaseCost`, 1),
-        Growth = positive(configured.Growth, 1.6, `offer {id}: Growth`),
+        Growth = growth(configured.Growth, 1.6, `offer {id}: Growth`),
         MaxLevel = whole(configured.MaxLevel, 5, `offer {id}: MaxLevel`, 1),
     }
 end
