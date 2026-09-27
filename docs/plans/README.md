@@ -10,13 +10,12 @@
 | 6 | `2026-09-27-framework-shop-monetization` | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics` | done |
 | 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
+| 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world | done |
 
-## Plan series (written: 1–9)
+## Series status
 
-| # | Plan | What it will deliver |
-|---|---|---|
-| 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the place version, generate + upload the **icon and thumbnails**, push name/description (Open Cloud; endpoints in spec §8.1) |
-| 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game can actually play in the endless world |
+All nine plans are written and executed. Each one's deviations, review findings and deferred minors are in
+its own "execution notes" section below.
 ## Plan 1 — execution notes
 
 The plan was executed task by task with TDD; every task ends in a commit and the ledger's completion

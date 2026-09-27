@@ -34,7 +34,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Economy` | Coin balance through the pure ledger | shared, server | `Persistence` | seed |
 | `capabilities/Progress` | Named counters and milestones | shared, server | `Persistence` | seed |
 | `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
-| `capabilities/Collectables` | Deterministic pickups, server-validated | shared, server | `Economy`, `Progress` | seed |
+| `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server | `Economy`, `Persistence` | seed |
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |

@@ -130,18 +130,23 @@ spawn counts, respawn times, currency values, chances, intervals.
 block, `Config.Worldgen` is `Worldgen`'s, and so on. A capability always has defaults, so a game only
 writes what it wants to change. For example, an endless world:
 
+**An endless game is two lines:** `Worldgen.Mode = "Infinite"` streams the world around the players, and
+`Collectables.Mode = "World"` puts the pickups on the generated platforms and takes them away with their
+chunk. Use `Worldgen.Mode = "Bounded"` (with `MapRadius`, `IslandCount`, …) and
+`Collectables.Mode = "Disc"` (with `Count`, `MapRadius`, `Height`) for a closed map instead.
+
 ```lua
 Config = {
     Worldgen = {
-        Mode = "Infinite",   -- "Bounded" for a closed map
+        Mode = "Infinite",
         ChunkSize = 256,
         ViewChunks = 2,
-        PlatformsMin = 1,
-        PlatformsMax = 3,
     },
-    Environment = {
-        DayLengthSeconds = 240,
+    Collectables = {
+        Mode = "World",
+        PerPlatform = { 2, 4 },
     },
+    Environment = { DayLengthSeconds = 240 },
 }
 ```
 

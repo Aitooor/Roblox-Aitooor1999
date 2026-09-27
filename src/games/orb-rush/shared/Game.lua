@@ -23,22 +23,22 @@ return {
         Persistence = { AutosaveSeconds = 60 },
 
         Worldgen = {
-            -- Bounded: Orb Rush is one island ring. Flip this to "Infinite" for the
-            -- endless procedural world once collectables can stream with it.
-            Mode = "Bounded",
-            MapRadius = 130,
-            IslandCount = 8,
-            IslandDistance = 60,
-            CentralRadius = 70,
-            CentralHeight = 6,
+            -- Endless: the world streams around the players, one deterministic chunk
+            -- at a time, so the game has no edge.
+            Mode = "Infinite",
+            ChunkSize = 256,
+            ViewChunks = 2,
+            PlatformsMin = 1,
+            PlatformsMax = 3,
         },
 
         Environment = { DayLengthSeconds = 240 },
 
         Collectables = {
-            Count = 40,
-            MapRadius = 130,
-            Height = 3.5,
+            -- World: the pickups sit on the generated platforms and leave with the
+            -- chunk that held them, so an endless game does not pile up Instances.
+            Mode = "World",
+            PerPlatform = { 2, 4 },
             RareChance = 0.15,
             CommonValue = 1,
             RareValue = 5,
