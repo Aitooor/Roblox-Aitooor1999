@@ -24,10 +24,15 @@ local function walk(instance: Instance, path: string, found: { string }, failure
         local childPath = `{path}.{child.Name}`
         if child:IsA("ModuleScript") then
             count += 1
+            table.insert(found, childPath)
             local ok, err = pcall(require, child)
             if not ok then
                 table.insert(failures, `{childPath} :: {tostring(err)}`)
             end
+            -- A module's children are modules too (a capability's shared submodules hang off the
+            -- descriptor, a server part's backends off the part), and the first walk never
+            -- descended into them: the suspects stayed untested.
+            count += walk(child, childPath, found, failures)
         elseif child:IsA("Folder") then
             count += walk(child, childPath, found, failures)
         end
