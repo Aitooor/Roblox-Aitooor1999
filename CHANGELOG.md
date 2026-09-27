@@ -21,6 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it can act on its own (`AutoRebirth`) so a game needs no UI to prestige.
 - `games/collect-an-orb`: a **simulator** (the genre Roblox's charts reward most) that is a manifest and
   nothing else — no rule module, no client code.
+- **Storefront art, drawn per game**: `scripts/lib/art.mjs` now takes the game's slug and gives each one its own
+  composition and palette — an endless run reads as an orb and its trail, a timed round as a flurry of coins,
+  and a simulator as a totem of orbs climbing. The colours are the framework's own (the pickups' cyan and pink,
+  the grass, the day and night atmosphere), so the icon sells the game it draws.
+
+### Fixed
+
+- **Publishing to a real experience works**: `scripts/publish.mjs` sends the `versionType` the API requires
+  (without it the answer is `400 Invalid version type`), and both scripts look the universe id up from the
+  place id, so a project carries **one** id instead of two.
+- `scripts/storefront.mjs` used to send icon and thumbnail requests that can never succeed: the
+  internationalization API only serves _localized_ art and refuses the source language outright. It now writes
+  the PNGs to `build/storefront/<slug>/` for the one manual drag and says why. The art is written before the ids
+  are needed, so a game whose experience does not exist yet still gets its art.
+
+### Changed
+
+- `capabilities/Rebirth`: `Prestige.KEEP` holds only the framework's own counter; a game declares its own records
+  in `Rebirth.Keep`, because a framework that names a game's counter is a framework that knows one game. It also
+  acts on **income** only, so a purchase can no longer trigger a prestige and zero what was just bought.
 
 ## [1.0.0] - 2026-09-27
 

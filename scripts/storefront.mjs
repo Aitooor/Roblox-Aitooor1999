@@ -39,8 +39,30 @@ if (dryRun) {
     project = { name: "(dry run)", description: "(dry run)", ...project };
 }
 
-// The place id is enough: the universe id is a public lookup. A dry run stays offline.
-if (!dryRun && project.universeId === undefined && project.placeId !== undefined) {
+// Roblox has no API for the main icon or for the thumbnails (the internationalization API only
+// handles *localized* art), so the generated PNGs are written out for the one manual drag. This
+// happens **before** the ids and the network, because the art needs neither: a game whose
+// experience does not exist yet can still have its art ready.
+const slug = basename(values.project).replace(/\.publish\.json$/, "");
+const art = [
+    { name: "icon-512.png", size: "512x512", png: icon(slug, 512).png },
+    { name: "thumbnail-1920x1080.png", size: "1920x1080", png: thumbnail(slug, 1920, 1080).png },
+];
+const written = writeArt(`build/storefront/${slug}`, art, { dryRun });
+
+// The place id is enough: the universe id is a public lookup. A dry run stays offline, and an
+// unset place id is not looked up at all — it is the thing that is missing.
+const placeId = Number(project.placeId ?? 0);
+const hasPlace = Number.isInteger(placeId) && placeId > 0;
+
+if (!dryRun && !hasPlace) {
+    console.error(
+        "missing placeId: it is the number in the game's URL (roblox.com/games/<placeId>/<name>); the universe id is looked up from it"
+    );
+    process.exit(1);
+}
+
+if (!dryRun && project.universeId === undefined && hasPlace) {
     try {
         project = { ...project, universeId: await universeIdForPlace(project.placeId) };
         console.log(`universe: ${project.universeId} (looked up from place ${project.placeId})`);
@@ -52,16 +74,6 @@ if (!dryRun && project.universeId === undefined && project.placeId !== undefined
 
 const config = parseConfig(project, process.env, { dryRun, readKeychain });
 const requests = buildRequests(config);
-
-// Roblox has no API for the main icon or for the thumbnails (the internationalization API only
-// handles *localized* art), so the generated PNGs are written out for the one manual drag.
-const slug = basename(values.project).replace(/\.publish\.json$/, "");
-const art = [
-    { name: "icon-512.png", size: "512x512", png: icon(512).png },
-    { name: "thumbnail-1920x1080.png", size: "1920x1080", png: thumbnail(1920, 1080).png },
-];
-const artDir = `build/storefront/${slug}`;
-const written = writeArt(artDir, art, { dryRun });
 
 if (config.keySource) {
     console.log(`key: from ${config.keySource}`);

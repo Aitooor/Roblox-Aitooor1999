@@ -1,25 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { icon, thumbnail } from "../../scripts/lib/art.mjs";
+import { GAMES, icon, thumbnail } from "../../scripts/lib/art.mjs";
+
+const SLUGS = Object.keys(GAMES);
 
 test("the icon is square, as Roblox requires", () => {
-    const image = icon(512);
+    const image = icon("orb-rush", 512);
     assert.equal(image.width, 512);
     assert.equal(image.height, 512);
     assert.equal(image.rgba.length, 512 * 512 * 4);
 });
 
 test("a non-square thumbnail is allowed, an odd icon size is not", () => {
-    const wide = thumbnail(1920, 1080);
+    const wide = thumbnail("orb-rush", 1920, 1080);
     assert.equal(wide.width, 1920);
     assert.equal(wide.height, 1080);
     assert.equal(wide.rgba.length, 1920 * 1080 * 4);
-    assert.throws(() => icon(511), /square/);
+    assert.throws(() => icon("orb-rush", 511), /square/);
 });
 
 test("the art is opaque everywhere and not a flat colour", () => {
-    const image = thumbnail(64, 64);
+    const image = thumbnail("orb-rush", 64, 64);
     const colours = new Set();
     for (let index = 0; index < image.rgba.length; index += 4) {
         assert.equal(image.rgba[index + 3], 255, "every pixel is opaque");
@@ -29,10 +31,22 @@ test("the art is opaque everywhere and not a flat colour", () => {
 });
 
 test("the same size always draws the same image", () => {
-    assert.deepEqual(thumbnail(32, 32).rgba, thumbnail(32, 32).rgba);
+    assert.deepEqual(thumbnail("orb-rush", 32, 32).rgba, thumbnail("orb-rush", 32, 32).rgba);
 });
 
 test("an impossible size is refused", () => {
-    assert.throws(() => icon(0), /positive/);
-    assert.throws(() => thumbnail(1920, 0), /positive/);
+    assert.throws(() => icon("orb-rush", 0), /positive/);
+    assert.throws(() => thumbnail("orb-rush", 1920, 0), /positive/);
+});
+
+test("every game has its own art, and an unknown game is refused", () => {
+    assert.equal(SLUGS.length, 3, "one palette per game");
+    assert.throws(() => icon("no-such-game", 512), /no art for "no-such-game"/);
+});
+
+test("the games do not share an icon: the art sells the game it draws", () => {
+    const [first, second, third] = SLUGS.map((slug) => thumbnail(slug, 64, 64).rgba);
+    assert.notDeepEqual(first, second);
+    assert.notDeepEqual(second, third);
+    assert.notDeepEqual(first, third);
 });
