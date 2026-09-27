@@ -79,7 +79,7 @@ local function buildPanel(gui: ScreenGui, title: string): Frame
     panel.Name = "Stats"
     panel.Position = UDim2.fromOffset(24, 24)
     panel.BackgroundColor3 = Color3.fromRGB(16, 18, 28)
-    panel.BackgroundTransparency = 0.25
+    panel.BackgroundTransparency = 0.08
     panel.BorderSizePixel = 0
     panel.Parent = gui
 
@@ -89,7 +89,7 @@ local function buildPanel(gui: ScreenGui, title: string): Frame
 
     local stroke = Instance.new("UIStroke")
     stroke.Color = Color3.fromRGB(90, 100, 140)
-    stroke.Transparency = 0.4
+    stroke.Transparency = 0.25
     stroke.Parent = panel
 
     local padding = Instance.new("UIPadding")
@@ -135,7 +135,9 @@ local function buildHud(spec: Panel.Spec): (ScreenGui, { [string]: TextLabel }, 
     local gui = Instance.new("ScreenGui")
     gui.Name = "Feedback"
     gui.ResetOnSpawn = false
-    gui.IgnoreGuiInset = true
+    -- Not ignored: the stats must not sit under the platform top bar, which is where they were
+    -- unreadable.
+    gui.IgnoreGuiInset = false
     gui.Parent = player:WaitForChild("PlayerGui")
 
     local panel = buildPanel(gui, spec.Title)
