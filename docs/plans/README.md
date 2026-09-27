@@ -3,12 +3,12 @@
 | # | Plan | What it delivers | Status |
 |---|---|---|---|
 | 1 | `2026-09-27-framework-kernel` | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh` | done |
+| 2 | `2026-09-27-framework-game-generator` | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md` | done |
 
 ## Pending plan series (planned, not written yet)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 2 | `framework-game-generator` | `scripts/new-game` (generates folder + manifest + hosts + project), `docs/guides/how-to-create-a-game.md` |
 | 3 | `framework-feedback-hud` | `capabilities/Feedback` + `ui/Hud`; migrate the HUD |
 | 4 | `framework-world` | `capabilities/Worldgen` + `Environment` + `Collectables`; automatic map; migrate the world |
 | 5 | `framework-data-progression` | `capabilities/Persistence` + `Economy` + `Progress` + `Reward`; migrate the data layer |
@@ -36,5 +36,18 @@ line. Deviations from the written plan (each with its reason):
 Deferred minors (not fixed, listed for a later pass): `Players.start()` idempotency and `CharacterAdded`
 for players already in game; `platform/server/Remotes` reusing a same-named child without an `IsA` class
 check; `Signal.fire` snapshot semantics vs `RBXScriptSignal`; `selene src/` not linting `tests/`;
-`MODULES.md`'s link to `docs/guides/how-to-create-a-game.md` (created in Plan 2).
+`MODULES.md`'s link to `docs/guides/how-to-create-a-game.md` was **resolved in Plan 2** (the guide exists).
+
+## Plan 2 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- The plan's shell-spec helper captured `$?` outside the command it meant to test; the two exit-code
+  checks take the exit code as an explicit argument instead.
+- The end-to-end spec creates and removes a **fixture capability** (`ZzTestCap`), because no capability
+  exists in the repo until Plan 3; the plan named `Feedback`.
+- The generated Rojo project needs `"$className": "Folder"` on each `Games` container: Rojo requires a
+  container node to declare a class or a path, and the plan's generator omitted it (the end-to-end build
+  check caught it).
+- The plan's manual inspection step used `Feedback`; it was done with the fixture capability instead.
 

@@ -14,11 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/verify.sh`: the single verification gate (StyLua, Selene, Rojo, Luau LSP, pure tests).
 - Per-game Rojo project (`projects/orb-rush.project.json`) replacing the root `default.project.json`.
 - `MODULES.md` and `docs/plans/README.md`.
+- `scripts/new-game.sh`: generates a game (manifest, realm hosts and its per-game Rojo project) from a
+  list of capabilities; `tests/scripts/new-game.spec.sh` covers it end to end.
+- `docs/guides/how-to-create-a-game.md`.
 
 ### Changed
 
 - `scripts/verify.sh` now runs `luau-analyze` over the pure trees, so strict-mode violations in `core/`
   and the shared remotes fail the gate instead of passing silently.
+- `scripts/verify.sh` now runs `tests/**/*.spec.sh` as well as the Luau specs.
 
 ## [0.1.0] - 2026-09-27
 
