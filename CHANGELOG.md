@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rule module (`server/Round.lua`) that resets the arena and counts the round score.
 - `tests/scripts/games-projects.spec.sh`: every game's committed project must map every capability its manifest
   declares; `place-structure.spec.mjs` now checks **every** game instead of one.
+- `capabilities/Rebirth`: a prestige ladder (a pure `Prestige` + one server part) that resets a farm for a
+  permanent multiplier. `Economy` **composes** it with any Robux pass multiplier instead of replacing it, and
+  it can act on its own (`AutoRebirth`) so a game needs no UI to prestige.
+- `games/collect-an-orb`: a **simulator** (the genre Roblox's charts reward most) that is a manifest and
+  nothing else — no rule module, no client code.
 
 ## [1.0.0] - 2026-09-27
 

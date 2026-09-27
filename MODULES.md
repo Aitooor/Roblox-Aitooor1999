@@ -43,8 +43,10 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
 | `capabilities/Timers` | A server-side clock that fires `expired` once, for rounds and cooldowns | shared, server | — | seed |
+| `capabilities/Rebirth` | A prestige ladder: reset the farm for a permanent multiplier | shared, server | `Persistence`, `Progress` | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 | `games/coin-rush` | The second game: a timed round (its own rule is `server/Round.lua`) | all | the capabilities it declares | seed |
+| `games/collect-an-orb` | The third game: a **simulator with rebirth**, and **no code of its own** | all | the capabilities it declares | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a
 > game manifest. Capabilities (declared per game) will be listed here as they land, one per plan.

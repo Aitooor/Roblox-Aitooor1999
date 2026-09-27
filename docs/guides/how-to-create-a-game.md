@@ -240,6 +240,31 @@ the sounds and the clock — is a capability, and the framework gained exactly t
 possible (`capabilities/Timers`, `Collectables.reset()`). **That is the framework's claim, tested**: a game is
 composition plus content, and if a game needs general behaviour, that behaviour is a capability.
 
+## 8c. A game with no logic at all
+
+`src/games/collect-an-orb` is a **simulator** — the genre Roblox's charts reward most — and it is the
+cleanest statement of what the framework claims: **its folder holds a manifest and nothing else.**
+
+Its loop is collect → upgrade → **rebirth**: collecting pays coins, the shop sells upgrades, and when the
+coins cover the next rung the player **prestiges**, resetting the farm for a permanent multiplier that
+`Economy` composes with any Robux pass they own. The rebirth needs no button because
+`capabilities/Rebirth` can act on its own (`AutoRebirth = true`), the same way `DailyRewards` claims on join.
+
+What the game configures is data:
+
+```lua
+Rebirth = {
+    AutoRebirth = true,
+    Levels = { { Coins = 1000, Multiplier = 2 }, { Coins = 10000, Multiplier = 4 }, … },
+    Reset = { "upgrade_Speed", "upgrade_Magnet" },   -- and never `rebirth_count`
+},
+Leaderboard = { Counter = "rebirth_count" },         -- rank the prestige, not the coins
+```
+
+`Rebirth` earned its place in the framework the way the rules say: the second game needed a clock
+(`capabilities/Timers`), this one needed a prestige (`capabilities/Rebirth`), and **the game itself added
+neither a module nor a line of logic**.
+
 ## 9. Checklist
 
 - [ ] `scripts/new-game.sh <Name> [Capability...]` ran and the four artefacts exist.
