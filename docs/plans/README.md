@@ -88,3 +88,33 @@ The final fresh-context review found **1 Critical** plus Importants; all fixed i
   the queue was full; and the client leaked its HUD and refresh loop on a second `Init` (it now implements
   `Destroy` and tears the previous HUD down first).
 
+## Plan 4 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- The plan was **rewritten mid-way**: the user required worlds to be **procedural so the game is endless**,
+  so it now covers both modes (infinite chunks + bounded area) and spec §5.5 was updated to match.
+  `Collectables` left this plan for Plan 5.
+- A pure module cannot `require` another (Roblox resolves by instance path, the headless CLI by relative
+  path), so `Layout` takes its shared helpers **by injection** (`Layout.Helpers`); the realm parts and the
+  tests build them. This is a Global Constraint of the plan and of the framework.
+- The first draft of the chunk manager used a parenthesised Luau if-expression, which does not parse;
+  replaced with a plain helper.
+- **Process failure, recorded honestly:** a `stylua . && … ; git commit` chain committed a file that did
+  not parse, because the commands after `;` ran regardless and the `VERIFY OK` I read came from a stale
+  log. Fixed in a follow-up commit; from then on the gate's exit code is checked before any commit.
+
+The final fresh-context review found **1 Critical and 6 Important**, all fixed in one commit
+(`fix(world): guarantee the spawn chunk and scope the spec invariants`):
+
+- **Critical:** the spawn guarantee only existed in the pure layout — `Init` built no chunk and the sweep
+  only ran for players that already had a character, so a joining player fell into the void. `Init` now
+  builds the origin chunk before any player exists, and `Chunks.around` returns the centre chunk first.
+- The bounded-only map-radius invariant was applied to infinite specs (any platform wider than 70 studs
+  killed the streaming loop silently); a platform wider than half a chunk escaped its own chunk; the server
+  re-derived unvalidated numbers instead of one resolved source (`Layout.settings` is now exported and is
+  the only source); `Environment` stacked duplicate Lighting effects and could animate an `Atmosphere` it
+  did not own (it now reuses what is there); the spec's `Ambient`/`ClockTime` were validated but never
+  applied (ambient now lerps with the cycle); and the per-capability config key convention was undocumented
+  (now in the guide and spec §7).
+
