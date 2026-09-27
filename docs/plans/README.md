@@ -11,6 +11,7 @@
 | 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
 | 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world | done |
+| 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | in progress |
 
 ## Series status
 
