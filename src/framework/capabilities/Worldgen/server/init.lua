@@ -1,0 +1,186 @@
+--!strict
+-- Worldgen (server): turns a pure plan into anchored Instances. Infinite mode keeps
+-- the chunks around the players built (within a per-sweep budget) and unloads the
+-- rest; bounded mode builds the area once. Nothing here decides the world: the pure
+-- layout does, so deleting the place regenerates it from the repo.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Chunks = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Chunks)
+local Layout = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Layout)
+local Util = require(ReplicatedStorage.Framework.Core.Util)
+
+local Worldgen = { Id = "Worldgen" }
+
+local SEED = 20260927
+local BUILDS_PER_SWEEP = 4
+local SWEEP_SECONDS = 1
+
+local GRASS = Color3.fromRGB(96, 156, 84)
+local BARK = Color3.fromRGB(110, 76, 48)
+local LEAVES = Color3.fromRGB(70, 150, 80)
+
+local HELPERS: Layout.Helpers = { hash = Util.hash, rng = Util.rng, key = Chunks.key }
+
+local function newPart(parent: Instance, name: string, size: Vector3, position: Vector3, color: Color3): Part
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Anchored = true
+    part.Size = size
+    part.Position = position
+    part.Color = color
+    part.Material = Enum.Material.Grass
+    part.TopSurface = Enum.SurfaceType.Smooth
+    part.BottomSurface = Enum.SurfaceType.Smooth
+    part.Parent = parent
+    return part
+end
+
+local function buildPlatform(parent: Instance, platform: Layout.Platform, name: string, seed: number)
+    newPart(
+        parent,
+        name,
+        Vector3.new(platform.Radius * 2, platform.Height, platform.Radius * 2),
+        Vector3.new(platform.X, platform.Y, platform.Z),
+        GRASS
+    )
+
+    local random = Util.rng(Util.hash(seed, math.floor(platform.X), math.floor(platform.Z)))
+    for tree = 1, platform.Trees do
+        local angle = random() * math.pi * 2
+        local distance = random() * platform.Radius * 0.7
+        local x = platform.X + math.cos(angle) * distance
+        local z = platform.Z + math.sin(angle) * distance
+        newPart(
+            parent,
+            `${name}Trunk{tree}`,
+            Vector3.new(2, 10, 2),
+            Vector3.new(x, platform.Y + platform.Height / 2 + 5, z),
+            BARK
+        )
+        newPart(
+            parent,
+            `${name}Leaves{tree}`,
+            Vector3.new(8, 8, 8),
+            Vector3.new(x, platform.Y + platform.Height / 2 + 12, z),
+            LEAVES
+        )
+    end
+end
+
+local function buildChunk(plan: Layout.ChunkPlan): Folder
+    local folder = Instance.new("Folder")
+    folder.Name = plan.Key
+    folder:SetAttribute("ChunkX", plan.X)
+    folder:SetAttribute("ChunkZ", plan.Z)
+    folder.Parent = Workspace
+
+    for index, platform in ipairs(plan.Platforms) do
+        buildPlatform(folder, platform, `Platform{index}`, plan.Seed)
+    end
+
+    if plan.Spawn then
+        local spawn = Instance.new("SpawnLocation")
+        spawn.Name = "Spawn"
+        spawn.Anchored = true
+        spawn.Size = Vector3.new(8, 1, 8)
+        spawn.Position = Vector3.new(plan.Spawn.X, plan.Spawn.Y, plan.Spawn.Z)
+        spawn.Parent = folder
+    end
+
+    return folder
+end
+
+local function buildBounded(spec: any)
+    local area = Layout.bounded(spec, SEED, HELPERS)
+    local folder = Instance.new("Folder")
+    folder.Name = "World"
+    folder.Parent = Workspace
+
+    newPart(
+        folder,
+        "Central",
+        Vector3.new(area.Central.Radius * 2, area.Central.Height, area.Central.Radius * 2),
+        Vector3.new(0, area.Spawn.Y - area.Central.Height / 2, 0),
+        GRASS
+    )
+    for index, island in ipairs(area.Islands) do
+        buildPlatform(folder, island, `Island{index}`, area.Seed)
+    end
+
+    local spawn = Instance.new("SpawnLocation")
+    spawn.Name = "Spawn"
+    spawn.Anchored = true
+    spawn.Size = Vector3.new(8, 1, 8)
+    spawn.Position = Vector3.new(area.Spawn.X, area.Spawn.Y, area.Spawn.Z)
+    spawn.Parent = folder
+end
+
+function Worldgen.Init(ctx: any): any
+    local spec = if type(ctx.Config) == "table" then ctx.Config.Worldgen else nil
+    if Layout.mode(spec) == "Bounded" then
+        buildBounded(spec)
+        return { mode = "Bounded", chunks = {} }
+    end
+    return { mode = "Infinite", spec = spec, chunks = {} }
+end
+
+function Worldgen.Start(_ctx: any, api: any)
+    if api.mode ~= "Infinite" then
+        return
+    end
+
+    local spec = api.spec
+    local chunks = api.chunks
+    local chunkSize = (if type(spec) == "table" and type(spec.ChunkSize) == "number") and spec.ChunkSize or 256
+    local viewChunks = (if type(spec) == "table" and type(spec.ViewChunks) == "number") and spec.ViewChunks or 2
+
+    task.spawn(function()
+        while true do
+            local wanted: { [string]: boolean } = {}
+            local queue: { Chunks.Coord } = {}
+
+            for _, player in ipairs(Players:GetPlayers()) do
+                local character = player.Character
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if root and root:IsA("BasePart") then
+                    local centre = Chunks.of(root.Position.X, root.Position.Z, chunkSize)
+                    for _, coord in ipairs(Chunks.around(centre.X, centre.Z, viewChunks)) do
+                        local key = Chunks.key(coord.X, coord.Z)
+                        if not wanted[key] then
+                            wanted[key] = true
+                            table.insert(queue, coord)
+                        end
+                    end
+                end
+            end
+
+            -- Build a bounded slice per sweep so a crowded server never stalls.
+            local built = 0
+            for _, coord in ipairs(queue) do
+                if built >= BUILDS_PER_SWEEP then
+                    break
+                end
+                local key = Chunks.key(coord.X, coord.Z)
+                if not chunks[key] then
+                    chunks[key] = buildChunk(Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS))
+                    built += 1
+                end
+            end
+
+            -- Unload what no player is near any more.
+            for key, folder in pairs(chunks) do
+                if not wanted[key] then
+                    folder:Destroy()
+                    chunks[key] = nil
+                end
+            end
+
+            task.wait(SWEEP_SECONDS)
+        end
+    end)
+end
+
+return Worldgen
