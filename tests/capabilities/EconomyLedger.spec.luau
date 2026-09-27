@@ -41,4 +41,7 @@ end
 Assert.isTrue(rejectsMultiplier(0.5), "a multiplier below one is refused")
 Assert.isTrue(rejectsMultiplier(-1), "a negative multiplier is refused")
 
+-- Two multipliers compose: a pass and a rebirth must not cancel each other out.
+Assert.equal(Ledger.apply(0, 10, 2 * 4), 80, "a x2 pass and a x4 rebirth give x8")
+
 print("Economy/Ledger tests passed")

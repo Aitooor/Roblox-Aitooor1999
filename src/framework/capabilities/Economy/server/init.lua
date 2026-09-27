@@ -14,16 +14,24 @@ function Economy.Init(ctx: any): any
     local persistence = ctx.get("Persistence")
     local changed = Signal.new()
 
-    -- Monetization is optional and looked up lazily: a game that sells nothing still
-    -- has an economy, and a player who owns no pass simply has a multiplier of one.
+    -- Every multiplier the game composed: a Robux pass and a rebirth are different rewards for
+    -- different efforts, so they multiply instead of replacing each other. Both are optional.
     local function multiplierFor(player: Player): number
-        -- deferred: this runs when a grant happens, long after every Init, so the lookup
-        -- being absent now is fine and its absence then is handled below.
+        local total = 1
+
+        -- deferred: read when a grant happens, long after every Init.
         local monetization = ctx.get("Monetization")
-        if not monetization or type(monetization.effectValue) ~= "function" then
-            return 1
+        if monetization and type(monetization.effectValue) == "function" then
+            total *= monetization.effectValue(player, "Coins") or 1
         end
-        return monetization.effectValue(player, "Coins") or 1
+
+        -- deferred: same reason as above.
+        local rebirth = ctx.get("Rebirth")
+        if rebirth and type(rebirth.multiplier) == "function" then
+            total *= rebirth.multiplier(player) or 1
+        end
+
+        return total
     end
 
     return {
