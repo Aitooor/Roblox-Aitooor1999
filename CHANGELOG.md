@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `capabilities/Analytics` (economy events and funnel steps).
 - `capabilities/Hud`: pushes the stats a game configures (coins from `Economy`, counters from `Progress`) to
   the player's panel, so a game never wires its own HUD.
+- `scripts/publish.mjs` and `scripts/storefront.mjs`: build and publish a place version, and push the
+  experience's name, description and **code-generated icon and thumbnails** through Open Cloud — each with a
+  `--dry-run` that needs no credentials, and the API key read from the environment or the macOS keychain
+  (never from the repo).
 
 ### Removed
 

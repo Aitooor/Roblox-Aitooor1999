@@ -9,13 +9,13 @@
 | 5 | `2026-09-27-framework-data-progression` | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables` | done |
 | 6 | `2026-09-27-framework-shop-monetization` | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics` | done |
 | 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
+| 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
 
 ## Plan series (all eight written)
 
 | # | Plan | What it will deliver |
 |---|---|---|
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the place version, generate + upload the **icon and thumbnails**, push name/description (Open Cloud; endpoints in spec §8.1) |
-
 ## Plan 1 — execution notes
 
 The plan was executed task by task with TDD; every task ends in a commit and the ledger's completion

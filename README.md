@@ -7,6 +7,8 @@ Game code for a Roblox experience, written in **Luau** and versioned in git.
 > Configuration, rules and memory for this project live in the opencode config:
 > `/Applications/Aitor/OpenCode/Roblox/`.
 > Remote: `https://github.com/Aitooor/Roblox` (private).
+> New game: [`docs/guides/how-to-create-a-game.md`](docs/guides/how-to-create-a-game.md) ·
+> Publish: [`docs/guides/how-to-publish.md`](docs/guides/how-to-publish.md).
 
 ## Layout
 

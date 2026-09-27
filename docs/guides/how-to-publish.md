@@ -1,0 +1,94 @@
+# How to publish a game
+
+Shipping is two commands. Everything the framework can do is done by tooling; the only thing it cannot do
+for you is **create the experience** and **make an API key** — those are Roblox account actions.
+
+- Design: [`../specs/2026-09-27-roblox-gameframework-design.md`](../specs/2026-09-27-roblox-gameframework-design.md) (§8.1 lists every endpoint used here)
+
+---
+
+## 1. The one human step
+
+1. Create the experience in the [Creator Dashboard](https://create.roblox.com/dashboard/creations) and copy
+   its **universe id** and **place id**.
+2. Write them, **and nothing secret**, into `projects/<slug>.publish.json`:
+
+```json
+{
+    "universeId": 0,
+    "placeId": 0,
+    "name": "Orb Rush",
+    "description": "Collect glowing orbs, earn coins and spend them on upgrades.",
+    "language": "en-us"
+}
+```
+
+3. Create an Open Cloud **API key** with the asset and universe scopes for that experience, and store it in
+   the keychain — never in a file, never in the repo:
+
+```bash
+security add-generic-password -s roblox-open-cloud -a "$USER" -w
+```
+
+The scripts read the key from `ROBLOX_API_KEY` first and from the keychain second, so either works. The key
+is never written, never logged and never printed.
+
+## 2. Dry run first
+
+Both commands have a dry run that **needs no credentials** and touches nothing:
+
+```bash
+node scripts/publish.mjs --dry-run
+node scripts/storefront.mjs --dry-run
+```
+
+They print the build they would run and every request they would send. If the dry run looks right, the real
+run does exactly that.
+
+## 3. Publish the place
+
+```bash
+node scripts/publish.mjs
+```
+
+It builds `projects/<slug>.project.json` with Rojo and posts the result as a new **place version**
+(`POST /universes/v1/{universeId}/places/{placeId}/versions`). The previous versions stay in Roblox's version
+history, so a bad publish is reversible from the dashboard.
+
+## 4. Push the storefront
+
+```bash
+node scripts/storefront.mjs
+```
+
+It **generates the art in code** and pushes the experience's page:
+
+- the **name and description** from `projects/<slug>.publish.json`
+  (`PATCH /cloud/v2/universes/{universeId}`);
+- the **game icon**, a 512×512 square drawn from the game's own colours;
+- the **thumbnails**, 1920×1080, drawn the same way.
+
+There is no image editor in the loop: the pixels come from `scripts/lib/art.mjs` and the PNG is encoded by
+`scripts/lib/png.mjs`, both covered by tests. Changing the look means changing code, not re-exporting a file.
+
+**Roblox moderates uploads.** A freshly uploaded icon or thumbnail can take a moment to appear, and it can be
+rejected; the script reports a failed request rather than pretending it worked.
+
+## 5. What costs money, and what does not
+
+- **Free:** hosting and joining, publishing a place version, DataStores, Open Cloud, `AnalyticsService`, and
+  **image uploads** (the icon and thumbnails this tooling sends).
+- **Costs Robux:** uploading **audio**. The framework therefore never uploads audio — a game takes it from
+  Roblox's free catalog by asset id.
+- **Platform conditions, not a fee from this tooling:** turning earned Robux into money goes through
+  Roblox's **DevEx** programme, whose requirements (account standing, minimum balance, historically a Premium
+  membership) are Roblox's to set.
+
+## 6. Checklist
+
+- [ ] `projects/<slug>.publish.json` has the ids and the copy (no secrets).
+- [ ] The API key is in the keychain or `ROBLOX_API_KEY`, and nowhere else.
+- [ ] `node scripts/publish.mjs --dry-run` and `node scripts/storefront.mjs --dry-run` look right.
+- [ ] `./scripts/verify.sh` is green.
+- [ ] `node scripts/publish.mjs` published a new version.
+- [ ] `node scripts/storefront.mjs` pushed the page and the art was accepted by moderation.

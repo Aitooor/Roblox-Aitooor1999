@@ -22,6 +22,11 @@ depends on and whether it is part of the seed or backlog.
 | `platform/Players` | Join/leave/respawn signals | server | `core/Signal` | seed |
 | `platform/Runner` | Realm boot (server/client) | server, client | `core/Capability`, `core/Manifest` | seed |
 | `test/testkit` | Assert harness and test doubles | test | — | seed |
+| `scripts/new-game` | Generates a game (manifest, hosts, project) | tooling | — | seed |
+| `scripts/verify` | The single gate: format, lint, types, build, every spec | tooling | — | seed |
+| `scripts/publish` | Builds the place and publishes the version (Open Cloud) | tooling | `scripts/lib` | seed |
+| `scripts/storefront` | Generates the icon/thumbnails and pushes the page (Open Cloud) | tooling | `scripts/lib` | seed |
+| `scripts/lib/{png,art,storefront,keychain}` | Pure PNG encoder, the art, the request builders, the keychain reader | tooling | — | seed |
 | `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
