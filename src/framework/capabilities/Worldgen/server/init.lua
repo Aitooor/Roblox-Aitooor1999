@@ -16,7 +16,7 @@ local Util = require(ReplicatedStorage.Framework.Core.Util)
 
 local Worldgen = { Id = "Worldgen" }
 
-local SEED = 20260927
+local DEFAULT_SEED = 20260927
 local BUILDS_PER_SWEEP = 4
 local SWEEP_SECONDS = 1
 
@@ -113,8 +113,8 @@ local function buildChunk(plan: Layout.ChunkPlan): Folder
     return folder
 end
 
-local function buildBounded(spec: any): Layout.Area
-    local area = Layout.bounded(spec, SEED, HELPERS)
+local function buildBounded(spec: any, seed: number): (Layout.Area, Folder)
+    local area = Layout.bounded(spec, seed, HELPERS)
     local folder = Instance.new("Folder")
     folder.Name = "World"
     folder.Parent = Workspace
@@ -137,20 +137,34 @@ local function buildBounded(spec: any): Layout.Area
     spawn.Position = Vector3.new(area.Spawn.X, area.Spawn.Y, area.Spawn.Z)
     spawn.Parent = folder
 
-    return area
+    return area, folder
+end
+
+local function seedFrom(spec: any): number
+    local configured = if type(spec) == "table" then spec.Seed else nil
+    if configured == nil then
+        return DEFAULT_SEED
+    end
+    if type(configured) ~= "number" or configured ~= configured then
+        error("Worldgen.Seed must be a number", 2)
+    end
+    return configured
 end
 
 function Worldgen.Init(ctx: any): any
     local spec = if type(ctx.Config) == "table" then ctx.Config.Worldgen else nil
+    local seed = seedFrom(spec)
 
     if Layout.mode(spec) == "Bounded" then
-        local area = buildBounded(spec)
+        local area, folder = buildBounded(spec, seed)
         -- A bounded world is one plan, published like a chunk, so a listener needs no
         -- special case for the mode.
         publish(0, 0, area.Islands)
         return {
             mode = "Bounded",
             chunks = {},
+            world = folder,
+            running = true,
             built = built,
             removed = removed,
             key = Chunks.key,
@@ -171,20 +185,22 @@ function Worldgen.Init(ctx: any): any
     -- Build the spawn chunk before any player exists, so a joining character always
     -- lands on a platform and the SpawnLocation is already in the place.
     local chunks: { [string]: LiveChunk } = {}
-    local origin = Layout.chunk(spec, SEED, 0, 0, HELPERS)
+    local origin = Layout.chunk(spec, seed, 0, 0, HELPERS)
     chunks[origin.Key] = { folder = buildChunk(origin), cx = 0, cz = 0, platforms = origin.Platforms }
     publish(0, 0, origin.Platforms)
 
     return {
         mode = "Infinite",
         spec = spec,
+        seed = seed,
         chunks = chunks,
+        running = true,
         built = built,
         removed = removed,
         -- The key format belongs here, so a listener never rebuilds it by hand.
         key = Chunks.key,
         platforms = function(cx: number, cz: number): { Layout.Platform }
-            return Layout.chunk(spec, SEED, cx, cz, HELPERS).Platforms
+            return Layout.chunk(spec, seed, cx, cz, HELPERS).Platforms
         end,
         -- Everything already built, so a listener that arrives late can catch up.
         live = function(): { { cx: number, cz: number, platforms: { Layout.Platform } } }
@@ -210,7 +226,7 @@ function Worldgen.Start(ctx: any, api: any)
     local log = ctx.Logger
 
     task.spawn(function()
-        while true do
+        while api.running do
             local wanted: { [string]: boolean } = {}
             local queue: { Chunks.Coord } = {}
 
@@ -237,7 +253,7 @@ function Worldgen.Start(ctx: any, api: any)
                 end
                 local key = Chunks.key(coord.X, coord.Z)
                 if not chunks[key] then
-                    local plan = Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS)
+                    local plan = Layout.chunk(spec, api.seed, coord.X, coord.Z, HELPERS)
                     local ok, folder = pcall(buildChunk, plan)
                     if ok then
                         chunks[key] = { folder = folder, cx = coord.X, cz = coord.Z, platforms = plan.Platforms }
@@ -263,6 +279,17 @@ function Worldgen.Start(ctx: any, api: any)
             task.wait(SWEEP_SECONDS)
         end
     end)
+end
+
+function Worldgen.Destroy(_ctx: any, api: any)
+    api.running = false
+    if api.world then
+        api.world:Destroy()
+    end
+    for _, live in pairs(api.chunks) do
+        live.folder:Destroy()
+    end
+    table.clear(api.chunks)
 end
 
 return Worldgen

@@ -134,4 +134,11 @@ Assert.equal(resolved.ViewChunks, 3, "settings resolves the view distance")
 Assert.equal(Layout.settings({}).ViewChunks, 2, "the view distance has a default")
 Assert.isTrue(rejectsSettings({ ViewChunks = -1 }), "a negative view distance is rejected")
 
+-- The seed is data: two different seeds give two different worlds, and the plan reports
+-- the chunk seed it used, so a game can change the world from its config.
+local firstSeed = Layout.chunk({ ChunkSize = 256 }, 1, 4, 4, HELPERS)
+local secondSeed = Layout.chunk({ ChunkSize = 256 }, 2, 4, 4, HELPERS)
+Assert.isTrue(firstSeed.Platforms[1].X ~= secondSeed.Platforms[1].X, "the seed decides the world")
+Assert.equal(firstSeed.Seed, Util.hash(1, 4, 4), "the plan reports the chunk seed it used")
+
 print("Worldgen/Layout tests passed")

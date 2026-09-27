@@ -53,19 +53,27 @@ function DailyRewards.Init(ctx: any): any
             return true, nil, result.Coins
         end,
         autoClaim = settings.AutoClaim ~= false,
+        connection = nil,
     }
 end
 
-function DailyRewards.Start(_ctx: any, api: any)
+function DailyRewards.Start(ctx: any, api: any)
     if not api.autoClaim then
         return
     end
     -- Claimed on join by default: a daily reward that needs a button nobody built is a
     -- reward nobody gets. A game with its own claim UI sets AutoClaim = false.
-    local persistence = _ctx.get("Persistence")
-    persistence.loaded:connect(function(player: Player)
+    local persistence = ctx.get("Persistence")
+    api.connection = persistence.loaded:connect(function(player: Player)
         api.claim(player)
     end)
+end
+
+function DailyRewards.Destroy(_ctx: any, api: any)
+    if api.connection then
+        api.connection:Disconnect()
+        api.connection = nil
+    end
 end
 
 return DailyRewards

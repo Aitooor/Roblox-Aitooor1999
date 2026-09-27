@@ -2,12 +2,12 @@
 -- Collectables (server): spawns the pickups and awards them. Every pickup goes through
 -- the pure claim rule, so a faked prompt cannot become free coins.
 --
--- Mode "World" (the default) puts the pickups on the world Worldgen generates and
--- takes them away with the chunk that held them, which is what makes an endless world
+-- Mode "World" (the default) puts the pickups on the world Worldgen generates and takes
+-- them away with the chunk that held them, which is what makes an endless world
 -- playable. Mode "Disc" fills a fixed ring instead.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Claim = require(ReplicatedStorage.Framework.Capabilities.Collectables.Claim)
@@ -17,7 +17,9 @@ local Util = require(ReplicatedStorage.Framework.Core.Util)
 
 local Collectables = { Id = "Collectables" }
 
-local SEED = 20260927
+local DEFAULT_SEED = 20260927
+local DEFAULT_ANIMATION_SECONDS = 0.1
+local DEFAULT_ANIMATION_RADIUS = 200
 local REACH = 16
 local COMMON = Color3.fromRGB(120, 220, 255)
 local RARE = Color3.fromRGB(255, 120, 220)
@@ -40,8 +42,19 @@ local function settingsFrom(config: any): any
     return {}
 end
 
+local function number(value: any, fallback: number, label: string, minimum: number): number
+    if value == nil then
+        return fallback
+    end
+    if type(value) ~= "number" or value ~= value or value < minimum then
+        error(`{label} must be a number of at least {minimum}`, 2)
+    end
+    return value
+end
+
 function Collectables.Init(ctx: any): any
     local settings = settingsFrom(ctx.Config)
+    local seed = number(settings.Seed, DEFAULT_SEED, "Collectables.Seed", 0)
     local economy = ctx.get("Economy")
     local progress = ctx.get("Progress")
     local collected = Signal.new()
@@ -83,7 +96,8 @@ function Collectables.Init(ctx: any): any
             part = part,
             prompt = prompt,
             base = part.Position,
-            phase = #items * 1.7,
+            -- The caller decides the phase, so a chunk rebuilt later bobs the same way.
+            phase = where.Phase or (#items * 1.7),
             value = where.Value,
             active = true,
         }
@@ -114,6 +128,9 @@ function Collectables.Init(ctx: any): any
             collected:fire(player, record.value)
 
             task.delay(respawnSeconds, function()
+                if record.part.Parent == nil then
+                    return
+                end
                 record.active = true
                 prompt.Enabled = true
                 part.Transparency = 0
@@ -149,7 +166,7 @@ function Collectables.Init(ctx: any): any
             end
             local records: { Record } = {}
             for index, platform in ipairs(platforms) do
-                local placements = Plan.forPlatform(settings, SEED, index, platform, HELPERS)
+                local placements = Plan.forPlatform(settings, seed, index, platform, HELPERS)
                 for position, placement in ipairs(placements) do
                     records[#records + 1] = makeOrb({
                         X = platform.X + placement.OffsetX,
@@ -157,6 +174,7 @@ function Collectables.Init(ctx: any): any
                         Z = platform.Z + placement.OffsetZ,
                         Value = placement.Value,
                         Rare = placement.Rare,
+                        Phase = (index + position) * 1.7,
                         Name = `Orb{cx}_{cz}_{index}_{position}`,
                     })
                 end
@@ -188,13 +206,14 @@ function Collectables.Init(ctx: any): any
             byChunk[key] = nil
         end)
     else
-        for index, item in ipairs(Plan.generate(settings, SEED, HELPERS)) do
+        for index, item in ipairs(Plan.generate(settings, seed, HELPERS)) do
             makeOrb({
                 X = item.X,
                 Y = item.Y,
                 Z = item.Z,
                 Value = item.Value,
                 Rare = item.Rare,
+                Phase = index * 1.7,
                 Name = if item.Rare then `RareOrb{index}` else `Orb{index}`,
             })
         end
@@ -203,6 +222,10 @@ function Collectables.Init(ctx: any): any
     return {
         collected = collected,
         items = items,
+        byChunk = byChunk,
+        running = true,
+        animationSeconds = number(settings.AnimationSeconds, DEFAULT_ANIMATION_SECONDS, "AnimationSeconds", 0.03),
+        animationRadius = number(settings.AnimationRadius, DEFAULT_ANIMATION_RADIUS, "AnimationRadius", 1),
         count = function(): number
             return #items
         end,
@@ -210,13 +233,46 @@ function Collectables.Init(ctx: any): any
 end
 
 function Collectables.Start(_ctx: any, api: any)
-    RunService.Heartbeat:Connect(function()
-        local now = os.clock()
-        for _, record in ipairs(api.items) do
-            local bob = math.sin(now * 2 + record.phase) * 0.6
-            record.part.CFrame = CFrame.new(record.base + Vector3.new(0, bob, 0))
+    task.spawn(function()
+        while api.running do
+            task.wait(api.animationSeconds)
+
+            -- Only the orbs a player can see are animated, at a bounded rate: a world of
+            -- a thousand orbs must not cost a thousand writes a frame.
+            local roots: { Vector3 } = {}
+            for _, player in ipairs(Players:GetPlayers()) do
+                local character = player.Character
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if root and root:IsA("BasePart") then
+                    table.insert(roots, root.Position)
+                end
+            end
+            if #roots == 0 then
+                continue
+            end
+
+            local reach = api.animationRadius
+            local now = os.clock()
+            for _, record in ipairs(api.items) do
+                for _, position in ipairs(roots) do
+                    if (position - record.base).Magnitude <= reach then
+                        local bob = math.sin(now * 2 + record.phase) * 0.6
+                        record.part.CFrame = CFrame.new(record.base + Vector3.new(0, bob, 0))
+                        break
+                    end
+                end
+            end
         end
     end)
+end
+
+function Collectables.Destroy(_ctx: any, api: any)
+    api.running = false
+    for _, record in ipairs(api.items) do
+        record.part:Destroy()
+    end
+    table.clear(api.items)
+    table.clear(api.byChunk)
 end
 
 return Collectables

@@ -60,16 +60,23 @@ function Environment.Init(ctx: any): any
 
     applyPhase(0, spec, atmosphere)
 
-    return { spec = spec, started = os.clock(), atmosphere = atmosphere }
+    return { spec = spec, started = os.clock(), atmosphere = atmosphere, connection = nil }
 end
 
 function Environment.Start(_ctx: any, api: any)
     local spec = api.spec
     local atmosphere = api.atmosphere
     local started = api.started
-    RunService.Heartbeat:Connect(function()
+    api.connection = RunService.Heartbeat:Connect(function()
         applyPhase(os.clock() - started, spec, atmosphere)
     end)
+end
+
+function Environment.Destroy(_ctx: any, api: any)
+    if api.connection then
+        api.connection:Disconnect()
+        api.connection = nil
+    end
 end
 
 return Environment

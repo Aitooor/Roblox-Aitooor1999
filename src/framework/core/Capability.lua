@@ -239,4 +239,19 @@ function Capability.boot(parts: { Part }, context: any): { [string]: any }
     return apis
 end
 
+-- Tears the composed capabilities down in reverse boot order, so whatever was built
+-- last goes first. A capability that throws is reported and does not stop the rest;
+-- this is the other half of the contract `Init`/`Start` open.
+function Capability.destroy(parts: { Part }, context: any, apis: { [string]: any })
+    for index = #parts, 1, -1 do
+        local part = parts[index]
+        if part.Destroy then
+            local ok, err = pcall(part.Destroy, context, apis[part.Id])
+            if not ok then
+                report(context, `capability {part.Id} failed to Destroy: {err}`)
+            end
+        end
+    end
+end
+
 return Capability

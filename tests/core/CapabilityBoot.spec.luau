@@ -151,4 +151,36 @@ Assert.equal(ran[1], "C.init", "the dependent was skipped")
 Assert.equal(#logger3.errors, 2, "both the failure and the skip are reported")
 Assert.isTrue(string.find(logger3.errors[2], "B") ~= nil, "the skip names the dependent")
 
+-- Destroy runs last-first, so whatever was built last goes first, and one failure
+-- does not stop the rest.
+local order: { string } = {}
+local logger4 = fakeLogger()
+Capability.destroy({
+    {
+        Id = "First",
+        Init = function() end,
+        Destroy = function()
+            table.insert(order, "First")
+        end,
+    },
+    {
+        Id = "Second",
+        Init = function() end,
+        Destroy = function()
+            table.insert(order, "Second")
+            error("Second is stuck")
+        end,
+    },
+    {
+        Id = "Third",
+        Init = function() end,
+        Destroy = function()
+            table.insert(order, "Third")
+        end,
+    },
+}, { Logger = logger4 }, {})
+
+Assert.equal(table.concat(order, ","), "Third,Second,First", "Destroy runs in reverse, none skipped")
+Assert.equal(#logger4.errors, 1, "the stuck one is reported")
+
 print("core/CapabilityBoot tests passed")
