@@ -3,8 +3,11 @@
 # per-game Rojo project. Nothing is written by hand.
 #
 # Usage: scripts/new-game.sh <Name> [Capability...]
-#   Name        PascalCase game name and folder (e.g. OrbRush)
+#   Name        PascalCase game name and instance name (e.g. OrbRush)
 #   Capability  capability ids this game composes (e.g. Feedback Monetization)
+#
+# The game folder is the kebab-case form of <Name> (OrbRush -> src/games/orb-rush),
+# per the design spec's layout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,7 +30,7 @@ if ! printf '%s' "$NAME" | grep -Eq '^[A-Z][A-Za-z0-9]*$'; then
 fi
 
 SLUG="$(printf '%s' "$NAME" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]')"
-GAME_DIR="src/games/$NAME"
+GAME_DIR="src/games/$SLUG"
 PROJECT="projects/$SLUG.project.json"
 
 if [ -e "$GAME_DIR" ]; then
@@ -39,10 +42,18 @@ if [ -e "$PROJECT" ]; then
     exit 1
 fi
 
+# A capability must exist and have at least one realm folder, otherwise the
+# generated project would point at a missing path and not build.
 if [ "${#CAPABILITIES[@]}" -gt 0 ]; then
     for capability in "${CAPABILITIES[@]}"; do
         if [ ! -d "src/framework/capabilities/$capability" ]; then
             echo "error: capability '$capability' does not exist under src/framework/capabilities" >&2
+            exit 1
+        fi
+        if [ ! -d "src/framework/capabilities/$capability/shared" ] &&
+            [ ! -d "src/framework/capabilities/$capability/server" ] &&
+            [ ! -d "src/framework/capabilities/$capability/client" ]; then
+            echo "error: capability '$capability' has no shared/, server/ or client/ folder" >&2
             exit 1
         fi
     done
@@ -57,13 +68,15 @@ mkdir -p "$GAME_DIR/shared" "$GAME_DIR/server" "$GAME_DIR/client" projects
     echo ""
     echo "return {"
     echo "    Name = \"$NAME\","
-    echo "    Capabilities = {"
     if [ "${#CAPABILITIES[@]}" -gt 0 ]; then
+        echo "    Capabilities = {"
         for capability in "${CAPABILITIES[@]}"; do
             echo "        \"$capability\","
         done
+        echo "    },"
+    else
+        echo "    Capabilities = {},"
     fi
-    echo "    },"
     echo "    Config = {},"
     echo "}"
 } > "$GAME_DIR/shared/Game.lua"
@@ -97,15 +110,17 @@ mkdir -p "$GAME_DIR/shared" "$GAME_DIR/server" "$GAME_DIR/client" projects
 
 # --- Rojo project -------------------------------------------------------------
 # Rojo resolves $path from the project file's directory, hence ../src.
-# Each capability needs one entry per realm.
+# A capability is mapped per realm, and only for the realms it actually has.
 emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     local realm="$1"
     local indent="$2"
     if [ "${#CAPABILITIES[@]}" -gt 0 ]; then
         local capability
         for capability in "${CAPABILITIES[@]}"; do
-            printf ',\n%s"%s": { "$path": "../src/framework/capabilities/%s/%s" }' \
-                "$indent" "$capability" "$capability" "$realm"
+            if [ -d "src/framework/capabilities/$capability/$realm" ]; then
+                printf ',\n%s"%s": { "$path": "../src/framework/capabilities/%s/%s" }' \
+                    "$indent" "$capability" "$capability" "$realm"
+            fi
         done
     fi
     printf '\n'
@@ -127,7 +142,7 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     emit_realm_capabilities shared "          "
     printf '        }\n'
     printf '      },\n'
-    printf '      "Games": { "$className": "Folder", "%s": { "$path": "../src/games/%s/shared" } }\n' "$NAME" "$NAME"
+    printf '      "Games": { "$className": "Folder", "%s": { "$path": "../src/games/%s/shared" } }\n' "$NAME" "$SLUG"
     printf '    },\n\n'
 
     printf '    "ServerScriptService": {\n'
@@ -139,7 +154,7 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     emit_realm_capabilities server "          "
     printf '        }\n'
     printf '      },\n'
-    printf '      "Games": { "$className": "Folder", "%s": { "$path": "../src/games/%s/server" } }\n' "$NAME" "$NAME"
+    printf '      "Games": { "$className": "Folder", "%s": { "$path": "../src/games/%s/server" } }\n' "$NAME" "$SLUG"
     printf '    },\n\n'
 
     printf '    "StarterPlayer": {\n'
@@ -152,7 +167,7 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     emit_realm_capabilities client "            "
     printf '          }\n'
     printf '        },\n'
-    printf '        "Games": { "$className": "Folder", "%s": { "$path": "../src/games/%s/client" } }\n' "$NAME" "$NAME"
+    printf '        "Games": { "$className": "Folder", "%s": { "$path": "../src/games/%s/client" } }\n' "$NAME" "$SLUG"
     printf '      }\n'
     printf '    }\n'
     printf '  }\n'

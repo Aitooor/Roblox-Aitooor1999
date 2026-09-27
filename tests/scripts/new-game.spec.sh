@@ -6,14 +6,16 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 
 NAME="ZzTestGame"
+SLUG="zz-test-game"
 CAPABILITY="ZzTestCap"
-GAME_DIR="src/games/$NAME"
+GAME_DIR="src/games/$SLUG"
 CAPABILITY_DIR="src/framework/capabilities/$CAPABILITY"
-PROJECT="projects/zz-test-game.project.json"
+PROJECT="projects/$SLUG.project.json"
 fail=0
 
 cleanup() {
     rm -rf "$GAME_DIR" "$CAPABILITY_DIR"
+    rmdir "src/games" "src/framework/capabilities" 2>/dev/null || true
     rm -f "$PROJECT" "build/$NAME.rbxlx"
 }
 trap cleanup EXIT
@@ -46,7 +48,20 @@ expect_file() { # $1 = label, $2 = path
     fi
 }
 
-# A capability-free game must still generate a valid, buildable project.
+# Same resolution order as scripts/verify.sh, so the build checks actually run.
+rojo_bin() {
+    if [ -n "${ROJO:-}" ] && [ -x "${ROJO:-}" ]; then
+        echo "$ROJO"
+        return
+    fi
+    if [ -x "$HOME/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo" ]; then
+        echo "$HOME/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo"
+        return
+    fi
+    command -v rojo || true
+}
+
+# --- a capability-free game ---------------------------------------------------
 scripts/new-game.sh "$NAME" >/dev/null
 expect_ok "generator exits 0" $?
 expect_file "manifest written" "$GAME_DIR/shared/Game.lua"
@@ -54,23 +69,26 @@ expect_file "server host written" "$GAME_DIR/server/Bootstrap.server.lua"
 expect_file "client host written" "$GAME_DIR/client/Bootstrap.client.lua"
 expect_file "project written" "$PROJECT"
 
-ROJO="${ROJO:-}"
-if [ -z "$ROJO" ] && [ -x "$HOME/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo" ]; then
-    ROJO="$HOME/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo"
+if command -v stylua >/dev/null 2>&1; then
+    stylua --check "$GAME_DIR" >/dev/null 2>&1
+    expect_ok "generated game passes stylua --check" $?
+else
+    echo "skip: stylua not found"
 fi
+
+ROJO="$(rojo_bin)"
 if [ -n "$ROJO" ]; then
     mkdir -p build
     "$ROJO" build "$PROJECT" -o "build/$NAME.rbxlx" >/dev/null 2>&1
-    expect_ok "generated project builds with rojo" $?
+    expect_ok "capability-free project builds with rojo" $?
 else
     echo "skip: rojo not found"
 fi
 
-# Running twice must refuse and change nothing.
+# --- fails closed -------------------------------------------------------------
 scripts/new-game.sh "$NAME" >/dev/null 2>&1
 expect_fail "refuses to overwrite an existing game" $?
 
-# An unknown capability must be rejected and write nothing.
 rm -rf "$GAME_DIR" "$PROJECT"
 scripts/new-game.sh "$NAME" NoSuchCapability >/dev/null 2>&1
 expect_fail "rejects an unknown capability" $?
@@ -81,21 +99,32 @@ else
     fail=1
 fi
 
-# A malformed name must be rejected before writing anything.
 scripts/new-game.sh "orb rush" >/dev/null 2>&1
 expect_fail "rejects a malformed name" $?
 scripts/new-game.sh "123" >/dev/null 2>&1
 expect_fail "rejects a name starting with a digit" $?
 
-# A capability that exists is accepted and is mapped in all three realms.
+# A capability without any realm folder cannot produce a buildable mapping.
 mkdir -p "$CAPABILITY_DIR"
 scripts/new-game.sh "$NAME" "$CAPABILITY" >/dev/null 2>&1
+expect_fail "rejects a capability with no realm folder" $?
+rm -rf "$GAME_DIR" "$PROJECT"
+
+# --- a game with a real capability --------------------------------------------
+mkdir -p "$CAPABILITY_DIR/shared" "$CAPABILITY_DIR/server" "$CAPABILITY_DIR/client"
+scripts/new-game.sh "$NAME" "$CAPABILITY" >/dev/null 2>&1
 expect_ok "accepts a real capability" $?
-if [ -f "$PROJECT" ] && [ "$(grep -c "capabilities/$CAPABILITY/" "$PROJECT")" -eq 3 ]; then
-    echo "ok   capability mapped in all three realms"
-else
-    echo "FAIL capability mapped in all three realms"
-    fail=1
+for realm in shared server client; do
+    if grep -q "capabilities/$CAPABILITY/$realm" "$PROJECT"; then
+        echo "ok   capability mapped for $realm"
+    else
+        echo "FAIL capability mapped for $realm"
+        fail=1
+    fi
+done
+if [ -n "$ROJO" ]; then
+    "$ROJO" build "$PROJECT" -o "build/$NAME.rbxlx" >/dev/null 2>&1
+    expect_ok "project with a capability builds with rojo" $?
 fi
 
 if [ "$fail" -ne 0 ]; then

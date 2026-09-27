@@ -14,8 +14,8 @@ numbers. The framework knows no game; a game knows no other game. Creating one i
 scripts/new-game.sh <Name> [Capability...]
 ```
 
-- `<Name>` is **PascalCase** (letters and digits, e.g. `OrbRush`). It is the game folder and the
-  instance name in `ReplicatedStorage.Games`.
+- `<Name>` is **PascalCase** (letters and digits, e.g. `OrbRush`). It is the instance name in
+  `ReplicatedStorage.Games`; the game folder is its **kebab-case** form, `<slug>` (`OrbRush` → `orb-rush`).
 - Each `Capability` must already exist as a folder under `src/framework/capabilities/`. The generator
   refuses unknown ones, so a typo cannot produce a game that will not boot.
 - The generator never overwrites: if `src/games/<Name>` or `projects/<slug>.project.json` exists, it
@@ -24,13 +24,11 @@ scripts/new-game.sh <Name> [Capability...]
 It writes four artefacts and nothing else:
 
 ```
-src/games/<Name>/shared/Game.lua            the manifest (composition + config)
-src/games/<Name>/server/Bootstrap.server.lua  server host
-src/games/<Name>/client/Bootstrap.client.lua  client host
-projects/<slug>.project.json                the Rojo project for this game
+src/games/<slug>/shared/Game.lua              the manifest (composition + config)
+src/games/<slug>/server/Bootstrap.server.lua  server host
+src/games/<slug>/client/Bootstrap.client.lua  client host
+projects/<slug>.project.json                  the Rojo project for this game
 ```
-
-`<slug>` is the kebab-case form of `<Name>` (`OrbRush` → `orb-rush`).
 
 ## 2. The manifest
 
@@ -95,8 +93,12 @@ realm**:
 src/framework/core                        -> ReplicatedStorage.Framework.Core
 src/framework/platform/{shared,server,client}
 src/framework/capabilities/<Id>/{shared,server,client}
-src/games/<Name>/{shared,server,client}   -> ReplicatedStorage.Games.<Name>, ServerScriptService.Games.<Name>, StarterPlayerScripts.Games.<Name>
+src/games/<slug>/{shared,server,client}   -> ReplicatedStorage.Games.<Name>, ServerScriptService.Games.<Name>, StarterPlayerScripts.Games.<Name>
 ```
+
+Only the realms a capability actually has are mapped, so a shared-only capability produces a valid
+project. A capability with no `shared/`, `server/` or `client/` folder is rejected by the generator,
+because it could not produce a buildable mapping.
 
 Two rules make this work, and breaking either breaks the build:
 
