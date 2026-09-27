@@ -17,9 +17,34 @@
 
 ## Series status
 
-All ten plans are written and executed. The notes below are grouped with the most recent plans first (10, 9)
-and the original series in order (1–8); each section lists that plan's deviations, its review findings and
-the deferred minors.
+All twelve plans are written and executed. The notes below are grouped with the most recent plans first
+(12 → 9) and the original series in order (1–8); each section lists that plan's deviations, its review
+findings and the deferred minors.
+
+## Plan 12 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- The hooks are resolved in **`Start`**, not `Init` (see the Critical below); the plan's server step said
+  `Init`, which would have resolved them against capabilities that do not exist yet.
+- Every SFX is **bounded** (`Debris`): a sound whose asset never loads never fires `Ended`, so relying on
+  `Ended` alone would leak one `Sound` per event.
+- The client has a **`Destroy`** and the ambient fades in with `Mix.fade`, which also gives that tested
+  function its use.
+
+The final fresh-context review found **1 Critical and 5 Important**, all fixed in one commit
+(`fix(audio): resolve the hooks after every Init and bound every sound`):
+
+- **Critical:** `Audio` read its hooks in `Init`, but it is ordered **before** `Collectables`/`Shop`, so
+  every lookup was nil and **every SFX hook was dead on arrival** — the same boot-order bug Plan 10 fixed for
+  `Analytics`, and invisible to the gate for the same reason (pure tests cannot see a boot order). Resolving
+  the hooks in `Start` fixes it.
+- A hook landing on a non-signal field threw and took the whole capability (ambient included) down; the
+  dynamic index is now validated as a signal. A wrong-but-well-formed `SoundId` leaked a `Sound` per event;
+  every SFX is now bounded. The server created its remote folder *after* work that can throw, and the client
+  waited for it **for ever** (`platform/client/Remotes.lua` had no timeout, unlike the Runner's waits): the
+  folder is created first and the client's wait is now bounded. The client was not idempotent, and the guide
+  claimed the id check catches a typo when it only checks the shape.
 
 ## Plan 11 — execution notes
 
@@ -70,10 +95,7 @@ The final fresh-context review found **1 Critical and 3 Important**, all fixed i
 - A pass bought during a session kept reading as unowned, because the ownership cache stored the refusal and
   nothing refreshed it; the guide claimed a missing `AssetId` meant "no catalogue entry" when it is actually
   refused; and the economy amount reported to analytics disagreed with the balance whenever a multiplier
-  applied.
-
-All nine plans are written and executed. Each one's deviations, review findings and deferred minors are in
-its own "execution notes" section below.
+   applied.
 
 ## Plan 9 — execution notes
 

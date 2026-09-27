@@ -80,7 +80,10 @@ end
 
 function Mix.normalise(config: any): Spec
     local configured: any = {}
-    if type(config) == "table" and type(config.Audio) == "table" then
+    if type(config) == "table" and config.Audio ~= nil then
+        if type(config.Audio) ~= "table" then
+            error("Audio must be a table of sounds and hooks", 2)
+        end
         configured = config.Audio
     end
 
@@ -107,6 +110,7 @@ function Mix.normalise(config: any): Spec
         if type(configured.Hooks) ~= "table" then
             error("Audio.Hooks must be a list", 2)
         end
+        local seen: { [string]: boolean } = {}
         local hookList = configured.Hooks :: { any }
         for index, entry in ipairs(hookList) do
             if type(entry) ~= "table" then
@@ -121,6 +125,14 @@ function Mix.normalise(config: any): Spec
             if type(entry.Sfx) ~= "string" or sfx[entry.Sfx] == nil then
                 error(`Audio.Hooks #{index} names a sound that is not in Audio.Sfx`, 2)
             end
+
+            -- The same signal hooked twice would play two sounds for one event.
+            local key = `{entry.Capability}.{entry.Signal}`
+            if seen[key] then
+                error(`Audio.Hooks: {key} is hooked twice`, 2)
+            end
+            seen[key] = true
+
             table.insert(hooks, { Capability = entry.Capability, Signal = entry.Signal, Sfx = entry.Sfx })
         end
     end

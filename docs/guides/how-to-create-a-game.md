@@ -185,8 +185,10 @@ Audio = {
 }
 ```
 
-A `SoundId` must look like `rbxassetid://123456`; anything else is refused while the config is read, so a
-typo fails loudly instead of playing silence.
+A `SoundId` must **look like** `rbxassetid://123456`; anything else is refused while the config is read, so
+a malformed id fails loudly instead of playing silence. The shape is all the framework can check: whether the
+asset exists is Roblox's to say, and the framework will not call the network to find out. A wrong-but-valid id
+plays nothing, and the tooling cannot tell you that — the playtest can.
 
 ## 7. Verify
 

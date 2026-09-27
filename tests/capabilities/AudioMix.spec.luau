@@ -59,6 +59,19 @@ Assert.isTrue(
     rejects({ Audio = { Hooks = { { Capability = "", Signal = "y", Sfx = "z" } } } }),
     "a hook needs a capability"
 )
+Assert.isTrue(rejects({ Audio = "nope" }), "Audio must be a table, not a name")
+Assert.isTrue(
+    rejects({
+        Audio = {
+            Sfx = { Hit = { SoundId = "rbxassetid://1" } },
+            Hooks = {
+                { Capability = "Shop", Signal = "purchased", Sfx = "Hit" },
+                { Capability = "Shop", Signal = "purchased", Sfx = "Hit" },
+            },
+        },
+    }),
+    "the same signal cannot be hooked twice"
+)
 
 -- Volumes and pitches are clamped, never trusted.
 Assert.equal(Mix.volume(-1, 0), 0, "a negative volume is silence")
