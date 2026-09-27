@@ -1,0 +1,28 @@
+# Modules
+
+One line per module. Use it as the fast reading index: what a module provides, its realm, what it
+depends on and whether it is part of the seed or backlog.
+
+- Design: [`docs/specs/2026-09-27-roblox-gameframework-design.md`](docs/specs/2026-09-27-roblox-gameframework-design.md)
+- Plans and status: [`docs/plans/README.md`](docs/plans/README.md)
+- Recipe to create a game: [`docs/guides/how-to-create-a-game.md`](docs/guides/how-to-create-a-game.md)
+
+**Groups:** `core/` (pure foundations) · `platform/` (Roblox bindings) · `capabilities/` (the product) ·
+`ui/` · `test/` (test doubles) · `scripts/` (tooling) · `games/` (the games).
+
+| Path | Provides | Realm | Depends | Status |
+|---|---|---|---|---|
+| `core/Util` | Pure numeric/string helpers | shared | — | seed |
+| `core/Logger` | Logger with injectable sink | shared | — | seed |
+| `core/Signal` | Pure internal event bus | shared | — | seed |
+| `core/Config` | Config resolution | shared | — | seed |
+| `core/Capability` | Contract, validation, ordering | shared | — | seed |
+| `core/Manifest` | Game manifest validation | shared | — | seed |
+| `platform/Remotes` | Typed remotes (shared/server/client) | all | — | seed |
+| `platform/Players` | Join/leave/respawn signals | server | `core/Signal` | seed |
+| `platform/Runner` | Realm boot (server/client) | server, client | `core/Capability`, `core/Manifest` | seed |
+| `test/testkit` | Assert harness and test doubles | test | — | seed |
+| `games/orb-rush` | First game (migration pending) | all | — | seed |
+
+> `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a
+> game manifest. Capabilities (declared per game) will be listed here as they land, one per plan.

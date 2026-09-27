@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Framework kernel (`core/Util`, `core/Logger`, `core/Signal`, `core/Config`, `core/Capability`,
+  `core/Manifest`), realm runners (`platform`) and a headless test harness.
+- `scripts/verify.sh`: the single verification gate (StyLua, Selene, Rojo, Luau LSP, pure tests).
+- Per-game Rojo project (`projects/orb-rush.project.json`) replacing the root `default.project.json`.
+- `MODULES.md` and `docs/plans/README.md`.
+
 ## [0.1.0] - 2026-09-27
 
 ### Added
