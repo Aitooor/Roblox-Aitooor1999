@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Single verification gate for the framework. Missing tools warn and skip,
+# so it also works before the Rokit toolchain is fully installed.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+fail=0
+
+step() { echo "==> $*"; }
+
+if command -v stylua >/dev/null 2>&1; then
+    step "stylua --check ."
+    stylua --check . || fail=1
+else
+    echo "skip: stylua not installed"
+fi
+
+if command -v selene >/dev/null 2>&1; then
+    step "selene src/"
+    selene src/ || fail=1
+else
+    echo "skip: selene not installed"
+fi
+
+ROJO="${ROJO:-}"
+# Prefer the direct Aftman tool-storage binary: the ~/.aftman/bin/rojo shim fails
+# on this Mac unless an aftman.toml lists rojo (documented in rules/00-memoria.md).
+if [ -z "$ROJO" ] && [ -x "$HOME/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo" ]; then
+    ROJO="$HOME/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo"
+fi
+if [ -z "$ROJO" ]; then
+    ROJO="$(command -v rojo || true)"
+fi
+if [ -n "$ROJO" ]; then
+    step "rojo sourcemap + build"
+    mkdir -p build
+    if [ -d projects ]; then
+        set -- projects/*.project.json
+    else
+        set -- default.project.json
+    fi
+    for project in "$@"; do
+        [ -e "$project" ] || continue
+        "$ROJO" sourcemap "$project" --output sourcemap.json || fail=1
+        "$ROJO" build "$project" -o "build/$(basename "${project%.project.json}").rbxlx" || fail=1
+    done
+else
+    echo "skip: rojo not found"
+fi
+
+if command -v luau-lsp >/dev/null 2>&1; then
+    step "luau-lsp analyze"
+    if [ -f sourcemap.json ]; then
+        luau-lsp analyze --sourcemap=sourcemap.json src/ || fail=1
+    else
+        echo "skip: no sourcemap.json (rojo was not available)"
+    fi
+else
+    echo "skip: luau-lsp not installed"
+fi
+
+if command -v luau >/dev/null 2>&1; then
+    step "pure tests"
+    while IFS= read -r spec; do
+        echo "--- $spec"
+        luau "$spec" || fail=1
+    done < <(find tests -name '*.spec.luau' | sort)
+else
+    echo "skip: luau not installed"
+fi
+
+if [ "$fail" -ne 0 ]; then
+    echo "VERIFY FAILED"
+    exit 1
+fi
+
+echo "VERIFY OK"
