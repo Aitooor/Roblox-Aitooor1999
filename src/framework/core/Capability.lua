@@ -195,10 +195,24 @@ function Capability.boot(parts: { Part }, context: any): { [string]: any }
     local ordered = Capability.order(compositions)
     local initialised: { [string]: boolean } = {}
 
+    -- A capability whose dependency did not initialise cannot work: skip it and
+    -- say so, instead of handing it a context with a hole in it.
+    local function missingDependency(composition: Composition): string?
+        for _, dependency in ipairs(composition.Depends or {}) do
+            if not initialised[dependency] then
+                return dependency
+            end
+        end
+        return nil
+    end
+
     for _, composition in ipairs(ordered) do
         local part = byId[composition.Id]
         if part then
-            if not part.Init then
+            local missing = missingDependency(composition)
+            if missing then
+                report(context, `capability {composition.Id} skipped: {missing} did not initialise`)
+            elseif not part.Init then
                 initialised[part.Id] = true
             else
                 local ok, result = pcall(part.Init, context)

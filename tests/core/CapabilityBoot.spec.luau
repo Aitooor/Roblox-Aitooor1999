@@ -120,4 +120,35 @@ Capability.boot({
 }, {})
 Assert.equal(seenApi.value, 7, "Start receives Init's API")
 
+-- A capability whose dependency failed to Init is skipped too, instead of being
+-- handed a context whose other capability is missing.
+local logger3 = fakeLogger()
+local ran: { string } = {}
+Capability.boot({
+    {
+        Id = "A",
+        Init = function()
+            error("A is broken")
+        end,
+    },
+    {
+        Id = "B",
+        Depends = { "A" },
+        Init = function()
+            table.insert(ran, "B.init")
+        end,
+    },
+    {
+        Id = "C",
+        Init = function()
+            table.insert(ran, "C.init")
+        end,
+    },
+}, { Logger = logger3 })
+
+Assert.equal(#ran, 1, "only the independent capability ran")
+Assert.equal(ran[1], "C.init", "the dependent was skipped")
+Assert.equal(#logger3.errors, 2, "both the failure and the skip are reported")
+Assert.isTrue(string.find(logger3.errors[2], "B") ~= nil, "the skip names the dependent")
+
 print("core/CapabilityBoot tests passed")
