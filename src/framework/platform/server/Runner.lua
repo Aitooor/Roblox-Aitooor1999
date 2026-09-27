@@ -32,9 +32,9 @@ end
 
 local function loadParts(capabilities: { string }): { Capability.Part }
     local frameworkFolder = ServerScriptService:FindFirstChild("Framework")
-    local realmCapabilities = frameworkFolder and frameworkFolder:FindFirstChild("Capabilities")
+    local realmCapabilities = frameworkFolder and frameworkFolder:FindFirstChild("Capability")
     local sharedFramework = ReplicatedStorage:FindFirstChild("Framework")
-    local sharedCapabilities = sharedFramework and sharedFramework:FindFirstChild("Capabilities")
+    local sharedCapabilities = sharedFramework and sharedFramework:FindFirstChild("Capability")
 
     return Capability.assemble(capabilities, {
         shared = requireFrom(sharedCapabilities),

@@ -41,7 +41,7 @@ local function loadParts(capabilities: { string }): { Capability.Part }
     if not frameworkFolder then
         error("Framework did not replicate in time", 2)
     end
-    local realmCapabilities = frameworkFolder:WaitForChild("Capabilities", REPLICATION_TIMEOUT_SECONDS)
+    local realmCapabilities = frameworkFolder:WaitForChild("Capability", REPLICATION_TIMEOUT_SECONDS)
     if not realmCapabilities then
         error("Framework.Capability did not replicate in time", 2)
     end
@@ -49,7 +49,7 @@ local function loadParts(capabilities: { string }): { Capability.Part }
     local sharedFramework = ReplicatedStorage:WaitForChild("Framework", REPLICATION_TIMEOUT_SECONDS)
     local sharedCapabilities: Instance? = nil
     if sharedFramework then
-        sharedCapabilities = sharedFramework:WaitForChild("Capabilities", REPLICATION_TIMEOUT_SECONDS)
+        sharedCapabilities = sharedFramework:WaitForChild("Capability", REPLICATION_TIMEOUT_SECONDS)
     end
 
     return Capability.assemble(capabilities, {
