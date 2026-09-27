@@ -14,6 +14,7 @@
 | 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | done |
 | 11 | `2026-09-27-framework-retention` | `DailyRewards` (streak) and `Leaderboard` (persistent ranking) | done |
 | 12 | `2026-09-27-framework-audio` | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded) | done |
+| 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | in progress |
 
 ## Series status
 
