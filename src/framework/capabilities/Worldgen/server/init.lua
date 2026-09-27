@@ -35,7 +35,14 @@ type LiveChunk = {
     folder: Folder,
     cx: number,
     cz: number,
+    platforms: { Layout.Platform },
 }
+
+-- Tells listeners a chunk is ready. Called *outside* any pcall, so a subscriber
+-- that throws can never turn a successful build into an untracked, retried one.
+local function publish(cx: number, cz: number, platforms: { Layout.Platform })
+    built:fire(cx, cz, platforms)
+end
 
 local function newPart(parent: Instance, name: string, size: Vector3, position: Vector3, color: Color3): Part
     local part = Instance.new("Part")
@@ -103,7 +110,6 @@ local function buildChunk(plan: Layout.ChunkPlan): Folder
         spawn.Parent = folder
     end
 
-    built:fire(plan.X, plan.Z, plan.Platforms)
     return folder
 end
 
@@ -141,14 +147,19 @@ function Worldgen.Init(ctx: any): any
         local area = buildBounded(spec)
         -- A bounded world is one plan, published like a chunk, so a listener needs no
         -- special case for the mode.
-        built:fire(0, 0, area.Islands)
+        publish(0, 0, area.Islands)
         return {
             mode = "Bounded",
             chunks = {},
             built = built,
             removed = removed,
+            key = Chunks.key,
             platforms = function(): { Layout.Platform }
                 return area.Islands
+            end,
+            -- Everything already built, so a listener that arrives late can catch up.
+            live = function(): { { cx: number, cz: number, platforms: { Layout.Platform } } }
+                return { { cx = 0, cz = 0, platforms = area.Islands } }
             end,
         }
     end
@@ -161,7 +172,8 @@ function Worldgen.Init(ctx: any): any
     -- lands on a platform and the SpawnLocation is already in the place.
     local chunks: { [string]: LiveChunk } = {}
     local origin = Layout.chunk(spec, SEED, 0, 0, HELPERS)
-    chunks[origin.Key] = { folder = buildChunk(origin), cx = 0, cz = 0 }
+    chunks[origin.Key] = { folder = buildChunk(origin), cx = 0, cz = 0, platforms = origin.Platforms }
+    publish(0, 0, origin.Platforms)
 
     return {
         mode = "Infinite",
@@ -173,6 +185,14 @@ function Worldgen.Init(ctx: any): any
         key = Chunks.key,
         platforms = function(cx: number, cz: number): { Layout.Platform }
             return Layout.chunk(spec, SEED, cx, cz, HELPERS).Platforms
+        end,
+        -- Everything already built, so a listener that arrives late can catch up.
+        live = function(): { { cx: number, cz: number, platforms: { Layout.Platform } } }
+            local live: { { cx: number, cz: number, platforms: { Layout.Platform } } } = {}
+            for _, record in pairs(chunks) do
+                live[#live + 1] = { cx = record.cx, cz = record.cz, platforms = record.platforms }
+            end
+            return live
         end,
     }
 end
@@ -217,9 +237,12 @@ function Worldgen.Start(ctx: any, api: any)
                 end
                 local key = Chunks.key(coord.X, coord.Z)
                 if not chunks[key] then
-                    local ok, folder = pcall(buildChunk, Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS))
+                    local plan = Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS)
+                    local ok, folder = pcall(buildChunk, plan)
                     if ok then
-                        chunks[key] = { folder = folder, cx = coord.X, cz = coord.Z }
+                        chunks[key] = { folder = folder, cx = coord.X, cz = coord.Z, platforms = plan.Platforms }
+                        -- Published after the build is safely tracked.
+                        publish(coord.X, coord.Z, plan.Platforms)
                     elseif log then
                         log:error(`chunk {key} failed to build: {folder}`)
                     end

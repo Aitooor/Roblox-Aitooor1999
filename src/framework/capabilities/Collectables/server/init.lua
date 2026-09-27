@@ -134,9 +134,19 @@ function Collectables.Init(ctx: any): any
 
     local mode = if type(settings.Mode) == "string" then settings.Mode else "World"
     if mode == "World" then
+        -- Looked up lazily rather than declared: "Disc" mode needs no world, so a game
+        -- without Worldgen must still boot. In "World" mode it is required, and that is
+        -- said clearly instead of failing later on a nil.
         local worldgen = ctx.get("Worldgen")
+        if not worldgen then
+            error(`Collectables.Mode = "World" needs the Worldgen capability`, 2)
+        end
 
-        worldgen.built:connect(function(cx: number, cz: number, platforms: { any })
+        local function spawnFor(cx: number, cz: number, platforms: { any })
+            local key = worldgen.key(cx, cz)
+            if byChunk[key] then
+                return
+            end
             local records: { Record } = {}
             for index, platform in ipairs(platforms) do
                 local placements = Plan.forPlatform(settings, SEED, index, platform, HELPERS)
@@ -151,8 +161,18 @@ function Collectables.Init(ctx: any): any
                     })
                 end
             end
-            byChunk[worldgen.key(cx, cz)] = records
+            byChunk[key] = records
+        end
+
+        worldgen.built:connect(function(cx: number, cz: number, platforms: { any })
+            spawnFor(cx, cz, platforms)
         end)
+
+        -- The world may have been built before this capability initialised (the spawn
+        -- chunk always is), so ask what is already there instead of relying on order.
+        for _, chunk in ipairs(worldgen.live()) do
+            spawnFor(chunk.cx, chunk.cz, chunk.platforms)
+        end
 
         -- The pickups leave with the chunk that held them, so an endless game does not
         -- accumulate Instances.

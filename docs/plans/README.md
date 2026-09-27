@@ -16,6 +16,29 @@
 
 All nine plans are written and executed. Each one's deviations, review findings and deferred minors are in
 its own "execution notes" section below.
+
+## Plan 9 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- `Worldgen` publishes an **idempotent `live()`**, not only the `built`/`removed` signals: a listener that
+  arrives after the world exists must be able to catch up instead of depending on boot order. `key` is
+  exposed in **both** modes (the bounded one lacked it, which would have crashed the default `World` mode).
+- `Collectables` does **not** declare `Worldgen` in `Depends`: `Disc` mode needs no world, and a game without
+  `Worldgen` must still boot. `World` mode looks it up lazily and refuses with a clear message, and `Worldgen`
+  now carries `Priority = -10` so it initialises first anyway.
+
+The final fresh-context review found **1 Critical and 3 Important**, all fixed in one commit
+(`fix(world): publish what is already built and stop hard-depending on the world`):
+
+- **Critical:** the bounded area — and the endless spawn chunk — was published **inside `Worldgen.Init`**,
+  before `Collectables` subscribed, so a bounded game in the default `World` mode got a silently empty map,
+  and a joining player saw orbs in the distance but none underfoot. The `live()` catch-up fixes both,
+  independent of boot order.
+- `Collectables` hard-depending on `Worldgen` killed the boot of a data-only game (the Plan 5 Critical,
+  reintroduced) while the gate stayed green; the lazy lookup turns it back into a reported, isolated skip.
+- `built` fired inside the `pcall`d build, so a subscriber that threw would leave the folder untracked and
+  the sweep would retry that chunk for ever; it now fires only once the build is safely tracked.
 ## Plan 1 — execution notes
 
 The plan was executed task by task with TDD; every task ends in a commit and the ledger's completion
