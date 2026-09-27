@@ -8,18 +8,47 @@
       "Framework": {
         "$className": "Folder",
         "Core": { "$path": "../src/framework/core" },
-        "Platform": { "$path": "../src/framework/platform/shared" }
+        "Platform": { "$path": "../src/framework/platform/shared" },
+        "Capabilities": {
+          "$className": "Folder",
+          "Environment": { "$path": "../src/framework/capabilities/Environment/shared" },
+          "Worldgen": { "$path": "../src/framework/capabilities/Worldgen/shared" },
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/shared" },
+          "Economy": { "$path": "../src/framework/capabilities/Economy/shared" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/shared" },
+          "Reward": { "$path": "../src/framework/capabilities/Reward/shared" },
+          "Collectables": { "$path": "../src/framework/capabilities/Collectables/shared" },
+          "Feedback": { "$path": "../src/framework/capabilities/Feedback/shared" },
+          "Hud": { "$path": "../src/framework/capabilities/Hud/shared" },
+          "Shop": { "$path": "../src/framework/capabilities/Shop/shared" },
+          "Monetization": { "$path": "../src/framework/capabilities/Monetization/shared" },
+          "Analytics": { "$path": "../src/framework/capabilities/Analytics/shared" }
+        }
       },
-      "Shared": { "$path": "../src/shared" }
+      "Games": { "$className": "Folder", "OrbRush": { "$path": "../src/games/orb-rush/shared" } }
     },
 
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "Framework": {
         "$className": "Folder",
-        "Platform": { "$path": "../src/framework/platform/server" }
+        "Platform": { "$path": "../src/framework/platform/server" },
+        "Capabilities": {
+          "$className": "Folder",
+          "Environment": { "$path": "../src/framework/capabilities/Environment/server" },
+          "Worldgen": { "$path": "../src/framework/capabilities/Worldgen/server" },
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/server" },
+          "Economy": { "$path": "../src/framework/capabilities/Economy/server" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/server" },
+          "Reward": { "$path": "../src/framework/capabilities/Reward/server" },
+          "Collectables": { "$path": "../src/framework/capabilities/Collectables/server" },
+          "Hud": { "$path": "../src/framework/capabilities/Hud/server" },
+          "Shop": { "$path": "../src/framework/capabilities/Shop/server" },
+          "Monetization": { "$path": "../src/framework/capabilities/Monetization/server" },
+          "Analytics": { "$path": "../src/framework/capabilities/Analytics/server" }
+        }
       },
-      "Server": { "$path": "../src/server" }
+      "Games": { "$className": "Folder", "OrbRush": { "$path": "../src/games/orb-rush/server" } }
     },
 
     "StarterPlayer": {
@@ -27,9 +56,14 @@
         "$className": "StarterPlayerScripts",
         "Framework": {
           "$className": "Folder",
-          "Platform": { "$path": "../src/framework/platform/client" }
+          "Platform": { "$path": "../src/framework/platform/client" },
+          "Capabilities": {
+            "$className": "Folder",
+            "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
+            "Hud": { "$path": "../src/framework/capabilities/Hud/client" }
+          }
         },
-        "Client": { "$path": "../src/client" }
+        "Games": { "$className": "Folder", "OrbRush": { "$path": "../src/games/orb-rush/client" } }
       }
     }
   }
