@@ -8,12 +8,12 @@
 | 4 | `2026-09-27-framework-world` | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night) | done |
 | 5 | `2026-09-27-framework-data-progression` | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables` | done |
 | 6 | `2026-09-27-framework-shop-monetization` | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics` | done |
+| 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
 
 ## Plan series (written: 1–7; pending: 8)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game in `src/games/orb-rush`; the legacy `src/{shared,server,client}` are deleted; a new `capabilities/Hud` carries the stats to the panel |
 | 8 | `framework-publishing-storefront` | `scripts/publish` + `scripts/storefront`: publish the place version, push name/description, generate + upload the **game icon and thumbnails**, badges (Open Cloud; endpoints in spec §8.1) |
 
 ## Plan 1 — execution notes
@@ -167,4 +167,25 @@ The final fresh-context review found **1 Critical and 4 Important**, all fixed i
 
 Process note: the Shop test file was swept into the plan's own commit (`git add -A`) instead of the feature
 commit, so the ledger's "task 1 tests" line points at a file that landed one commit earlier.
+
+## Plan 7 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- **Task 2 ran before Task 1.** The generator validates that every capability a game declares already
+  exists, and `Hud` is created in Task 2 — so generating first would have been refused. `Hud` came first,
+  then the game.
+- The `Hud` client connects its event in `Init` (the plan's `Start` sketch re-required the module, which
+  the plan's own note said not to copy); Selene then caught the leftover unused `ReplicatedStorage`.
+- The plan's `Stats.changed` test assumed a newly added stat is not a change; it is one, even at zero, and
+  the assertion now says so.
+- Orb Rush uses `Worldgen.Mode = "Bounded"` (its original island ring, and what `Collectables` supports:
+  it lays its items out in a disc). `Mode = "Infinite"` is one config line away once collectables can
+  stream with the chunks.
+
+**Deleted, and recoverable:** `src/shared`, `src/server`, `src/client` and `tests/Util.spec.luau`. Their
+last commit is `9236d1d` (the game composition commit) and the whole history is on `main`, so any file can
+be restored with `git checkout <sha> -- src/server/OrbService.lua`. The deletion happened only after the
+replacement built (`rojo build projects/orb-rush.project.json`) and `./scripts/verify.sh` passed, and the
+deletion commit is separate from the composition commit so it can be reverted on its own.
 

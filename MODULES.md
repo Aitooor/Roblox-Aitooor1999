@@ -33,7 +33,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server | `Economy`, `Persistence` | seed |
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Analytics` | Economy events and funnel steps | shared, server | — | seed |
-| `games/orb-rush` | First game (migration pending) | all | — | seed |
+| `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a
 > game manifest. Capabilities (declared per game) will be listed here as they land, one per plan.

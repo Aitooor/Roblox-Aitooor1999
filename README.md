@@ -13,11 +13,9 @@ Game code for a Roblox experience, written in **Luau** and versioned in git.
 ```
 src/
 ├── framework/  -> framework: core (pure kernel), platform (Roblox bindings), capabilities
+├── games/      -> the games: orb-rush (a manifest + two hosts; no reusable logic)
 ├── ui/         -> client UI libraries
 ├── test/       -> test doubles (assert harness; not mapped into a game)
-├── shared/     -> ReplicatedStorage.Shared  (legacy Orb Rush modules, migration pending)
-├── server/     -> ServerScriptService       (legacy Orb Rush services)
-└── client/     -> StarterPlayerScripts      (legacy Orb Rush controllers)
 projects/       -> one Rojo project per game
 ```
 

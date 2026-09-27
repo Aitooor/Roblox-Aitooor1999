@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `capabilities/Shop` (coin upgrades bought through server-validated purchases), `capabilities/Monetization`
   (Robux passes and products, with each `PurchaseId` paid exactly once through a recorded receipt) and
   `capabilities/Analytics` (economy events and funnel steps).
+- `capabilities/Hud`: pushes the stats a game configures (coins from `Economy`, counters from `Progress`) to
+  the player's panel, so a game never wires its own HUD.
+
+### Removed
+
+- The legacy Orb Rush trees (`src/shared`, `src/server`, `src/client`) and `tests/Util.spec.luau`: Orb Rush
+  is now a framework game in `src/games/orb-rush`, and every service those trees held is a capability.
 
 ### Changed
 
