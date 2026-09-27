@@ -16,6 +16,7 @@
 | 12 | `2026-09-27-framework-audio` | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded) | done |
 | 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | done |
 | 14 | `2026-09-27-framework-second-game` | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()` | done |
+| 15 | `2026-09-27-framework-rebirth` | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation | in progress |
 
 ## Series status
 
