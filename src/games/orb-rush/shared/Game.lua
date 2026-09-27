@@ -64,7 +64,10 @@ return {
         },
 
         -- No asset ids yet: the catalogue is empty on purpose until the storefront
-        -- exists (Plan 8), and an empty catalogue sells nothing rather than failing.
+        -- exists (Plan 8). Shape once the passes are created in the dashboard:
+        --   Passes = { { Id = "DoubleCoins", Name = "x2 coins", AssetId = 0,
+        --                Effect = "Coins", Value = 2 } },
+        --   Products = { { Id = "Coins100", Name = "100 coins", AssetId = 0, Coins = 100 } },
         Monetization = { Passes = {}, Products = {} },
 
         Feedback = {
@@ -84,6 +87,10 @@ return {
             },
         },
 
-        Analytics = { Name = "OrbRush", Funnel = { "join", "first_collectable", "shop" } },
+        Analytics = {
+            Name = "OrbRush",
+            Funnel = { "join", "first_collectable", "shop" },
+            Steps = { Join = "join", FirstCollectable = "first_collectable", Shop = "shop" },
+        },
     },
 }

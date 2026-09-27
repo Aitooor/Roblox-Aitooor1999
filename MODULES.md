@@ -31,14 +31,14 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
 | `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
-| `capabilities/Economy` | Coin balance through the pure ledger | shared, server | `Persistence` | seed |
+| `capabilities/Economy` | Coin balance through the pure ledger, with the pass multiplier applied to grants | shared, server | `Persistence` | seed |
 | `capabilities/Progress` | Named counters and milestones | shared, server | `Persistence` | seed |
 | `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
 | `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server | `Economy`, `Persistence` | seed |
-| `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
-| `capabilities/Analytics` | Economy events and funnel steps | shared, server | — | seed |
+| `capabilities/Analytics` | Reports the funnel and the economy by itself, from whatever is composed | shared, server | — | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a

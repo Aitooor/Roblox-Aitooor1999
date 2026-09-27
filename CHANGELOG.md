@@ -34,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Worldgen` now **publishes** the world it generates (`platforms`, `built`, `removed`), and `Collectables`
   follows it: an endless game is the two config lines `Worldgen.Mode = "Infinite"` and
   `Collectables.Mode = "World"`, and Orb Rush now plays in the endless world.
+- `Analytics` reports by itself (the funnel and the economy events, from whatever capabilities are composed),
+  and a Robux **game pass can now grant a passive effect** (`Effect`/`Value`), which `Economy` applies to
+  grants only — a spend always costs what it says.
 - `scripts/publish.mjs` and `scripts/storefront.mjs`: build and publish a place version, and push the
   experience's name, description and **code-generated icon and thumbnails** through Open Cloud — each with a
   `--dry-run` that needs no credentials, and the API key read from the environment or the macOS keychain

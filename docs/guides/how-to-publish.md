@@ -81,9 +81,35 @@ There is no image editor in the loop: the pixels come from `scripts/lib/art.mjs`
 **Roblox moderates uploads.** A freshly uploaded icon or thumbnail can take a moment to appear, and it can be
 rejected; the script reports a failed request rather than pretending it worked.
 
-## 5. What costs money, and what does not
+## 4b. Selling something (Robux)
 
-- **Free:** hosting and joining, publishing a place version, DataStores, Open Cloud, `AnalyticsService`, and
+A pass or a product is **data in the game's manifest**, and its `AssetId` is the only thing you create in the
+dashboard. Nothing here uploads or spends.
+
+```lua
+Monetization = {
+    Passes = {
+        -- A pass grants a passive effect the game already understands. "Coins" is the
+        -- multiplier Economy applies to every grant.
+        { Id = "DoubleCoins", Name = "x2 coins", AssetId = 123456789, Effect = "Coins", Value = 2 },
+    },
+    Products = {
+        { Id = "Coins100", Name = "100 coins", AssetId = 987654321, Coins = 100 },
+    },
+},
+```
+
+- A **pass** is bought once and checked with `ownsPass`; with `Effect`/`Value` it also grants something
+  (`Economy` reads the highest `Value` for the `Coins` effect).
+- A **product** is a consumable and is paid through the receipt ledger: each `PurchaseId` is granted exactly
+  once, ever (a replayed receipt is confirmed and pays nothing).
+- **With no `AssetId` there is no catalogue entry**, so the game simply sells nothing — and it says so once at
+  boot (`Monetization: this game declares no passes or products, so it earns nothing yet`) instead of
+  pretending.
+- The funnel and the economy events are reported automatically (`Analytics`), so once the game is public you
+  can read where players stop.
+
+## 5. What costs money, and what does not- **Free:** hosting and joining, publishing a place version, DataStores, Open Cloud, `AnalyticsService`, and
   **image uploads** (the icon and thumbnails this tooling sends).
 - **Costs Robux:** uploading **audio**. The framework therefore never uploads audio — a game takes it from
   Roblox's free catalog by asset id.

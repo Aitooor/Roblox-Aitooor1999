@@ -19,6 +19,20 @@ function Monetization.Init(ctx: any): any
     local log = ctx.Logger
     local catalog = Catalog.normalise(ctx.Config)
 
+    -- Say out loud when the revenue path is inert, instead of quietly selling nothing.
+    local offers = 0
+    for _ in pairs(catalog.Passes) do
+        offers += 1
+    end
+    for _ in pairs(catalog.Products) do
+        offers += 1
+    end
+    if offers == 0 then
+        log:warn("Monetization: this game declares no passes or products, so it earns nothing yet")
+    else
+        log:info(`Monetization: {offers} offer(s) configured`)
+    end
+
     local passCache: { [Player]: { [number]: boolean } } = {}
 
     local function ownsPass(player: Player, passId: string): boolean
