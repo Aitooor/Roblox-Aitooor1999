@@ -41,4 +41,21 @@ function Chunks.around(cx: number, cz: number, viewChunks: number): { Coord }
     return coords
 end
 
+-- Which keys a sweep should unload. With **nobody in the server** the answer is none: the spawn
+-- chunk is built before anyone exists, on purpose, so that a joining character has ground under it.
+-- "Nobody is near it" is not the same as "nobody needs it" while the server is empty — and unloading
+-- it is exactly how a character ends up falling into the void.
+function Chunks.toUnload(keys: { string }, wanted: { [string]: boolean }, hasPlayers: boolean): { string }
+    local doomed: { string } = {}
+    if not hasPlayers then
+        return doomed
+    end
+    for _, key in ipairs(keys) do
+        if not wanted[key] then
+            table.insert(doomed, key)
+        end
+    end
+    return doomed
+end
+
 return Chunks

@@ -35,3 +35,11 @@ local far = Chunks.of(1000000, -1000000, 256)
 Assert.isTrue(far.X > 0 and far.Z < 0, "far coordinates keep their sign")
 
 print("Worldgen/Chunks tests passed")
+
+-- A sweep must never unload the world it built for a player who has not joined yet.
+Assert.equal(#Chunks.toUnload({ "0:0", "1:0" }, {}, false), 0, "with nobody in the server, nothing is unloaded")
+Assert.equal(#Chunks.toUnload({ "0:0", "1:0" }, { ["0:0"] = true }, false), 0, "not even what nobody is near")
+local doomed = Chunks.toUnload({ "0:0", "1:0" }, { ["0:0"] = true }, true)
+Assert.equal(#doomed, 1, "with players, the chunks nobody is near do go")
+Assert.equal(doomed[1], "1:0", "and it is the unwanted one")
+print("Chunks unload rule: ok")

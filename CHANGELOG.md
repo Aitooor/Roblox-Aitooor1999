@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The endless world no longer deletes its own spawn.** The streaming sweep unloaded every chunk no
+  player was near, and an empty server has no players — so the first sweep destroyed the origin chunk that
+  `Worldgen.Init` builds _before anyone exists_ precisely so a joining character has ground under it. The
+  result was the first player falling into the void, with the world rebuilding above them. The rule is now
+  the tested `Chunks.toUnload`, which unloads nothing while the server is empty.
 - The boot-order lint reads a realm part's own `Depends`, not only the shared descriptor's. The kernel
   already ordered each realm by `part.Depends` (`core/Capability.lua`), so the lint was flagging a
   legitimate client dependency as a violation — and the two ways to satisfy it were both lies.

@@ -230,7 +230,13 @@ function Worldgen.Start(ctx: any, api: any)
             local wanted: { [string]: boolean } = {}
             local queue: { Chunks.Coord } = {}
 
-            for _, player in ipairs(Players:GetPlayers()) do
+            local players = Players:GetPlayers()
+            -- While nobody is in the server, nothing is unloaded: the spawn chunk exists for the
+            -- player who has not arrived yet, and the sweep would otherwise delete the ground
+            -- under their feet before they ever land on it.
+            local hasPlayers = #players > 0
+
+            for _, player in ipairs(players) do
                 local character = player.Character
                 local root = character and character:FindFirstChild("HumanoidRootPart")
                 if root and root:IsA("BasePart") then
@@ -267,9 +273,15 @@ function Worldgen.Start(ctx: any, api: any)
             end
 
             -- Unload what no player is near any more, telling listeners first so they
-            -- can take their own things with it.
-            for key, live in pairs(chunks) do
-                if not wanted[key] then
+            -- can take their own things with it. The rule lives in `Chunks.toUnload`, so the
+            -- "nobody is here" case is a tested fact and not a line of carelessness.
+            local live_keys: { string } = {}
+            for key in pairs(chunks) do
+                table.insert(live_keys, key)
+            end
+            for _, key in ipairs(Chunks.toUnload(live_keys, wanted, hasPlayers)) do
+                local live = chunks[key]
+                if live then
                     removed:fire(live.cx, live.cz)
                     live.folder:Destroy()
                     chunks[key] = nil
