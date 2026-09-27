@@ -14,13 +14,39 @@
 | 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | done |
 | 11 | `2026-09-27-framework-retention` | `DailyRewards` (streak) and `Leaderboard` (persistent ranking) | done |
 | 12 | `2026-09-27-framework-audio` | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded) | done |
-| 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | in progress |
+| 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | done |
 
 ## Series status
 
 All twelve plans are written and executed. The notes below are grouped with the most recent plans first
 (12 → 9) and the original series in order (1–8); each section lists that plan's deviations, its review
 findings and the deferred minors.
+
+## Plan 13 — execution notes
+
+What changed beyond the plan:
+
+- `Capability.destroy(parts, context, apis)` was added to the kernel: `Destroy` had been in the contract since
+  Plan 3 and **nothing called it**. It now runs last-first, isolated per capability, and is covered by a test —
+  so the other half of the lifecycle is real rather than a convention.
+- The orb animation moved from every `Heartbeat` to a **bounded rate** (`AnimationSeconds`, default 0.1 s) and
+  only touches the orbs within `AnimationRadius` of a player, so a large world costs what the player's
+  surroundings cost. The bob phase now comes from the caller, so a rebuilt chunk animates identically.
+- The seeds are config (`Worldgen.Seed`, `Collectables.Seed`), with the old constant as the default, and
+  `WorldgenLayout.spec.luau` pins the contract that a different seed means a different world.
+
+**Toolchain: not installed, and it could not be.** `rokit.toml` pins rojo, wally, selene, stylua and
+`luau-lsp`, but Homebrew has **neither `rokit` nor `luau-lsp`** (`brew install rokit` suggests `rocket`/`rotki`;
+`luau-lsp` has no formula), and the pinned toolchain would need Rokit's own installer — which writes into the
+home directory and may edit a shell profile, so the agent did not run it. Consequence: the gate keeps running
+with the Homebrew `stylua`/`selene` and the Aftman `rojo`, and **`luau-lsp` stays a skipped check** — the one
+that would type-check the realm halves the analyser cannot see. Also noted: **`wally.toml` declares no
+dependencies**, so `wally install` has nothing to do. The honest state is recorded here rather than pretended.
+
+**Release: cut.** `wally.toml` 0.1.0 → **1.0.0** (major: the framework broke away from the scaffold it started
+as, and the legacy `src/{shared,server,client}` are gone), the changelog dated, tagged `v1.0.0`, pushed, and a
+GitHub release published. To do it, `release.mjs` learned to treat **`wally.toml` as a repo's version file**
+(it only knew gradle/pom/npm/WordPress); that change lives in the opencode config repo.
 
 ## Plan 12 — execution notes
 
