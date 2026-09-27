@@ -11,11 +11,12 @@
 | 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
 
-## Plan series (all eight written)
+## Plan series (written: 1–9)
 
 | # | Plan | What it will deliver |
 |---|---|---|
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the place version, generate + upload the **icon and thumbnails**, push name/description (Open Cloud; endpoints in spec §8.1) |
+| 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game can actually play in the endless world |
 ## Plan 1 — execution notes
 
 The plan was executed task by task with TDD; every task ends in a commit and the ledger's completion
