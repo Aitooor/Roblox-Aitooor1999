@@ -269,29 +269,29 @@ Runner.startServer(Game)
       "$className": "ReplicatedStorage",
       "Framework": {
         "$className": "Folder",
-        "Core": { "$path": "src/framework/core" },
-        "Platform": { "$path": "src/framework/platform/shared" },
+        "Core": { "$path": "../src/framework/core" },
+        "Platform": { "$path": "../src/framework/platform/shared" },
         "Capabilities": {
           "$className": "Folder",
-          "Feedback": { "$path": "src/framework/capabilities/Feedback/shared" },
-          "Monetization": { "$path": "src/framework/capabilities/Monetization/shared" }
+          "Feedback": { "$path": "../src/framework/capabilities/Feedback/shared" },
+          "Monetization": { "$path": "../src/framework/capabilities/Monetization/shared" }
         }
       },
-      "Games": { "OrbRush": { "$path": "src/games/orb-rush/shared" } }
+      "Games": { "OrbRush": { "$path": "../src/games/orb-rush/shared" } }
     },
 
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "Framework": {
         "$className": "Folder",
-        "Platform": { "$path": "src/framework/platform/server" },
+        "Platform": { "$path": "../src/framework/platform/server" },
         "Capabilities": {
           "$className": "Folder",
-          "Feedback": { "$path": "src/framework/capabilities/Feedback/server" },
-          "Monetization": { "$path": "src/framework/capabilities/Monetization/server" }
+          "Feedback": { "$path": "../src/framework/capabilities/Feedback/server" },
+          "Monetization": { "$path": "../src/framework/capabilities/Monetization/server" }
         }
       },
-      "Games": { "OrbRush": { "$path": "src/games/orb-rush/server" } }
+      "Games": { "OrbRush": { "$path": "../src/games/orb-rush/server" } }
     },
 
     "StarterPlayer": {
@@ -299,14 +299,14 @@ Runner.startServer(Game)
         "$className": "StarterPlayerScripts",
         "Framework": {
           "$className": "Folder",
-          "Platform": { "$path": "src/framework/platform/client" },
-          "UI": { "$path": "src/ui" },
+          "Platform": { "$path": "../src/framework/platform/client" },
+          "UI": { "$path": "../src/ui" },
           "Capabilities": {
             "$className": "Folder",
-            "Feedback": { "$path": "src/framework/capabilities/Feedback/client" }
+            "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" }
           }
         },
-        "Games": { "OrbRush": { "$path": "src/games/orb-rush/client" } }
+        "Games": { "OrbRush": { "$path": "../src/games/orb-rush/client" } }
       }
     }
   }
@@ -315,6 +315,9 @@ Runner.startServer(Game)
 
 (Only `Feedback` and `Monetization` are shown; the remaining seed capabilities repeat the same three
 entries — one per realm — for every capability the game composes.)
+
+> **Paths are relative to the project file.** Rojo resolves `$path` from the directory of the
+> `.project.json`, so a project living in `projects/` refers to the sources as `../src/...`.
 
 **Adding a game is `scripts/new-game.sh <Name> [capabilities...]`**: it generates the game folder, its
 manifest, both hosts and its `projects/<name>.project.json` (framework mapping included), so **nothing is

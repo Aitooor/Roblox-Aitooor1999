@@ -1,0 +1,36 @@
+{
+  "name": "OrbRush",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": { "$path": "../src/framework/core" },
+        "Platform": { "$path": "../src/framework/platform/shared" }
+      },
+      "Shared": { "$path": "../src/shared" }
+    },
+
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": { "$path": "../src/framework/platform/server" }
+      },
+      "Server": { "$path": "../src/server" }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": { "$path": "../src/framework/platform/client" }
+        },
+        "Client": { "$path": "../src/client" }
+      }
+    }
+  }
+}

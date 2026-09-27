@@ -12,9 +12,13 @@ Game code for a Roblox experience, written in **Luau** and versioned in git.
 
 ```
 src/
-├── shared/   -> ReplicatedStorage.Shared  (modules and types shared by both realms)
-├── server/   -> ServerScriptService       (authoritative logic)
-└── client/   -> StarterPlayerScripts      (input, camera, UI)
+├── framework/  -> framework: core (pure kernel), platform (Roblox bindings), capabilities
+├── ui/         -> client UI libraries
+├── test/       -> test doubles (assert harness; not mapped into a game)
+├── shared/     -> ReplicatedStorage.Shared  (legacy Orb Rush modules, migration pending)
+├── server/     -> ServerScriptService       (legacy Orb Rush services)
+└── client/     -> StarterPlayerScripts      (legacy Orb Rush controllers)
+projects/       -> one Rojo project per game
 ```
 
 ## Toolchain
@@ -29,14 +33,11 @@ wally install
 ## Everyday commands
 
 ```bash
-rojo serve                                            # dev: connect Roblox Studio
-rojo build default.project.json -o build/game.rbxlx   # build the place
-rojo sourcemap default.project.json --output sourcemap.json
+rojo serve projects/orb-rush.project.json                          # dev: connect Roblox Studio
+rojo build projects/orb-rush.project.json -o build/orb-rush.rbxlx  # build the place
 
-stylua --check .                                      # formatting
-selene src/                                           # lint
-luau-lsp analyze --sourcemap=sourcemap.json src/      # type check
-luau tests/Util.spec.luau                              # headless pure-logic tests
+./scripts/verify.sh                                                # stylua + selene + rojo + tests
+luau tests/Util.spec.luau                                          # one pure-logic test
 ```
 
 ## Conventions
