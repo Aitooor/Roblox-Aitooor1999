@@ -25,6 +25,11 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
+| `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
+| `capabilities/Economy` | Coin balance through the pure ledger | shared, server | `Persistence` | seed |
+| `capabilities/Progress` | Named counters and milestones | shared, server | `Persistence` | seed |
+| `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
+| `capabilities/Collectables` | Deterministic pickups, server-validated | shared, server | `Economy`, `Progress` | seed |
 | `games/orb-rush` | First game (migration pending) | all | — | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a

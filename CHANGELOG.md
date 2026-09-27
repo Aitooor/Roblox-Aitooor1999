@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `capabilities/Environment` (lighting, atmosphere, post FX and the day/night cycle) and
   `capabilities/Worldgen` (**procedural**: deterministic chunks streamed around the players for an endless
   world, or a bounded area), plus `core/Util.rng`/`core/Util.hash` for seeded generation.
+- The data layer: `capabilities/Persistence` (profile schema + migration, automatic backend with an
+  in-memory fallback so nothing has to be enabled), `Economy` (pure ledger), `Progress` (counters and
+  milestones), `Reward` (one-off grants) and `Collectables` (deterministic, server-validated pickups).
 
 ### Changed
 

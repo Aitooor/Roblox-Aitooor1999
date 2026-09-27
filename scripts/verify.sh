@@ -52,7 +52,9 @@ if command -v luau-analyze >/dev/null 2>&1; then
     step "luau-analyze (pure trees)"
     luau-analyze src/framework/core src/test/testkit src/framework/platform/shared \
         src/framework/capabilities/Feedback/shared src/framework/capabilities/Environment/shared \
-        src/framework/capabilities/Worldgen/shared || fail=1
+        src/framework/capabilities/Worldgen/shared src/framework/capabilities/Persistence/shared \
+        src/framework/capabilities/Economy/shared src/framework/capabilities/Progress/shared \
+        src/framework/capabilities/Reward/shared src/framework/capabilities/Collectables/shared || fail=1
 else
     echo "skip: luau-analyze not installed"
 fi
