@@ -1,6 +1,10 @@
 --!strict
--- Pure prestige rules: the ladder, what is affordable, what the multiplier is, and what a
--- rebirth resets and what it must never touch. No Roblox API, no state.
+-- Pure prestige rules: the ladder, what is affordable, what the multiplier is, what a
+-- rebirth plans to reset, and what it must never touch. No Roblox API, no state.
+--
+-- What must survive belongs to the **game**, not here: the framework only knows its own
+-- counter (`rebirth_count`) and the balance's reserved name. A game lists its own records in
+-- `Rebirth.Keep`.
 
 local Prestige = {}
 
@@ -15,9 +19,22 @@ export type Next = {
     Multiplier: number,
 }
 
--- Fields a rebirth must never zero: the record of the prestige itself, the counters a board
--- may rank, and the daily streak. Filtered out of whatever a game asks to reset.
-Prestige.KEEP = { "rebirth_count", "rush_best", "daily_day", "daily_streak" }
+export type Plan = {
+    Count: number,
+    Resets: { string },
+    Multiplier: number,
+}
+
+export type Result = {
+    Ok: boolean,
+    Reason: string?,
+    Plan: Plan?,
+}
+
+-- The framework's own counter, and the reserved balance name. Everything else a rebirth must
+-- preserve is the game's to declare.
+Prestige.KEEP = { "rebirth_count" }
+Prestige.RESERVED = { "coins" }
 
 local DEFAULT: { Level } = {
     { Coins = 1000, Multiplier = 2 },
@@ -31,6 +48,23 @@ local function whole(value: any, label: string, minimum: number): number
         error(`{label} must be a whole number of at least {minimum}`, 3)
     end
     return value
+end
+
+local function stringList(value: any, label: string): { string }
+    local list: { string } = {}
+    if value == nil then
+        return list
+    end
+    if type(value) ~= "table" then
+        error(`{label} must be a list of counter names`, 3)
+    end
+    for _, name in ipairs(value :: { any }) do
+        if type(name) ~= "string" or name == "" then
+            error(`{label} entries must be non-empty names`, 3)
+        end
+        table.insert(list, name)
+    end
+    return list
 end
 
 function Prestige.levels(config: any): { Level }
@@ -63,6 +97,26 @@ function Prestige.levels(config: any): { Level }
     return levels
 end
 
+-- What a rebirth zeroes: the game's `Reset` list, minus the framework's own counter and minus
+-- the balance (which is reset by the prestige itself, and is not a counter).
+function Prestige.resettable(config: any): { string }
+    local configured = if type(config) == "table" then config.Rebirth else nil
+    local declared: any = if type(configured) == "table" then configured.Reset else nil
+    local list = stringList(declared, "Rebirth.Reset")
+
+    local result: { string } = {}
+    for _, name in ipairs(list) do
+        if table.find(Prestige.KEEP, name) then
+            continue
+        end
+        if table.find(Prestige.RESERVED, name) then
+            error(`Rebirth.Reset must not name "{name}": the balance is reset by the prestige itself`, 2)
+        end
+        table.insert(result, name)
+    end
+    return result
+end
+
 function Prestige.next(levels: { Level }, count: number): Next?
     local done = whole(count, "the rebirth count", 0)
     local level = levels[done + 1]
@@ -89,19 +143,20 @@ function Prestige.multiplier(levels: { Level }, count: number): number
     return level.Multiplier
 end
 
--- What a rebirth zeroes. Anything not listed survives, and the `Prestige.KEEP` names are
--- filtered out even when a game lists them by mistake.
-function Prestige.resettable(config: any): { string }
-    local configured = if type(config) == "table" then config.Rebirth else nil
-    local list: { string } = {}
-    if type(configured) == "table" and type(configured.Reset) == "table" then
-        for _, name in ipairs(configured.Reset :: { any }) do
-            if type(name) == "string" and name ~= "" and not table.find(Prestige.KEEP, name) then
-                table.insert(list, name)
-            end
-        end
+-- The decision, and nothing else: what a rebirth would do, or why it will not. Pure, so
+-- "refused means nothing is reset" is a fact a test states.
+function Prestige.plan(levels: { Level }, resettable: { string }, count: number, coins: number): Result
+    local step = Prestige.next(levels, count)
+    if step == nil then
+        return { Ok = false, Reason = "no rebirth left" }
     end
-    return list
+    if not Prestige.available(levels, count, coins) then
+        return { Ok = false, Reason = "not enough coins" }
+    end
+    return {
+        Ok = true,
+        Plan = { Count = step.Index, Resets = resettable, Multiplier = step.Multiplier },
+    }
 end
 
 return Prestige

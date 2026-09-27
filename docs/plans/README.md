@@ -16,13 +16,39 @@
 | 12 | `2026-09-27-framework-audio` | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded) | done |
 | 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | done |
 | 14 | `2026-09-27-framework-second-game` | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()` | done |
-| 15 | `2026-09-27-framework-rebirth` | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation | in progress |
+| 15 | `2026-09-27-framework-rebirth` | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation | done |
 
 ## Series status
 
 All twelve plans are written and executed. The notes below are grouped with the most recent plans first
 (12 → 9) and the original series in order (1–8); each section lists that plan's deviations, its review
 findings and the deferred minors.
+
+## Plan 15 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- The rebirth's **decision** moved into the pure module as `Prestige.plan` (what a rebirth would
+  do, or why it will not). The plan had the server deciding inline, which left "refused means
+  nothing is reset" as prose instead of a test.
+- `Prestige.KEEP` now holds **only the framework's own counter** (`rebirth_count`) and the balance's
+  reserved name; a game declares its own records in `Rebirth.Keep`. See the Critical below.
+- `Depends` dropped `Progress`: the descriptor declared it and nothing read it, so a game that
+  wanted a prestige was forced to compose `Progress` as well.
+- The `reborn` signal was dropped (nothing listened) and a rebirth now refreshes its listeners with a
+  zero grant (`economy.add(player, 0, "rebirth")`), because `Persistence` writes are silent and the HUD
+  and analytics would otherwise show stale numbers.
+
+The final fresh-context review found **1 Critical and 5 Important**, all fixed in one commit:
+
+- **Critical:** `Prestige.KEEP` had a **Coin Rush** counter (`rush_best`) inside the framework,
+  breaking the hard rule that the framework knows no concrete game — and, worse, an allowlist cannot
+  deliver "the bests the board ranks survive" for a game whose counter is not in it.
+- `AutoRebirth` listened to *every* economy change, so a **purchase** (a spend) could trigger a
+  prestige and zero what the player had just bought; it now acts on **income only**.
+- The server part had no test at all; with `Prestige.plan` it now does, and the pure test states
+  refusal, the reset list and the multiplier. The plan's HUD claim (it would show the multiplier) was
+  corrected: the HUD shows counters.
 
 ## Plan 14 — execution notes
 

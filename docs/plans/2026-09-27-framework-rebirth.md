@@ -424,6 +424,10 @@ scripts/new-game.sh CollectAnOrb Persistence Economy Progress Reward Collectable
   Note what `Reset` does **not** list: `rebirth_count`, the board's counter, is kept because
   `Prestige.KEEP` refuses to reset it even if a game asks.
 
+  The HUD shows **counters**, so it shows coins, `rebirth_count` and one shop level — the
+  multiplier is not a counter (it is derived from the count), and the next rung is what the
+  shop's prices and the ladder make readable.
+
 - [ ] **Step 3: No rule module at all** — and that is the point. This game's loop is entirely capabilities:
   the pickups pay, the shop upgrades, and `Rebirth` prestige when the player can afford it
   (`AutoRebirth = true` in its config). The host is the generated one, unchanged; the game folder holds a
