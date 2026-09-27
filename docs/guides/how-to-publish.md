@@ -10,12 +10,12 @@ for you is **create the experience** and **make an API key** — those are Roblo
 ## 1. The one human step
 
 1. Create the experience in the [Creator Dashboard](https://create.roblox.com/dashboard/creations) and copy
-   its **universe id** and **place id**.
-2. Write them, **and nothing secret**, into `projects/<slug>.publish.json`:
+   its **place id** — the number in the game's URL (`roblox.com/games/<placeId>/<name>`). The universe id is
+   **not** needed: it is a public lookup from the place id, and the scripts do it themselves.
+2. Write the place id, **and nothing secret**, into `projects/<slug>.publish.json`:
 
 ```json
 {
-    "universeId": 0,
     "placeId": 0,
     "name": "Orb Rush",
     "description": "Collect glowing orbs, earn coins and spend them on upgrades.",
@@ -23,12 +23,21 @@ for you is **create the experience** and **make an API key** — those are Roblo
 }
 ```
 
-3. Create an Open Cloud **API key** with the asset and universe scopes for that experience, and store it in
-   the keychain — never in a file, never in the repo:
+   `universeId` is still accepted, and `ROBLOX_PLACE_ID`/`ROBLOX_UNIVERSE_ID` override both, but a project
+   that carries only the place id is the shorter way and the one the scripts expect.
+
+3. Create an Open Cloud **API key** with the `universe:read`, `universe-places:write`, `asset:read` and
+   `asset:write` scopes, and store it in the keychain — never in a file, never in the repo:
 
 ```bash
-security add-generic-password -s roblox-open-cloud -a "$USER" -w
+security add-generic-password -U -s roblox-open-cloud -a "$USER" -w
 ```
+
+   The command prompts for the key, so it never lands in the shell history. If the key has an IP allowlist,
+   it must include the machine that publishes.
+
+   A key can **not** create an experience: `universeId` and `placeId` exist first, and that is the one human
+   step. Nor can a key be used to find them — there is no listing call that returns a user's experiences.
 
 The scripts read the key from `ROBLOX_API_KEY` first and from the keychain second, so either works. The key
 is never written, never logged and never printed.

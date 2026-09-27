@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 import { readKeychain } from "./lib/keychain.mjs";
+import { universeIdForPlace } from "./lib/ids.mjs";
 import { resolveKey } from "./lib/storefront.mjs";
 
 const ROJO_FALLBACK = `${process.env.HOME}/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo`;
@@ -35,8 +36,25 @@ try {
         process.exit(1);
     }
 }
-const universeId = process.env.ROBLOX_UNIVERSE_ID ?? project.universeId ?? "0";
-const placeId = process.env.ROBLOX_PLACE_ID ?? project.placeId ?? "0";
+let universeId = String(process.env.ROBLOX_UNIVERSE_ID ?? project.universeId ?? "0");
+const placeId = String(process.env.ROBLOX_PLACE_ID ?? project.placeId ?? "0");
+
+// Only the place id (the number in the game's URL) has to be known: the universe id is a
+// public lookup, so nobody has to hunt for a second number.
+if (universeId === "0" && placeId !== "0") {
+    if (dryRun) {
+        console.log(`universe: would be looked up from place ${placeId}`);
+    } else {
+        try {
+            universeId = String(await universeIdForPlace(placeId));
+            console.log(`universe: ${universeId} (looked up from place ${placeId})`);
+        } catch (error) {
+            console.error(error.message);
+            process.exit(1);
+        }
+    }
+}
+
 const publishUrl = `https://apis.roblox.com/universes/v1/${universeId}/places/${placeId}/versions`;
 
 console.log(`build: ${rojo} build ${values.project} -o ${values.rbxlx}`);
@@ -48,7 +66,9 @@ if (dryRun) {
 }
 
 if (universeId === "0" || placeId === "0") {
-    console.error("missing the experience ids: put them in the publish config or set ROBLOX_UNIVERSE_ID/ROBLOX_PLACE_ID");
+    console.error(
+        "missing the experience ids: the place id is the number in the game's URL; put it in the publish config or set ROBLOX_PLACE_ID"
+    );
     process.exit(1);
 }
 

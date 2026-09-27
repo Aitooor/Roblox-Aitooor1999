@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 import { icon, thumbnail } from "./lib/art.mjs";
+import { universeIdForPlace } from "./lib/ids.mjs";
 import { readKeychain } from "./lib/keychain.mjs";
 import { buildRequests, describeRequests, parseConfig } from "./lib/storefront.mjs";
 
@@ -34,6 +35,17 @@ try {
 
 if (dryRun) {
     project = { name: "(dry run)", description: "(dry run)", ...project };
+}
+
+// The place id is enough: the universe id is a public lookup. A dry run stays offline.
+if (!dryRun && project.universeId === undefined && project.placeId !== undefined) {
+    try {
+        project = { ...project, universeId: await universeIdForPlace(project.placeId) };
+        console.log(`universe: ${project.universeId} (looked up from place ${project.placeId})`);
+    } catch (error) {
+        console.error(error.message);
+        process.exit(1);
+    }
 }
 
 const config = parseConfig(project, process.env, { dryRun, readKeychain });

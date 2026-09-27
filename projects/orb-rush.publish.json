@@ -1,7 +1,6 @@
 {
-    "universeId": 0,
-    "placeId": 0,
-    "name": "Orb Rush",
-    "description": "Collect glowing orbs across an endless floating world. Earn coins, unlock speed and magnet upgrades, and chase the rare pink orbs.",
-    "language": "en-us"
+  "placeId": 0,
+  "name": "Orb Rush",
+  "description": "Collect glowing orbs across an endless floating world. Earn coins, unlock speed and magnet upgrades, and chase the rare pink orbs.",
+  "language": "en-us"
 }
