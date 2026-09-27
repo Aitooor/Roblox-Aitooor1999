@@ -24,7 +24,8 @@
           "Monetization": { "$path": "../src/framework/capabilities/Monetization/shared" },
           "Analytics": { "$path": "../src/framework/capabilities/Analytics/shared" },
           "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/shared" },
-          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/shared" }
+          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/shared" },
+          "Audio": { "$path": "../src/framework/capabilities/Audio/shared" }
         }
       },
       "Games": { "$className": "Folder", "OrbRush": { "$path": "../src/games/orb-rush/shared" } }
@@ -49,7 +50,8 @@
           "Monetization": { "$path": "../src/framework/capabilities/Monetization/server" },
           "Analytics": { "$path": "../src/framework/capabilities/Analytics/server" },
           "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/server" },
-          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/server" }
+          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/server" },
+          "Audio": { "$path": "../src/framework/capabilities/Audio/server" }
         }
       },
       "Games": { "$className": "Folder", "OrbRush": { "$path": "../src/games/orb-rush/server" } }
@@ -64,7 +66,8 @@
           "Capabilities": {
             "$className": "Folder",
             "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
-            "Hud": { "$path": "../src/framework/capabilities/Hud/client" }
+            "Hud": { "$path": "../src/framework/capabilities/Hud/client" },
+            "Audio": { "$path": "../src/framework/capabilities/Audio/client" }
           }
         },
         "Games": { "$className": "Folder", "OrbRush": { "$path": "../src/games/orb-rush/client" } }

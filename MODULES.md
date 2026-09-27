@@ -41,6 +41,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Analytics` | Reports the funnel and the economy by itself, from whatever is composed | shared, server | — | seed |
 | `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a

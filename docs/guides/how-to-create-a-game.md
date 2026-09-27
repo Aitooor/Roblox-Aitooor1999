@@ -162,6 +162,32 @@ Config = {
 }
 ```
 
+Sound is config too — and **free**: the framework never uploads audio (uploading costs Robux), so the ids
+come from Roblox's own catalogue and you pick them:
+
+```lua
+Audio = {
+    -- An ambient bed, looped.
+    Ambient = { SoundId = "rbxassetid://<id>", Volume = 0.35 },
+
+    -- Named sounds, available to the hooks below.
+    Sfx = {
+        Collect = { SoundId = "rbxassetid://<id>", Volume = 0.6 },
+        Purchase = { SoundId = "rbxassetid://<id>", Volume = 0.7 },
+    },
+
+    -- When a composed capability signals something, play a sound. A hook naming a
+    -- capability the game does not compose is skipped, not an error.
+    Hooks = {
+        { Capability = "Collectables", Signal = "collected", Sfx = "Collect" },
+        { Capability = "Shop", Signal = "purchased", Sfx = "Purchase" },
+    },
+}
+```
+
+A `SoundId` must look like `rbxassetid://123456`; anything else is refused while the config is read, so a
+typo fails loudly instead of playing silence.
+
 ## 7. Verify
 
 ```bash

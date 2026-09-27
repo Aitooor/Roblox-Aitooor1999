@@ -115,7 +115,7 @@ Monetization = {
 - **Free:** hosting and joining, publishing a place version, DataStores, Open Cloud, `AnalyticsService`, and
   **image uploads** (the icon and thumbnails this tooling sends).
 - **Costs Robux:** uploading **audio**. The framework therefore never uploads audio — a game takes it from
-  Roblox's free catalog by asset id.
+  Roblox's free catalogue by asset id (`Audio.Ambient`/`Audio.Sfx` in the game's manifest).
 - **Platform conditions, not a fee from this tooling:** turning earned Robux into money goes through
   Roblox's **DevEx** programme, whose requirements (account standing, minimum balance, historically a Premium
   membership) are Roblox's to set.

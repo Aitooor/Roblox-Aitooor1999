@@ -20,6 +20,7 @@ return {
         "Analytics",
         "DailyRewards",
         "Leaderboard",
+        "Audio",
     },
     Config = {
         Persistence = { AutosaveSeconds = 60 },
@@ -101,5 +102,18 @@ return {
         -- The board ranks the coin balance; a Progress counter can be used instead by
         -- setting Counter = "orbs".
         Leaderboard = { PublishSeconds = 60, TopCount = 10 },
+
+        -- No sounds yet: the framework never uploads audio (uploading costs Robux), so
+        -- the ids come from Roblox's free catalogue and are yours to pick. Shape:
+        --   Ambient = { SoundId = "rbxassetid://<id>", Volume = 0.35 },
+        --   Sfx = {
+        --       Collect = { SoundId = "rbxassetid://<id>", Volume = 0.6 },
+        --       Purchase = { SoundId = "rbxassetid://<id>", Volume = 0.7 },
+        --   },
+        --   Hooks = {
+        --       { Capability = "Collectables", Signal = "collected", Sfx = "Collect" },
+        --       { Capability = "Shop", Signal = "purchased", Sfx = "Purchase" },
+        --   },
+        Audio = {},
     },
 }
