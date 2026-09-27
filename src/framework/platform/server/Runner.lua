@@ -1,69 +1,57 @@
 --!strict
--- Server boot: resolve the composed capabilities to their server modules, order
--- them, then Init all and Start all. A capability that throws is logged and
--- skipped so the rest still boot.
+-- Server boot: load the composed capability modules for this realm, then hand
+-- them to the pure kernel, which validates, orders, Init/Start them and isolates
+-- failures (spec §5.2).
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LoggerModule = require(ReplicatedStorage.Framework.Core.Logger)
+local SignalModule = require(ReplicatedStorage.Framework.Core.Signal)
 local Capability = require(ReplicatedStorage.Framework.Core.Capability)
 local Manifest = require(ReplicatedStorage.Framework.Core.Manifest)
+local PlayersPlatform = require(ServerScriptService.Framework.Platform.Players)
+local RemotesPlatform = require(ServerScriptService.Framework.Platform.Remotes)
 
 local Runner = {}
 local log = LoggerModule.new("Runner", nil)
 
-local function loadDefinitions(capabilities: { string }): { Capability.Definition }
+local function loadParts(capabilities: { string }): { Capability.Part }
     local folder = ServerScriptService:FindFirstChild("Framework")
     local capabilitiesFolder = folder and folder:FindFirstChild("Capabilities")
     if not capabilitiesFolder then
         error("ServerScriptService.Framework.Capabilities is missing", 2)
     end
 
-    local definitions: { Capability.Definition } = {}
-    for _, id in ipairs(capabilities) do
+    local function lookup(id: string): any
         local module = capabilitiesFolder:FindFirstChild(id)
         if not module or not module:IsA("ModuleScript") then
-            error(`capability {id} has no server module`, 2)
+            return nil
         end
-        local definition = require(module) :: Capability.Definition
-        definitions[#definitions + 1] = definition
+        return require(module)
     end
-    return definitions
+
+    local parts: { Capability.Part } = {}
+    for _, id in ipairs(capabilities) do
+        parts[#parts + 1] = Capability.resolveModule(lookup, id)
+    end
+    return parts
 end
 
 function Runner.startServer(rawManifest: Manifest.Raw)
     local manifest = Manifest.require(rawManifest)
     log:info(`game {manifest.name}: composing {#manifest.capabilities} capability(ies)`)
 
-    local definitions = loadDefinitions(manifest.capabilities)
+    PlayersPlatform.start()
 
-    local serverCapabilities: { [string]: any } = {}
     local context = {
         Logger = log,
         Config = manifest.config,
-        get = function(id: string)
-            return serverCapabilities[id]
-        end,
+        Signals = SignalModule,
+        Remotes = RemotesPlatform,
+        Players = PlayersPlatform.players(),
     }
-
-    for _, definition in ipairs(Capability.order(definitions)) do
-        local ok, capability = pcall(definition.Init, context)
-        if ok then
-            serverCapabilities[definition.Id] = capability or true
-        else
-            log:error(`capability {definition.Id} failed to Init: {capability}`)
-        end
-    end
-
-    for _, definition in ipairs(Capability.order(definitions)) do
-        if definition.Start then
-            local ok, err = pcall(definition.Start, context)
-            if not ok then
-                log:error(`capability {definition.Id} failed to Start: {err}`)
-            end
-        end
-    end
+    Capability.boot(loadParts(manifest.capabilities), context)
 end
 
 return Runner

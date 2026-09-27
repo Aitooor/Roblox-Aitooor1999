@@ -1,0 +1,95 @@
+--!strict
+-- Run headless: luau tests/core/CapabilityBoot.spec.luau
+-- Boot orchestration is pure: it can be exercised with fake capabilities, so the
+-- failure-isolation rule (spec §5.2.6) is actually covered.
+
+local Assert = require("../../src/test/testkit/Assert")
+local Capability = require("../../src/framework/core/Capability")
+
+local function fakeLogger(): { errors: { string }, error: (any, string) -> () }
+    local logger = { errors = {} }
+    function logger:error(message: string)
+        table.insert(self.errors, message)
+    end
+    return logger
+end
+
+-- Boot orders by dependency, exposes Init's return value, and skips a capability
+-- whose Init throws (its Start must not run either).
+local events: { string } = {}
+local logger = fakeLogger()
+local apis = Capability.boot({
+    {
+        Id = "B",
+        Depends = { "A" },
+        Init = function()
+            table.insert(events, "B.init")
+        end,
+        Start = function()
+            table.insert(events, "B.start")
+        end,
+    },
+    {
+        Id = "A",
+        Init = function()
+            table.insert(events, "A.init")
+            return { answer = 42 }
+        end,
+        Start = function()
+            table.insert(events, "A.start")
+        end,
+    },
+    {
+        Id = "C",
+        Init = function()
+            error("boom")
+        end,
+        Start = function()
+            table.insert(events, "C.start")
+        end,
+    },
+}, { Logger = logger })
+
+Assert.equal(table.concat(events, ","), "A.init,B.init,A.start,B.start", "dependency order, C skipped")
+Assert.equal(apis.A.answer, 42, "Init's return value is exposed through get(id)")
+Assert.equal(apis.C, nil, "a capability whose Init failed exposes no API")
+Assert.equal(#logger.errors, 1, "the failure is reported once")
+Assert.isTrue(string.find(logger.errors[1], "C") ~= nil, "the report names the capability")
+
+-- A capability whose Start throws does not stop the rest.
+local events2: { string } = {}
+local logger2 = fakeLogger()
+Capability.boot({
+    {
+        Id = "A",
+        Init = function() end,
+        Start = function()
+            error("start boom")
+        end,
+    },
+    {
+        Id = "B",
+        Init = function() end,
+        Start = function()
+            table.insert(events2, "B.start")
+        end,
+    },
+}, { Logger = logger2 })
+
+Assert.equal(events2[1], "B.start", "a failing Start does not stop the rest")
+Assert.equal(#logger2.errors, 1, "the Start failure is reported")
+
+-- Boot without a logger still isolates failures instead of throwing.
+local apis3 = Capability.boot({
+    { Id = "A", Init = function() end },
+    {
+        Id = "B",
+        Init = function()
+            error("boom")
+        end,
+    },
+}, {})
+Assert.notNil(apis3.A, "A booted")
+Assert.equal(apis3.B, nil, "B skipped without a logger")
+
+print("core/CapabilityBoot tests passed")

@@ -34,10 +34,15 @@ function Manifest.require(manifest: Raw?): Parsed
         table.insert(capabilities, value)
     end
 
+    local config: { [string]: any } = {}
+    if type(manifest.Config) == "table" then
+        config = manifest.Config
+    end
+
     return {
         name = manifest.Name,
         capabilities = capabilities,
-        config = if type(manifest.Config) == "table" then manifest.Config else {},
+        config = config,
     }
 end
 

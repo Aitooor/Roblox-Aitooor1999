@@ -48,6 +48,13 @@ else
     echo "skip: rojo not found"
 fi
 
+if command -v luau-analyze >/dev/null 2>&1; then
+    step "luau-analyze (pure trees)"
+    luau-analyze src/framework/core src/test/testkit src/framework/platform/shared || fail=1
+else
+    echo "skip: luau-analyze not installed"
+fi
+
 if command -v luau-lsp >/dev/null 2>&1; then
     step "luau-lsp analyze"
     if [ -f sourcemap.json ]; then

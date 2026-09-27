@@ -1,18 +1,42 @@
 --!strict
--- Pure capability registry maths: contract types, validation and dependency
--- ordering. The realm runners bind Roblox and call Init/Start using this order.
+-- Pure capability registry maths: contract types, validation, dependency
+-- ordering and realm module resolution. The realm runners bind Roblox and call
+-- Capability.boot with the modules they loaded.
 
 local Capability = {}
 
-export type Definition = {
+-- What validate/order need: the composition facts.
+export type Composition = {
     Id: string,
     Depends: { string }?,
     Priority: number?,
 }
 
+-- What a capability module returns in each realm (spec §5.1).
+export type Part = {
+    Id: string,
+    Depends: { string }?,
+    Priority: number?,
+    Init: (ctx: any) -> any,
+    Start: ((ctx: any) -> ())?,
+    Destroy: (() -> ())?,
+}
+
+-- Minimal shape of the logger a boot context may expose.
+export type Reporter = {
+    error: (self: Reporter, message: string) -> (),
+}
+
+local function report(context: any, message: string)
+    local logger = context.Logger :: Reporter?
+    if logger then
+        logger:error(message)
+    end
+end
+
 -- Returns an error message when the composition is invalid, or nil when valid.
-function Capability.validate(definitions: { Definition }): string?
-    local byId: { [string]: Definition } = {}
+function Capability.validate(definitions: { Composition }): string?
+    local byId: { [string]: Composition } = {}
     for _, definition in ipairs(definitions) do
         if byId[definition.Id] then
             return `duplicate capability id: {definition.Id}`
@@ -31,21 +55,21 @@ end
 
 -- Orders capabilities so every dependency boots before its dependent.
 -- Ties fall back to Priority, then to id order. Throws on a cycle.
-function Capability.order(definitions: { Definition }): { Definition }
+function Capability.order(definitions: { Composition }): { Composition }
     local problem = Capability.validate(definitions)
     if problem then
         error(problem, 2)
     end
 
-    local byId: { [string]: Definition } = {}
+    local byId: { [string]: Composition } = {}
     for _, definition in ipairs(definitions) do
         byId[definition.Id] = definition
     end
 
-    local sorted: { Definition } = {}
+    local sorted: { Composition } = {}
     local state: { [string]: string } = {}
 
-    local function visit(definition: Definition, stack: { string })
+    local function visit(definition: Composition, stack: { string })
         local current = state[definition.Id]
         if current == "done" then
             return
@@ -70,7 +94,7 @@ function Capability.order(definitions: { Definition }): { Definition }
     end
 
     local seeded = table.clone(definitions)
-    table.sort(seeded, function(a, b)
+    table.sort(seeded, function(a: Composition, b: Composition): boolean
         local priorityA = a.Priority or 0
         local priorityB = b.Priority or 0
         if priorityA ~= priorityB then
@@ -84,6 +108,78 @@ function Capability.order(definitions: { Definition }): { Definition }
     end
 
     return sorted
+end
+
+-- Resolves a capability's realm module through a lookup (a FindFirstChild-like
+-- function returning the required module, or nil). Fails with a clear message
+-- when the id has no module, when the module's Id does not match the id it was
+-- resolved from (spec §5.1: "Id is the folder name"), or when it has no Init.
+function Capability.resolveModule(lookup: (id: string) -> any, id: string): Part
+    local module = lookup(id)
+    if module == nil then
+        error(`capability {id} has no module in this realm`, 2)
+    end
+    if type(module) ~= "table" then
+        error(`capability {id} did not return a table`, 2)
+    end
+    if module.Id ~= id then
+        error(`capability {id} returns Id {tostring(module.Id)}, which does not match its folder`, 2)
+    end
+    if type(module.Init) ~= "function" then
+        error(`capability {id} must expose an Init function`, 2)
+    end
+    return module :: Part
+end
+
+-- Boots the composed capabilities in dependency order: Init all, then Start only
+-- the ones that initialised. A capability that throws is reported and skipped; it
+-- never brings down the rest (spec §5.2.6). The public API each capability returns
+-- from Init is exposed through `context.get(id)` and returned, keyed by id.
+function Capability.boot(parts: { Part }, context: any): { [string]: any }
+    local byId: { [string]: Part } = {}
+    local compositions: { Composition } = {}
+    for _, part in ipairs(parts) do
+        byId[part.Id] = part
+        compositions[#compositions + 1] = { Id = part.Id, Depends = part.Depends, Priority = part.Priority }
+    end
+
+    if type(context.apis) ~= "table" then
+        context.apis = {}
+    end
+    local apis: { [string]: any } = context.apis
+    if type(context.get) ~= "function" then
+        context.get = function(id: string): any
+            return apis[id]
+        end
+    end
+
+    local ordered = Capability.order(compositions)
+    local initialised: { [string]: boolean } = {}
+
+    for _, composition in ipairs(ordered) do
+        local part = byId[composition.Id]
+        if part then
+            local ok, result = pcall(part.Init, context)
+            if ok then
+                apis[part.Id] = result or true
+                initialised[part.Id] = true
+            else
+                report(context, `capability {part.Id} failed to Init: {result}`)
+            end
+        end
+    end
+
+    for _, composition in ipairs(ordered) do
+        local part = byId[composition.Id]
+        if part and initialised[part.Id] and part.Start then
+            local ok, err = pcall(part.Start, context)
+            if not ok then
+                report(context, `capability {part.Id} failed to Start: {err}`)
+            end
+        end
+    end
+
+    return apis
 end
 
 return Capability
