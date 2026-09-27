@@ -115,7 +115,8 @@ return {
             Steps = { Join = "join", FirstCollectable = "first_pickup", Shop = "shop" },
         },
 
-        DailyRewards = { Cycle = { 50, 100, 250, 500, 1000 } },
+        -- The Ui capability draws a claim screen, so the player presses the button.
+        DailyRewards = { Cycle = { 50, 100, 250, 500, 1000 }, AutoClaim = false },
 
         Audio = {},
     },

@@ -100,7 +100,8 @@ return {
             Steps = { Join = "join", FirstCollectable = "first_pickup", Shop = "shop" },
         },
 
-        DailyRewards = { Cycle = { 25, 50, 100, 200 } },
+        -- The Ui capability draws a claim screen, so the player presses the button.
+        DailyRewards = { Cycle = { 25, 50, 100, 200 }, AutoClaim = false },
 
         -- The board ranks the **best round** a player ever had, not the round in progress
         -- (which starts at zero every minute and would wipe a record).

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Streak = require(ReplicatedStorage.Framework.Capabilities.DailyRewards.Streak)
 
 local DailyRewards = { Id = "DailyRewards" }
+local DEFINITION = { Folder = "DailyRewards", Events = { "State" }, Functions = { "Claim" } }
 
 local DAY_SECONDS = 86400
 local STREAK_COUNTER = "daily_streak"
@@ -35,23 +36,63 @@ function DailyRewards.Init(ctx: any): any
         return { Day = stats[DAY_COUNTER], Streak = stats[STREAK_COUNTER] or 0 }
     end
 
+    local remotes = ctx.Remotes.server(DEFINITION)
+    local stateEvent = remotes.State :: RemoteEvent
+    local claimFunction = remotes.Claim :: RemoteFunction
+    local sent: { [Player]: string } = {}
+
+    local function push(player: Player)
+        local result = Streak.evaluate(stateOf(player), today(), options)
+        -- The streak, the day of the cycle and whether it can be claimed: the screen shows exactly
+        -- this, and never works out for itself whether today is claimable.
+        local signature = `{result.Streak}:{result.Index}:{result.Claimable}`
+        if sent[player] == signature then
+            return
+        end
+        sent[player] = signature
+        stateEvent:FireClient(player, {
+            Streak = result.Streak,
+            Day = result.Index,
+            Cycle = #options.Cycle,
+            Coins = result.Coins,
+            Claimable = result.Claimable,
+            Reason = result.Reason,
+        })
+    end
+
+    local function claimNow(player: Player): (boolean, string?, number)
+        local result = Streak.evaluate(stateOf(player), today(), options)
+        if not result.Claimable then
+            return false, result.Reason, 0
+        end
+
+        -- The day is recorded before the coins are paid: a crash mid-claim may cost
+        -- one reward, but the same day can never be paid twice.
+        persistence.setCounter(player, DAY_COUNTER, today())
+        persistence.setCounter(player, STREAK_COUNTER, result.Streak)
+        economy.add(player, result.Coins, "daily")
+        push(player)
+        return true, nil, result.Coins
+    end
+
+    -- Nothing is pushed until the profile is loaded, so the screen never shows a streak of zero
+    -- that is about to become yesterday's.
+    persistence.loaded:connect(function(player: Player)
+        push(player)
+    end)
+
+    -- The claim travels through the same check as the automatic one: the remote is a door, not a
+    -- decision, and the day comes from the server's clock either way.
+    claimFunction.OnServerInvoke = function(player: Player): (boolean, string?, number)
+        return claimNow(player)
+    end
+
     return {
         status = function(player: Player): Streak.Result
             return Streak.evaluate(stateOf(player), today(), options)
         end,
-        claim = function(player: Player): (boolean, string?, number)
-            local result = Streak.evaluate(stateOf(player), today(), options)
-            if not result.Claimable then
-                return false, result.Reason, 0
-            end
-
-            -- The day is recorded before the coins are paid: a crash mid-claim may cost
-            -- one reward, but the same day can never be paid twice.
-            persistence.setCounter(player, DAY_COUNTER, today())
-            persistence.setCounter(player, STREAK_COUNTER, result.Streak)
-            economy.add(player, result.Coins, "daily")
-            return true, nil, result.Coins
-        end,
+        claim = claimNow,
+        push = push,
         autoClaim = settings.AutoClaim ~= false,
         connection = nil,
     }

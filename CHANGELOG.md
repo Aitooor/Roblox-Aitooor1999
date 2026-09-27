@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `capabilities/Ui`: the screen the player opens — a **pure theme** (colours, spacing and text sizes,
   validated and overridable through `Config.Ui`), a **pure menu spec**, and one client renderer that builds
   the shell once and then only updates rows. A capability fills its own tab; the screen decides nothing.
+- `Leaderboard` reaches the screen: the server reads the board, resolves names once each (cached, because a
+  name lookup is a web call) and pushes the top rows plus the player's own place when they are off the page.
+- `DailyRewards` reaches the screen: a claim button, with the streak, the day of the cycle and whether today
+  can be claimed all decided on the server. The games set `AutoClaim = false`, because a reward that arrives
+  silently on join does not need the screen they now have — the framework's own note says so.
 - `Shop` reaches the screen: a `State` push (each offer with its level, its next cost and the balance) and a
   `Buy` function whose answer is the verdict from the server's own `purchase`. The Upgrades tab shows a row
   per offer, live only when the pushed balance covers the pushed cost.

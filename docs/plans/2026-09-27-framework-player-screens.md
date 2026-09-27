@@ -151,8 +151,15 @@ found by writing the thing:
   in it — a require failure at runtime, invisible to every test that existed. The manifests now list it
   and the projects were refreshed.
 
-Tasks 2 and 3 (the three capabilities' client parts and their remotes) are **not** done yet: `Ui` draws
-an empty screen until a capability calls `render`.
+### Task 3 (done): the ranking and the streak
+
+`Leaderboard` pushes its board (the top rows, names resolved once each and cached, and the player's own
+place only when they are off the page — a wrong place is worse than none, which is why `place` answers
+`nil` outside the page we hold). `DailyRewards` gets a claim button, and the games set `AutoClaim = false`:
+the framework already said that a reward that needs a button nobody built is a reward nobody gets, and the
+reverse now holds — with a button, arriving silently on join is the wrong behaviour.
+
+All three tabs are in: **UPGRADES**, **DAILY**, **RANKING**, one shell, one theme, no styling written twice.
 
 ### Task 2 (done): the Shop reaches the screen
 

@@ -1,23 +1,23 @@
 # Plans — index and status
 
-| #   | Plan                                         | What it delivers                                                                                                                    | Status                       |
-| --- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| 1   | `2026-09-27-framework-kernel`                | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh`                                              | done                         |
-| 2   | `2026-09-27-framework-game-generator`        | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md`                                   | done                         |
-| 3   | `2026-09-27-framework-feedback-hud`          | `capabilities/Feedback` (HUD + toasts), optional realm capability parts                                                             | done                         |
-| 4   | `2026-09-27-framework-world`                 | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night)                             | done                         |
-| 5   | `2026-09-27-framework-data-progression`      | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables`                                      | done                         |
-| 6   | `2026-09-27-framework-shop-monetization`     | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics`                                         | done                         |
-| 7   | `2026-09-27-framework-orb-rush-cutover`      | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added                                        | done                         |
-| 8   | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done                         |
-| 9   | `2026-09-27-framework-endless-collectables`  | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world                             | done                         |
-| 10  | `2026-09-27-framework-live-data-perks`       | `Analytics` reports by itself; a Robux pass grants a passive effect                                                                 | done                         |
-| 11  | `2026-09-27-framework-retention`             | `DailyRewards` (streak) and `Leaderboard` (persistent ranking)                                                                      | done                         |
-| 12  | `2026-09-27-framework-audio`                 | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded)                                                   | done                         |
-| 13  | `2026-09-27-framework-perf-release`          | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release                                  | done                         |
-| 14  | `2026-09-27-framework-second-game`           | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()`                                    | done                         |
-| 15  | `2026-09-27-framework-rebirth`               | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation                                       | done                         |
-| 16  | `2026-09-27-framework-player-screens`        | `capabilities/Ui`: the theme and the menu shell the player opens; the Shop/DailyRewards/Leaderboard tabs                            | in progress (tasks 1–2 done) |
+| #   | Plan                                         | What it delivers                                                                                                                    | Status |
+| --- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | `2026-09-27-framework-kernel`                | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh`                                              | done   |
+| 2   | `2026-09-27-framework-game-generator`        | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md`                                   | done   |
+| 3   | `2026-09-27-framework-feedback-hud`          | `capabilities/Feedback` (HUD + toasts), optional realm capability parts                                                             | done   |
+| 4   | `2026-09-27-framework-world`                 | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night)                             | done   |
+| 5   | `2026-09-27-framework-data-progression`      | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables`                                      | done   |
+| 6   | `2026-09-27-framework-shop-monetization`     | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics`                                         | done   |
+| 7   | `2026-09-27-framework-orb-rush-cutover`      | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added                                        | done   |
+| 8   | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done   |
+| 9   | `2026-09-27-framework-endless-collectables`  | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world                             | done   |
+| 10  | `2026-09-27-framework-live-data-perks`       | `Analytics` reports by itself; a Robux pass grants a passive effect                                                                 | done   |
+| 11  | `2026-09-27-framework-retention`             | `DailyRewards` (streak) and `Leaderboard` (persistent ranking)                                                                      | done   |
+| 12  | `2026-09-27-framework-audio`                 | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded)                                                   | done   |
+| 13  | `2026-09-27-framework-perf-release`          | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release                                  | done   |
+| 14  | `2026-09-27-framework-second-game`           | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()`                                    | done   |
+| 15  | `2026-09-27-framework-rebirth`               | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation                                       | done   |
+| 16  | `2026-09-27-framework-player-screens`        | `capabilities/Ui`: the theme and the menu shell the player opens; the Shop/DailyRewards/Leaderboard tabs                            | done   |
 
 ## Series status
 

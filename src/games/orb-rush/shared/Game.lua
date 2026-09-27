@@ -98,7 +98,9 @@ return {
             Steps = { Join = "join", FirstCollectable = "first_collectable", Shop = "shop" },
         },
 
-        DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 } },
+        -- The Ui capability draws a claim screen, so the player presses the button instead of the
+        -- reward arriving silently on join. Without a screen this must stay true, or nobody claims.
+        DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 }, AutoClaim = false },
 
         -- The board ranks the coin balance; a Progress counter can be used instead by
         -- setting Counter = "orbs".

@@ -72,6 +72,7 @@
             "Hud": { "$path": "../src/framework/capabilities/Hud/client" },
             "Ui": { "$path": "../src/framework/capabilities/Ui/client" },
             "Shop": { "$path": "../src/framework/capabilities/Shop/client" },
+            "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/client" },
             "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/client" },
             "Audio": { "$path": "../src/framework/capabilities/Audio/client" }
           }
