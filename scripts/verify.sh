@@ -88,6 +88,16 @@ while IFS= read -r spec; do
     bash "$spec" || fail=1
 done < <(find tests -name '*.spec.sh' | sort)
 
+if command -v node >/dev/null 2>&1; then
+    step "node specs"
+    while IFS= read -r spec; do
+        echo "--- $spec"
+        node --test "$spec" || fail=1
+    done < <(find tests -name '*.spec.mjs' | sort)
+else
+    echo "skip: node not installed"
+fi
+
 if [ "$fail" -ne 0 ]; then
     echo "VERIFY FAILED"
     exit 1
