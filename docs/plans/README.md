@@ -14,6 +14,7 @@
 | 5 | `framework-data-progression` | `capabilities/Persistence` + `Economy` + `Progress` + `Reward`; migrate the data layer |
 | 6 | `framework-shop-monetization` | `capabilities/Shop` + `Monetization` + `Analytics` |
 | 7 | `framework-orb-rush-cutover` | Remove the legacy `src/{shared,server,client}` trees and finish the migration |
+| 8 | `framework-publishing-storefront` | `scripts/publish` + `scripts/storefront`: publish the place version, push name/description, generate + upload the **game icon and thumbnails**, badges (Open Cloud; endpoints in spec §8.1) |
 
 ## Plan 1 — execution notes
 
