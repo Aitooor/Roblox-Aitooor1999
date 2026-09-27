@@ -41,6 +41,7 @@ export type Mode = "Infinite" | "Bounded"
 
 local DEFAULTS = {
     ChunkSize = 256,
+    ViewChunks = 2,
     PlatformsMin = 1,
     PlatformsMax = 3,
     PlatformMinRadius = 12,
@@ -68,13 +69,16 @@ local function number(value: any, fallback: number, label: string, minimum: numb
     return value
 end
 
-local function settings(spec: any): any
+-- The resolved numbers a spec actually means, with the mode's invariants applied.
+-- Exported so the realm parts never re-derive (and never skip validation of) them.
+function Layout.settings(spec: any): any
     if spec ~= nil and type(spec) ~= "table" then
         error("world spec must be a table", 2)
     end
     local configured = spec or {}
     local resolved = {
         ChunkSize = number(configured.ChunkSize, DEFAULTS.ChunkSize, "ChunkSize", 16, 4096),
+        ViewChunks = number(configured.ViewChunks, DEFAULTS.ViewChunks, "ViewChunks", 0, 8),
         PlatformsMin = number(configured.PlatformsMin, DEFAULTS.PlatformsMin, "PlatformsMin", 1, 16),
         PlatformsMax = number(configured.PlatformsMax, DEFAULTS.PlatformsMax, "PlatformsMax", 1, 32),
         PlatformMinRadius = number(
@@ -130,7 +134,12 @@ local function settings(spec: any): any
     if resolved.TreeMin > resolved.TreeMax then
         error("TreeMin must not be above TreeMax", 2)
     end
-    if resolved.IslandDistance + resolved.PlatformMaxRadius > resolved.MapRadius then
+    -- A platform must fit inside the chunk it belongs to.
+    if resolved.PlatformMaxRadius * 2 > resolved.ChunkSize then
+        error("PlatformMaxRadius must not exceed half the ChunkSize", 2)
+    end
+    -- The map-radius invariant only constrains a bounded area.
+    if Layout.mode(spec) == "Bounded" and resolved.IslandDistance + resolved.PlatformMaxRadius > resolved.MapRadius then
         error("IslandDistance + PlatformMaxRadius must stay inside MapRadius", 2)
     end
     return resolved
@@ -157,7 +166,7 @@ end
 -- One chunk's content: at least one platform, inside the chunk's bounds, plus a
 -- guaranteed walkable platform and a spawn point when the chunk is the origin.
 function Layout.chunk(spec: any, seed: number, cx: number, cz: number, helpers: Helpers): ChunkPlan
-    local resolved = settings(spec)
+    local resolved = Layout.settings(spec)
     local chunkSeed = helpers.hash(seed, cx, cz)
     local random = helpers.rng(chunkSeed)
 
@@ -198,7 +207,7 @@ end
 
 -- The bounded mode: one fixed area with a ring of islands, still seeded.
 function Layout.bounded(spec: any, seed: number, helpers: Helpers): Area
-    local resolved = settings(spec)
+    local resolved = Layout.settings(spec)
     local random = helpers.rng(helpers.hash(seed, 0, 0))
 
     local islands: { Platform } = {}

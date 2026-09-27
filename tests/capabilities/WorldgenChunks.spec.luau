@@ -26,6 +26,11 @@ Assert.isTrue(hasCentre, "the square contains the centre chunk")
 Assert.isTrue(seen[Chunks.key(-2, 2)] == true, "the square reaches the far corner")
 Assert.isTrue(seen[Chunks.key(3, 0)] == nil, "the square does not overshoot")
 
+-- The centre chunk comes first, so the spawn chunk is built before the rest.
+local ordered = Chunks.around(4, -3, 2)
+Assert.equal(ordered[1].X, 4, "the centre chunk comes first")
+Assert.equal(ordered[1].Z, -3, "the centre chunk comes first (z)")
+
 local far = Chunks.of(1000000, -1000000, 256)
 Assert.isTrue(far.X > 0 and far.Z < 0, "far coordinates keep their sign")
 

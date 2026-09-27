@@ -24,15 +24,18 @@ function Chunks.key(cx: number, cz: number): string
     return `{cx}:{cz}`
 end
 
--- The square of chunks around (cx, cz), including it, in a stable order.
+-- The square of chunks around (cx, cz), in a stable order: the centre first, so
+-- the spawn chunk is always built before the rest.
 function Chunks.around(cx: number, cz: number, viewChunks: number): { Coord }
     if viewChunks < 0 then
         error("view distance must not be negative", 2)
     end
-    local coords: { Coord } = {}
+    local coords: { Coord } = { { X = cx, Z = cz } }
     for dx = -viewChunks, viewChunks do
         for dz = -viewChunks, viewChunks do
-            table.insert(coords, { X = cx + dx, Z = cz + dz })
+            if dx ~= 0 or dz ~= 0 then
+                table.insert(coords, { X = cx + dx, Z = cz + dz })
+            end
         end
     end
     return coords

@@ -124,8 +124,26 @@ as a capability, so every game gets it. A capability is born abstract, configure
 ## 6. Config
 
 Numbers live in `Config` (the manifest), not in logic, so balance can be tuned without touching code:
-spawn counts, respawn times, currency values, chances, intervals. A capability reads its own defaults
-and the game overrides them.
+spawn counts, respawn times, currency values, chances, intervals.
+
+**A capability reads its own settings from a key named after it**: `Config.Environment` is `Environment`'s
+block, `Config.Worldgen` is `Worldgen`'s, and so on. A capability always has defaults, so a game only
+writes what it wants to change. For example, an endless world:
+
+```lua
+Config = {
+    Worldgen = {
+        Mode = "Infinite",   -- "Bounded" for a closed map
+        ChunkSize = 256,
+        ViewChunks = 2,
+        PlatformsMin = 1,
+        PlatformsMax = 3,
+    },
+    Environment = {
+        DayLengthSeconds = 240,
+    },
+}
+```
 
 ## 7. Verify
 

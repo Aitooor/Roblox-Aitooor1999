@@ -124,28 +124,31 @@ function Worldgen.Init(ctx: any): any
         buildBounded(spec)
         return { mode = "Bounded", chunks = {} }
     end
-    return { mode = "Infinite", spec = spec, chunks = {} }
+
+    -- Resolve (and validate) the spec here, so an impossible world is reported at
+    -- boot instead of killing the streaming loop later.
+    Layout.settings(spec)
+
+    -- Build the spawn chunk before any player exists, so a joining character always
+    -- lands on a platform and the SpawnLocation is already in the place.
+    local chunks: { [string]: Folder } = {}
+    local origin = Layout.chunk(spec, SEED, 0, 0, HELPERS)
+    chunks[origin.Key] = buildChunk(origin)
+
+    return { mode = "Infinite", spec = spec, chunks = chunks }
 end
 
-local function setting(spec: any, field: string, fallback: number): number
-    if type(spec) == "table" then
-        local value = spec[field]
-        if type(value) == "number" then
-            return value
-        end
-    end
-    return fallback
-end
-
-function Worldgen.Start(_ctx: any, api: any)
+function Worldgen.Start(ctx: any, api: any)
     if api.mode ~= "Infinite" then
         return
     end
 
     local spec = api.spec
     local chunks = api.chunks
-    local chunkSize = setting(spec, "ChunkSize", 256)
-    local viewChunks = setting(spec, "ViewChunks", 2)
+    local resolved = Layout.settings(spec)
+    local chunkSize = resolved.ChunkSize
+    local viewChunks = resolved.ViewChunks
+    local log = ctx.Logger
 
     task.spawn(function()
         while true do
@@ -175,7 +178,12 @@ function Worldgen.Start(_ctx: any, api: any)
                 end
                 local key = Chunks.key(coord.X, coord.Z)
                 if not chunks[key] then
-                    chunks[key] = buildChunk(Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS))
+                    local ok, folder = pcall(buildChunk, Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS))
+                    if ok then
+                        chunks[key] = folder
+                    elseif log then
+                        log:error(`chunk {key} failed to build: {folder}`)
+                    end
                     built += 1
                 end
             end

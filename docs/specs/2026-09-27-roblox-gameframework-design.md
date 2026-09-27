@@ -251,6 +251,11 @@ return {
 }
 ```
 
+**Per-capability config.** `Config` is the game's own table; each capability reads its settings from a key
+named after it (`Config.Environment`, `Config.Worldgen`, …) and always has defaults, so a game only writes
+what it wants to change. `Worldgen`'s `Mode` (`"Infinite"` — the default — or `"Bounded"`) is what selects
+the world mode of §5.5.
+
 The game's hosts:
 
 ```lua

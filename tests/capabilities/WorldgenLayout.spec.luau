@@ -94,8 +94,44 @@ local function rejects(value: any): boolean
     return not ok
 end
 
+local function rejectsSettings(value: any): boolean
+    local ok = pcall(function()
+        Layout.settings(value)
+    end)
+    return not ok
+end
+
 Assert.isTrue(rejects({ ChunkSize = 0 }), "a zero chunk size is rejected")
 Assert.isTrue(rejects({ PlatformsMin = 3, PlatformsMax = 1 }), "an inverted range is rejected")
 Assert.isTrue(rejects({ PlatformMinRadius = 24, PlatformMaxRadius = 12 }), "an inverted radius range is rejected")
+
+-- A platform wider than half the chunk would escape its own chunk.
+Assert.isTrue(rejects({ ChunkSize = 16, PlatformMaxRadius = 24 }), "a platform wider than half the chunk is rejected")
+
+-- The bounded-only invariants do not constrain an endless world: an infinite spec
+-- with a large platform is fine.
+local openSpec = { Mode = "Infinite", ChunkSize = 512, PlatformMaxRadius = 200 }
+local openPlan = Layout.chunk(openSpec, 5, 0, 1, HELPERS)
+Assert.isTrue(#openPlan.Platforms >= 1, "an infinite spec with a large radius still generates")
+
+-- The map-radius invariant still applies to a bounded area.
+local function rejectsBounded(value: any): boolean
+    local ok = pcall(function()
+        Layout.bounded(value, 1, HELPERS)
+    end)
+    return not ok
+end
+
+Assert.isTrue(
+    rejectsBounded({ Mode = "Bounded", MapRadius = 50, IslandDistance = 60 }),
+    "a bounded area whose islands fall outside the map is rejected"
+)
+
+-- settings() is the single source of the resolved numbers (the server uses it too).
+local resolved = Layout.settings({ ChunkSize = 128, ViewChunks = 3 })
+Assert.equal(resolved.ChunkSize, 128, "settings resolves the chunk size")
+Assert.equal(resolved.ViewChunks, 3, "settings resolves the view distance")
+Assert.equal(Layout.settings({}).ViewChunks, 2, "the view distance has a default")
+Assert.isTrue(rejectsSettings({ ViewChunks = -1 }), "a negative view distance is rejected")
 
 print("Worldgen/Layout tests passed")
