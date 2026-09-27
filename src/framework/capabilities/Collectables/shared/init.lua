@@ -3,6 +3,6 @@
 
 return {
     Id = "Collectables",
-    Depends = { "Economy", "Progress" },
+    Depends = { "Economy", "Progress", "Worldgen" },
     Priority = 0,
 }

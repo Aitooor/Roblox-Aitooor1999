@@ -1,7 +1,10 @@
 --!strict
--- Collectables (server): spawns the pickups and awards them. Every pickup goes
--- through the pure claim rule, so a faked prompt cannot become free coins, and the
--- capability touches no other capability's internals.
+-- Collectables (server): spawns the pickups and awards them. Every pickup goes through
+-- the pure claim rule, so a faked prompt cannot become free coins.
+--
+-- Mode "World" (the default) puts the pickups on the world Worldgen generates and
+-- takes them away with the chunk that held them, which is what makes an endless world
+-- playable. Mode "Disc" fills a fixed ring instead.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -45,19 +48,20 @@ function Collectables.Init(ctx: any): any
     local respawnSeconds = tonumber(settings.RespawnSeconds) or 6
 
     local items: { Record } = {}
+    local byChunk: { [string]: { Record } } = {}
 
-    for index, item in ipairs(Plan.generate(settings, SEED, HELPERS)) do
+    local function makeOrb(where: any): Record
         local part = Instance.new("Part")
-        part.Name = if item.Rare then `RareOrb{index}` else `Orb{index}`
+        part.Name = where.Name
         part.Shape = Enum.PartType.Ball
         part.Size = Vector3.new(3, 3, 3)
-        part.Position = Vector3.new(item.X, item.Y, item.Z)
+        part.Position = Vector3.new(where.X, where.Y, where.Z)
         part.Anchored = true
         part.CanCollide = false
         part.CanQuery = false
         part.CastShadow = false
         part.Material = Enum.Material.Neon
-        part.Color = if item.Rare then RARE else COMMON
+        part.Color = if where.Rare then RARE else COMMON
         part.Parent = Workspace
 
         local light = Instance.new("PointLight")
@@ -68,8 +72,8 @@ function Collectables.Init(ctx: any): any
         light.Parent = part
 
         local prompt = Instance.new("ProximityPrompt")
-        prompt.ActionText = if item.Rare then "Collect rare orb" else "Collect orb"
-        prompt.ObjectText = `+{item.Value}`
+        prompt.ActionText = if where.Rare then "Collect rare orb" else "Collect orb"
+        prompt.ObjectText = `+{where.Value}`
         prompt.HoldDuration = 0
         prompt.MaxActivationDistance = 12
         prompt.RequiresLineOfSight = false
@@ -79,8 +83,8 @@ function Collectables.Init(ctx: any): any
             part = part,
             prompt = prompt,
             base = part.Position,
-            phase = index * 1.7,
-            value = item.Value,
+            phase = #items * 1.7,
+            value = where.Value,
             active = true,
         }
 
@@ -117,6 +121,63 @@ function Collectables.Init(ctx: any): any
         end)
 
         table.insert(items, record)
+        return record
+    end
+
+    local function forget(record: Record)
+        local at = table.find(items, record)
+        if at then
+            table.remove(items, at)
+        end
+        record.part:Destroy()
+    end
+
+    local mode = if type(settings.Mode) == "string" then settings.Mode else "World"
+    if mode == "World" then
+        local worldgen = ctx.get("Worldgen")
+
+        worldgen.built:connect(function(cx: number, cz: number, platforms: { any })
+            local records: { Record } = {}
+            for index, platform in ipairs(platforms) do
+                local placements = Plan.forPlatform(settings, SEED, index, platform, HELPERS)
+                for position, placement in ipairs(placements) do
+                    records[#records + 1] = makeOrb({
+                        X = platform.X + placement.OffsetX,
+                        Y = platform.Y + placement.OffsetY,
+                        Z = platform.Z + placement.OffsetZ,
+                        Value = placement.Value,
+                        Rare = placement.Rare,
+                        Name = `Orb{cx}_{cz}_{index}_{position}`,
+                    })
+                end
+            end
+            byChunk[worldgen.key(cx, cz)] = records
+        end)
+
+        -- The pickups leave with the chunk that held them, so an endless game does not
+        -- accumulate Instances.
+        worldgen.removed:connect(function(cx: number, cz: number)
+            local key = worldgen.key(cx, cz)
+            local records = byChunk[key]
+            if not records then
+                return
+            end
+            for _, record in ipairs(records) do
+                forget(record)
+            end
+            byChunk[key] = nil
+        end)
+    else
+        for index, item in ipairs(Plan.generate(settings, SEED, HELPERS)) do
+            makeOrb({
+                X = item.X,
+                Y = item.Y,
+                Z = item.Z,
+                Value = item.Value,
+                Rare = item.Rare,
+                Name = if item.Rare then `RareOrb{index}` else `Orb{index}`,
+            })
+        end
     end
 
     return {

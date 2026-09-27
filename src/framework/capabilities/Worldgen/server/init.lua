@@ -1,8 +1,9 @@
 --!strict
 -- Worldgen (server): turns a pure plan into anchored Instances. Infinite mode keeps
 -- the chunks around the players built (within a per-sweep budget) and unloads the
--- rest; bounded mode builds the area once. Nothing here decides the world: the pure
--- layout does, so deleting the place regenerates it from the repo.
+-- rest; bounded mode builds the area once. It also **publishes** what it generates
+-- (`platforms`, `built` and `removed`), so another capability can put things in the
+-- world without reaching into this one.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Chunks = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Chunks)
 local Layout = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Layout)
+local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 local Util = require(ReplicatedStorage.Framework.Core.Util)
 
 local Worldgen = { Id = "Worldgen" }
@@ -23,6 +25,17 @@ local BARK = Color3.fromRGB(110, 76, 48)
 local LEAVES = Color3.fromRGB(70, 150, 80)
 
 local HELPERS: Layout.Helpers = { hash = Util.hash, rng = Util.rng, key = Chunks.key }
+
+-- Published to whatever wants to live in the world. Fired with the plan, so a
+-- listener never has to recompute it.
+local built = Signal.new()
+local removed = Signal.new()
+
+type LiveChunk = {
+    folder: Folder,
+    cx: number,
+    cz: number,
+}
 
 local function newPart(parent: Instance, name: string, size: Vector3, position: Vector3, color: Color3): Part
     local part = Instance.new("Part")
@@ -90,10 +103,11 @@ local function buildChunk(plan: Layout.ChunkPlan): Folder
         spawn.Parent = folder
     end
 
+    built:fire(plan.X, plan.Z, plan.Platforms)
     return folder
 end
 
-local function buildBounded(spec: any)
+local function buildBounded(spec: any): Layout.Area
     local area = Layout.bounded(spec, SEED, HELPERS)
     local folder = Instance.new("Folder")
     folder.Name = "World"
@@ -116,13 +130,27 @@ local function buildBounded(spec: any)
     spawn.Size = Vector3.new(8, 1, 8)
     spawn.Position = Vector3.new(area.Spawn.X, area.Spawn.Y, area.Spawn.Z)
     spawn.Parent = folder
+
+    return area
 end
 
 function Worldgen.Init(ctx: any): any
     local spec = if type(ctx.Config) == "table" then ctx.Config.Worldgen else nil
+
     if Layout.mode(spec) == "Bounded" then
-        buildBounded(spec)
-        return { mode = "Bounded", chunks = {} }
+        local area = buildBounded(spec)
+        -- A bounded world is one plan, published like a chunk, so a listener needs no
+        -- special case for the mode.
+        built:fire(0, 0, area.Islands)
+        return {
+            mode = "Bounded",
+            chunks = {},
+            built = built,
+            removed = removed,
+            platforms = function(): { Layout.Platform }
+                return area.Islands
+            end,
+        }
     end
 
     -- Resolve (and validate) the spec here, so an impossible world is reported at
@@ -131,11 +159,22 @@ function Worldgen.Init(ctx: any): any
 
     -- Build the spawn chunk before any player exists, so a joining character always
     -- lands on a platform and the SpawnLocation is already in the place.
-    local chunks: { [string]: Folder } = {}
+    local chunks: { [string]: LiveChunk } = {}
     local origin = Layout.chunk(spec, SEED, 0, 0, HELPERS)
-    chunks[origin.Key] = buildChunk(origin)
+    chunks[origin.Key] = { folder = buildChunk(origin), cx = 0, cz = 0 }
 
-    return { mode = "Infinite", spec = spec, chunks = chunks }
+    return {
+        mode = "Infinite",
+        spec = spec,
+        chunks = chunks,
+        built = built,
+        removed = removed,
+        -- The key format belongs here, so a listener never rebuilds it by hand.
+        key = Chunks.key,
+        platforms = function(cx: number, cz: number): { Layout.Platform }
+            return Layout.chunk(spec, SEED, cx, cz, HELPERS).Platforms
+        end,
+    }
 end
 
 function Worldgen.Start(ctx: any, api: any)
@@ -171,27 +210,29 @@ function Worldgen.Start(ctx: any, api: any)
             end
 
             -- Build a bounded slice per sweep so a crowded server never stalls.
-            local built = 0
+            local builds = 0
             for _, coord in ipairs(queue) do
-                if built >= BUILDS_PER_SWEEP then
+                if builds >= BUILDS_PER_SWEEP then
                     break
                 end
                 local key = Chunks.key(coord.X, coord.Z)
                 if not chunks[key] then
                     local ok, folder = pcall(buildChunk, Layout.chunk(spec, SEED, coord.X, coord.Z, HELPERS))
                     if ok then
-                        chunks[key] = folder
+                        chunks[key] = { folder = folder, cx = coord.X, cz = coord.Z }
                     elseif log then
                         log:error(`chunk {key} failed to build: {folder}`)
                     end
-                    built += 1
+                    builds += 1
                 end
             end
 
-            -- Unload what no player is near any more.
-            for key, folder in pairs(chunks) do
+            -- Unload what no player is near any more, telling listeners first so they
+            -- can take their own things with it.
+            for key, live in pairs(chunks) do
                 if not wanted[key] then
-                    folder:Destroy()
+                    removed:fire(live.cx, live.cz)
+                    live.folder:Destroy()
                     chunks[key] = nil
                 end
             end
