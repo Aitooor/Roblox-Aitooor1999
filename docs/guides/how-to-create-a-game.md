@@ -150,6 +150,18 @@ Config = {
 }
 ```
 
+Two more capabilities keep players coming back, and both are config-only:
+
+```lua
+Config = {
+    -- A streak that grows for seven days and starts over after a missed day.
+    DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 } },
+
+    -- The board ranks the coin balance by default; Counter = "orbs" ranks a counter.
+    Leaderboard = { PublishSeconds = 60, TopCount = 10 },
+}
+```
+
 ## 7. Verify
 
 ```bash

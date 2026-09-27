@@ -39,6 +39,8 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
 | `capabilities/Analytics` | Reports the funnel and the economy by itself, from whatever is composed | shared, server | — | seed |
+| `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server | `Persistence`, `Economy` | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a

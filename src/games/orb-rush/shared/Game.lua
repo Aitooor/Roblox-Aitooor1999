@@ -18,6 +18,8 @@ return {
         "Shop",
         "Monetization",
         "Analytics",
+        "DailyRewards",
+        "Leaderboard",
     },
     Config = {
         Persistence = { AutosaveSeconds = 60 },
@@ -93,5 +95,11 @@ return {
             Funnel = { "join", "first_collectable", "shop" },
             Steps = { Join = "join", FirstCollectable = "first_collectable", Shop = "shop" },
         },
+
+        DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 } },
+
+        -- The board ranks the coin balance; a Progress counter can be used instead by
+        -- setting Counter = "orbs".
+        Leaderboard = { PublishSeconds = 60, TopCount = 10 },
     },
 }

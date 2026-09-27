@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Analytics` reports by itself (the funnel and the economy events, from whatever capabilities are composed),
   and a Robux **game pass can now grant a passive effect** (`Effect`/`Value`), which `Economy` applies to
   grants only — a spend always costs what it says.
+- `capabilities/DailyRewards` (a daily streak with a growing reward, paid at most once a day) and
+  `capabilities/Leaderboard` (a persistent ranking on a free `OrderedDataStore`, with a player's place).
 - `scripts/publish.mjs` and `scripts/storefront.mjs`: build and publish a place version, and push the
   experience's name, description and **code-generated icon and thumbnails** through Open Cloud — each with a
   `--dry-run` that needs no credentials, and the API key read from the environment or the macOS keychain
