@@ -25,7 +25,11 @@ local function walk(instance: Instance, path: string, found: { string }, failure
         if child:IsA("ModuleScript") then
             count += 1
             table.insert(found, childPath)
-            local ok, err = pcall(require, child)
+            local ok, err = xpcall(require, function(message: any): string
+                -- The plain message is the wrapper Roblox gives an importer. The traceback keeps the
+                -- inner frames, which is where the real line is.
+                return string.sub(`{tostring(message)} >> {debug.traceback("", 2)}`, 1, 400)
+            end, child)
             if not ok then
                 table.insert(failures, `{childPath} :: {tostring(err)}`)
             end
