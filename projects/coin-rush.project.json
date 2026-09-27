@@ -71,6 +71,7 @@
             "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
             "Hud": { "$path": "../src/framework/capabilities/Hud/client" },
             "Ui": { "$path": "../src/framework/capabilities/Ui/client" },
+            "Shop": { "$path": "../src/framework/capabilities/Shop/client" },
             "Audio": { "$path": "../src/framework/capabilities/Audio/client" }
           }
         },

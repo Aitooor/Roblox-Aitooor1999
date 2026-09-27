@@ -82,7 +82,6 @@ export function capabilities() {
 // Every lookup inside `Init` must be safe: declared in `Depends`, or belonging to a
 // capability that already booted, or explicitly marked as deferred to a later call.
 export function offendersIn(capability, all) {
-    const depends = declaredDepends(capability.source);
     const found = [];
     for (const part of capability.realms) {
         const source = readFileSync(part.file, "utf8").split("\n");
@@ -90,6 +89,11 @@ export function offendersIn(capability, all) {
         if (body === undefined) {
             continue;
         }
+        // A part may declare its own Depends, and the kernel honours it: `Capability` orders each
+        // realm's parts by the part's own list (core/Capability.lua, the compositions' Depends), so
+        // the lint has to read the same place. Reading only the shared descriptor made a client part
+        // that legitimately depends on a client-only capability look like a violation.
+        const depends = [...declaredDepends(capability.source), ...declaredDepends(source.join("\n"))];
         const lines = body.split("\n");
         for (const [index, line] of lines.entries()) {
             for (const lookedUp of lookups(line)) {

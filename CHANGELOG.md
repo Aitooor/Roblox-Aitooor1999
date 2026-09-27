@@ -28,8 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `capabilities/Ui`: the screen the player opens — a **pure theme** (colours, spacing and text sizes,
   validated and overridable through `Config.Ui`), a **pure menu spec**, and one client renderer that builds
   the shell once and then only updates rows. A capability fills its own tab; the screen decides nothing.
+- `Shop` reaches the screen: a `State` push (each offer with its level, its next cost and the balance) and a
+  `Buy` function whose answer is the verdict from the server's own `purchase`. The Upgrades tab shows a row
+  per offer, live only when the pushed balance covers the pushed cost.
 
 ### Fixed
+
+- The boot-order lint reads a realm part's own `Depends`, not only the shared descriptor's. The kernel
+  already ordered each realm by `part.Depends` (`core/Capability.lua`), so the lint was flagging a
+  legitimate client dependency as a violation — and the two ways to satisfy it were both lies.
 
 - `capabilities/Ui` no longer shares a palette between calls: `table.clone` is shallow, so the default
   channel tables were being handed out by reference and one screen could write into another's colours.

@@ -153,3 +153,20 @@ found by writing the thing:
 
 Tasks 2 and 3 (the three capabilities' client parts and their remotes) are **not** done yet: `Ui` draws
 an empty screen until a capability calls `render`.
+
+### Task 2 (done): the Shop reaches the screen
+
+`Shop` now has `DEFINITION = { Folder = "Shop", Events = { "State" }, Functions = { "Buy" } }`, pushes a
+snapshot (every offer with its level, its next cost, and the balance) on profile load, on every purchase
+and whenever the balance moves, and answers `Buy` with the verdict from the same `purchase` the server
+already had. The client only decides what a row *looks like*: a button is live when the pushed balance
+covers the pushed cost, and the server decides again when it is pressed.
+
+A third thing the first draft got wrong, and the gate caught:
+
+- **The boot-order lint was behind the kernel.** It read `Depends` from the *shared* descriptor only,
+  and flagged `client/Shop reads Ui in Init` even though `Shop/client` declares `Depends = { "Ui",
+  "Feedback" }` in its own part. The kernel does honour a part's own list (`core/Capability.lua` builds a
+  composition per realm part from `part.Depends`), so the lint was wrong, not the code: it now reads the
+  part's source as well. The alternative — moving the dependency into the shared descriptor or faking a
+  `deferred:` marker — would have encoded a lie to satisfy a blind check.
