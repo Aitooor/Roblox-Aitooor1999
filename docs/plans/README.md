@@ -189,3 +189,16 @@ be restored with `git checkout <sha> -- src/server/OrbService.lua`. The deletion
 replacement built (`rojo build projects/orb-rush.project.json`) and `./scripts/verify.sh` passed, and the
 deletion commit is separate from the composition commit so it can be reverted on its own.
 
+The final fresh-context review found **0 Critical and 3 Important**, all fixed in one commit
+(`fix(hud): refresh the counters that changed and stop leaking subscriptions`):
+
+- `Hud` opened one `Economy.changed` subscription per player inside the `loaded` handler and never closed
+  it: every player who ever joined left a live handler on a shared signal. Each player's connections are
+  now tracked and disconnected on leave.
+- The `orbs` row lagged by one: `Hud` only listened to `Progress.crossed` (milestone-only) while
+  `Collectables` spends before it counts, so the push read the pre-increment value. `Progress` now emits a
+  `changed` signal after every counter write, and `Hud` follows it — a counter no longer only refreshes when
+  it crosses a milestone.
+- `README.md` still advertised `luau tests/Util.spec.luau`, a file this plan deleted; it now points at
+  `tests/core/Util.spec.luau` (and that spec gained the exact-thousand case the deleted one had).
+

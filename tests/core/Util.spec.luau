@@ -5,6 +5,9 @@ local Assert = require("../../src/test/testkit/Assert")
 local Util = require("../../src/framework/core/Util")
 
 Assert.equal(Util.formatNumber(0), "0", "formatNumber zero")
+Assert.equal(Util.formatNumber(7), "7", "formatNumber single digit")
+Assert.equal(Util.formatNumber(999), "999", "formatNumber under a thousand")
+Assert.equal(Util.formatNumber(1000), "1,000", "formatNumber exactly a thousand")
 Assert.equal(Util.formatNumber(1240), "1,240", "formatNumber thousands")
 Assert.equal(Util.formatNumber(1234567), "1,234,567", "formatNumber millions")
 

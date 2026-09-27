@@ -1,6 +1,7 @@
 --!strict
 -- Hud (server): pushes the stats the game configured, on join and whenever one
--- changes. It only reads; the values belong to Economy and Progress.
+-- changes. It only reads; the values belong to Economy and Progress. Every
+-- subscription it opens for a player is closed when that player leaves.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +19,7 @@ function Hud.Init(ctx: any): any
     local remotes = ctx.Remotes.server(DEFINITION)
     local event = remotes.Stats :: RemoteEvent
     local last: { [Player]: { [string]: number } } = {}
+    local watched: { [Player]: { any } } = {}
 
     local function current(player: Player): { [string]: number }
         return Stats.values(stats, economy.get(player), persistence.get(player).stats)
@@ -36,17 +38,27 @@ function Hud.Init(ctx: any): any
     -- zero that is about to change.
     persistence.loaded:connect(function(player: Player)
         push(player)
-        economy.changed:connect(function(changed: Player)
+
+        local connections: { any } = {}
+        local function forward(changed: Player)
             if changed == player then
                 push(player)
             end
-        end)
+        end
+        table.insert(connections, economy.changed:connect(forward))
+        table.insert(connections, progress.changed:connect(forward))
+        watched[player] = connections
     end)
-    progress.crossed:connect(function(player: Player)
-        push(player)
-    end)
+
     Players.PlayerRemoving:Connect(function(player: Player)
         last[player] = nil
+        local connections = watched[player]
+        if connections then
+            for _, connection in ipairs(connections) do
+                connection:Disconnect()
+            end
+            watched[player] = nil
+        end
     end)
 
     return { push = push, stats = stats }

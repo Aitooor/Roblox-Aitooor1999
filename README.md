@@ -35,7 +35,7 @@ rojo serve projects/orb-rush.project.json                          # dev: connec
 rojo build projects/orb-rush.project.json -o build/orb-rush.rbxlx  # build the place
 
 ./scripts/verify.sh                                                # stylua + selene + rojo + tests
-luau tests/Util.spec.luau                                          # one pure-logic test
+luau tests/core/Util.spec.luau                                     # one pure-logic test
 ```
 
 ## Conventions

@@ -16,7 +16,7 @@ function Hud.Init(ctx: any): any
         end
     end
 
-    -- One connection, made here, so a hot re-Init cannot double it.
+    -- One connection, made when the capability initialises.
     event.OnClientEvent:Connect(apply)
 
     return { apply = apply }

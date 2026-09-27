@@ -13,6 +13,7 @@ local DEFAULT_THRESHOLDS: { number } = { 1, 10, 100, 1000 }
 function Progress.Init(ctx: any): any
     local persistence = ctx.get("Persistence")
     local crossed = Signal.new()
+    local changed = Signal.new()
 
     local settings: any = {}
     if type(ctx.Config) == "table" and type(ctx.Config.Progress) == "table" then
@@ -24,6 +25,7 @@ function Progress.Init(ctx: any): any
 
     return {
         crossed = crossed,
+        changed = changed,
         thresholds = thresholds,
         get = function(player: Player, counter: string): number
             return persistence.get(player).stats[counter] or 0
@@ -32,6 +34,9 @@ function Progress.Init(ctx: any): any
             local before = persistence.get(player).stats[counter] or 0
             local after = before + amount
             persistence.setCounter(player, counter, after)
+            -- Fires after the counter is written, so a listener that reads it sees
+            -- the new value; `crossed` is the milestone-only view of the same change.
+            changed:fire(player, counter, after)
             for _, threshold in ipairs(Milestones.crossed(before, after, thresholds)) do
                 crossed:fire(player, counter, threshold)
             end

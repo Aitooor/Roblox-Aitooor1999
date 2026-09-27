@@ -32,6 +32,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Collectables` | Deterministic pickups, server-validated | shared, server | `Economy`, `Progress` | seed |
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server | `Economy`, `Persistence` | seed |
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
 | `capabilities/Analytics` | Economy events and funnel steps | shared, server | — | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 
