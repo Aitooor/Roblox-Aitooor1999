@@ -1,0 +1,43 @@
+--!strict
+-- Progress (server): named counters kept in the player's profile, and the milestones
+-- they cross. The maths lives in the pure module; this only reads and writes.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Milestones = require(ReplicatedStorage.Framework.Capabilities.Progress.Milestones)
+local Signal = require(ReplicatedStorage.Framework.Core.Signal)
+
+local Progress = { Id = "Progress" }
+local DEFAULT_THRESHOLDS: { number } = { 1, 10, 100, 1000 }
+
+function Progress.Init(ctx: any): any
+    local persistence = ctx.get("Persistence")
+    local crossed = Signal.new()
+
+    local settings: any = {}
+    if type(ctx.Config) == "table" and type(ctx.Config.Progress) == "table" then
+        settings = ctx.Config.Progress
+    end
+    local thresholds: { number } = if type(settings.Milestones) == "table"
+        then settings.Milestones
+        else DEFAULT_THRESHOLDS
+
+    return {
+        crossed = crossed,
+        thresholds = thresholds,
+        get = function(player: Player, counter: string): number
+            return persistence.get(player).stats[counter] or 0
+        end,
+        add = function(player: Player, counter: string, amount: number): number
+            local before = persistence.get(player).stats[counter] or 0
+            local after = before + amount
+            persistence.update(player, { [counter] = after })
+            for _, threshold in ipairs(Milestones.crossed(before, after, thresholds)) do
+                crossed:fire(player, counter, threshold)
+            end
+            return after
+        end,
+    }
+end
+
+return Progress
