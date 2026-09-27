@@ -6,6 +6,7 @@ Game code for a Roblox experience, written in **Luau** and versioned in git.
 
 > Configuration, rules and memory for this project live in the opencode config:
 > `/Applications/Aitor/OpenCode/Roblox/`.
+> Remote: `https://github.com/Aitooor/Roblox` (private).
 
 ## Layout
 
