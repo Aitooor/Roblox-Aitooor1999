@@ -16,14 +16,14 @@ for you is **create the experience** and **make an API key** — those are Roblo
 
 ```json
 {
-    "placeId": 0,
-    "name": "Orb Rush",
-    "description": "Collect glowing orbs, earn coins and spend them on upgrades."
+  "placeId": 0,
+  "name": "Orb Rush",
+  "description": "Collect glowing orbs, earn coins and spend them on upgrades."
 }
 ```
 
-   `universeId` is still accepted, and `ROBLOX_PLACE_ID`/`ROBLOX_UNIVERSE_ID` override both, but a project
-   that carries only the place id is the shorter way and the one the scripts expect.
+`universeId` is still accepted, and `ROBLOX_PLACE_ID`/`ROBLOX_UNIVERSE_ID` override both, but a project
+that carries only the place id is the shorter way and the one the scripts expect.
 
 3. Create an Open Cloud **API key** with the `universe:read`, `universe-places:write`, `asset:read` and
    `asset:write` scopes, and store it in the keychain — never in a file, never in the repo:
@@ -32,11 +32,11 @@ for you is **create the experience** and **make an API key** — those are Roblo
 security add-generic-password -U -s roblox-open-cloud -a "$USER" -w
 ```
 
-   The command prompts for the key, so it never lands in the shell history. If the key has an IP allowlist,
-   it must include the machine that publishes.
+The command prompts for the key, so it never lands in the shell history. If the key has an IP allowlist,
+it must include the machine that publishes.
 
-   A key can **not** create an experience: `universeId` and `placeId` exist first, and that is the one human
-   step. Nor can a key be used to find them — there is no listing call that returns a user's experiences.
+A key can **not** create an experience: `universeId` and `placeId` exist first, and that is the one human
+step. Nor can a key be used to find them — there is no listing call that returns a user's experiences.
 
 The scripts read the key from `ROBLOX_API_KEY` first and from the keychain second, so either works. The key
 is never written, never logged and never printed.
@@ -81,7 +81,7 @@ It **generates the art in code** and pushes what the API can take:
 one thing this tooling cannot finish, and it was measured rather than assumed:
 
 - `POST /legacy-game-internationalization/v1/game-icon/games/{universeId}/language-codes/{code}` is a
-  **localization** endpoint: it only sets art *per translated language*. The accepted codes are bare
+  **localization** endpoint: it only sets art _per translated language_. The accepted codes are bare
   (`es`, `en`, `pt` — `en-us` is rejected with `Invalid language code`), and the experience's **source
   language** is refused outright with `You can't update translations for source language`.
 - There is no route without a language code (`404`), and no Open Cloud route for art at all: universe
@@ -94,9 +94,16 @@ art: build/storefront/<slug>/icon-512.png (512x512) — drag it in; the API cann
 ```
 
 Dropping them into the experience's page in the Creator Dashboard is the one human step that is left, and it is
-not avoidable by any key or scope. An experience with **no icon stays invisible** to players
-(`games.roblox.com/v1/games?universeIds=...` answers `[TITLE UNAVAILABLE]` with `rootPlaceId: 0`), so this is
-not cosmetic: it is what makes the game show up.
+not avoidable by any key or scope.
+
+**What actually decides whether a game shows up is `visibility`, not the icon — measured, after getting it
+wrong.** Coin Rush was listed publicly (`games.roblox.com/v1/games?universeIds=...` answered its name and
+`rootPlaceId`) **before it had any icon**, while Orb Rush answered `[TITLE UNAVAILABLE]` with
+`rootPlaceId: 0` because its universe was still `PRIVATE`. A new experience is created private, and
+`visibility` is **read-only** over Open Cloud: `PATCH /cloud/v2/universes/{universeId}` with
+`{"visibility":"PUBLIC"}` (with or without `?updateMask=visibility`) answers `200` and leaves it `PRIVATE`.
+Flipping it is a dashboard action, and it is the one that gates everything else — the icon is what a player
+sees _after_ they can see the game at all.
 
 There is no image editor in the loop: the pixels come from `scripts/lib/art.mjs` and the PNG is encoded by
 `scripts/lib/png.mjs`, both covered by tests. Changing the look means changing code, not re-exporting a file.
@@ -171,5 +178,6 @@ rojo serve projects/orb-rush.project.json    # then connect and press Play in St
 - [ ] `./scripts/verify.sh` is green.
 - [ ] `node scripts/publish.mjs` published a new version.
 - [ ] `node scripts/storefront.mjs` pushed the name and the description, and wrote the art files.
-- [ ] The icon and the thumbnails were dragged into the experience (the API cannot upload them), and the page
-      no longer answers `[TITLE UNAVAILABLE]`.
+- [ ] The experience is **Public** in the dashboard (`visibility` cannot be set over the API), so
+      `games.roblox.com/v1/games?universeIds=...` answers its name instead of `[TITLE UNAVAILABLE]`.
+- [ ] The icon and the thumbnails were dragged in (the API cannot upload them).
