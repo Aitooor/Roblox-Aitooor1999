@@ -146,25 +146,55 @@ end
 function Capability.assemble(ids: { string }, lookups: Lookups): { Part }
     local parts: { Part } = {}
     for _, id in ipairs(ids) do
+        -- The shared descriptor carries the composition facts for **every** realm, so it is read
+        -- even when the realm has a module. It used not to be: a capability with a server part
+        -- silently lost the Depends and Priority its descriptor declared, so the kernel ordered it
+        -- as if it had neither. That is how a world was not ready when the pickups asked for it,
+        -- and why a dependency could boot after its dependent.
+        --
+        -- A descriptor is still optional when the realm has a module (the kernel is not the place to
+        -- demand one), it just means the part declares its own facts.
+        local sharedModule = lookups.shared(id)
+        if sharedModule ~= nil and type(sharedModule) ~= "table" then
+            error(`capability {id} shared module did not return a table`, 2)
+        end
+        local shared: { Depends: { string }?, Priority: number? } = (
+            sharedModule :: { Depends: { string }?, Priority: number? }?
+        ) or {}
+
+        -- A part may declare extra dependencies of its own (a client part that needs another
+        -- client-only capability); the capability's own are never dropped, and the part wins on
+        -- Priority because it is the more specific statement.
+        local function mergedDepends(own: { string }?): { string }?
+            local merged: { string } = {}
+            local seen: { [string]: boolean } = {}
+            for _, list in ipairs({ shared.Depends or {}, own or {} }) do
+                for _, dependency in ipairs(list) do
+                    if not seen[dependency] then
+                        seen[dependency] = true
+                        table.insert(merged, dependency)
+                    end
+                end
+            end
+            return if #merged > 0 then merged else nil
+        end
+
         local realmModule = lookups.realm(id)
         if realmModule ~= nil then
-            parts[#parts + 1] = Capability.resolveModule(function()
+            local part = Capability.resolveModule(function()
                 return realmModule
             end, id)
-        else
-            local sharedModule = lookups.shared(id)
-            if sharedModule == nil then
-                error(`capability {id} has no module in this realm`, 2)
-            end
-            if type(sharedModule) ~= "table" then
-                error(`capability {id} shared module did not return a table`, 2)
-            end
-            local shared = sharedModule :: { Depends: { string }?, Priority: number? }
+            part.Depends = mergedDepends(part.Depends)
+            part.Priority = part.Priority or shared.Priority
+            parts[#parts + 1] = part
+        elseif sharedModule ~= nil then
             parts[#parts + 1] = {
                 Id = id,
-                Depends = shared.Depends,
+                Depends = mergedDepends(nil),
                 Priority = shared.Priority,
             }
+        else
+            error(`capability {id} has no module in this realm`, 2)
         end
     end
     return parts
