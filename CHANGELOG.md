@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `capabilities/Feedback` (client-only): a pure toast queue and a pure panel spec, plus the HUD/toast
   renderer; realm capability parts are now optional, so a capability without a server part composes
   cleanly.
+- `capabilities/Environment` (lighting, atmosphere, post FX and the day/night cycle) and
+  `capabilities/Worldgen` (**procedural**: deterministic chunks streamed around the players for an endless
+  world, or a bounded area), plus `core/Util.rng`/`core/Util.hash` for seeded generation.
 
 ### Changed
 

@@ -5,12 +5,12 @@
 | 1 | `2026-09-27-framework-kernel` | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh` | done |
 | 2 | `2026-09-27-framework-game-generator` | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md` | done |
 | 3 | `2026-09-27-framework-feedback-hud` | `capabilities/Feedback` (HUD + toasts), optional realm capability parts | done |
+| 4 | `2026-09-27-framework-world` | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night) | done |
 
 ## Plan series (written: 1–4; pending: 5–8)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 4 | `2026-09-27-framework-world` | **Procedural world**: `Worldgen` (deterministic chunks streamed around the players for an endless world, or a bounded area) + `Environment` (lighting, sky, day/night) |
 | 5 | `framework-data-progression` | `capabilities/Persistence` + `Economy` + `Progress` + `Reward` + `Collectables`; migrate the data layer |
 | 6 | `framework-shop-monetization` | `capabilities/Shop` + `Monetization` + `Analytics` |
 | 7 | `framework-orb-rush-cutover` | Remove the legacy `src/{shared,server,client}` trees and finish the migration |
