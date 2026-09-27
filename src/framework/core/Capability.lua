@@ -1,7 +1,7 @@
 --!strict
 -- Pure capability registry maths: contract types, validation, dependency
--- ordering and realm module resolution. The realm runners bind Roblox and call
--- Capability.boot with the modules they loaded.
+-- ordering, realm module resolution and boot. The realm runners bind Roblox and
+-- call Capability.assemble + Capability.boot with the modules they loaded.
 
 local Capability = {}
 
@@ -12,19 +12,26 @@ export type Composition = {
     Priority: number?,
 }
 
--- What a capability module returns in each realm (spec §5.1).
+-- What a capability module returns in one realm (spec §5.1). A capability that
+-- only has shared code contributes no behaviour in a realm, so Init is optional.
 export type Part = {
     Id: string,
     Depends: { string }?,
     Priority: number?,
-    Init: (ctx: any) -> any,
-    Start: ((ctx: any) -> ())?,
+    Init: ((ctx: any) -> any)?,
+    Start: ((ctx: any, api: any) -> ())?,
     Destroy: (() -> ())?,
 }
 
 -- Minimal shape of the logger a boot context may expose.
 export type Reporter = {
     error: (self: Reporter, message: string) -> (),
+}
+
+-- Lookups used to resolve a capability in one realm.
+export type Lookups = {
+    shared: (id: string) -> any,
+    realm: (id: string) -> any,
 }
 
 local function report(context: any, message: string)
@@ -131,10 +138,42 @@ function Capability.resolveModule(lookup: (id: string) -> any, id: string): Part
     return module :: Part
 end
 
+-- Resolves the parts to boot in one realm. A capability is identified by its id
+-- (its folder name). When the realm has a module for it, that module is the part
+-- and must satisfy the realm contract; when only shared code exists, the
+-- capability contributes no behaviour here; when neither exists, boot fails
+-- naming the id.
+function Capability.assemble(ids: { string }, lookups: Lookups): { Part }
+    local parts: { Part } = {}
+    for _, id in ipairs(ids) do
+        local realmModule = lookups.realm(id)
+        if realmModule ~= nil then
+            parts[#parts + 1] = Capability.resolveModule(function()
+                return realmModule
+            end, id)
+        else
+            local sharedModule = lookups.shared(id)
+            if sharedModule == nil then
+                error(`capability {id} has no module in this realm`, 2)
+            end
+            if type(sharedModule) ~= "table" then
+                error(`capability {id} shared module did not return a table`, 2)
+            end
+            local shared = sharedModule :: { Depends: { string }?, Priority: number? }
+            parts[#parts + 1] = {
+                Id = id,
+                Depends = shared.Depends,
+                Priority = shared.Priority,
+            }
+        end
+    end
+    return parts
+end
+
 -- Boots the composed capabilities in dependency order: Init all, then Start only
 -- the ones that initialised. A capability that throws is reported and skipped; it
 -- never brings down the rest (spec §5.2.6). The public API each capability returns
--- from Init is exposed through `context.get(id)` and returned, keyed by id.
+-- from Init is exposed through `context.get(id)`, passed to its Start, and returned.
 function Capability.boot(parts: { Part }, context: any): { [string]: any }
     local byId: { [string]: Part } = {}
     local compositions: { Composition } = {}
@@ -159,12 +198,16 @@ function Capability.boot(parts: { Part }, context: any): { [string]: any }
     for _, composition in ipairs(ordered) do
         local part = byId[composition.Id]
         if part then
-            local ok, result = pcall(part.Init, context)
-            if ok then
-                apis[part.Id] = result or true
+            if not part.Init then
                 initialised[part.Id] = true
             else
-                report(context, `capability {part.Id} failed to Init: {result}`)
+                local ok, result = pcall(part.Init, context)
+                if ok then
+                    apis[part.Id] = result or true
+                    initialised[part.Id] = true
+                else
+                    report(context, `capability {part.Id} failed to Init: {result}`)
+                end
             end
         end
     end
@@ -172,7 +215,7 @@ function Capability.boot(parts: { Part }, context: any): { [string]: any }
     for _, composition in ipairs(ordered) do
         local part = byId[composition.Id]
         if part and initialised[part.Id] and part.Start then
-            local ok, err = pcall(part.Start, context)
+            local ok, err = pcall(part.Start, context, apis[part.Id])
             if not ok then
                 report(context, `capability {part.Id} failed to Start: {err}`)
             end

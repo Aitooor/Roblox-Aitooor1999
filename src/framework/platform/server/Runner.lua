@@ -1,7 +1,8 @@
 --!strict
--- Server boot: load the composed capability modules for this realm, then hand
+-- Server boot: resolve the composed capability modules for this realm, then hand
 -- them to the pure kernel, which validates, orders, Init/Start them and isolates
--- failures (spec §5.2).
+-- failures (spec §5.2). A capability with no server part simply contributes no
+-- behaviour here.
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,26 +17,29 @@ local RemotesPlatform = require(ServerScriptService.Framework.Platform.Remotes)
 local Runner = {}
 local log = LoggerModule.new("Runner", nil)
 
-local function loadParts(capabilities: { string }): { Capability.Part }
-    local folder = ServerScriptService:FindFirstChild("Framework")
-    local capabilitiesFolder = folder and folder:FindFirstChild("Capabilities")
-    if not capabilitiesFolder then
-        error("ServerScriptService.Framework.Capabilities is missing", 2)
-    end
-
-    local function lookup(id: string): any
-        local module = capabilitiesFolder:FindFirstChild(id)
+local function requireFrom(folder: Instance?): (string) -> any
+    return function(id: string): any
+        if not folder then
+            return nil
+        end
+        local module = folder:FindFirstChild(id)
         if not module or not module:IsA("ModuleScript") then
             return nil
         end
         return require(module)
     end
+end
 
-    local parts: { Capability.Part } = {}
-    for _, id in ipairs(capabilities) do
-        parts[#parts + 1] = Capability.resolveModule(lookup, id)
-    end
-    return parts
+local function loadParts(capabilities: { string }): { Capability.Part }
+    local frameworkFolder = ServerScriptService:FindFirstChild("Framework")
+    local realmCapabilities = frameworkFolder and frameworkFolder:FindFirstChild("Capabilities")
+    local sharedFramework = ReplicatedStorage:FindFirstChild("Framework")
+    local sharedCapabilities = sharedFramework and sharedFramework:FindFirstChild("Capabilities")
+
+    return Capability.assemble(capabilities, {
+        shared = requireFrom(sharedCapabilities),
+        realm = requireFrom(realmCapabilities),
+    })
 end
 
 function Runner.startServer(rawManifest: Manifest.Raw)

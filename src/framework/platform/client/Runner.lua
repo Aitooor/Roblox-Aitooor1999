@@ -1,8 +1,9 @@
 --!strict
--- Client boot: same shape as the server runner, reading client capability modules
--- from StarterPlayerScripts.Framework.Capabilities. The folders are awaited with a
--- timeout, so an unknown capability id fails with a clear message instead of
--- yielding forever.
+-- Client boot: same shape as the server runner, reading the client capability
+-- modules from StarterPlayerScripts.Framework.Capabilities and the shared code
+-- from ReplicatedStorage.Framework.Capabilities. The folders are awaited with a
+-- timeout, so a missing capability fails with a clear message instead of yielding
+-- forever.
 
 local PlayersService = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,33 +19,43 @@ local log = LoggerModule.new("Runner", nil)
 
 local REPLICATION_TIMEOUT_SECONDS = 10
 
-local function loadParts(capabilities: { string }): { Capability.Part }
-    local playerScripts = PlayersService.LocalPlayer:WaitForChild("PlayerScripts", REPLICATION_TIMEOUT_SECONDS)
-    if not playerScripts then
-        error("PlayerScripts did not replicate in time", 2)
-    end
-    local folder = playerScripts:WaitForChild("Framework", REPLICATION_TIMEOUT_SECONDS)
-    if not folder then
-        error("Framework did not replicate in time", 2)
-    end
-    local capabilitiesFolder = folder:WaitForChild("Capabilities", REPLICATION_TIMEOUT_SECONDS)
-    if not capabilitiesFolder then
-        error("Framework.Capabilities did not replicate in time", 2)
-    end
-
-    local function lookup(id: string): any
-        local module = capabilitiesFolder:FindFirstChild(id)
+local function requireFrom(folder: Instance?): (string) -> any
+    return function(id: string): any
+        if not folder then
+            return nil
+        end
+        local module = folder:FindFirstChild(id)
         if not module or not module:IsA("ModuleScript") then
             return nil
         end
         return require(module)
     end
+end
 
-    local parts: { Capability.Part } = {}
-    for _, id in ipairs(capabilities) do
-        parts[#parts + 1] = Capability.resolveModule(lookup, id)
+local function loadParts(capabilities: { string }): { Capability.Part }
+    local playerScripts = PlayersService.LocalPlayer:WaitForChild("PlayerScripts", REPLICATION_TIMEOUT_SECONDS)
+    if not playerScripts then
+        error("PlayerScripts did not replicate in time", 2)
     end
-    return parts
+    local frameworkFolder = playerScripts:WaitForChild("Framework", REPLICATION_TIMEOUT_SECONDS)
+    if not frameworkFolder then
+        error("Framework did not replicate in time", 2)
+    end
+    local realmCapabilities = frameworkFolder:WaitForChild("Capabilities", REPLICATION_TIMEOUT_SECONDS)
+    if not realmCapabilities then
+        error("Framework.Capabilities did not replicate in time", 2)
+    end
+
+    local sharedFramework = ReplicatedStorage:WaitForChild("Framework", REPLICATION_TIMEOUT_SECONDS)
+    local sharedCapabilities: Instance? = nil
+    if sharedFramework then
+        sharedCapabilities = sharedFramework:WaitForChild("Capabilities", REPLICATION_TIMEOUT_SECONDS)
+    end
+
+    return Capability.assemble(capabilities, {
+        shared = requireFrom(sharedCapabilities),
+        realm = requireFrom(realmCapabilities),
+    })
 end
 
 function Runner.startClient(rawManifest: Manifest.Raw)

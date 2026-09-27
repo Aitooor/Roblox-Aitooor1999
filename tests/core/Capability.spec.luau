@@ -77,4 +77,55 @@ local part = Capability.resolveModule(function()
 end, "Foo")
 Assert.equal(part.Id, "Foo", "resolveModule returns the part")
 
+-- assemble: a capability that only has shared code contributes no behaviour.
+local assembled = Capability.assemble({ "ClientOnly" }, {
+    shared = function(): any
+        return { Depends = {} }
+    end,
+    realm = function(): any
+        return nil
+    end,
+})
+Assert.equal(#assembled, 1, "assemble returns one part")
+Assert.equal(assembled[1].Id, "ClientOnly", "the part carries the id")
+Assert.equal(assembled[1].Init, nil, "a shared-only capability has no Init")
+
+-- assemble: a realm module is used when it exists and must satisfy the contract.
+local withRealm = Capability.assemble({ "Server" }, {
+    shared = function(): any
+        return nil
+    end,
+    realm = function(): any
+        return { Id = "Server", Init = function() end }
+    end,
+})
+Assert.notNil(withRealm[1].Init, "a realm part keeps its Init")
+
+-- assemble: absent from the realm and with no shared code is an error naming the id.
+local absentOk, absentMessage = pcall(function()
+    Capability.assemble({ "Ghost" }, {
+        shared = function(): any
+            return nil
+        end,
+        realm = function(): any
+            return nil
+        end,
+    })
+end)
+Assert.isTrue(not absentOk, "an absent capability throws")
+Assert.isTrue(string.find(tostring(absentMessage), "Ghost") ~= nil, "the error names the id")
+
+-- assemble: a realm part whose Id does not match its folder is still rejected.
+local mismatchOk = pcall(function()
+    Capability.assemble({ "Foo" }, {
+        shared = function(): any
+            return nil
+        end,
+        realm = function(): any
+            return { Id = "Bar", Init = function() end }
+        end,
+    })
+end)
+Assert.isTrue(not mismatchOk, "an Id mismatch is still rejected")
+
 print("core/Capability tests passed")

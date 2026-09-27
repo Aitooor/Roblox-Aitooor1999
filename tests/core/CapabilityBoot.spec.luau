@@ -92,4 +92,32 @@ local apis3 = Capability.boot({
 Assert.notNil(apis3.A, "A booted")
 Assert.equal(apis3.B, nil, "B skipped without a logger")
 
+-- A descriptor-only capability boots (it just has nothing to run) and exposes nothing.
+local apis4 = Capability.boot({
+    { Id = "Silent" },
+    {
+        Id = "Talker",
+        Init = function()
+            return { ok = true }
+        end,
+    },
+}, {})
+Assert.notNil(apis4.Talker, "a capability with Init still boots")
+Assert.equal(apis4.Silent, nil, "a descriptor-only capability exposes no API")
+
+-- Start receives the API that Init returned.
+local seenApi: any = nil
+Capability.boot({
+    {
+        Id = "A",
+        Init = function()
+            return { value = 7 }
+        end,
+        Start = function(_, api: any)
+            seenApi = api
+        end,
+    },
+}, {})
+Assert.equal(seenApi.value, 7, "Start receives Init's API")
+
 print("core/CapabilityBoot tests passed")
