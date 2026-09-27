@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-game Rojo project (`projects/orb-rush.project.json`) replacing the root `default.project.json`.
 - `MODULES.md` and `docs/plans/README.md`.
 
+### Changed
+
+- `scripts/verify.sh` now runs `luau-analyze` over the pure trees, so strict-mode violations in `core/`
+  and the shared remotes fail the gate instead of passing silently.
+
 ## [0.1.0] - 2026-09-27
 
 ### Added
