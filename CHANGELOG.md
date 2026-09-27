@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `capabilities/Timers`: a server-side clock (pure `Countdown`, one ticker) that fires `expired` exactly once,
+  for rounds and cooldowns.
+- `Collectables.reset()`: the pickups go and come back, which is what a round-based game needs from the world.
+- `games/coin-rush`: a **second game**, a timed round, built from the framework — a manifest, two hosts and one
+  rule module (`server/Round.lua`) that resets the arena and counts the round score.
+- `tests/scripts/games-projects.spec.sh`: every game's committed project must map every capability its manifest
+  declares; `place-structure.spec.mjs` now checks **every** game instead of one.
+
 ## [1.0.0] - 2026-09-27
 
 ### Added

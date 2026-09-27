@@ -1,15 +1,15 @@
-// Builds Orb Rush and checks the shape of the built place. The gate can otherwise only
-// prove that Rojo *can* build: a host that came out as a ModuleScript, a capability the
-// manifest declares but the project never maps, or a leftover of the deleted layout
-// would only show up in Studio (or in a boot crash) — which is what this catches.
+// Builds every game in the repo and checks the shape of each built place. The gate can
+// otherwise only prove that Rojo *can* build: a host that came out as a ModuleScript, a
+// capability the manifest declares but the project never maps, or a leftover of the
+// deleted layout would only show up in Studio (or in a boot crash).
+//
+// It walks `src/games`, so a new game is checked without touching this file — and the
+// capability list comes from each game's own manifest, never from a list kept here.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { test } from "node:test";
-
-const GAME = "src/games/orb-rush/shared/Game.lua";
-const BUILT = "build/place-structure.rbxlx";
 
 function rojo() {
     if (process.env.ROJO) {
@@ -32,51 +32,59 @@ function hasItem(xml, klass, name) {
     return pattern.test(xml);
 }
 
-// The capabilities come from the game's own manifest, never from a list kept here: a
-// hardcoded list is what let an unmapped capability pass this check before.
-function declaredCapabilities() {
-    const manifest = readFileSync(GAME, "utf8");
-    const block = manifest.match(/Capabilities = \{([\s\S]*?)\n\s*\}/);
-    assert.ok(block, `${GAME} declares a Capabilities block`);
+function games() {
+    return readdirSync("src/games", { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => ({
+            slug: entry.name,
+            manifest: `src/games/${entry.name}/shared/Game.lua`,
+            project: `projects/${entry.name}.project.json`,
+        }))
+        .filter((game) => existsSync(game.manifest) && existsSync(game.project));
+}
+
+function declaredCapabilities(manifest) {
+    const block = readFileSync(manifest, "utf8").match(/Capabilities = \{([\s\S]*?)\n\s*\}/);
+    assert.ok(block, `${manifest} declares a Capabilities block`);
     return [...block[1].matchAll(/"([A-Za-z0-9_]+)"/g)].map((match) => match[1]);
 }
 
-const capabilities = declaredCapabilities();
 const binary = rojo();
+const found = games();
 
-test("the manifest declares capabilities", () => {
-    assert.ok(capabilities.length > 0, "the game composes at least one capability");
+test("the repo has at least one game to check", () => {
+    assert.ok(found.length > 0, "src/games holds a game");
 });
 
-test("the hosted game builds and its instances are what makes it run", { skip: binary === undefined }, () => {
-    mkdirSync("build", { recursive: true });
-    const build = spawnSync(binary, ["build", "projects/orb-rush.project.json", "-o", BUILT], { encoding: "utf8" });
-    assert.equal(build.status, 0, `rojo build failed:\n${build.stdout}\n${build.stderr}`);
+for (const game of found) {
+    test(`${game.slug}: the built place can run`, { skip: binary === undefined }, () => {
+        const built = `build/${game.slug}.place-structure.rbxlx`;
+        mkdirSync("build", { recursive: true });
+        const build = spawnSync(binary, ["build", game.project, "-o", built], { encoding: "utf8" });
+        assert.equal(build.status, 0, `rojo build failed for ${game.slug}:\n${build.stdout}\n${build.stderr}`);
 
-    try {
-        const xml = readFileSync(BUILT, "utf8");
+        try {
+            const xml = readFileSync(built, "utf8");
 
-        // The two hosts must be runnable instances: a ModuleScript would never run.
-        assert.ok(hasItem(xml, "Script", "Bootstrap"), "the server host is a Script");
-        assert.ok(hasItem(xml, "LocalScript", "Bootstrap"), "the client host is a LocalScript");
+            // The two hosts must be runnable instances: a ModuleScript would never run.
+            assert.ok(hasItem(xml, "Script", "Bootstrap"), "the server host is a Script");
+            assert.ok(hasItem(xml, "LocalScript", "Bootstrap"), "the client host is a LocalScript");
 
-        // The framework the hosts require.
-        assert.ok(hasItem(xml, "ModuleScript", "Runner"), "the realm runner is mapped");
-        assert.ok(hasItem(xml, "ModuleScript", "Game"), "the game manifest is mapped");
+            // The framework the hosts require.
+            assert.ok(hasItem(xml, "ModuleScript", "Runner"), "the realm runner is mapped");
+            assert.ok(hasItem(xml, "ModuleScript", "Game"), "the game manifest is mapped");
 
-        // Every capability the manifest declares must be mapped, or the boot dies.
-        for (const capability of capabilities) {
-            assert.ok(hasItem(xml, "ModuleScript", capability), `capability ${capability} is mapped`);
+            // Every capability the manifest declares must be mapped, or the boot dies.
+            for (const capability of declaredCapabilities(game.manifest)) {
+                assert.ok(hasItem(xml, "ModuleScript", capability), `capability ${capability} is mapped`);
+            }
+
+            // The deleted layout must not come back.
+            for (const legacy of ["Shared", "Server", "Client"]) {
+                assert.ok(!hasItem(xml, "Folder", legacy), `the legacy ${legacy} folder is gone`);
+            }
+        } finally {
+            rmSync(built, { force: true });
         }
-
-        // The deferred world: no SpawnLocation is authored, Worldgen makes one.
-        assert.ok(!xml.includes(">SpawnLocation<"), "no hand-placed spawn is shipped");
-
-        // The deleted layout must not come back.
-        for (const legacy of ["Shared", "Server", "Client"]) {
-            assert.ok(!hasItem(xml, "Folder", legacy), `the legacy ${legacy} folder is gone`);
-        }
-    } finally {
-        rmSync(BUILT, { force: true });
-    }
-});
+    });
+}

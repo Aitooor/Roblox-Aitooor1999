@@ -220,9 +220,27 @@ badges) is done by tooling over Open Cloud — the endpoints are listed in the d
 tools land in the `framework-publishing-storefront` plan. The only human step there is creating the
 experience and an Open Cloud API key.
 
-## 9. Checklist
+## 8b. A second game in the same repo
 
-- [ ] `scripts/new-game.sh <Name> [Capability...]` ran and the four artefacts exist.
+`src/games/coin-rush` is a **different game** built the same way, and it is the honest test of everything
+above: it is a **timed round** — grab what you can in 60 seconds, and the arena starts over — where Orb Rush is
+an endless collectathon.
+
+What it costs to add it:
+
+- a **manifest** (`src/games/coin-rush/shared/Game.lua`) with its own numbers: a small fixed arena, a short
+  day, a cheaper-but-dearer economy, its own HUD rows, its own funnel, and a board that ranks its own counter
+  (`Leaderboard.Counter = "rush_score"`);
+- **two hosts** (generated, unchanged);
+- **one rule module** (`src/games/coin-rush/server/Round.lua`, ~25 lines) that connects the composed
+  capabilities: a pickup scores, the clock expiring resets the pickups and starts the next round.
+
+Everything else — the arena, the pickups, the coins, the milestones, the shop, the board, the HUD, the streak,
+the sounds and the clock — is a capability, and the framework gained exactly two small pieces to make it
+possible (`capabilities/Timers`, `Collectables.reset()`). **That is the framework's claim, tested**: a game is
+composition plus content, and if a game needs general behaviour, that behaviour is a capability.
+
+## 9. Checklist- [ ] `scripts/new-game.sh <Name> [Capability...]` ran and the four artefacts exist.
 - [ ] The manifest lists exactly the capabilities the game composes.
 - [ ] The game's numbers are in `Config`, not in logic.
 - [ ] Anything reusable was added as a capability instead of inside the game.
