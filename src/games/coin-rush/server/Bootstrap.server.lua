@@ -1,19 +1,35 @@
 --!strict
--- CoinRush server host: boots the framework with this game's manifest.
+-- CoinRush server host: the world first, then the framework.
+--
+-- TEMPORARY. `FallbackWorld` exists because the capability parts do not load in a live server; when
+-- they do again, this file goes back to booting the manifest and nothing else. The boot record is
+-- left in a DataStore because a live Roblox server has no log channel readable from outside.
 
+local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Game = require(ReplicatedStorage.Games.CoinRush.Game)
 local Runner = require(ServerScriptService.Framework.Platform.Runner)
+local FallbackWorld = require(ServerScriptService.Framework.Platform.FallbackWorld)
 
-local result = Runner.startServer(Game)
+local record: { [string]: any } = {
+    PlaceId = game.PlaceId,
+    JobId = game.JobId,
+    When = os.time(),
+    Declared = #Game.Capabilities,
+    World = FallbackWorld.build(Game.Config),
+}
 
--- The game's own rule, driven by what the framework composed. If a capability the rule
--- needs is missing, that is a boot-time error here, not a surprise mid-round. The player
--- list is injected so the rule itself stays testable without Roblox.
-local Round = require(script.Parent.Round)
-local Players = game:GetService("Players")
-Round.start(result.apis, function()
-    return Players:GetPlayers()
+local ok, runner = pcall(Runner.startServer, Game)
+record.BootOk = ok
+if not ok then
+    record.BootError = tostring(runner)
+end
+
+local okWrite, err = pcall(function()
+    DataStoreService:GetDataStore("FrameworkDiag_v1"):SetAsync("boot_last", record)
 end)
+if not okWrite then
+    warn(`boot record not written: {err}`)
+end
