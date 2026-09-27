@@ -10,11 +10,11 @@
 | 6 | `2026-09-27-framework-shop-monetization` | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics` | done |
 | 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
 
-## Plan series (written: 1–7; pending: 8)
+## Plan series (all eight written)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 8 | `framework-publishing-storefront` | `scripts/publish` + `scripts/storefront`: publish the place version, push name/description, generate + upload the **game icon and thumbnails**, badges (Open Cloud; endpoints in spec §8.1) |
+| 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the place version, generate + upload the **icon and thumbnails**, push name/description (Open Cloud; endpoints in spec §8.1) |
 
 ## Plan 1 — execution notes
 
