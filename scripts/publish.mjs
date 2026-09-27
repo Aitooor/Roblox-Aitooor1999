@@ -1,0 +1,67 @@
+// Builds the place with Rojo and publishes the version through Open Cloud. With
+// --dry-run it prints the build command and the publish URL and touches nothing.
+//
+// The key comes from ROBLOX_API_KEY or the macOS keychain, never from a file.
+
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+
+import { readKeychain } from "./lib/keychain.mjs";
+import { resolveKey } from "./lib/storefront.mjs";
+
+const ROJO_FALLBACK = `${process.env.HOME}/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo`;
+
+const { values } = parseArgs({
+    options: {
+        project: { type: "string", default: "projects/orb-rush.project.json" },
+        rbxlx: { type: "string", default: "build/orb-rush.rbxlx" },
+        "dry-run": { type: "boolean", default: false },
+    },
+});
+
+const dryRun = values["dry-run"];
+const rojo = process.env.ROJO ?? (existsSync(ROJO_FALLBACK) ? ROJO_FALLBACK : "rojo");
+const universeId = process.env.ROBLOX_UNIVERSE_ID ?? "0";
+const placeId = process.env.ROBLOX_PLACE_ID ?? "0";
+const publishUrl = `https://apis.roblox.com/universes/v1/${universeId}/places/${placeId}/versions`;
+
+console.log(`build: ${rojo} build ${values.project} -o ${values.rbxlx}`);
+console.log(`publish: POST ${publishUrl}`);
+
+if (dryRun) {
+    console.log("dry run: nothing was built and nothing was sent");
+    process.exit(0);
+}
+
+if (process.env.ROBLOX_UNIVERSE_ID === undefined || process.env.ROBLOX_PLACE_ID === undefined) {
+    console.error("missing ROBLOX_UNIVERSE_ID or ROBLOX_PLACE_ID");
+    process.exit(1);
+}
+
+let apiKey;
+try {
+    const resolved = resolveKey(process.env, readKeychain);
+    apiKey = resolved.key;
+    console.log(`key: from ${resolved.source}`);
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}
+
+const build = spawnSync(rojo, ["build", values.project, "-o", values.rbxlx], { stdio: "inherit" });
+if (build.status !== 0) {
+    console.error("the build failed; nothing was published");
+    process.exit(build.status ?? 1);
+}
+
+const response = await fetch(publishUrl, {
+    method: "POST",
+    headers: { "x-api-key": apiKey, "content-type": "application/octet-stream" },
+    body: readFileSync(values.rbxlx),
+});
+if (!response.ok) {
+    console.error(`publish failed: ${response.status} ${await response.text()}`);
+    process.exit(1);
+}
+console.log(`published: ${JSON.stringify(await response.json())}`);

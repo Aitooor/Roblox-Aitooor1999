@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# The storefront must be verifiable on a machine with no Roblox credentials at all.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+
+fail=0
+
+if ! command -v node >/dev/null 2>&1; then
+    echo "skip: node not installed"
+    exit 0
+fi
+
+OUT="$(env -u ROBLOX_API_KEY -u ROBLOX_UNIVERSE_ID -u ROBLOX_PLACE_ID node scripts/storefront.mjs --dry-run 2>&1)"
+STATUS=$?
+
+if [ "$STATUS" -eq 0 ]; then
+    echo "ok   the dry run exits zero without credentials"
+else
+    echo "FAIL the dry run needs no credentials (exit $STATUS)"
+    echo "$OUT"
+    fail=1
+fi
+
+if printf '%s' "$OUT" | grep -q "PATCH https://apis.roblox.com/cloud/v2/universes"; then
+    echo "ok   it prints the universe patch it would send"
+else
+    echo "FAIL it prints the request list"
+    echo "$OUT"
+    fail=1
+fi
+
+if printf '%s' "$OUT" | grep -q "game-icon"; then
+    echo "ok   it prints the icon it would attach"
+else
+    echo "FAIL it prints the icon request"
+    echo "$OUT"
+    fail=1
+fi
+
+if printf '%s' "$OUT" | grep -qi "x-api-key:"; then
+    echo "FAIL a key would leak into the output"
+    fail=1
+else
+    echo "ok   no key appears in the output"
+fi
+
+if [ "$fail" -ne 0 ]; then
+    echo "storefront-dryrun tests FAILED"
+    exit 1
+fi
+echo "storefront-dryrun tests passed"
