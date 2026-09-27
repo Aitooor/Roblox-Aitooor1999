@@ -1,0 +1,408 @@
+--!strict
+-- Ui (client): the one screen the player opens. The shell is built **once** from the pure theme, and
+-- each capability fills its own tab through `render`. The screen decides nothing: it draws the rows it
+-- is handed, and a click goes back to whoever handed them over.
+
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Menu = require(ReplicatedStorage.Framework.Capabilities.Ui.Menu)
+local Theme = require(ReplicatedStorage.Framework.Capabilities.Ui.Theme)
+
+local Ui = { Id = "Ui" }
+
+local OPEN_SECONDS = 0.18
+local BASE_VIEWPORT = 900
+
+type RowView = {
+    frame: Frame,
+    label: TextLabel,
+    value: TextLabel,
+    button: TextButton,
+}
+
+type State = {
+    gui: ScreenGui,
+    scale: UIScale,
+    toggle: TextButton,
+    panel: Frame,
+    strip: Frame,
+    list: ScrollingFrame,
+    title: TextLabel,
+    theme: Theme.Spec,
+    tabs: { Menu.Tab },
+    tabButtons: { [string]: TextButton },
+    views: { [string]: { [string]: RowView } },
+    handlers: { [string]: (string) -> () },
+    selected: string?,
+    open: boolean,
+}
+
+local state: State? = nil
+
+local function colour(channels: Theme.Channel): Color3
+    return Color3.fromRGB(channels[1], channels[2], channels[3])
+end
+
+local function style(instance: Instance, theme: Theme.Spec, surface: Theme.Channel, radius: number?)
+    local frame = instance :: any
+    frame.BackgroundColor3 = colour(surface)
+    frame.BorderSizePixel = 0
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius or theme.Corner)
+    corner.Parent = instance
+end
+
+local function text(instance: TextLabel | TextButton, size: number, tone: Theme.Channel)
+    instance.Font = Enum.Font.GothamBold
+    instance.TextSize = size
+    instance.TextColor3 = colour(tone)
+    instance.BackgroundTransparency = 1
+    instance.TextXAlignment = Enum.TextXAlignment.Left
+end
+
+-- A device that is not 900 points tall still gets readable, tappable controls: the whole screen is
+-- scaled, and the scale never goes below one so a touch target stays at least 44 points.
+local function scaleFor(viewport: Vector2): number
+    return math.clamp(viewport.Y / BASE_VIEWPORT, 1, 1.5)
+end
+
+local function buildRow(theme: Theme.Spec, parent: Instance): RowView
+    local frame = Instance.new("Frame")
+    frame.Name = "Row"
+    frame.Size = UDim2.new(1, 0, 0, theme.RowHeight)
+    frame.LayoutOrder = 0
+    style(frame, theme, { theme.Surface[1] + 8, theme.Surface[2] + 8, theme.Surface[3] + 12 })
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(0.55, 1)
+    label.Position = UDim2.fromOffset(12, 0)
+    label.Text = ""
+    text(label, theme.TextSize, theme.Text)
+    label.Parent = frame
+
+    local value = Instance.new("TextLabel")
+    value.Size = UDim2.new(0.45, -132, 1, 0)
+    value.Position = UDim2.fromScale(0.55, 0)
+    value.Text = ""
+    text(value, theme.TextSize, theme.Muted)
+    value.Parent = frame
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.fromOffset(112, theme.RowHeight - 12)
+    button.Position = UDim2.new(1, -124, 0.5, -(theme.RowHeight - 12) / 2)
+    button.Text = ""
+    button.AutoButtonColor = true
+    button.Selectable = true
+    text(button, theme.ButtonSize, theme.Text)
+    button.TextXAlignment = Enum.TextXAlignment.Center
+    style(button, theme, theme.Accent, theme.Corner - 2)
+    button.Parent = frame
+
+    frame.Parent = parent
+    return { frame = frame, label = label, value = value, button = button }
+end
+
+local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabel, Frame, ScrollingFrame)
+    local panel = Instance.new("Frame")
+    panel.Name = "Panel"
+    panel.AnchorPoint = Vector2.new(0.5, 0.5)
+    panel.Position = UDim2.fromScale(0.5, 0.5)
+    panel.Size = UDim2.fromScale(0.88, 0.74)
+    panel.Visible = false
+    style(panel, theme, theme.Background)
+
+    local constraint = Instance.new("UISizeConstraint")
+    constraint.MinSize = Vector2.new(320, 260)
+    constraint.MaxSize = Vector2.new(720, 560)
+    constraint.Parent = panel
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = colour(theme.Accent)
+    stroke.Transparency = 0.6
+    stroke.Parent = panel
+
+    local padding = Instance.new("UIPadding")
+    padding.PaddingLeft = UDim.new(0, theme.Padding)
+    padding.PaddingRight = UDim.new(0, theme.Padding)
+    padding.PaddingTop = UDim.new(0, theme.Padding)
+    padding.PaddingBottom = UDim.new(0, theme.Padding)
+    padding.Parent = panel
+
+    local layout = Instance.new("UIListLayout")
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, theme.Spacing)
+    layout.Parent = panel
+
+    local title = Instance.new("TextLabel")
+    title.LayoutOrder = 1
+    title.Size = UDim2.new(1, 0, 0, theme.TitleSize + 8)
+    title.Text = theme.Title
+    text(title, theme.TitleSize, theme.Text)
+    title.Parent = panel
+
+    local strip = Instance.new("Frame")
+    strip.LayoutOrder = 2
+    strip.Size = UDim2.new(1, 0, 0, theme.RowHeight - 6)
+    strip.BackgroundTransparency = 1
+    strip.Parent = panel
+
+    local stripLayout = Instance.new("UIListLayout")
+    stripLayout.FillDirection = Enum.FillDirection.Horizontal
+    stripLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    stripLayout.Padding = UDim.new(0, theme.Spacing)
+    stripLayout.Parent = strip
+
+    local list = Instance.new("ScrollingFrame")
+    list.LayoutOrder = 3
+    list.Size = UDim2.new(1, 0, 1, -(theme.TitleSize + 8) - (theme.RowHeight - 6) - theme.Spacing * 2)
+    list.BackgroundTransparency = 1
+    list.BorderSizePixel = 0
+    list.ScrollBarThickness = 4
+    list.CanvasSize = UDim2.new()
+    list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    list.Parent = panel
+
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Padding = UDim.new(0, theme.Spacing)
+    listLayout.Parent = list
+
+    local listPadding = Instance.new("UIPadding")
+    listPadding.PaddingRight = UDim.new(0, theme.Spacing)
+    listPadding.Parent = list
+
+    panel.Parent = parent
+    return panel, title, strip, list
+end
+
+local function build(theme: Theme.Spec): State
+    local player = Players.LocalPlayer
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "Ui"
+    gui.ResetOnSpawn = false
+    -- Not ignored: the menu keeps out of the top bar and of whatever the platform draws there.
+    gui.IgnoreGuiInset = false
+    gui.Parent = player:WaitForChild("PlayerGui")
+
+    local root = Instance.new("Frame")
+    root.Name = "Root"
+    root.Size = UDim2.fromScale(1, 1)
+    root.BackgroundTransparency = 1
+    root.Parent = gui
+
+    local scale = Instance.new("UIScale")
+    scale.Scale = scaleFor(gui.AbsoluteSize)
+    scale.Parent = root
+
+    local toggle = Instance.new("TextButton")
+    toggle.Name = "Toggle"
+    toggle.AnchorPoint = Vector2.new(0, 1)
+    toggle.Position = UDim2.new(0, 16, 1, -16)
+    toggle.Size = UDim2.fromOffset(96, 44)
+    toggle.Text = theme.Title
+    toggle.Selectable = true
+    toggle.TextXAlignment = Enum.TextXAlignment.Center
+    text(toggle, theme.ButtonSize, theme.Text)
+    style(toggle, theme, theme.Accent)
+    toggle.Parent = root
+
+    local panel, title, strip, list = buildPanel(theme, root)
+
+    return {
+        gui = gui,
+        scale = scale,
+        toggle = toggle,
+        panel = panel,
+        strip = strip,
+        list = list,
+        title = title,
+        theme = theme,
+        tabs = {},
+        tabButtons = {},
+        views = {},
+        handlers = {},
+        selected = nil,
+        open = false,
+    }
+end
+
+local function show(current: State, id: string)
+    current.selected = id
+    for _, tab in ipairs(current.tabs) do
+        local button = current.tabButtons[tab.Id]
+        local active = tab.Id == id
+        button.TextColor3 = colour(if active then current.theme.Background else current.theme.Muted)
+        button.BackgroundColor3 = colour(if active then current.theme.Accent else current.theme.Surface)
+        for _, view in pairs(current.views[tab.Id] or {}) do
+            view.frame.Visible = active
+        end
+    end
+end
+
+local function tabButton(current: State, tab: Menu.Tab, order: number): TextButton
+    local theme = current.theme
+    local button = Instance.new("TextButton")
+    button.Name = tab.Id
+    button.LayoutOrder = order
+    button.Size = UDim2.fromOffset(132, theme.RowHeight - 8)
+    button.Text = tab.Label
+    button.Selectable = true
+    text(button, theme.ButtonSize, theme.Muted)
+    button.TextXAlignment = Enum.TextXAlignment.Center
+    style(button, theme, theme.Surface)
+    button.Activated:Connect(function()
+        show(current, tab.Id)
+    end)
+    button.Parent = current.strip
+    return button
+end
+
+-- Only the tab set changes the strip: a state push updates the rows it already has.
+local function syncTabs(current: State, spec: Menu.Spec)
+    for order, tab in ipairs(spec.Tabs) do
+        local existing = current.tabButtons[tab.Id]
+        if existing then
+            existing.Text = tab.Label
+        else
+            current.tabButtons[tab.Id] = tabButton(current, tab, order)
+        end
+        current.tabs[order] = tab
+    end
+end
+
+local function syncRows(current: State, tab: Menu.Tab)
+    local theme = current.theme
+    local views = current.views[tab.Id]
+    if not views then
+        views = {}
+        current.views[tab.Id] = views
+    end
+
+    local live: { [string]: boolean } = {}
+    for order, row in ipairs(tab.Rows) do
+        live[row.Id] = true
+        local view = views[row.Id]
+        if not view then
+            view = buildRow(theme, current.list)
+            views[row.Id] = view
+
+            local id = row.Id
+            view.button.Activated:Connect(function()
+                local handler = current.handlers[tab.Id]
+                if handler and view.button.Active then
+                    handler(id)
+                end
+            end)
+        end
+
+        view.frame.LayoutOrder = order
+        view.frame.Visible = current.selected == tab.Id
+        view.label.Text = row.Label
+        view.value.Text = row.Value
+        view.button.Text = Menu.BUTTONS[row.Action]
+        view.button.Visible = row.Action ~= "none"
+        view.button.Active = row.Enabled
+        view.button.Selectable = row.Enabled
+        view.button.TextColor3 = colour(if row.Enabled then theme.Text else theme.Disabled)
+        view.button.BackgroundColor3 = colour(if row.Enabled then theme.Accent else theme.Surface)
+    end
+
+    for id, view in pairs(views) do
+        if not live[id] then
+            view.frame:Destroy()
+            views[id] = nil
+        end
+    end
+end
+
+-- A gamepad needs somewhere to start, and the place changes with the screen: the toggle while the
+-- menu is shut, the selected tab while it is open.
+local function focus(current: State)
+    local target = current.toggle
+    if current.open then
+        target = current.tabButtons[current.selected or ""] or select(2, next(current.tabButtons)) or current.toggle
+    end
+    GuiService.SelectedObject = target
+end
+
+local function setOpen(current: State, open: boolean)
+    current.open = open
+    if open then
+        current.panel.Visible = true
+        current.panel.BackgroundTransparency = 1
+    end
+
+    local tween = TweenService:Create(
+        current.panel,
+        TweenInfo.new(OPEN_SECONDS, Enum.EasingStyle.Quad),
+        { BackgroundTransparency = if open then 0 else 1 }
+    )
+    tween:Play()
+    if not open then
+        tween.Completed:Once(function()
+            if not current.open then
+                current.panel.Visible = false
+            end
+        end)
+    end
+    focus(current)
+end
+
+function Ui.Init(ctx: any): any
+    if state then
+        state.gui:Destroy()
+    end
+
+    local theme = Theme.normalise(ctx.Config)
+    local current = build(theme)
+    state = current
+
+    current.scale.Scale = scaleFor(current.gui.AbsoluteSize)
+    current.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+        current.scale.Scale = scaleFor(current.gui.AbsoluteSize)
+    end)
+    current.toggle.Activated:Connect(function()
+        setOpen(current, not current.open)
+    end)
+    GuiService.SelectedObject = current.toggle
+
+    return {
+        -- A capability fills its own tab: the first call for an id creates the tab, later calls
+        -- update its rows, and the handler receives the id of the row that was pressed.
+        render = function(id: string, label: string, rows: { any }, onRow: (string) -> ())
+            local spec = Menu.normalise({ Title = theme.Title, Tabs = { { Id = id, Label = label, Rows = rows } } })
+            local tab = spec.Tabs[1]
+            current.handlers[id] = onRow
+            syncTabs(current, spec)
+            syncRows(current, tab)
+            if current.selected == nil then
+                show(current, id)
+            end
+        end,
+        open = function()
+            setOpen(current, true)
+        end,
+        close = function()
+            setOpen(current, false)
+        end,
+        theme = theme,
+    }
+end
+
+function Ui.Destroy(_ctx: any, _api: any)
+    local current = state
+    if not current then
+        return
+    end
+    -- Give the gamepad back to the game before the screen goes.
+    if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(current.gui) then
+        GuiService.SelectedObject = nil
+    end
+    current.gui:Destroy()
+    state = nil
+end
+
+return Ui

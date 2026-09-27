@@ -15,6 +15,7 @@ return {
         "Environment",
         "Feedback",
         "Hud",
+        "Ui",
         "Shop",
         "Monetization",
         "Analytics",

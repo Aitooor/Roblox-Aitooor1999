@@ -25,10 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   composition and palette — an endless run reads as an orb and its trail, a timed round as a flurry of coins,
   and a simulator as a totem of orbs climbing. The colours are the framework's own (the pickups' cyan and pink,
   the grass, the day and night atmosphere), so the icon sells the game it draws.
+- `capabilities/Ui`: the screen the player opens — a **pure theme** (colours, spacing and text sizes,
+  validated and overridable through `Config.Ui`), a **pure menu spec**, and one client renderer that builds
+  the shell once and then only updates rows. A capability fills its own tab; the screen decides nothing.
 
 ### Fixed
 
-- **Publishing to a real experience works**: `scripts/publish.mjs` sends the `versionType` the API requires
+- `capabilities/Ui` no longer shares a palette between calls: `table.clone` is shallow, so the default
+  channel tables were being handed out by reference and one screen could write into another's colours.
+- The three game manifests declare `Ui`. The generated Rojo project maps a capability's `shared/` and
+  `client/` **per declaration**, so one pulled in only by a `Depends` would not have been in the place at
+  all — a require failure at runtime that no existing test could see.- **Publishing to a real experience works**: `scripts/publish.mjs` sends the `versionType` the API requires
   (without it the answer is `400 Invalid version type`), and both scripts look the universe id up from the
   place id, so a project carries **one** id instead of two.
 - `scripts/storefront.mjs` used to send icon and thumbnail requests that can never succeed: the

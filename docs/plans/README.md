@@ -1,22 +1,23 @@
 # Plans — index and status
 
-| # | Plan | What it delivers | Status |
-|---|---|---|---|
-| 1 | `2026-09-27-framework-kernel` | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh` | done |
-| 2 | `2026-09-27-framework-game-generator` | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md` | done |
-| 3 | `2026-09-27-framework-feedback-hud` | `capabilities/Feedback` (HUD + toasts), optional realm capability parts | done |
-| 4 | `2026-09-27-framework-world` | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night) | done |
-| 5 | `2026-09-27-framework-data-progression` | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables` | done |
-| 6 | `2026-09-27-framework-shop-monetization` | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics` | done |
-| 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
-| 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
-| 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world | done |
-| 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | done |
-| 11 | `2026-09-27-framework-retention` | `DailyRewards` (streak) and `Leaderboard` (persistent ranking) | done |
-| 12 | `2026-09-27-framework-audio` | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded) | done |
-| 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | done |
-| 14 | `2026-09-27-framework-second-game` | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()` | done |
-| 15 | `2026-09-27-framework-rebirth` | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation | done |
+| #   | Plan                                         | What it delivers                                                                                                                    | Status                    |
+| --- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1   | `2026-09-27-framework-kernel`                | Pure kernel (`core`), realm runners (`platform`), test harness and `scripts/verify.sh`                                              | done                      |
+| 2   | `2026-09-27-framework-game-generator`        | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md`                                   | done                      |
+| 3   | `2026-09-27-framework-feedback-hud`          | `capabilities/Feedback` (HUD + toasts), optional realm capability parts                                                             | done                      |
+| 4   | `2026-09-27-framework-world`                 | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night)                             | done                      |
+| 5   | `2026-09-27-framework-data-progression`      | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables`                                      | done                      |
+| 6   | `2026-09-27-framework-shop-monetization`     | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts), `Analytics`                                         | done                      |
+| 7   | `2026-09-27-framework-orb-rush-cutover`      | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added                                        | done                      |
+| 8   | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done                      |
+| 9   | `2026-09-27-framework-endless-collectables`  | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world                             | done                      |
+| 10  | `2026-09-27-framework-live-data-perks`       | `Analytics` reports by itself; a Robux pass grants a passive effect                                                                 | done                      |
+| 11  | `2026-09-27-framework-retention`             | `DailyRewards` (streak) and `Leaderboard` (persistent ranking)                                                                      | done                      |
+| 12  | `2026-09-27-framework-audio`                 | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded)                                                   | done                      |
+| 13  | `2026-09-27-framework-perf-release`          | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release                                  | done                      |
+| 14  | `2026-09-27-framework-second-game`           | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()`                                    | done                      |
+| 15  | `2026-09-27-framework-rebirth`               | `capabilities/Rebirth` (prestige) and a third game that is **pure composition**: a Simulation                                       | done                      |
+| 16  | `2026-09-27-framework-player-screens`        | `capabilities/Ui`: the theme and the menu shell the player opens; the Shop/DailyRewards/Leaderboard tabs                            | in progress (task 1 done) |
 
 ## Series status
 
@@ -44,7 +45,7 @@ The final fresh-context review found **1 Critical and 5 Important**, all fixed i
 - **Critical:** `Prestige.KEEP` had a **Coin Rush** counter (`rush_best`) inside the framework,
   breaking the hard rule that the framework knows no concrete game — and, worse, an allowlist cannot
   deliver "the bests the board ranks survive" for a game whose counter is not in it.
-- `AutoRebirth` listened to *every* economy change, so a **purchase** (a spend) could trigger a
+- `AutoRebirth` listened to _every_ economy change, so a **purchase** (a spend) could trigger a
   prestige and zero what the player had just bought; it now acts on **income only**.
 - The server part had no test at all; with `Prestige.plan` it now does, and the pure test states
   refusal, the reset list and the multiplier. The plan's HUD claim (it would show the multiplier) was
@@ -139,7 +140,7 @@ The final fresh-context review found **1 Critical and 5 Important**, all fixed i
   the hooks in `Start` fixes it.
 - A hook landing on a non-signal field threw and took the whole capability (ambient included) down; the
   dynamic index is now validated as a signal. A wrong-but-well-formed `SoundId` leaked a `Sound` per event;
-  every SFX is now bounded. The server created its remote folder *after* work that can throw, and the client
+  every SFX is now bounded. The server created its remote folder _after_ work that can throw, and the client
   waited for it **for ever** (`platform/client/Remotes.lua` had no timeout, unlike the Runner's waits): the
   folder is created first and the client's wait is now bounded. The client was not idempotent, and the guide
   claimed the id check catches a typo when it only checks the shape.
@@ -193,7 +194,7 @@ The final fresh-context review found **1 Critical and 3 Important**, all fixed i
 - A pass bought during a session kept reading as unowned, because the ownership cache stored the refusal and
   nothing refreshed it; the guide claimed a missing `AssetId` meant "no catalogue entry" when it is actually
   refused; and the economy amount reported to analytics disagreed with the balance whenever a multiplier
-   applied.
+  applied.
 
 ## Plan 9 — execution notes
 
@@ -217,6 +218,7 @@ The final fresh-context review found **1 Critical and 3 Important**, all fixed i
   reintroduced) while the gate stayed green; the lazy lookup turns it back into a reported, isolated skip.
 - `built` fired inside the `pcall`d build, so a subscriber that threw would leave the folder untracked and
   the sweep would retry that chunk for ever; it now fires only once the build is safely tracked.
+
 ## Plan 1 — execution notes
 
 The plan was executed task by task with TDD; every task ends in a commit and the ledger's completion
@@ -428,4 +430,3 @@ The final fresh-context review found **1 Critical and 5 Important**, all fixed i
 - The upload-then-attach flow was incomplete (an unused builder, no poll); `publish.mjs` ignored the ids file
   the guide creates, so following the guide produced "missing ids"; the guide's `"universeId": 0` template
   made the dry run throw; and the gate could silently drop every Node spec.
-

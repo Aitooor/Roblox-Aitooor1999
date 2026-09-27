@@ -20,6 +20,7 @@
           "Environment": { "$path": "../src/framework/capabilities/Environment/shared" },
           "Feedback": { "$path": "../src/framework/capabilities/Feedback/shared" },
           "Hud": { "$path": "../src/framework/capabilities/Hud/shared" },
+          "Ui": { "$path": "../src/framework/capabilities/Ui/shared" },
           "Shop": { "$path": "../src/framework/capabilities/Shop/shared" },
           "Monetization": { "$path": "../src/framework/capabilities/Monetization/shared" },
           "Analytics": { "$path": "../src/framework/capabilities/Analytics/shared" },
@@ -69,6 +70,7 @@
             "$className": "Folder",
             "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
             "Hud": { "$path": "../src/framework/capabilities/Hud/client" },
+            "Ui": { "$path": "../src/framework/capabilities/Ui/client" },
             "Audio": { "$path": "../src/framework/capabilities/Audio/client" }
           }
         },
