@@ -54,7 +54,8 @@ function Panel.normalise(spec: any): Spec
 
     local rows: { Row } = {}
     local seen: { [string]: boolean } = {}
-    for index, row in ipairs(configured) do
+    local configuredRows = configured :: { any }
+    for index, row in ipairs(configuredRows) do
         if type(row) ~= "table" then
             error(`row #{index} must be a table`, 2)
         end
