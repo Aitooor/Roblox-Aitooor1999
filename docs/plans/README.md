@@ -6,12 +6,12 @@
 | 2 | `2026-09-27-framework-game-generator` | `scripts/new-game.sh` generator, its end-to-end shell spec, `docs/guides/how-to-create-a-game.md` | done |
 | 3 | `2026-09-27-framework-feedback-hud` | `capabilities/Feedback` (HUD + toasts), optional realm capability parts | done |
 
-## Pending plan series (planned, not written yet)
+## Plan series (written: 1–4; pending: 5–8)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 4 | `framework-world` | `capabilities/Worldgen` + `Environment` + `Collectables`; automatic map; migrate the world |
-| 5 | `framework-data-progression` | `capabilities/Persistence` + `Economy` + `Progress` + `Reward`; migrate the data layer |
+| 4 | `2026-09-27-framework-world` | **Procedural world**: `Worldgen` (deterministic chunks streamed around the players for an endless world, or a bounded area) + `Environment` (lighting, sky, day/night) |
+| 5 | `framework-data-progression` | `capabilities/Persistence` + `Economy` + `Progress` + `Reward` + `Collectables`; migrate the data layer |
 | 6 | `framework-shop-monetization` | `capabilities/Shop` + `Monetization` + `Analytics` |
 | 7 | `framework-orb-rush-cutover` | Remove the legacy `src/{shared,server,client}` trees and finish the migration |
 | 8 | `framework-publishing-storefront` | `scripts/publish` + `scripts/storefront`: publish the place version, push name/description, generate + upload the **game icon and thumbnails**, badges (Open Cloud; endpoints in spec §8.1) |
