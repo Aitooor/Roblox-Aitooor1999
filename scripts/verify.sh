@@ -54,7 +54,9 @@ if command -v luau-analyze >/dev/null 2>&1; then
         src/framework/capabilities/Feedback/shared src/framework/capabilities/Environment/shared \
         src/framework/capabilities/Worldgen/shared src/framework/capabilities/Persistence/shared \
         src/framework/capabilities/Economy/shared src/framework/capabilities/Progress/shared \
-        src/framework/capabilities/Reward/shared src/framework/capabilities/Collectables/shared || fail=1
+        src/framework/capabilities/Reward/shared src/framework/capabilities/Collectables/shared \
+        src/framework/capabilities/Shop/shared src/framework/capabilities/Monetization/shared \
+        src/framework/capabilities/Analytics/shared || fail=1
 else
     echo "skip: luau-analyze not installed"
 fi

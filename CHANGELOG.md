@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The data layer: `capabilities/Persistence` (profile schema + migration, automatic backend with an
   in-memory fallback so nothing has to be enabled), `Economy` (pure ledger), `Progress` (counters and
   milestones), `Reward` (one-off grants) and `Collectables` (deterministic, server-validated pickups).
+- `capabilities/Shop` (coin upgrades bought through server-validated purchases), `capabilities/Monetization`
+  (Robux passes and products, with each `PurchaseId` paid exactly once through a recorded receipt) and
+  `capabilities/Analytics` (economy events and funnel steps).
 
 ### Changed
 
