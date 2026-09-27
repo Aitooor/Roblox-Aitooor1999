@@ -8,11 +8,11 @@
 | 4 | `2026-09-27-framework-world` | **Procedural world**: `Worldgen` (infinite chunks / bounded area) + `Environment` (lighting, day/night) | done |
 | 5 | `2026-09-27-framework-data-progression` | Data layer: `Persistence` (automatic backend), `Economy`, `Progress`, `Reward`, `Collectables` | done |
 
-## Plan series (written: 1–5; pending: 6–8)
+## Plan series (written: 1–6; pending: 7–8)
 
 | # | Plan | What it will deliver |
 |---|---|---|
-| 6 | `framework-shop-monetization` | `capabilities/Shop` + `Monetization` + `Analytics` |
+| 6 | `2026-09-27-framework-shop-monetization` | `Shop` (coin upgrades), `Monetization` (passes + products, once-only receipts) and `Analytics` |
 | 7 | `framework-orb-rush-cutover` | Remove the legacy `src/{shared,server,client}` trees and finish the migration |
 | 8 | `framework-publishing-storefront` | `scripts/publish` + `scripts/storefront`: publish the place version, push name/description, generate + upload the **game icon and thumbnails**, badges (Open Cloud; endpoints in spec §8.1) |
 
