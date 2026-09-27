@@ -254,6 +254,10 @@ function Collectables.Init(ctx: any): any
         -- A round-based game needs the arena to start over: the pickups go, and the same
         -- ones come back (the layout is a function of the seed, so a round is repeatable).
         reset = function()
+            -- A teardown must not be undone by a round ending.
+            if not running then
+                return
+            end
             for _, record in ipairs(items) do
                 record.part:Destroy()
             end

@@ -23,9 +23,13 @@ for manifest in src/games/*/shared/Game.lua; do
     missing=""
     while IFS= read -r capability; do
         [ -n "$capability" ] || continue
-        if ! grep -q "capabilities/$capability/" "$project"; then
-            missing="$missing $capability"
-        fi
+        # Every realm the capability is written for must be mapped: losing only the server
+        # part leaves a capability that boots and does nothing.
+        for realm in shared server client; do
+            if [ -d "src/framework/capabilities/$capability/$realm" ] && ! grep -q "capabilities/$capability/$realm" "$project"; then
+                missing="$missing $capability/$realm"
+            fi
+        done
     done < <(sed -n '/Capabilities = {/,/}/p' "$manifest" | grep -oE '"[A-Za-z0-9_]+"' | tr -d '"')
 
     checked=$((checked + 1))

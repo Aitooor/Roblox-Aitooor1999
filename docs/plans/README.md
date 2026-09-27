@@ -15,13 +15,41 @@
 | 11 | `2026-09-27-framework-retention` | `DailyRewards` (streak) and `Leaderboard` (persistent ranking) | done |
 | 12 | `2026-09-27-framework-audio` | `Audio`: an ambient loop and hooked SFX, from the free catalogue (never uploaded) | done |
 | 13 | `2026-09-27-framework-perf-release` | Frame budget, `Destroy` everywhere, configurable seeds, the pinned toolchain and the first release | done |
-| 14 | `2026-09-27-framework-second-game` | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()` | in progress |
+| 14 | `2026-09-27-framework-second-game` | A second game (`coin-rush`, a timed round) plus `capabilities/Timers` and `Collectables.reset()` | done |
 
 ## Series status
 
 All twelve plans are written and executed. The notes below are grouped with the most recent plans first
 (12 → 9) and the original series in order (1–8); each section lists that plan's deviations, its review
 findings and the deferred minors.
+
+## Plan 14 — execution notes
+
+**The "generator anomaly" was the plan's own bug, and the checks earned their keep.** Creating `coin-rush`
+emitted a project missing `Shop` and `Monetization`: the command **in this plan's Task 2** listed 14
+capabilities while the manifest it tells you to write declares 16. `new-game.sh` is deterministic, so it
+emitted exactly what it was given. The generalised structural check found it, `--refresh` repaired it, and
+the checks are now **per realm** (a capability that loses only its `server` mapping boots and does nothing,
+which a name-only check cannot see) and assert the spawn is Worldgen's again. The generator needed no fix.
+
+The final fresh-context review found **0 Critical and 7 Important**, all fixed in one commit
+(`fix(coin-rush): make the round score a round score, and check every realm`):
+
+- `Timers` had no `Destroy`, so its ticker outlived a teardown and could fire `expired` into a destroyed
+  `Collectables`; `Collectables.reset()` ignored `running` and would resurrect what had been torn down. Both
+  now stop, and a throwing `expired` handler no longer kills the only ticker.
+- The round score was a **lifetime total** while the plan and the guide called it the best round. `Progress`
+  gained `set`, and the game now keeps `rush_score` (this round, zeroed each round) and `rush_best` (what the
+  board ranks) — so the board means what the game says it means.
+- The game's rule is now **tested headlessly with fake capabilities** (`tests/games/CoinRushRound.spec.luau`):
+  a pickup scores for the round, a round end records the best and starts the arena over, a weaker round does
+  not lower the best, and a late joiner starts at zero. The rule takes its player list by injection for
+  exactly that reason.
+- `scripts/verify.sh` now **discovers** the pure trees under `capabilities/*/shared` instead of listing them,
+  so a capability added tomorrow is analysed without anyone editing the gate.
+- `coin-rush` places its pickups with `Collectables.Mode = "World"` on the arena's real platforms (its disc
+  mode had floating orbs over the gaps), its arena numbers no longer overlap the central disc, and its funnel
+  no longer mislabels a purchase as a round end.
 
 ## Plan 13 — execution notes
 

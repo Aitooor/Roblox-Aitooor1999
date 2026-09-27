@@ -30,6 +30,13 @@ function Progress.Init(ctx: any): any
         get = function(player: Player, counter: string): number
             return persistence.get(player).stats[counter] or 0
         end,
+        -- Writes a counter outright, for a game whose score is per round rather than
+        -- cumulative (a round starts at zero). It does not fire `crossed`: a milestone is
+        -- something a counter passes, not something it is put on.
+        set = function(player: Player, counter: string, value: number): number
+            persistence.setCounter(player, counter, value)
+            return value
+        end,
         add = function(player: Player, counter: string, amount: number): number
             local before = persistence.get(player).stats[counter] or 0
             local after = before + amount

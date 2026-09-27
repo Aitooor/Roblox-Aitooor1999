@@ -11,12 +11,19 @@ local Timers = { Id = "Timers" }
 
 local TICK_SECONDS = 0.25
 
-function Timers.Init(_ctx: any): any
+function Timers.Init(ctx: any): any
     local expired = Signal.new()
     local state: Countdown.State = { Remaining = 0, Running = false }
+    local log = ctx.Logger
 
     return {
         expired = expired,
+        running = true,
+        report = function(message: string)
+            if log then
+                log:error(message)
+            end
+        end,
         start = function(seconds: number)
             state = Countdown.start(seconds)
         end,
@@ -41,15 +48,27 @@ end
 
 function Timers.Start(_ctx: any, api: any)
     task.spawn(function()
-        while true do
+        while api.running do
             task.wait(TICK_SECONDS)
             local next, reachedZero = Countdown.tick(api.state(), TICK_SECONDS)
             api.set(next)
             if reachedZero then
-                api.expired:fire()
+                -- A handler that throws must not kill the only ticker: the next round
+                -- would never end.
+                local ok, err = pcall(function()
+                    api.expired:fire()
+                end)
+                if not ok then
+                    api.report(`a timer handler failed: {err}`)
+                end
             end
         end
     end)
+end
+
+function Timers.Destroy(_ctx: any, api: any)
+    api.running = false
+    api.stop()
 end
 
 return Timers

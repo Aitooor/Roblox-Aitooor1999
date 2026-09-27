@@ -27,25 +27,27 @@ return {
     Config = {
         Persistence = { AutosaveSeconds = 30 },
 
-        -- A small, fixed arena: a round has to be learnable, so the map is not endless
-        -- and it is not big.
+        -- A small, fixed arena: a round has to be learnable, so the map is not endless.
+        -- The numbers keep the central disc and the ring of islands from overlapping.
         Worldgen = {
             Mode = "Bounded",
-            MapRadius = 60,
+            MapRadius = 70,
             IslandCount = 5,
-            IslandDistance = 30,
-            CentralRadius = 40,
+            IslandDistance = 40,
+            CentralRadius = 26,
             CentralHeight = 4,
+            PlatformMinRadius = 8,
+            PlatformMaxRadius = 14,
         },
 
         -- A short, bright day, so a round sees more than one mood.
         Environment = { DayLengthSeconds = 120 },
 
+        -- "World" mode puts the pickups on the arena's actual platforms, so none of them
+        -- float over the gap between the disc and the islands.
         Collectables = {
-            Mode = "Disc",
-            Count = 25,
-            MapRadius = 55,
-            Height = 3.5,
+            Mode = "World",
+            PerPlatform = { 2, 4 },
             RareChance = 0.2,
             CommonValue = 2,
             RareValue = 10,
@@ -76,29 +78,32 @@ return {
         Feedback = {
             Title = "Coin Rush",
             Rows = {
-                { Id = "coins", Label = "coins", Color = { 255, 214, 92 }, Size = 22 },
-                { Id = "rush_score", Label = "round score", Color = { 120, 255, 180 }, Size = 20 },
+                { Id = "rush_score", Label = "this round", Color = { 120, 255, 180 }, Size = 22 },
+                { Id = "rush_best", Label = "best round", Color = { 255, 214, 92 }, Size = 20 },
+                { Id = "coins", Label = "coins", Color = { 200, 205, 230 }, Size = 18 },
             },
             Toasts = { Capacity = 4, Ttl = 2 },
         },
 
         Hud = {
             Stats = {
-                { Id = "coins", Source = "Economy" },
                 { Id = "rush_score", Source = "Progress", Counter = "rush_score" },
+                { Id = "rush_best", Source = "Progress", Counter = "rush_best" },
+                { Id = "coins", Source = "Economy" },
             },
         },
 
         Analytics = {
             Name = "CoinRush",
-            Funnel = { "join", "first_pickup", "round_end" },
-            Steps = { Join = "join", FirstCollectable = "first_pickup", Shop = "round_end" },
+            Funnel = { "join", "first_pickup", "shop" },
+            Steps = { Join = "join", FirstCollectable = "first_pickup", Shop = "shop" },
         },
 
         DailyRewards = { Cycle = { 25, 50, 100, 200 } },
 
-        -- The board ranks this game's own score, which is the counter the round counts.
-        Leaderboard = { Counter = "rush_score", PublishSeconds = 30, TopCount = 10 },
+        -- The board ranks the **best round** a player ever had, not the round in progress
+        -- (which starts at zero every minute and would wipe a record).
+        Leaderboard = { Counter = "rush_best", PublishSeconds = 30, TopCount = 10 },
 
         Audio = {},
         Timers = {},

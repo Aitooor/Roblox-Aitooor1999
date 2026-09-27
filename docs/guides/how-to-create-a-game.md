@@ -240,7 +240,9 @@ the sounds and the clock — is a capability, and the framework gained exactly t
 possible (`capabilities/Timers`, `Collectables.reset()`). **That is the framework's claim, tested**: a game is
 composition plus content, and if a game needs general behaviour, that behaviour is a capability.
 
-## 9. Checklist- [ ] `scripts/new-game.sh <Name> [Capability...]` ran and the four artefacts exist.
+## 9. Checklist
+
+- [ ] `scripts/new-game.sh <Name> [Capability...]` ran and the four artefacts exist.
 - [ ] The manifest lists exactly the capabilities the game composes.
 - [ ] The game's numbers are in `Config`, not in logic.
 - [ ] Anything reusable was added as a capability instead of inside the game.

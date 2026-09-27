@@ -79,6 +79,24 @@ for (const game of found) {
                 assert.ok(hasItem(xml, "ModuleScript", capability), `capability ${capability} is mapped`);
             }
 
+            // And every realm the capability is *written* for must be mapped too: a
+            // capability that loses only its server mapping falls back to a descriptor
+            // that does nothing, which a name-only check would not notice.
+            const project = readFileSync(game.project, "utf8");
+            for (const capability of declaredCapabilities(game.manifest)) {
+                for (const realm of ["shared", "server", "client"]) {
+                    if (existsSync(`src/framework/capabilities/${capability}/${realm}`)) {
+                        assert.ok(
+                            project.includes(`capabilities/${capability}/${realm}`),
+                            `capability ${capability}'s ${realm} part is mapped`
+                        );
+                    }
+                }
+            }
+
+            // A spawn is Worldgen's to place, never hand-authored in the place.
+            assert.ok(!xml.includes(">SpawnLocation<"), "no hand-placed spawn is shipped");
+
             // The deleted layout must not come back.
             for (const legacy of ["Shared", "Server", "Client"]) {
                 assert.ok(!hasItem(xml, "Folder", legacy), `the legacy ${legacy} folder is gone`);
