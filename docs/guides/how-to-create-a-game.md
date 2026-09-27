@@ -1,0 +1,160 @@
+# How to create a game
+
+A **game** is a composition: it declares which **capabilities** it uses, plus its own content and
+numbers. The framework knows no game; a game knows no other game. Creating one is a single command.
+
+- Design: [`../specs/2026-09-27-roblox-gameframework-design.md`](../specs/2026-09-27-roblox-gameframework-design.md)
+- Module index: [`../../MODULES.md`](../../MODULES.md)
+
+---
+
+## 1. Generate the skeleton
+
+```bash
+scripts/new-game.sh <Name> [Capability...]
+```
+
+- `<Name>` is **PascalCase** (letters and digits, e.g. `OrbRush`). It is the game folder and the
+  instance name in `ReplicatedStorage.Games`.
+- Each `Capability` must already exist as a folder under `src/framework/capabilities/`. The generator
+  refuses unknown ones, so a typo cannot produce a game that will not boot.
+- The generator never overwrites: if `src/games/<Name>` or `projects/<slug>.project.json` exists, it
+  exits with an error and writes nothing.
+
+It writes four artefacts and nothing else:
+
+```
+src/games/<Name>/shared/Game.lua            the manifest (composition + config)
+src/games/<Name>/server/Bootstrap.server.lua  server host
+src/games/<Name>/client/Bootstrap.client.lua  client host
+projects/<slug>.project.json                the Rojo project for this game
+```
+
+`<slug>` is the kebab-case form of `<Name>` (`OrbRush` → `orb-rush`).
+
+## 2. The manifest
+
+`src/games/<Name>/shared/Game.lua` is the single source of truth for what the game composes:
+
+```lua
+--!strict
+return {
+    Name = "OrbRush",
+    Capabilities = { "Feedback", "Economy" },
+    Config = {
+        -- the game's own numbers; see §6
+    },
+}
+```
+
+- `Capabilities` is the composition. A capability that is **not** listed is **not** composed.
+- The registry validates the list at boot: an unknown id, a missing dependency or a cycle fails
+  immediately with a clear message, never mid-session.
+- Each capability's own defaults are overridden by `Config` (capability default < game config).
+- Add a capability by adding it to this list **and** to the generated project (§4). Re-running
+  `scripts/new-game.sh` is not possible once the game exists, so edit both by hand — or delete the game
+  and regenerate it if it has no work in it yet.
+
+## 3. The realm hosts
+
+Roblox separates code by realm, so a game has two entry points:
+
+```lua
+-- src/games/<Name>/server/Bootstrap.server.lua
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Game = require(ReplicatedStorage.Games.<Name>.Game)
+local Runner = require(ServerScriptService.Framework.Platform.Runner)
+
+Runner.startServer(Game)
+```
+
+```lua
+-- src/games/<Name>/client/Bootstrap.client.lua
+local PlayersService = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Game = require(ReplicatedStorage.Games.<Name>.Game)
+local Runner = require(PlayersService.LocalPlayer.PlayerScripts.Framework.Platform.Runner)
+
+Runner.startClient(Game)
+```
+
+The runner loads each composed capability's module **for that realm**, orders them by
+`Depends`/`Priority`, calls `Init` then `Start`, and isolates failures: a capability that throws is
+logged and skipped instead of taking the game down. Capabilities reach each other only through
+`ctx.get(id)`, never by touching internals.
+
+## 4. The Rojo project
+
+`projects/<slug>.project.json` is **generated**, never hand-written, and it maps each capability **per
+realm**:
+
+```
+src/framework/core                        -> ReplicatedStorage.Framework.Core
+src/framework/platform/{shared,server,client}
+src/framework/capabilities/<Id>/{shared,server,client}
+src/games/<Name>/{shared,server,client}   -> ReplicatedStorage.Games.<Name>, ServerScriptService.Games.<Name>, StarterPlayerScripts.Games.<Name>
+```
+
+Two rules make this work, and breaking either breaks the build:
+
+- Rojo resolves `$path` **relative to the project file**, so a project in `projects/` refers to the
+  sources as `../src/...`.
+- A capability's `server` and `client` code must **never** be mapped into `ReplicatedStorage`. That is
+  why the mapping is per realm instead of a single folder.
+
+## 5. What goes in a game, and what does not
+
+| Goes in the game | Goes in the framework |
+|---|---|
+| World spec (islands, structures, spawn points as data) | `Worldgen`, `Environment` (how to build a world) |
+| Game rules and balance numbers (in `Config`) | `Economy`, `Reward`, `Progress` (how currency/achievements work) |
+| Content by asset id (audio, images) | `Audio`, `Images` (how to play/show them) |
+| Which capabilities it composes | The capabilities themselves |
+
+If a game needs something the framework does not have, it is **not** written in the game: it is added
+as a capability, so every game gets it. A capability is born abstract, configured per game.
+
+## 6. Config
+
+Numbers live in `Config` (the manifest), not in logic, so balance can be tuned without touching code:
+spawn counts, respawn times, currency values, chances, intervals. A capability reads its own defaults
+and the game overrides them.
+
+## 7. Verify
+
+```bash
+./scripts/verify.sh
+```
+
+The single gate runs:
+
+- `stylua --check .` (formatting) and `selene src/` (lint)
+- `luau-analyze` over the pure trees (`core/` must stay free of the Roblox API)
+- `rojo sourcemap` + `rojo build` of **every** `projects/*.project.json`
+- every pure spec (`tests/**/*.spec.luau`) and every shell spec (`tests/**/*.spec.sh`)
+
+Tools that are not installed are skipped with a warning. The only step that cannot be automated here is
+the **visual playtest** in Studio, which is the human step.
+
+## 8. Ship
+
+```bash
+rojo build projects/<slug>.project.json -o build/<Name>.rbxlx
+```
+
+Publishing the place version and pushing the storefront (name, description, **game icon**, thumbnails,
+badges) is done by tooling over Open Cloud — the endpoints are listed in the design spec, §8.1, and the
+tools land in the `framework-publishing-storefront` plan. The only human step there is creating the
+experience and an Open Cloud API key.
+
+## 9. Checklist
+
+- [ ] `scripts/new-game.sh <Name> [Capability...]` ran and the four artefacts exist.
+- [ ] The manifest lists exactly the capabilities the game composes.
+- [ ] The game's numbers are in `Config`, not in logic.
+- [ ] Anything reusable was added as a capability instead of inside the game.
+- [ ] `./scripts/verify.sh` is green.
+- [ ] The visual playtest in Studio was done (the human step).
