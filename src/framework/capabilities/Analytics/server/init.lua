@@ -1,9 +1,9 @@
 --!strict
--- Analytics (server): the numbers a game is judged by. It only reports; it never
--- decides anything, and it never throws into the game if Roblox's service refuses.
+-- Analytics (server): the numbers a game is judged by. It reports by itself, from
+-- whatever is composed: a capability that is not there simply does not report, and
+-- nothing here ever throws into the game.
 
 local AnalyticsService = game:GetService("AnalyticsService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Funnel = require(ReplicatedStorage.Framework.Capabilities.Analytics.Funnel)
@@ -11,60 +11,80 @@ local Funnel = require(ReplicatedStorage.Framework.Capabilities.Analytics.Funnel
 local Analytics = { Id = "Analytics" }
 
 function Analytics.Init(ctx: any): any
-    local settings: any = {}
-    if type(ctx.Config) == "table" and type(ctx.Config.Analytics) == "table" then
-        settings = ctx.Config.Analytics
-    end
-    local funnelName = if type(settings.Name) == "string" then settings.Name else "Main"
-    local steps = Funnel.normalise(ctx.Config)
+    local settings = Funnel.resolve(ctx.Config)
+    local log = ctx.Logger
     local reported: { [Player]: { [string]: boolean } } = {}
 
-    Players.PlayerRemoving:Connect(function(player: Player)
-        reported[player] = nil
-    end)
+    -- One report per player per step, so a step measures a player and not a signal.
+    local function logStep(player: Player, step: string)
+        local seen = reported[player]
+        if not seen then
+            seen = {}
+            reported[player] = seen
+        end
+        if seen[step] then
+            return
+        end
+        seen[step] = true
+        pcall(function()
+            AnalyticsService:LogFunnelSteps(player, { { step = step, funnel = settings.Name } })
+        end)
+    end
 
-    return {
-        steps = steps,
-        -- flow is "source" (coins earned) or "sink" (coins spent). Anything else is
-        -- ignored: this capability reports, it never breaks the game that calls it.
-        logEconomy = function(player: Player, flow: string, amount: number, balance: number)
-            if flow ~= "source" and flow ~= "sink" then
-                return
-            end
-            local flowType = if flow == "sink"
-                then Enum.AnalyticsEconomyFlowType.Sink
-                else Enum.AnalyticsEconomyFlowType.Source
-            pcall(function()
-                AnalyticsService:LogEconomyEvent(
-                    player,
-                    flowType,
-                    "Coins",
-                    amount,
-                    balance,
-                    Enum.AnalyticsEconomyTransactionType.Gameplay,
-                    ""
-                )
-            end)
-        end,
-        -- A step is reported once per player.
-        logStep = function(player: Player, step: string)
-            if Funnel.index(steps, step) == nil then
-                return
-            end
-            local seen = reported[player]
-            if not seen then
-                seen = {}
-                reported[player] = seen
-            end
-            if seen[step] then
-                return
-            end
-            seen[step] = true
-            pcall(function()
-                AnalyticsService:LogFunnelSteps(player, { { step = step, funnel = funnelName } })
-            end)
-        end,
-    }
+    local function logEconomy(player: Player, amount: number, balance: number)
+        local flow = if amount < 0 then Enum.AnalyticsEconomyFlowType.Sink else Enum.AnalyticsEconomyFlowType.Source
+        pcall(function()
+            AnalyticsService:LogEconomyEvent(
+                player,
+                flow,
+                "Coins",
+                math.abs(amount),
+                balance,
+                Enum.AnalyticsEconomyTransactionType.Gameplay,
+                ""
+            )
+        end)
+    end
+
+    local persistence = ctx.get("Persistence")
+    local economy = ctx.get("Economy")
+    local collectables = ctx.get("Collectables")
+    local shop = ctx.get("Shop")
+
+    if persistence then
+        persistence.loaded:connect(function(player: Player)
+            logStep(player, settings.Steps.Join)
+        end)
+    end
+    if economy then
+        economy.changed:connect(function(player: Player, balance: number, amount: number)
+            logEconomy(player, amount, balance)
+        end)
+    end
+    if collectables then
+        collectables.collected:connect(function(player: Player)
+            logStep(player, settings.Steps.FirstCollectable)
+        end)
+    end
+    if shop then
+        shop.purchased:connect(function(player: Player)
+            logStep(player, settings.Steps.Shop)
+        end)
+    end
+
+    -- Per-player state must not outlive the player.
+    local players = ctx.Players
+    if players then
+        players.leaving:connect(function(player: Player)
+            reported[player] = nil
+        end)
+    end
+
+    if log then
+        log:info(`analytics: funnel {settings.Name} with {#settings.Funnel} step(s)`)
+    end
+
+    return { settings = settings, logStep = logStep, logEconomy = logEconomy }
 end
 
 return Analytics

@@ -24,4 +24,33 @@ Assert.isTrue(rejects({ Analytics = { Funnel = { "join", "join" } } }), "a dupli
 Assert.isTrue(rejects({ Analytics = { Funnel = { "" } } }), "an empty step is refused")
 Assert.isTrue(rejects({ Analytics = { Funnel = "join" } }), "a non-list funnel is refused")
 
+-- The step names a signal maps to are resolved and validated against the funnel.
+local resolved = Funnel.resolve(nil)
+Assert.equal(resolved.Name, "Main", "a name has a default")
+Assert.equal(resolved.Steps.Join, resolved.Funnel[1], "join is the funnel's first step by default")
+Assert.equal(resolved.Steps.FirstCollectable, "first_collectable", "with a default step name")
+
+local configured = Funnel.resolve({
+    Analytics = {
+        Name = "OrbRush",
+        Funnel = { "start", "orb", "buy" },
+        Steps = { Join = "start", FirstCollectable = "orb", Shop = "buy" },
+    },
+})
+Assert.equal(configured.Name, "OrbRush", "the name is read")
+Assert.equal(configured.Steps.Shop, "buy", "the step names are read")
+
+-- A step that is not in the funnel would report a step nobody measures.
+local function resolveRejects(value: any): boolean
+    local ok = pcall(function()
+        Funnel.resolve(value)
+    end)
+    return not ok
+end
+
+Assert.isTrue(
+    resolveRejects({ Analytics = { Funnel = { "a", "b" }, Steps = { Shop = "nowhere" } } }),
+    "a step outside the funnel is refused"
+)
+
 print("Analytics/Funnel tests passed")
