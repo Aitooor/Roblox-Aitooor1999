@@ -61,4 +61,27 @@ Assert.isTrue(
     "two passes cannot share an id"
 )
 
+-- A pass can carry a passive effect; a broken one is refused.
+local withEffect = Catalog.normalise({
+    Monetization = {
+        Passes = { { Id = "Double", AssetId = 111, Effect = "Coins", Value = 2 } },
+    },
+})
+Assert.equal(withEffect.Passes.Double.Effect, "Coins", "a pass keeps its effect")
+Assert.equal(withEffect.Passes.Double.Value, 2, "and its value")
+Assert.equal(catalog.Passes.Vip.Effect, nil, "a pass without an effect has none")
+
+Assert.isTrue(
+    rejects({ Monetization = { Passes = { { Id = "Bad", AssetId = 1, Effect = "Coins", Value = 0 } } } }),
+    "an effect must be worth at least one"
+)
+Assert.isTrue(
+    rejects({ Monetization = { Passes = { { Id = "Bad", AssetId = 1, Effect = "Coins", Value = -2 } } } }),
+    "a negative effect is refused"
+)
+Assert.isTrue(
+    rejects({ Monetization = { Passes = { { Id = "Bad", AssetId = 1, Value = 2 } } } }),
+    "a value without an effect is refused"
+)
+
 print("Monetization/Catalog tests passed")

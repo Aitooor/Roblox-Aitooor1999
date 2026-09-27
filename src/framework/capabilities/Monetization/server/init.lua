@@ -83,6 +83,17 @@ function Monetization.Init(ctx: any): any
     return {
         catalog = catalog,
         ownsPass = ownsPass,
+        -- The highest value any owned pass gives to this effect, or 1 when none does,
+        -- so a caller can multiply without asking whether Monetization is composed.
+        effectValue = function(player: Player, effect: string): number
+            local best = 1
+            for _, pass in pairs(catalog.Passes) do
+                if pass.Effect == effect and ownsPass(player, pass.Id) then
+                    best = math.max(best, pass.Value or 1)
+                end
+            end
+            return best
+        end,
         promptPass = function(player: Player, passId: string)
             local pass = catalog.Passes[passId]
             if pass then

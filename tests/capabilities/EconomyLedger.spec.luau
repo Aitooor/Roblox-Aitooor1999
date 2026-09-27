@@ -24,4 +24,21 @@ Assert.isTrue(rejects("10", 1), "a non-numeric balance is rejected")
 -- A large but sane grant is still exact.
 Assert.equal(Ledger.apply(1000000, 250000), 1250000, "large amounts stay exact")
 
+-- A multiplier only ever helps a grant, never a spend, and stays whole.
+Assert.equal(Ledger.apply(10, 5, 2), 20, "a grant is multiplied")
+Assert.equal(Ledger.apply(10, -5, 2), 5, "a spend is not multiplied")
+Assert.equal(Ledger.apply(10, 3, 1), 13, "a multiplier of one changes nothing")
+Assert.equal(Ledger.apply(10, 3, 1.5), 15, "a fractional multiplier rounds to a whole amount")
+Assert.equal(Ledger.apply(10, 0, 5), 10, "a zero grant stays zero")
+
+local function rejectsMultiplier(value: any): boolean
+    local ok = pcall(function()
+        Ledger.apply(0, 10, value)
+    end)
+    return not ok
+end
+
+Assert.isTrue(rejectsMultiplier(0.5), "a multiplier below one is refused")
+Assert.isTrue(rejectsMultiplier(-1), "a negative multiplier is refused")
+
 print("Economy/Ledger tests passed")

@@ -4,7 +4,7 @@
 
 local Catalog = {}
 
-export type Pass = { Id: string, Name: string, AssetId: number }
+export type Pass = { Id: string, Name: string, AssetId: number, Effect: string?, Value: number? }
 export type Product = { Id: string, Name: string, AssetId: number, Coins: number }
 export type Catalog = { Passes: { [string]: Pass }, Products: { [string]: Product } }
 
@@ -67,7 +67,30 @@ function Catalog.normalise(config: any): Catalog
                 error(`asset {asset} is used by both {usedAssets[asset]} and {id}`, 2)
             end
             usedAssets[asset] = id
-            catalog.Passes[id] = { Id = id, Name = nameOf(entry, id), AssetId = asset }
+
+            -- A pass may carry a passive effect (e.g. Coins x2). A value without an
+            -- effect, or an effect worth nothing, would sell a pass that gives nothing.
+            local effect = entry.Effect
+            if effect ~= nil and (type(effect) ~= "string" or effect == "") then
+                error(`pass {id}: Effect must be a non-empty string`, 2)
+            end
+            local value = entry.Value
+            if effect == nil and value ~= nil then
+                error(`pass {id}: Value needs an Effect`, 2)
+            end
+            if effect ~= nil then
+                if type(value) ~= "number" or value ~= value or value % 1 ~= 0 or value < 1 then
+                    error(`pass {id}: Value must be a whole number of at least 1`, 2)
+                end
+            end
+
+            catalog.Passes[id] = {
+                Id = id,
+                Name = nameOf(entry, id),
+                AssetId = asset,
+                Effect = effect,
+                Value = value,
+            }
         end
     end
 
