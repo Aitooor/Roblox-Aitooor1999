@@ -15,6 +15,7 @@ const ROJO_FALLBACK = `${process.env.HOME}/.aftman/tool-storage/rojo-rbx/rojo/7.
 const { values } = parseArgs({
     options: {
         project: { type: "string", default: "projects/orb-rush.project.json" },
+        publish: { type: "string", default: "projects/orb-rush.publish.json" },
         rbxlx: { type: "string", default: "build/orb-rush.rbxlx" },
         "dry-run": { type: "boolean", default: false },
     },
@@ -22,8 +23,20 @@ const { values } = parseArgs({
 
 const dryRun = values["dry-run"];
 const rojo = process.env.ROJO ?? (existsSync(ROJO_FALLBACK) ? ROJO_FALLBACK : "rojo");
-const universeId = process.env.ROBLOX_UNIVERSE_ID ?? "0";
-const placeId = process.env.ROBLOX_PLACE_ID ?? "0";
+
+// The ids live with the game (projects/<slug>.publish.json), as the guide says; the
+// environment can override them, which is handy for a one-off.
+let project = {};
+try {
+    project = JSON.parse(readFileSync(values.publish ?? "projects/orb-rush.publish.json", "utf8"));
+} catch (error) {
+    if (!dryRun) {
+        console.error(`could not read the publish config: ${error.message}`);
+        process.exit(1);
+    }
+}
+const universeId = process.env.ROBLOX_UNIVERSE_ID ?? project.universeId ?? "0";
+const placeId = process.env.ROBLOX_PLACE_ID ?? project.placeId ?? "0";
 const publishUrl = `https://apis.roblox.com/universes/v1/${universeId}/places/${placeId}/versions`;
 
 console.log(`build: ${rojo} build ${values.project} -o ${values.rbxlx}`);
@@ -34,8 +47,8 @@ if (dryRun) {
     process.exit(0);
 }
 
-if (process.env.ROBLOX_UNIVERSE_ID === undefined || process.env.ROBLOX_PLACE_ID === undefined) {
-    console.error("missing ROBLOX_UNIVERSE_ID or ROBLOX_PLACE_ID");
+if (universeId === "0" || placeId === "0") {
+    console.error("missing the experience ids: put them in the publish config or set ROBLOX_UNIVERSE_ID/ROBLOX_PLACE_ID");
     process.exit(1);
 }
 

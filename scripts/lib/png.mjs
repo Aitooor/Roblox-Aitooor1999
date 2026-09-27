@@ -62,8 +62,8 @@ export function encodePng(width, height, rgba) {
     header.writeUInt32BE(height, 4);
     header[8] = 8; // bit depth
     header[9] = 6; // colour type: RGBA
-    header[10] = 0; // deflate
-    header[11] = 0; // adaptive filtering
+    header[10] = 0; // compression method: deflate
+    header[11] = 0; // filter method: 0, the only one defined (filters are per scanline)
     header[12] = 0; // no interlace
 
     return Buffer.concat([

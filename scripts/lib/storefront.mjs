@@ -35,8 +35,9 @@ export function resolveKey(env, readKeychain) {
 }
 
 function idOrPlaceholder(raw, name, dryRun) {
-    if (raw === undefined || raw === null || raw === "") {
-        // A dry run has no ids yet and must still work, so it uses a placeholder.
+    // `0` is what the guide's template shows before the experience exists, so it means
+    // "not set yet": a dry run accepts it, a real run refuses it.
+    if (raw === undefined || raw === null || raw === "" || raw === 0 || raw === "0") {
         if (dryRun) {
             return 0;
         }
@@ -80,38 +81,25 @@ function patchUniverse(config) {
     };
 }
 
-function uploadAsset(config, png, displayName) {
-    // The Assets API takes multipart/form-data: a JSON `request` part and the file.
-    const request = {
-        assetType: "Image",
-        displayName,
-        description: "",
-        creationContext: { creator: { userId: config.creatorId ?? 0 } },
-    };
+function attach(config, path, png, suffix = "") {
     return {
         method: "POST",
-        url: `${API}/assets/v1/assets`,
-        headers: { "x-api-key": config.apiKey },
-        multipart: { request: JSON.stringify(request), fileContent: png, fileName: `${displayName}.png` },
-    };
-}
-
-function attach(config, path, png) {
-    return {
-        method: "POST",
-        url: `${API}${path}/games/${config.universeId}/language-codes/${config.language}`,
+        url: `${API}${path}/games/${config.universeId}/language-codes/${config.language}${suffix}`,
         headers: { "x-api-key": config.apiKey },
         multipart: { fileContent: png, fileName: "image.png" },
     };
 }
 
+// The icon and thumbnail endpoints take the image itself; uploading a reusable asset
+// (POST /assets/v1/assets, then polling the operation) is only needed when something
+// has to refer to an asset id, which this flow does not.
 export function buildRequests(config, assets) {
     const requests = [patchUniverse(config)];
     if (assets.icon) {
         requests.push(attach(config, "/legacy-game-internationalization/v1/game-icon", assets.icon));
     }
     for (const thumbnail of assets.thumbnails ?? []) {
-        requests.push(attach(config, "/legacy-game-internationalization/v1/game-thumbnails", thumbnail));
+        requests.push(attach(config, "/legacy-game-internationalization/v1/game-thumbnails", thumbnail, "/image"));
     }
     return requests;
 }

@@ -95,7 +95,12 @@ if command -v node >/dev/null 2>&1; then
         node --test "$spec" || fail=1
     done < <(find tests -name '*.spec.mjs' | sort)
 else
-    echo "skip: node not installed"
+    # The new tooling is Node-only, so its tests are the only coverage it has: a missing
+    # node must fail the gate rather than silently drop them.
+    if [ -n "$(find tests -name '*.spec.mjs' -print -quit)" ]; then
+        echo "FAIL: node is required to run the tooling specs"
+        fail=1
+    fi
 fi
 
 if [ "$fail" -ne 0 ]; then

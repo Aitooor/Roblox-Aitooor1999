@@ -202,3 +202,29 @@ The final fresh-context review found **0 Critical and 3 Important**, all fixed i
 - `README.md` still advertised `luau tests/Util.spec.luau`, a file this plan deleted; it now points at
   `tests/core/Util.spec.luau` (and that spec gained the exact-thousand case the deleted one had).
 
+## Plan 8 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- `icon()` accepts **only** 512×512 (the size Roblox takes for a game icon), so the pixel-level tests use
+  `thumbnail()` for small sizes.
+- `0` in the publish config means "not set yet": a dry run accepts it (the guide's template ships it) and a
+  real run refuses it.
+- The plan's asset-upload step was **removed**: the icon and thumbnail endpoints take the image file itself,
+  so uploading a reusable asset and polling its operation would have been dead code. The guide says so, and
+  names the endpoint each request goes to.
+- `scripts/publish.mjs` reads the same `projects/<slug>.publish.json` the storefront does (the environment can
+  override the ids), because the guide tells the human to put them there in one place.
+- The gate's Node step **fails** when `node` is missing and `.spec.mjs` files exist: the new tooling is
+  Node-only, so skipping would silently drop all of its coverage (format and lint tools stay skippable).
+
+The final fresh-context review found **1 Critical and 5 Important**, all fixed in one commit
+(`fix(publish): point the thumbnail at its endpoint and read the ids from the game`):
+
+- **Critical:** the thumbnail request was missing its `/image` suffix, so it posted the picture to the
+  sibling alt-text path. The test only matched `/game-thumbnails/`, which is why it passed while broken; it
+  now asserts the whole path.
+- The upload-then-attach flow was incomplete (an unused builder, no poll); `publish.mjs` ignored the ids file
+  the guide creates, so following the guide produced "missing ids"; the guide's `"universeId": 0` template
+  made the dry run throw; and the gate could silently drop every Node spec.
+

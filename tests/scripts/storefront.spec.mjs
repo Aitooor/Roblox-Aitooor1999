@@ -62,9 +62,16 @@ test("the request list covers the copy, the icon and every thumbnail", () => {
     assert.equal(requests.length, 4, "one patch, one icon and two thumbnails");
     assert.equal(requests[0].method, "PATCH");
     assert.match(requests[0].url, /universes\/123$/);
-    assert.match(requests[1].url, /game-icon\/games\/123/);
-    assert.match(requests[3].url, /game-thumbnails\/games\/123/);
+    assert.match(requests[1].url, /game-icon\/games\/123\/language-codes\/en-us$/);
+    assert.match(requests[3].url, /game-thumbnails\/games\/123\/language-codes\/en-us\/image$/);
     assert.ok(requests.every((request) => request.headers["x-api-key"] === "super-secret-key"));
+});
+
+test("a placeholder id of zero is 'not set yet', not an id", () => {
+    const template = { universeId: 0, placeId: 0, name: "Orb Rush", description: "Collect orbs." };
+    assert.throws(() => parseConfig(template, ENV), /universeId/);
+    const dry = parseConfig(template, {}, { dryRun: true });
+    assert.equal(dry.universeId, 0, "the guide's template still dry-runs");
 });
 
 test("the dry-run description never leaks the key", () => {

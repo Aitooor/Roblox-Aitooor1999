@@ -52,8 +52,9 @@ node scripts/publish.mjs
 ```
 
 It builds `projects/<slug>.project.json` with Rojo and posts the result as a new **place version**
-(`POST /universes/v1/{universeId}/places/{placeId}/versions`). The previous versions stay in Roblox's version
-history, so a bad publish is reversible from the dashboard.
+(`POST /universes/v1/{universeId}/places/{placeId}/versions`). The ids come from
+`projects/<slug>.publish.json` (the environment can override them). The previous versions stay in Roblox's
+version history, so a bad publish is reversible from the dashboard.
 
 ## 4. Push the storefront
 
@@ -65,8 +66,14 @@ It **generates the art in code** and pushes the experience's page:
 
 - the **name and description** from `projects/<slug>.publish.json`
   (`PATCH /cloud/v2/universes/{universeId}`);
-- the **game icon**, a 512×512 square drawn from the game's own colours;
-- the **thumbnails**, 1920×1080, drawn the same way.
+- the **game icon**, a 512×512 square drawn from the game's own colours
+  (`POST /legacy-game-internationalization/v1/game-icon/...`);
+- the **game thumbnail**, 1920×1080, drawn the same way
+  (`POST /legacy-game-internationalization/v1/game-thumbnails/.../image`).
+
+The icon and thumbnail endpoints take the image itself. Uploading a reusable asset
+(`POST /assets/v1/assets`, then polling the operation) is only needed when something has to refer to an
+asset id, which this flow does not — so the tooling sends no such upload.
 
 There is no image editor in the loop: the pixels come from `scripts/lib/art.mjs` and the PNG is encoded by
 `scripts/lib/png.mjs`, both covered by tests. Changing the look means changing code, not re-exporting a file.

@@ -37,11 +37,12 @@ else
     fail=1
 fi
 
-if printf '%s' "$OUT" | grep -qi "x-api-key:"; then
-    echo "FAIL a key would leak into the output"
-    fail=1
+if printf '%s' "$OUT" | grep -q "nothing was"; then
+    echo "ok   it says nothing was sent"
 else
-    echo "ok   no key appears in the output"
+    echo "FAIL it should say nothing was sent"
+    echo "$OUT"
+    fail=1
 fi
 
 if [ "$fail" -ne 0 ]; then
