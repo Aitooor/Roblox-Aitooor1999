@@ -61,7 +61,8 @@ node scripts/publish.mjs
 ```
 
 It builds `projects/<slug>.project.json` with Rojo and posts the result as a new **place version**
-(`POST /universes/v1/{universeId}/places/{placeId}/versions`). The ids come from
+(`POST /universes/v1/{universeId}/places/{placeId}/versions?versionType=Published` — the `versionType`
+parameter is **required**, and `Published` is what makes the place live to players). The ids come from
 `projects/<slug>.publish.json` (the environment can override them). The previous versions stay in Roblox's
 version history, so a bad publish is reversible from the dashboard.
 

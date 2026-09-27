@@ -55,7 +55,8 @@ if (universeId === "0" && placeId !== "0") {
     }
 }
 
-const publishUrl = `https://apis.roblox.com/universes/v1/${universeId}/places/${placeId}/versions`;
+// The endpoint requires the version type, and only `Published` makes the place live to players.
+const publishUrl = `https://apis.roblox.com/universes/v1/${universeId}/places/${placeId}/versions?versionType=Published`;
 
 console.log(`build: ${rojo} build ${values.project} -o ${values.rbxlx}`);
 console.log(`publish: POST ${publishUrl}`);
