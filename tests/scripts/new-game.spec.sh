@@ -104,14 +104,16 @@ expect_fail "rejects a malformed name" $?
 scripts/new-game.sh "123" >/dev/null 2>&1
 expect_fail "rejects a name starting with a digit" $?
 
-# A capability without any realm folder cannot produce a buildable mapping.
-mkdir -p "$CAPABILITY_DIR"
+# A capability without the shared descriptor cannot be resolved in a realm where it
+# has no part, so the generator refuses it.
+mkdir -p "$CAPABILITY_DIR/shared"
 scripts/new-game.sh "$NAME" "$CAPABILITY" >/dev/null 2>&1
-expect_fail "rejects a capability with no realm folder" $?
+expect_fail "rejects a capability without a shared descriptor" $?
 rm -rf "$GAME_DIR" "$PROJECT"
 
 # --- a game with a real capability --------------------------------------------
 mkdir -p "$CAPABILITY_DIR/shared" "$CAPABILITY_DIR/server" "$CAPABILITY_DIR/client"
+printf 'return {\n    Id = "%s",\n}\n' "$CAPABILITY" > "$CAPABILITY_DIR/shared/init.lua"
 scripts/new-game.sh "$NAME" "$CAPABILITY" >/dev/null 2>&1
 expect_ok "accepts a real capability" $?
 for realm in shared server client; do

@@ -16,8 +16,10 @@ scripts/new-game.sh <Name> [Capability...]
 
 - `<Name>` is **PascalCase** (letters and digits, e.g. `OrbRush`). It is the instance name in
   `ReplicatedStorage.Games`; the game folder is its **kebab-case** form, `<slug>` (`OrbRush` → `orb-rush`).
-- Each `Capability` must already exist as a folder under `src/framework/capabilities/`. The generator
-  refuses unknown ones, so a typo cannot produce a game that will not boot.
+- Each `Capability` must exist under `src/framework/capabilities/` **with a `shared/init.lua`
+  descriptor** (`Id`, `Depends`, `Priority`). The descriptor is what makes the capability resolvable in a
+  realm where it has no part of its own, and what makes the mapped node a module instead of a folder. The
+  generator refuses unknown ones, so a typo cannot produce a game that will not boot.
 - The generator never overwrites: if `src/games/<Name>` or `projects/<slug>.project.json` exists, it
   exits with an error and writes nothing.
 

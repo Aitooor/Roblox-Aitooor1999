@@ -76,3 +76,15 @@ Deviations from the written plan (each with its reason):
   catalog, and Orb Rush only gains a framework host at the cutover (Plan 7); building a separate `ui/Hud`
   now would duplicate `Feedback`'s panel.
 
+The final fresh-context review found **1 Critical** plus Importants; all fixed in one commit
+(`fix(feedback): resolve a capability in a realm where it has no part`):
+
+- **Critical:** Rojo maps a capability's `shared/` **directory** to a Folder, so a capability with no realm
+  part resolved to nothing in both realms and the server boot died — exactly the Review Focus #1 case. A
+  capability now needs a **`shared/init.lua` descriptor** (`Id`, `Depends`, `Priority`), which makes the
+  mapped node a ModuleScript; the generator requires it and the guide documents it. Verified on a built
+  place: the node is a `ModuleScript`.
+- The panel spec did not validate colour channels (types or range); the toast `LayoutOrder` went stale once
+  the queue was full; and the client leaked its HUD and refresh loop on a second `Init` (it now implements
+  `Destroy` and tears the previous HUD down first).
+

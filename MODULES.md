@@ -27,3 +27,7 @@ depends on and whether it is part of the seed or backlog.
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a
 > game manifest. Capabilities (declared per game) will be listed here as they land, one per plan.
+>
+> A capability is `src/framework/capabilities/<Id>/` with a mandatory **`shared/init.lua` descriptor**
+> (`Id`, `Depends`, `Priority`) and optional `server/` and `client/` parts. A capability with no part in a
+> realm still composes there (it simply contributes no behaviour), which is how `Feedback` is client-only.

@@ -42,18 +42,17 @@ if [ -e "$PROJECT" ]; then
     exit 1
 fi
 
-# A capability must exist and have at least one realm folder, otherwise the
-# generated project would point at a missing path and not build.
+# A capability must have a shared descriptor: it is what makes the capability
+# resolvable in a realm where it has no part of its own, and it is what makes the
+# mapped node a module instead of a folder.
 if [ "${#CAPABILITIES[@]}" -gt 0 ]; then
     for capability in "${CAPABILITIES[@]}"; do
         if [ ! -d "src/framework/capabilities/$capability" ]; then
             echo "error: capability '$capability' does not exist under src/framework/capabilities" >&2
             exit 1
         fi
-        if [ ! -d "src/framework/capabilities/$capability/shared" ] &&
-            [ ! -d "src/framework/capabilities/$capability/server" ] &&
-            [ ! -d "src/framework/capabilities/$capability/client" ]; then
-            echo "error: capability '$capability' has no shared/, server/ or client/ folder" >&2
+        if [ ! -f "src/framework/capabilities/$capability/shared/init.lua" ]; then
+            echo "error: capability '$capability' needs a shared/init.lua descriptor" >&2
             exit 1
         fi
     done

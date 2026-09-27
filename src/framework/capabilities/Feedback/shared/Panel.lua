@@ -27,6 +27,12 @@ local function normaliseColor(value: any, id: string): { number }
     if type(value) ~= "table" or #value ~= 3 then
         error(`row {id}: Color must be three channels`, 3)
     end
+    for channel = 1, 3 do
+        local component = value[channel]
+        if type(component) ~= "number" or component < 0 or component > 255 then
+            error(`row {id}: Color channels must be numbers between 0 and 255`, 3)
+        end
+    end
     return { value[1], value[2], value[3] }
 end
 

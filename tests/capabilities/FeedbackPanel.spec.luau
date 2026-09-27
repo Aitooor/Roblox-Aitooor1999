@@ -34,6 +34,8 @@ end
 Assert.isTrue(rejects({ Rows = { { Label = "no id" } } }), "a row without an id is rejected")
 Assert.isTrue(rejects({ Rows = { { Id = "a" }, { Id = "a" } } }), "duplicate row ids are rejected")
 Assert.isTrue(rejects({ Rows = { { Id = "a", Color = { 1, 2 } } } }), "a colour needs three channels")
+Assert.isTrue(rejects({ Rows = { { Id = "a", Color = { "r", "g", "b" } } } }), "colour channels must be numbers")
+Assert.isTrue(rejects({ Rows = { { Id = "a", Color = { 0, 0, 999 } } } }), "colour channels must be 0..255")
 Assert.isTrue(rejects({ Rows = "nope" }), "Rows must be a list")
 Assert.isTrue(rejects({ Title = "" }), "an empty title is rejected")
 

@@ -13,11 +13,13 @@ local REFRESH_SECONDS = 0.1
 local DEFAULT_TOASTS = { Capacity = 4, Ttl = 3 }
 
 type State = {
+    gui: ScreenGui,
     queue: any,
     stack: ScrollingFrame,
     labels: { [string]: TextLabel },
     suffixes: { [string]: string },
     rendered: { [number]: TextLabel },
+    running: boolean,
 }
 
 local Feedback = { Id = "Feedback" }
@@ -42,6 +44,21 @@ local function settingsFrom(config: any): any
     }
 end
 
+-- Tears the HUD down and stops the refresh loop. Safe to call when nothing is up.
+local function teardown()
+    local current = state
+    if not current then
+        return
+    end
+    current.running = false
+    for _, label in pairs(current.rendered) do
+        label:Destroy()
+    end
+    current.rendered = {}
+    current.gui:Destroy()
+    state = nil
+end
+
 local function newLabel(parent: Instance, order: number, size: number, color: Color3): TextLabel
     local label = Instance.new("TextLabel")
     label.LayoutOrder = order
@@ -57,11 +74,10 @@ local function newLabel(parent: Instance, order: number, size: number, color: Co
     return label
 end
 
-local function buildPanel(gui: ScreenGui, spec: Panel.Spec): ({ [string]: TextLabel }, Frame)
+local function buildPanel(gui: ScreenGui, title: string): Frame
     local panel = Instance.new("Frame")
     panel.Name = "Stats"
     panel.Position = UDim2.fromOffset(24, 24)
-    panel.Size = UDim2.fromOffset(250, 40 + #spec.Rows * 26)
     panel.BackgroundColor3 = Color3.fromRGB(16, 18, 28)
     panel.BackgroundTransparency = 0.25
     panel.BorderSizePixel = 0
@@ -88,7 +104,10 @@ local function buildPanel(gui: ScreenGui, spec: Panel.Spec): ({ [string]: TextLa
     layout.Padding = UDim.new(0, 6)
     layout.Parent = panel
 
-    return { panel = panel, title = newLabel(panel, 1, 18, Color3.fromRGB(230, 236, 255)) }, panel
+    local titleLabel = newLabel(panel, 1, 18, Color3.fromRGB(230, 236, 255))
+    titleLabel.Text = string.upper(title)
+
+    return panel
 end
 
 local function newToast(parent: Instance, text: string, order: number): TextLabel
@@ -111,7 +130,7 @@ local function newToast(parent: Instance, text: string, order: number): TextLabe
     return label
 end
 
-local function buildHud(spec: Panel.Spec): ({ [string]: TextLabel }, ScrollingFrame, Frame)
+local function buildHud(spec: Panel.Spec): (ScreenGui, { [string]: TextLabel }, ScrollingFrame)
     local player = Players.LocalPlayer
     local gui = Instance.new("ScreenGui")
     gui.Name = "Feedback"
@@ -119,13 +138,15 @@ local function buildHud(spec: Panel.Spec): ({ [string]: TextLabel }, ScrollingFr
     gui.IgnoreGuiInset = true
     gui.Parent = player:WaitForChild("PlayerGui")
 
-    local labels, panel = buildPanel(gui, spec)
-    labels.title.Text = string.upper(spec.Title)
+    local panel = buildPanel(gui, spec.Title)
+    panel.Size = UDim2.fromOffset(250, 40 + #spec.Rows * 26)
 
+    local labels: { [string]: TextLabel } = {}
     for index, row in ipairs(spec.Rows) do
         local color = Color3.fromRGB(row.Color[1], row.Color[2], row.Color[3])
-        labels[row.Id] = newLabel(panel, index + 1, row.Size, color)
-        labels[row.Id].Text = `0 {row.Label}`
+        local label = newLabel(panel, index + 1, row.Size, color)
+        label.Text = `0 {row.Label}`
+        labels[row.Id] = label
     end
 
     local stack = Instance.new("ScrollingFrame")
@@ -144,13 +165,15 @@ local function buildHud(spec: Panel.Spec): ({ [string]: TextLabel }, ScrollingFr
     stackLayout.Padding = UDim.new(0, 6)
     stackLayout.Parent = stack
 
-    return labels, stack, panel
+    return gui, labels, stack
 end
 
 function Feedback.Init(ctx: any): any
+    teardown()
+
     local settings = settingsFrom(ctx.Config)
     local spec = Panel.normalise({ Title = settings.Title, Rows = settings.Rows })
-    local labels, stack = buildHud(spec)
+    local gui, labels, stack = buildHud(spec)
 
     local suffixes: { [string]: string } = {}
     for _, row in ipairs(spec.Rows) do
@@ -158,11 +181,13 @@ function Feedback.Init(ctx: any): any
     end
 
     state = {
+        gui = gui,
         queue = Toasts.new(settings.Toasts),
         stack = stack,
         labels = labels,
         suffixes = suffixes,
         rendered = {},
+        running = true,
     }
 
     return {
@@ -193,16 +218,21 @@ function Feedback.Start(_ctx: any, _api: any)
     end
 
     task.spawn(function()
-        while true do
+        while current.running do
             local dt = task.wait(REFRESH_SECONDS)
             current.queue:tick(dt)
 
             local live: { [number]: boolean } = {}
-            for index, toast in ipairs(current.queue:active()) do
+            local liveList = current.queue:active()
+            for index, toast in ipairs(liveList) do
                 live[toast.id] = true
-                if not current.rendered[toast.id] then
-                    current.rendered[toast.id] = newToast(current.stack, toast.text, index)
+                local label = current.rendered[toast.id]
+                if not label then
+                    label = newToast(current.stack, toast.text, index)
+                    current.rendered[toast.id] = label
                 end
+                -- Newest first: keep the order in step with the queue.
+                label.LayoutOrder = index
             end
             for id, label in pairs(current.rendered) do
                 if not live[id] then
@@ -212,6 +242,10 @@ function Feedback.Start(_ctx: any, _api: any)
             end
         end
     end)
+end
+
+function Feedback.Destroy()
+    teardown()
 end
 
 return Feedback
