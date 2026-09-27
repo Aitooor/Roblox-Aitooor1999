@@ -36,6 +36,7 @@ rojo sourcemap default.project.json --output sourcemap.json
 stylua --check .                                      # formatting
 selene src/                                           # lint
 luau-lsp analyze --sourcemap=sourcemap.json src/      # type check
+luau tests/Util.spec.luau                              # headless pure-logic tests
 ```
 
 ## Conventions

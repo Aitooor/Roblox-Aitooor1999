@@ -2,13 +2,13 @@
 -- Shared type definitions. Require this module to reference the exported types.
 
 export type PlayerData = {
-	coins: number,
-	level: number,
+    coins: number,
+    orbs: number,
 }
 
 export type Service = {
-	Init: (self: Service) -> (),
-	Start: ((self: Service) -> ())?,
+    Init: (self: any) -> (),
+    Start: ((self: any) -> ())?,
 }
 
 return {}
