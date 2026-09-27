@@ -62,6 +62,9 @@ function Collectables.Init(ctx: any): any
 
     local items: { Record } = {}
     local byChunk: { [string]: { Record } } = {}
+    -- Set false by Destroy: the world's signals must not re-populate what was torn down.
+    local running = true
+    local connections: { any } = {}
 
     local function makeOrb(where: any): Record
         local part = Instance.new("Part")
@@ -183,6 +186,9 @@ function Collectables.Init(ctx: any): any
         end
 
         worldgen.built:connect(function(cx: number, cz: number, platforms: { any })
+            if not running then
+                return
+            end
             spawnFor(cx, cz, platforms)
         end)
 
@@ -194,17 +200,20 @@ function Collectables.Init(ctx: any): any
 
         -- The pickups leave with the chunk that held them, so an endless game does not
         -- accumulate Instances.
-        worldgen.removed:connect(function(cx: number, cz: number)
-            local key = worldgen.key(cx, cz)
-            local records = byChunk[key]
-            if not records then
-                return
-            end
-            for _, record in ipairs(records) do
-                forget(record)
-            end
-            byChunk[key] = nil
-        end)
+        table.insert(
+            connections,
+            worldgen.removed:connect(function(cx: number, cz: number)
+                local key = worldgen.key(cx, cz)
+                local records = byChunk[key]
+                if not records then
+                    return
+                end
+                for _, record in ipairs(records) do
+                    forget(record)
+                end
+                byChunk[key] = nil
+            end)
+        )
     else
         for index, item in ipairs(Plan.generate(settings, seed, HELPERS)) do
             makeOrb({
@@ -223,18 +232,24 @@ function Collectables.Init(ctx: any): any
         collected = collected,
         items = items,
         byChunk = byChunk,
-        running = true,
+        connections = connections,
+        isRunning = function(): boolean
+            return running
+        end,
         animationSeconds = number(settings.AnimationSeconds, DEFAULT_ANIMATION_SECONDS, "AnimationSeconds", 0.03),
         animationRadius = number(settings.AnimationRadius, DEFAULT_ANIMATION_RADIUS, "AnimationRadius", 1),
         count = function(): number
             return #items
+        end,
+        stop = function()
+            running = false
         end,
     }
 end
 
 function Collectables.Start(_ctx: any, api: any)
     task.spawn(function()
-        while api.running do
+        while api.isRunning() do
             task.wait(api.animationSeconds)
 
             -- Only the orbs a player can see are animated, at a bounded rate: a world of
@@ -267,7 +282,13 @@ function Collectables.Start(_ctx: any, api: any)
 end
 
 function Collectables.Destroy(_ctx: any, api: any)
-    api.running = false
+    api.stop()
+    -- Disconnect first: a world signal arriving after the teardown would re-populate the
+    -- pickups this is about to remove.
+    for _, connection in ipairs(api.connections) do
+        connection:Disconnect()
+    end
+    table.clear(api.connections)
     for _, record in ipairs(api.items) do
         record.part:Destroy()
     end

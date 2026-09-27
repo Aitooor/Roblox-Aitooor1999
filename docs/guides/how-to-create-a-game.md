@@ -150,9 +150,7 @@ Config = {
 }
 ```
 
-Two more capabilities keep players coming back, and both are config-only:
-
-```lua
+Two more capabilities keep players coming back, and both are config-only:```lua
 Config = {
     -- A streak that grows for seven days and starts over after a missed day.
     DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 } },
@@ -161,6 +159,11 @@ Config = {
     Leaderboard = { PublishSeconds = 60, TopCount = 10 },
 }
 ```
+
+The world is reproducible from a **seed**, and that seed is config: `Worldgen.Seed` decides the platforms,
+and `Collectables.Seed` decides which orbs sit on them. Both default to the same value, so a game that
+changes only one still works (the orbs follow the platforms the world actually reports) — but a game that
+wants a whole new world should set **both**.
 
 Sound is config too — and **free**: the framework never uploads audio (uploading costs Robux), so the ids
 come from Roblox's own catalogue and you pick them:

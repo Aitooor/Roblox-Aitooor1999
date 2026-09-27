@@ -20,7 +20,7 @@ export type Part = {
     Priority: number?,
     Init: ((ctx: any) -> any)?,
     Start: ((ctx: any, api: any) -> ())?,
-    Destroy: (() -> ())?,
+    Destroy: ((ctx: any, api: any) -> ())?,
 }
 
 -- Minimal shape of the logger a boot context may expose.
@@ -239,16 +239,26 @@ function Capability.boot(parts: { Part }, context: any): { [string]: any }
     return apis
 end
 
--- Tears the composed capabilities down in reverse boot order, so whatever was built
--- last goes first. A capability that throws is reported and does not stop the rest;
--- this is the other half of the contract `Init`/`Start` open.
+-- Tears the composed capabilities down in reverse **boot** order (the order `boot`
+-- computes from Depends and Priority, not the order the manifest happens to list), so
+-- whatever was built last goes first. A capability that throws is reported and does not
+-- stop the rest; this is the other half of the contract `Init`/`Start` open.
 function Capability.destroy(parts: { Part }, context: any, apis: { [string]: any })
-    for index = #parts, 1, -1 do
-        local part = parts[index]
-        if part.Destroy then
-            local ok, err = pcall(part.Destroy, context, apis[part.Id])
+    local compositions: { Composition } = {}
+    local byId: { [string]: Part } = {}
+    for _, part in ipairs(parts) do
+        compositions[#compositions + 1] = { Id = part.Id, Depends = part.Depends, Priority = part.Priority }
+        byId[part.Id] = part
+    end
+
+    local ordered = Capability.order(compositions)
+    for index = #ordered, 1, -1 do
+        local id = ordered[index].Id
+        local part = byId[id]
+        if part and part.Destroy then
+            local ok, err = pcall(part.Destroy, context, apis[id])
             if not ok then
-                report(context, `capability {part.Id} failed to Destroy: {err}`)
+                report(context, `capability {id} failed to Destroy: {err}`)
             end
         end
     end

@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   experience's name, description and **code-generated icon and thumbnails** through Open Cloud — each with a
   `--dry-run` that needs no credentials, and the API key read from the environment or the macOS keychain
   (never from the repo).
+- `Capability.destroy`: the realm runners return a `destroy()` that tears the composition down in reverse
+  boot order, so the lifecycle has both halves.
 
 ### Removed
 
@@ -58,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `scripts/verify.sh` now runs `luau-analyze` over the pure trees, so strict-mode violations in `core/`
   and the shared remotes fail the gate instead of passing silently.
+- The orb animation runs at a bounded rate and only for the orbs near a player, so a large world costs what
+  the player's surroundings cost.
+- The world and collectable seeds, the animation rate and its radius are config (`Worldgen.Seed`,
+  `Collectables.Seed`, `Collectables.AnimationSeconds`, `Collectables.AnimationRadius`).
+- The publishing tooling reads a game's experience ids from `projects/<slug>.publish.json`.
 - `scripts/verify.sh` now runs `tests/**/*.spec.sh` as well as the Luau specs.
 
 ## [0.1.0] - 2026-09-27

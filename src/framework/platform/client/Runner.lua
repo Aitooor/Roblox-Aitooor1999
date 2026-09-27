@@ -68,7 +68,17 @@ function Runner.startClient(rawManifest: Manifest.Raw)
         Signals = SignalModule,
         Remotes = RemotesPlatform,
     }
-    Capability.boot(loadParts(manifest.capabilities), context)
+    local parts = loadParts(manifest.capabilities)
+    local apis = Capability.boot(parts, context)
+
+    -- The other half of the lifecycle: a host (a test harness, a future hot plan) can
+    -- take back everything that was built, in reverse boot order.
+    return {
+        apis = apis,
+        destroy = function()
+            Capability.destroy(parts, context, apis)
+        end,
+    }
 end
 
 return Runner

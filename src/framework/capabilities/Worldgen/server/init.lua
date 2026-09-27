@@ -286,10 +286,12 @@ function Worldgen.Destroy(_ctx: any, api: any)
     if api.world then
         api.world:Destroy()
     end
-    for _, live in pairs(api.chunks) do
+    for key, live in pairs(api.chunks) do
+        -- Told before it goes, so a follower takes its own things with it.
+        removed:fire(live.cx, live.cz)
         live.folder:Destroy()
+        api.chunks[key] = nil
     end
-    table.clear(api.chunks)
 end
 
 return Worldgen

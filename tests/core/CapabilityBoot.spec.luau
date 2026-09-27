@@ -151,36 +151,41 @@ Assert.equal(ran[1], "C.init", "the dependent was skipped")
 Assert.equal(#logger3.errors, 2, "both the failure and the skip are reported")
 Assert.isTrue(string.find(logger3.errors[2], "B") ~= nil, "the skip names the dependent")
 
--- Destroy runs last-first, so whatever was built last goes first, and one failure
--- does not stop the rest.
+-- Destroy runs in **boot** order reversed — not the manifest's order — so whatever was
+-- built last goes first, and one failure does not stop the rest.
 local order: { string } = {}
 local logger4 = fakeLogger()
-Capability.destroy({
+local destroyed = {
+    -- Deliberately listed out of order, with priorities that decide the boot order.
     {
-        Id = "First",
+        Id = "Late",
+        Priority = 30,
         Init = function() end,
         Destroy = function()
-            table.insert(order, "First")
+            table.insert(order, "Late")
         end,
     },
     {
-        Id = "Second",
+        Id = "Early",
+        Priority = 10,
         Init = function() end,
         Destroy = function()
-            table.insert(order, "Second")
-            error("Second is stuck")
+            table.insert(order, "Early")
         end,
     },
     {
-        Id = "Third",
+        Id = "Mid",
+        Priority = 20,
         Init = function() end,
         Destroy = function()
-            table.insert(order, "Third")
+            table.insert(order, "Mid")
+            error("Mid is stuck")
         end,
     },
-}, { Logger = logger4 }, {})
+}
+Capability.destroy(destroyed, { Logger = logger4 }, {})
 
-Assert.equal(table.concat(order, ","), "Third,Second,First", "Destroy runs in reverse, none skipped")
+Assert.equal(table.concat(order, ","), "Late,Mid,Early", "reverse boot order, none skipped")
 Assert.equal(#logger4.errors, 1, "the stuck one is reported")
 
 print("core/CapabilityBoot tests passed")

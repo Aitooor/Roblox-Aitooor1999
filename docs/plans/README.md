@@ -48,6 +48,21 @@ as, and the legacy `src/{shared,server,client}` are gone), the changelog dated, 
 GitHub release published. To do it, `release.mjs` learned to treat **`wally.toml` as a repo's version file**
 (it only knew gradle/pom/npm/WordPress); that change lives in the opencode config repo.
 
+The final fresh-context review found **0 Critical and 4 Important**, all fixed in one commit
+(`fix(lifecycle): destroy in boot order, stop what was started, and be honest about it`):
+
+- **Review Focus #5 was not delivered and the notes said it was**: `luau-lsp` is not installed and never ran.
+  It is stated above as the real state, and the plan's claim is corrected rather than kept.
+- `Capability.destroy` was **dead API**: nothing in production called it, so the loops never stopped at
+  runtime. The realm runners now return a `destroy()` (so a host — a test harness, a future hot plan — can
+  call it), and the function now uses the **boot** order it documented instead of the manifest's order, which
+  had `Worldgen` being torn down before the `Collectables` that lives in it.
+- `Collectables` discarded its `Worldgen` subscriptions, so a `built` after a teardown would re-populate the
+  pickups it had just removed; it now keeps them, disconnects them, and refuses to spawn once stopped.
+  `Worldgen` tells its followers a chunk is going before it destroys it.
+- `.gitignore` gained `.rokit/` (the plan's own step, which was skipped when the toolchain turned out not to
+  be installable) and the changelog records this pass under 1.0.0.
+
 ## Plan 12 — execution notes
 
 Deviations from the written plan (each with its reason):
