@@ -51,3 +51,9 @@ Deviations from the written plan (each with its reason):
   check caught it).
 - The plan's manual inspection step used `Feedback`; it was done with the fixture capability instead.
 
+The final fresh-context review found **no Critical and four Important** items, all fixed in one commit
+(`fix(tooling): emit slug game folders and stylua-clean manifests`): the manifest of a zero-capability
+game broke `stylua --check`; the generated project with a capability was never built (and the fixture
+lacked the realm folders); the spec's rojo detection could silently skip the build checks; and the game
+folder was `src/games/<Name>` instead of the spec's kebab-case `src/games/<slug>`.
+
