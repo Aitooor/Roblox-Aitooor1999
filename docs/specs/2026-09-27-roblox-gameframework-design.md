@@ -350,13 +350,16 @@ plug in; it does not hide the human step.
 
 ## 9. Testing and verification
 
-- **Pure logic** (`core/`, `capabilities/*/shared`) is tested with **TestEZ** run headless with `luau`,
-  no Studio. `tests/**/*.spec.luau` mirrors `src/`.
+- **Pure logic** (`core/`, `capabilities/*/shared`) is tested headless with the `luau` CLI, no Studio:
+  plain `tests/**/*.spec.luau` scripts over a tiny assert harness in `src/test/testkit` (the pattern the
+  repo already uses). TestEZ is a possible later upgrade, not a requirement.
 - **Test doubles** in `src/test/testkit` (Nasgar's `test/testkit` analogue): mutable clock, manual
   scheduler, fake remotes, recording feedback sink, in-memory persistence.
 - **Verification gate per change** (single command, `scripts/verify.sh`):
-  `stylua --check .` · `selene src/` · `luau-lsp analyze --sourcemap=sourcemap.json src/` ·
-  `rojo build` **of each game project** · pure tests green.
+  `stylua --check .` · `selene src/` · `rojo build` **of each game project** · pure tests green.
+  `luau-lsp analyze` is included when the Luau LSP binary is available. `scripts/verify.sh` **skips
+  missing tools with a warning** instead of failing, because the Rokit toolchain may not be fully
+  installed yet (see `rules/03-toolchain.md`).
 - What cannot be automated without Studio: the **visual playtest**. That remains a human step; the
   framework is built so that everything except the visual check is verifiable headless.
 
