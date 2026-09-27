@@ -127,6 +127,16 @@ function Worldgen.Init(ctx: any): any
     return { mode = "Infinite", spec = spec, chunks = {} }
 end
 
+local function setting(spec: any, field: string, fallback: number): number
+    if type(spec) == "table" then
+        local value = spec[field]
+        if type(value) == "number" then
+            return value
+        end
+    end
+    return fallback
+end
+
 function Worldgen.Start(_ctx: any, api: any)
     if api.mode ~= "Infinite" then
         return
@@ -134,8 +144,8 @@ function Worldgen.Start(_ctx: any, api: any)
 
     local spec = api.spec
     local chunks = api.chunks
-    local chunkSize = (if type(spec) == "table" and type(spec.ChunkSize) == "number") and spec.ChunkSize or 256
-    local viewChunks = (if type(spec) == "table" and type(spec.ViewChunks) == "number") and spec.ViewChunks or 2
+    local chunkSize = setting(spec, "ChunkSize", 256)
+    local viewChunks = setting(spec, "ViewChunks", 2)
 
     task.spawn(function()
         while true do
