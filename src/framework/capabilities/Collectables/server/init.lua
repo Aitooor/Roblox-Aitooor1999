@@ -153,16 +153,33 @@ function Collectables.Init(ctx: any): any
     end
 
     local mode = if type(settings.Mode) == "string" then settings.Mode else "World"
+    local worldgen: any = nil
+    local spawnFor: any = nil
+
+    local function spawnDisc()
+        for index, item in ipairs(Plan.generate(settings, seed, HELPERS)) do
+            makeOrb({
+                X = item.X,
+                Y = item.Y,
+                Z = item.Z,
+                Value = item.Value,
+                Rare = item.Rare,
+                Phase = index * 1.7,
+                Name = if item.Rare then `RareOrb{index}` else `Orb{index}`,
+            })
+        end
+    end
+
     if mode == "World" then
         -- Looked up lazily rather than declared: "Disc" mode needs no world, so a game
         -- without Worldgen must still boot. In "World" mode it is required, and that is
         -- said clearly instead of failing later on a nil.
-        local worldgen = ctx.get("Worldgen")
+        worldgen = ctx.get("Worldgen")
         if not worldgen then
             error(`Collectables.Mode = "World" needs the Worldgen capability`, 2)
         end
 
-        local function spawnFor(cx: number, cz: number, platforms: { any })
+        spawnFor = function(cx: number, cz: number, platforms: { any })
             local key = worldgen.key(cx, cz)
             if byChunk[key] then
                 return
@@ -215,17 +232,7 @@ function Collectables.Init(ctx: any): any
             end)
         )
     else
-        for index, item in ipairs(Plan.generate(settings, seed, HELPERS)) do
-            makeOrb({
-                X = item.X,
-                Y = item.Y,
-                Z = item.Z,
-                Value = item.Value,
-                Rare = item.Rare,
-                Phase = index * 1.7,
-                Name = if item.Rare then `RareOrb{index}` else `Orb{index}`,
-            })
-        end
+        spawnDisc()
     end
 
     return {
@@ -243,6 +250,22 @@ function Collectables.Init(ctx: any): any
         end,
         stop = function()
             running = false
+        end,
+        -- A round-based game needs the arena to start over: the pickups go, and the same
+        -- ones come back (the layout is a function of the seed, so a round is repeatable).
+        reset = function()
+            for _, record in ipairs(items) do
+                record.part:Destroy()
+            end
+            table.clear(items)
+            table.clear(byChunk)
+            if mode == "World" then
+                for _, chunk in ipairs(worldgen.live()) do
+                    spawnFor(chunk.cx, chunk.cz, chunk.platforms)
+                end
+            else
+                spawnDisc()
+            end
         end,
     }
 end
