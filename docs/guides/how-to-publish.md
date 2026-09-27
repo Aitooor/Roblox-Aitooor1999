@@ -91,7 +91,26 @@ rejected; the script reports a failed request rather than pretending it worked.
   Roblox's **DevEx** programme, whose requirements (account standing, minimum balance, historically a Premium
   membership) are Roblox's to set.
 
-## 6. Checklist
+## 6. Playtest checklist (the one thing tooling cannot do)
+
+The gate proves the place builds and that its hosts are runnable instances (`tests/scripts/place-structure.spec.mjs`),
+but it cannot watch a player. Open the place in Studio and play:
+
+```bash
+rojo serve projects/orb-rush.project.json    # then connect and press Play in Studio
+```
+
+- [ ] You spawn **on a platform** (the spawn chunk is guaranteed walkable), not falling into the void.
+- [ ] Orbs float and bob on the platforms around you; the pink one is rarer and worth more.
+- [ ] Collecting one shows a toast, and **both** the `coins` and `orbs` rows go up by the right amount.
+- [ ] Crossing 1, then 10 orbs pays a reward (the coins jump by more than the orb's own value).
+- [ ] Walking in any direction keeps generating new platforms: the world has no edge and does not repeat.
+- [ ] The lighting drifts through the 240 s day/night cycle and the sky darkens.
+- [ ] Leaving and rejoining keeps your coins and orbs (with Studio API access enabled; without it the
+      framework falls back to memory and says so in the output).
+- [ ] Stopping and restarting Play does not double your coins.
+
+## 7. Checklist
 
 - [ ] `projects/<slug>.publish.json` has the ids and the copy (no secrets).
 - [ ] The API key is in the keychain or `ROBLOX_API_KEY`, and nowhere else.
