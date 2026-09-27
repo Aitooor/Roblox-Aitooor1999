@@ -8,7 +8,6 @@ local Plan = {}
 export type Helpers = {
     hash: (seed: number, a: number, b: number) -> number,
     rng: (seed: number) -> () -> number,
-    key: (cx: number, cz: number) -> string,
 }
 
 export type Item = {

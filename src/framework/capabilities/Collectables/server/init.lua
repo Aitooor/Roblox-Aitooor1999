@@ -1,25 +1,25 @@
 --!strict
--- Collectables (server): spawns the pickups and awards them. Every pickup is
--- validated here (the collectable is live and the player is close enough), so a
--- faked prompt cannot become free coins.
+-- Collectables (server): spawns the pickups and awards them. Every pickup goes
+-- through the pure claim rule, so a faked prompt cannot become free coins, and the
+-- capability touches no other capability's internals.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Claim = require(ReplicatedStorage.Framework.Capabilities.Collectables.Claim)
 local Plan = require(ReplicatedStorage.Framework.Capabilities.Collectables.Plan)
-local Chunks = require(ReplicatedStorage.Framework.Capabilities.Worldgen.Chunks)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 local Util = require(ReplicatedStorage.Framework.Core.Util)
 
 local Collectables = { Id = "Collectables" }
 
 local SEED = 20260927
-local REACH = 20
+local REACH = 16
 local COMMON = Color3.fromRGB(120, 220, 255)
 local RARE = Color3.fromRGB(255, 120, 220)
 
-local HELPERS: Plan.Helpers = { hash = Util.hash, rng = Util.rng, key = Chunks.key }
+local HELPERS: Plan.Helpers = { hash = Util.hash, rng = Util.rng }
 
 type Record = {
     part: BasePart,
@@ -85,16 +85,19 @@ function Collectables.Init(ctx: any): any
         }
 
         prompt.Triggered:Connect(function(player: Player)
-            -- Server authority: the collectable must be live and the player close.
-            if not record.active then
-                return
-            end
             local character = player.Character
             local root = character and character:FindFirstChild("HumanoidRootPart")
             if not root or not root:IsA("BasePart") then
                 return
             end
-            if (root.Position - record.base).Magnitude > REACH then
+
+            -- The pure rule decides: live collectable, and the player close enough.
+            local claimable = Claim.canTake(
+                { active = record.active, X = record.base.X, Y = record.base.Y, Z = record.base.Z },
+                { X = root.Position.X, Y = root.Position.Y, Z = root.Position.Z },
+                REACH
+            )
+            if not claimable then
                 return
             end
 

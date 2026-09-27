@@ -118,3 +118,29 @@ The final fresh-context review found **1 Critical and 6 Important**, all fixed i
   applied (ambient now lerps with the cycle); and the per-capability config key convention was undocumented
   (now in the guide and spec §7).
 
+## Plan 5 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- **Zero cost** became a hard rule (spec §10) before this plan was executed: only free Roblox services and
+  free tooling. Audio is the one asset type that costs Robux to upload, so the framework takes audio from
+  the free catalog; DevEx eligibility is a platform condition, not a framework expense.
+- The kernel learned that **a capability whose dependency failed must be skipped too** — otherwise
+  `Economy` would run against a `nil` `Persistence` and fail at runtime instead of being reported.
+- `until` is a **reserved word in Luau**, so the session lock field is called `expires`.
+
+The final fresh-context review found **3 Critical and 4 Important**, all fixed in one commit
+(`fix(data): separate the counter namespace, never save an unloaded profile, and lock sessions`):
+
+- **Critical:** `Progress` used the counter `"orbs"`, which the schema treated as a reserved profile field,
+  so the orb total never accumulated and milestone 1 fired on every pickup — counters and the balance now
+  live in separate namespaces (`withCounter` refuses the balance's name); a write before the async load
+  resolved could **wipe** a real save — `get` now waits (bounded) for the load and `save` refuses to persist
+  a profile that was never loaded; and `Collectables` required `Worldgen`, which a game composing only the
+  data capabilities does not map, so the whole server boot died — the cross-capability require is gone and
+  `Plan.Helpers` no longer carries an unused key helper.
+- **Important:** `Reward` reached into `Persistence`'s schema instead of its API (now `hasReward` on the
+  public API); writes were last-write-wins (now `UpdateAsync` with a **session lock**, released on leave);
+  and the pickup rule had no test (it is now the pure `Collectables/shared/Claim.lua`, covered by
+  `tests/capabilities/CollectablesClaim.spec.luau`).
+

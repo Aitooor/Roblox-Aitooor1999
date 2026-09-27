@@ -3,10 +3,9 @@
 
 local Assert = require("../../src/test/testkit/Assert")
 local Plan = require("../../src/framework/capabilities/Collectables/shared/Plan")
-local Chunks = require("../../src/framework/capabilities/Worldgen/shared/Chunks")
 local Util = require("../../src/framework/core/Util")
 
-local HELPERS: Plan.Helpers = { hash = Util.hash, rng = Util.rng, key = Chunks.key }
+local HELPERS: Plan.Helpers = { hash = Util.hash, rng = Util.rng }
 local SPEC = { Count = 40, MapRadius = 130, Height = 3.5, RareChance = 0.15, CommonValue = 1, RareValue = 5 }
 
 -- The same seed always lays out the same collectables.

@@ -5,7 +5,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Rewards = require(ReplicatedStorage.Framework.Capabilities.Reward.Rewards)
-local Schema = require(ReplicatedStorage.Framework.Capabilities.Persistence.Schema)
 
 local Reward = { Id = "Reward" }
 local DEFAULT_TABLE: Rewards.Table = { [1] = { coins = 10 }, [10] = { coins = 50 } }
@@ -23,7 +22,7 @@ function Reward.Init(ctx: any): any
 
     progress.crossed:connect(function(player: Player, _counter: string, threshold: number)
         for _, reward in ipairs(Rewards.forMilestones({ threshold }, table_)) do
-            if not Schema.hasReward(persistence.get(player), reward.id) then
+            if not persistence.hasReward(player, reward.id) then
                 persistence.markReward(player, reward.id)
                 economy.add(player, reward.coins, reward.id)
             end

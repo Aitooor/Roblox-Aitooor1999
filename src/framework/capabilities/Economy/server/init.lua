@@ -21,7 +21,7 @@ function Economy.Init(ctx: any): any
         end,
         add = function(player: Player, amount: number, reason: string?): number
             local balance = Ledger.apply(persistence.get(player).coins, amount)
-            persistence.update(player, { coins = balance })
+            persistence.setCoins(player, balance)
             changed:fire(player, balance, amount, reason)
             return balance
         end,

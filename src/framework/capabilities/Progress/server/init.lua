@@ -31,7 +31,7 @@ function Progress.Init(ctx: any): any
         add = function(player: Player, counter: string, amount: number): number
             local before = persistence.get(player).stats[counter] or 0
             local after = before + amount
-            persistence.update(player, { [counter] = after })
+            persistence.setCounter(player, counter, after)
             for _, threshold in ipairs(Milestones.crossed(before, after, thresholds)) do
                 crossed:fire(player, counter, threshold)
             end
