@@ -53,4 +53,10 @@ Assert.isTrue(
     "a step outside the funnel is refused"
 )
 
+-- A custom funnel must name its own steps, or the defaults would report nothing.
+Assert.isTrue(
+    resolveRejects({ Analytics = { Funnel = { "join", "bought" } } }),
+    "a custom funnel without Steps is refused, because the defaults are not in it"
+)
+
 print("Analytics/Funnel tests passed")

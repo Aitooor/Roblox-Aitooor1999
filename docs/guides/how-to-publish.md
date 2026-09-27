@@ -103,13 +103,16 @@ Monetization = {
   (`Economy` reads the highest `Value` for the `Coins` effect).
 - A **product** is a consumable and is paid through the receipt ledger: each `PurchaseId` is granted exactly
   once, ever (a replayed receipt is confirmed and pays nothing).
-- **With no `AssetId` there is no catalogue entry**, so the game simply sells nothing — and it says so once at
-  boot (`Monetization: this game declares no passes or products, so it earns nothing yet`) instead of
-  pretending.
+- **An entry needs its `AssetId`.** Create the pass or product in the dashboard first and paste its id; while
+  you have not, leave `Passes`/`Products` **empty** (the game then sells nothing and says so once at boot)
+  rather than declaring an entry with a placeholder — a missing or zero `AssetId` is refused, because a pass
+  that cannot be bought is worse than no pass at all.
 - The funnel and the economy events are reported automatically (`Analytics`), so once the game is public you
   can read where players stop.
 
-## 5. What costs money, and what does not- **Free:** hosting and joining, publishing a place version, DataStores, Open Cloud, `AnalyticsService`, and
+## 5. What costs money, and what does not
+
+- **Free:** hosting and joining, publishing a place version, DataStores, Open Cloud, `AnalyticsService`, and
   **image uploads** (the icon and thumbnails this tooling sends).
 - **Costs Robux:** uploading **audio**. The framework therefore never uploads audio — a game takes it from
   Roblox's free catalog by asset id.

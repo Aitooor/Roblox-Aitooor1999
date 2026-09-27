@@ -2,6 +2,9 @@
 -- Analytics (server): the numbers a game is judged by. It reports by itself, from
 -- whatever is composed: a capability that is not there simply does not report, and
 -- nothing here ever throws into the game.
+--
+-- The subscriptions are made in `Start`, not in `Init`: the capabilities this reports
+-- on initialise after this one, so looking them up earlier would find nothing.
 
 local AnalyticsService = game:GetService("AnalyticsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,7 +19,11 @@ function Analytics.Init(ctx: any): any
     local reported: { [Player]: { [string]: boolean } } = {}
 
     -- One report per player per step, so a step measures a player and not a signal.
+    -- A name outside the funnel is ignored rather than reported as a step nobody reads.
     local function logStep(player: Player, step: string)
+        if Funnel.index(settings.Funnel, step) == nil then
+            return
+        end
         local seen = reported[player]
         if not seen then
             seen = {}
@@ -46,6 +53,20 @@ function Analytics.Init(ctx: any): any
         end)
     end
 
+    if log then
+        log:info(`analytics: funnel {settings.Name} with {#settings.Funnel} step(s)`)
+    end
+
+    return { settings = settings, logStep = logStep, logEconomy = logEconomy, reported = reported }
+end
+
+function Analytics.Start(ctx: any, api: any)
+    local settings = api.settings
+    local logStep = api.logStep
+    local logEconomy = api.logEconomy
+
+    -- Whatever is composed reports; whatever is not simply does not. Every lookup is
+    -- guarded, so Analytics works in any composition.
     local persistence = ctx.get("Persistence")
     local economy = ctx.get("Economy")
     local collectables = ctx.get("Collectables")
@@ -76,15 +97,9 @@ function Analytics.Init(ctx: any): any
     local players = ctx.Players
     if players then
         players.leaving:connect(function(player: Player)
-            reported[player] = nil
+            api.reported[player] = nil
         end)
     end
-
-    if log then
-        log:info(`analytics: funnel {settings.Name} with {#settings.Funnel} step(s)`)
-    end
-
-    return { settings = settings, logStep = logStep, logEconomy = logEconomy }
 end
 
 return Analytics

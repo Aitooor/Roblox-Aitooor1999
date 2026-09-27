@@ -59,6 +59,20 @@ function Monetization.Init(ctx: any): any
         passCache[player] = nil
     end)
 
+    -- A pass bought during the session must count from that moment, not from the next
+    -- one: the ownership cache only ever holds the answer, never the refusal.
+    MarketplaceService.PromptGamePassPurchaseFinished:Connect(
+        function(player: Player, assetId: number, purchased: boolean)
+            if not purchased then
+                return
+            end
+            local cached = passCache[player]
+            if cached then
+                cached[assetId] = nil
+            end
+        end
+    )
+
     -- Roblox retries this until it is answered with Granted or NotProcessedYet.
     MarketplaceService.ProcessReceipt = function(receiptInfo: any): Enum.ProductPurchaseDecision
         local player = Players:GetPlayerByUserId(receiptInfo.PlayerId)

@@ -11,9 +11,36 @@
 | 7 | `2026-09-27-framework-orb-rush-cutover` | Orb Rush becomes a framework game; the legacy trees are deleted; `capabilities/Hud` is added | done |
 | 8 | `2026-09-27-framework-publishing-storefront` | `scripts/publish.mjs` + `scripts/storefront.mjs`: publish the version, generate + upload the icon/thumbnails, push name/description | done |
 | 9 | `2026-09-27-framework-endless-collectables` | `Worldgen` publishes what it generates; `Collectables` follows it, so a game plays in the endless world | done |
-| 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | in progress |
+| 10 | `2026-09-27-framework-live-data-perks` | `Analytics` reports by itself; a Robux pass grants a passive effect | done |
 
 ## Series status
+
+All ten plans are written and executed. The notes below are grouped with the most recent plans first (10, 9)
+and the original series in order (1–8); each section lists that plan's deviations, its review findings and
+the deferred minors.
+
+## Plan 10 — execution notes
+
+Deviations from the written plan (each with its reason):
+
+- `Analytics` subscribes in **`Start`**, not `Init`; the plan's server step said `Init`, which would have found
+  nothing (see the Critical below).
+- `Economy.changed` fires the **applied** delta, not the requested one, so a listener sees what a multiplier
+  actually did.
+- `Monetization` clears a player's pass cache when a purchase finishes, so a pass bought mid-session counts
+  at once.
+
+The final fresh-context review found **1 Critical and 3 Important**, all fixed in one commit
+(`fix(analytics): subscribe in Start and report what actually happened`):
+
+- **Critical:** `Analytics` looked its collaborators up in `Init`, but it is ordered **before** them
+  (`Depends = {}`, `Priority = 0`), so every lookup returned `nil` and only the `join` step was ever
+  reported — the feature was dead on arrival while the gate stayed green (pure tests cannot see a boot
+  order). Subscribing in `Start` (after every `Init`) fixes it.
+- A pass bought during a session kept reading as unowned, because the ownership cache stored the refusal and
+  nothing refreshed it; the guide claimed a missing `AssetId` meant "no catalogue entry" when it is actually
+  refused; and the economy amount reported to analytics disagreed with the balance whenever a multiplier
+  applied.
 
 All nine plans are written and executed. Each one's deviations, review findings and deferred minors are in
 its own "execution notes" section below.

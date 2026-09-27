@@ -63,11 +63,12 @@ return {
             },
         },
 
-        -- No asset ids yet: the catalogue is empty on purpose until the storefront
-        -- exists (Plan 8). Shape once the passes are created in the dashboard:
-        --   Passes = { { Id = "DoubleCoins", Name = "x2 coins", AssetId = 0,
+        -- No asset ids yet: the catalogue stays empty until the passes and products are
+        -- created in the dashboard (an entry needs a real AssetId). Shape once they are,
+        -- with the ids filled in:
+        --   Passes = { { Id = "DoubleCoins", Name = "x2 coins", AssetId = 123456789,
         --                Effect = "Coins", Value = 2 } },
-        --   Products = { { Id = "Coins100", Name = "100 coins", AssetId = 0, Coins = 100 } },
+        --   Products = { { Id = "Coins100", Name = "100 coins", AssetId = 987654321, Coins = 100 } },
         Monetization = { Passes = {}, Products = {} },
 
         Feedback = {
