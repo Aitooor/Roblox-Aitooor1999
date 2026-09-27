@@ -58,7 +58,7 @@ export function parseConfig(project, env, options = {}) {
     }
 
     if (dryRun) {
-        return { universeId, placeId, name, description, apiKey: undefined, language: project.language ?? "en-us" };
+        return { universeId, placeId, name, description, apiKey: undefined };
     }
     const resolved = resolveKey(env, readKeychain);
     return {
@@ -68,7 +68,6 @@ export function parseConfig(project, env, options = {}) {
         description,
         apiKey: resolved.key,
         keySource: resolved.source,
-        language: project.language ?? "en-us",
     };
 }
 
@@ -81,27 +80,12 @@ function patchUniverse(config) {
     };
 }
 
-function attach(config, path, png, suffix = "") {
-    return {
-        method: "POST",
-        url: `${API}${path}/games/${config.universeId}/language-codes/${config.language}${suffix}`,
-        headers: { "x-api-key": config.apiKey },
-        multipart: { fileContent: png, fileName: "image.png" },
-    };
-}
-
-// The icon and thumbnail endpoints take the image itself; uploading a reusable asset
-// (POST /assets/v1/assets, then polling the operation) is only needed when something
-// has to refer to an asset id, which this flow does not.
-export function buildRequests(config, assets) {
-    const requests = [patchUniverse(config)];
-    if (assets.icon) {
-        requests.push(attach(config, "/legacy-game-internationalization/v1/game-icon", assets.icon));
-    }
-    for (const thumbnail of assets.thumbnails ?? []) {
-        requests.push(attach(config, "/legacy-game-internationalization/v1/game-thumbnails", thumbnail, "/image"));
-    }
-    return requests;
+// The name and the description are all the API can take. Roblox has no endpoint for the main icon
+// or for the thumbnails: `legacy-game-internationalization` only serves *localized* art and refuses
+// the source language outright, and there is no other route (every guess answers 404). So this
+// builder never pretends to upload art; the generated files are written out instead.
+export function buildRequests(config) {
+    return [patchUniverse(config)];
 }
 
 // What the dry run prints: never the key, only what would be sent where.

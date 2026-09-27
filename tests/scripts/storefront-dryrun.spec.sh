@@ -30,9 +30,25 @@ else
 fi
 
 if printf '%s' "$OUT" | grep -q "game-icon"; then
-    echo "ok   it prints the icon it would attach"
+    echo "FAIL it should not claim to upload an icon: the API has no such endpoint"
+    echo "$OUT"
+    fail=1
 else
-    echo "FAIL it prints the icon request"
+    echo "ok   it sends no art request"
+fi
+
+if printf '%s' "$OUT" | grep -q "would write build/storefront/"; then
+    echo "ok   it says which art files it would write"
+else
+    echo "FAIL it should list the art files"
+    echo "$OUT"
+    fail=1
+fi
+
+if printf '%s' "$OUT" | grep -q "manual drag"; then
+    echo "ok   it says the icon is a manual drag"
+else
+    echo "FAIL it should explain why the art is written instead of uploaded"
     echo "$OUT"
     fail=1
 fi

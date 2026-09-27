@@ -1,17 +1,19 @@
-// Pushes the storefront: name, description, the generated icon and the thumbnails.
-// With --dry-run it prints exactly what it would send and touches nothing.
+// Pushes the storefront: the name and the description, plus the art written to disk for the one
+// manual drag Roblox still requires. With --dry-run it prints exactly what it would do and touches
+// nothing.
 //
 // The key comes from ROBLOX_API_KEY or the macOS keychain (service
 // "roblox-open-cloud"), never from a file in the repo.
 
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { parseArgs } from "node:util";
 
 import { icon, thumbnail } from "./lib/art.mjs";
 import { universeIdForPlace } from "./lib/ids.mjs";
 import { readKeychain } from "./lib/keychain.mjs";
 import { buildRequests, describeRequests, parseConfig } from "./lib/storefront.mjs";
+import { writeArt } from "./lib/art-files.mjs";
 
 const { values } = parseArgs({
     options: {
@@ -49,8 +51,17 @@ if (!dryRun && project.universeId === undefined && project.placeId !== undefined
 }
 
 const config = parseConfig(project, process.env, { dryRun, readKeychain });
-const assets = { icon: icon(512).png, thumbnails: [thumbnail(1920, 1080).png] };
-const requests = buildRequests(config, assets);
+const requests = buildRequests(config);
+
+// Roblox has no API for the main icon or for the thumbnails (the internationalization API only
+// handles *localized* art), so the generated PNGs are written out for the one manual drag.
+const slug = basename(values.project).replace(/\.publish\.json$/, "");
+const art = [
+    { name: "icon-512.png", size: "512x512", png: icon(512).png },
+    { name: "thumbnail-1920x1080.png", size: "1920x1080", png: thumbnail(1920, 1080).png },
+];
+const artDir = `build/storefront/${slug}`;
+const written = writeArt(artDir, art, { dryRun });
 
 if (config.keySource) {
     console.log(`key: from ${config.keySource}`);
@@ -61,33 +72,26 @@ if (dryRun) {
     for (const line of describeRequests(requests)) {
         console.log(`  ${line}`);
     }
-    process.exit(0);
-}
-
-function toFormData(parts) {
-    const form = new FormData();
-    for (const [key, value] of Object.entries(parts)) {
-        if (key === "fileName") {
-            continue;
-        }
-        if (Buffer.isBuffer(value)) {
-            form.append(key, new Blob([value]), parts.fileName ?? "file.bin");
-        } else {
-            form.append(key, value);
-        }
+    for (const file of written) {
+        console.log(`  would write ${file.path} (${file.size})`);
     }
-    return form;
+    console.log("  the icon and the thumbnails are a manual drag: the API has no endpoint for them");
+    process.exit(0);
 }
 
 for (const request of requests) {
     const response = await fetch(request.url, {
         method: request.method,
         headers: request.headers,
-        body: request.multipart ? toFormData(request.multipart) : request.body,
+        body: request.body,
     });
     if (!response.ok) {
-        console.error(`${request.method} ${request.url} failed: ${response.status}`);
+        console.error(`${request.method} ${request.url} failed: ${response.status} ${await response.text()}`);
         process.exit(1);
     }
     console.log(`ok ${request.method} ${request.url}`);
+}
+
+for (const file of written) {
+    console.log(`art: ${file.path} (${file.size}) — drag it in; the API cannot upload it`);
 }

@@ -53,18 +53,14 @@ test("a dry run needs no key and no ids", () => {
     assert.equal(dry.universeId, 0);
 });
 
-test("the request list covers the copy, the icon and every thumbnail", () => {
+test("the request list is the copy alone: art has no endpoint", () => {
     const config = parseConfig({ universeId: 123, placeId: 456, name: "Orb Rush", description: "Collect orbs." }, ENV);
-    const requests = buildRequests(config, {
-        icon: Buffer.from([1, 2, 3]),
-        thumbnails: [Buffer.from([4]), Buffer.from([5])],
-    });
-    assert.equal(requests.length, 4, "one patch, one icon and two thumbnails");
+    const requests = buildRequests(config);
+    assert.equal(requests.length, 1, "one patch, and nothing that could never succeed");
     assert.equal(requests[0].method, "PATCH");
     assert.match(requests[0].url, /universes\/123$/);
-    assert.match(requests[1].url, /game-icon\/games\/123\/language-codes\/en-us$/);
-    assert.match(requests[3].url, /game-thumbnails\/games\/123\/language-codes\/en-us\/image$/);
-    assert.ok(requests.every((request) => request.headers["x-api-key"] === "super-secret-key"));
+    assert.equal(requests[0].headers["x-api-key"], "super-secret-key");
+    assert.equal(requests[0].multipart, undefined, "no image is ever uploaded");
 });
 
 test("a placeholder id of zero is 'not set yet', not an id", () => {
@@ -76,7 +72,7 @@ test("a placeholder id of zero is 'not set yet', not an id", () => {
 
 test("the dry-run description never leaks the key", () => {
     const config = parseConfig({ universeId: 123, placeId: 456, name: "Orb Rush", description: "Collect orbs." }, ENV);
-    const requests = buildRequests(config, { icon: Buffer.from([1]), thumbnails: [] });
+    const requests = buildRequests(config);
     const lines = describeRequests(requests);
     assert.equal(lines.length, requests.length);
     assert.ok(

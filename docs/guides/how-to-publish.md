@@ -18,8 +18,7 @@ for you is **create the experience** and **make an API key** — those are Roblo
 {
     "placeId": 0,
     "name": "Orb Rush",
-    "description": "Collect glowing orbs, earn coins and spend them on upgrades.",
-    "language": "en-us"
+    "description": "Collect glowing orbs, earn coins and spend them on upgrades."
 }
 ```
 
@@ -72,24 +71,39 @@ version history, so a bad publish is reversible from the dashboard.
 node scripts/storefront.mjs
 ```
 
-It **generates the art in code** and pushes the experience's page:
+It **generates the art in code** and pushes what the API can take:
 
 - the **name and description** from `projects/<slug>.publish.json`
   (`PATCH /cloud/v2/universes/{universeId}`);
-- the **game icon**, a 512×512 square drawn from the game's own colours
-  (`POST /legacy-game-internationalization/v1/game-icon/...`);
-- the **game thumbnail**, 1920×1080, drawn the same way
-  (`POST /legacy-game-internationalization/v1/game-thumbnails/.../image`).
+- nothing else — and the script says so.
 
-The icon and thumbnail endpoints take the image itself. Uploading a reusable asset
-(`POST /assets/v1/assets`, then polling the operation) is only needed when something has to refer to an
-asset id, which this flow does not — so the tooling sends no such upload.
+**Roblox has no API for the main icon or for the thumbnails.** This is worth writing down, because it is the
+one thing this tooling cannot finish, and it was measured rather than assumed:
+
+- `POST /legacy-game-internationalization/v1/game-icon/games/{universeId}/language-codes/{code}` is a
+  **localization** endpoint: it only sets art *per translated language*. The accepted codes are bare
+  (`es`, `en`, `pt` — `en-us` is rejected with `Invalid language code`), and the experience's **source
+  language** is refused outright with `You can't update translations for source language`.
+- There is no route without a language code (`404`), and no Open Cloud route for art at all: universe
+  `thumbnails`, `icon` and place `icon` all answer `404`.
+
+So the script **writes the PNGs to disk** instead and prints where they go:
+
+```
+art: build/storefront/<slug>/icon-512.png (512x512) — drag it in; the API cannot upload it
+```
+
+Dropping them into the experience's page in the Creator Dashboard is the one human step that is left, and it is
+not avoidable by any key or scope. An experience with **no icon stays invisible** to players
+(`games.roblox.com/v1/games?universeIds=...` answers `[TITLE UNAVAILABLE]` with `rootPlaceId: 0`), so this is
+not cosmetic: it is what makes the game show up.
 
 There is no image editor in the loop: the pixels come from `scripts/lib/art.mjs` and the PNG is encoded by
 `scripts/lib/png.mjs`, both covered by tests. Changing the look means changing code, not re-exporting a file.
 
-**Roblox moderates uploads.** A freshly uploaded icon or thumbnail can take a moment to appear, and it can be
-rejected; the script reports a failed request rather than pretending it worked.
+**`visibility` cannot be set either.** `PATCH /cloud/v2/universes/{universeId}` accepts `displayName`,
+`description` and the platform flags, but sending `visibility: "PUBLIC"` (with or without
+`?updateMask=visibility`) comes back still `PRIVATE`. The public/private switch is a dashboard action.
 
 ## 4b. Selling something (Robux)
 
@@ -156,4 +170,6 @@ rojo serve projects/orb-rush.project.json    # then connect and press Play in St
 - [ ] `node scripts/publish.mjs --dry-run` and `node scripts/storefront.mjs --dry-run` look right.
 - [ ] `./scripts/verify.sh` is green.
 - [ ] `node scripts/publish.mjs` published a new version.
-- [ ] `node scripts/storefront.mjs` pushed the page and the art was accepted by moderation.
+- [ ] `node scripts/storefront.mjs` pushed the name and the description, and wrote the art files.
+- [ ] The icon and the thumbnails were dragged into the experience (the API cannot upload them), and the page
+      no longer answers `[TITLE UNAVAILABLE]`.
