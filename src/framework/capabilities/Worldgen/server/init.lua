@@ -158,8 +158,23 @@ function Worldgen.Init(ctx: any): any
     if Layout.mode(spec) == "Bounded" then
         local area, folder = buildBounded(spec, seed)
         -- A bounded world is one plan, published like a chunk, so a listener needs no
-        -- special case for the mode.
-        publish(0, 0, area.Islands)
+        -- special case for the mode. The spawn disc is ground the player stands on, so it
+        -- grows pickups like any other platform: a world whose only orbs sit on unreachable
+        -- islands is a world with no game in it.
+        local ground: { Layout.Platform } = {
+            {
+                X = 0,
+                Y = area.Spawn.Y - area.Central.Height / 2,
+                Z = 0,
+                Radius = area.Central.Radius,
+                Height = area.Central.Height,
+                Trees = 0,
+            },
+        }
+        for _, island in ipairs(area.Islands) do
+            table.insert(ground, island)
+        end
+        publish(0, 0, ground)
         return {
             mode = "Bounded",
             chunks = {},
@@ -169,11 +184,11 @@ function Worldgen.Init(ctx: any): any
             removed = removed,
             key = Chunks.key,
             platforms = function(): { Layout.Platform }
-                return area.Islands
+                return ground
             end,
             -- Everything already built, so a listener that arrives late can catch up.
             live = function(): { { cx: number, cz: number, platforms: { Layout.Platform } } }
-                return { { cx = 0, cz = 0, platforms = area.Islands } }
+                return { { cx = 0, cz = 0, platforms = ground } }
             end,
         }
     end
