@@ -170,14 +170,15 @@ function Collectables.Init(ctx: any): any
         end
     end
 
+    -- World mode wires later, in this capability's `Start` (see `wireWorld` below): whether
+    -- `Worldgen` has initialised is the kernel's business, and a hard error here turned a question
+    -- of boot order into a boot failure. Disc mode needs nothing from a world at all.
+    local wireWorld: (() -> ())? = nil
+
     if mode == "World" then
-        -- Looked up lazily rather than declared: "Disc" mode needs no world, so a game
-        -- without Worldgen must still boot. In "World" mode it is required, and that is
-        -- said clearly instead of failing later on a nil.
+        -- Looked up best-effort for now; the world is wired in `wireWorld` below, which runs from
+        -- `Start` once every Init is done.
         worldgen = ctx.get("Worldgen")
-        if not worldgen then
-            error(`Collectables.Mode = "World" needs the Worldgen capability`, 2)
-        end
 
         spawnFor = function(cx: number, cz: number, platforms: { any })
             local key = worldgen.key(cx, cz)
@@ -202,40 +203,53 @@ function Collectables.Init(ctx: any): any
             byChunk[key] = records
         end
 
-        worldgen.built:connect(function(cx: number, cz: number, platforms: { any })
-            if not running then
-                return
+        -- The three world bindings below belong together, and they belong in `wireWorld`: the signals
+        -- and the catch-up only make sense against a world that has had its own `Init`. `wireWorld`
+        -- runs from this capability's `Start`, once every `Init` is done — whatever order the two
+        -- initialised in. Finding no `Worldgen` there can only mean the game misdeclares one, and
+        -- *that* is worth failing loudly over.
+        wireWorld = function()
+            worldgen = ctx.get("Worldgen")
+            if not worldgen then
+                error(`Collectables.Mode = "World" needs the Worldgen capability`, 2)
             end
-            spawnFor(cx, cz, platforms)
-        end)
 
-        -- The world may have been built before this capability initialised (the spawn
-        -- chunk always is), so ask what is already there instead of relying on order.
-        for _, chunk in ipairs(worldgen.live()) do
-            spawnFor(chunk.cx, chunk.cz, chunk.platforms)
-        end
-
-        -- The pickups leave with the chunk that held them, so an endless game does not
-        -- accumulate Instances.
-        table.insert(
-            connections,
-            worldgen.removed:connect(function(cx: number, cz: number)
-                local key = worldgen.key(cx, cz)
-                local records = byChunk[key]
-                if not records then
+            worldgen.built:connect(function(cx: number, cz: number, platforms: { any })
+                if not running then
                     return
                 end
-                for _, record in ipairs(records) do
-                    forget(record)
-                end
-                byChunk[key] = nil
+                spawnFor(cx, cz, platforms)
             end)
-        )
+
+            -- The world may have been built before the wiring ran, so ask what is already
+            -- there instead of relying on order.
+            for _, chunk in ipairs(worldgen.live()) do
+                spawnFor(chunk.cx, chunk.cz, chunk.platforms)
+            end
+
+            -- The pickups leave with the chunk that held them, so an endless game does not
+            -- accumulate Instances.
+            table.insert(
+                connections,
+                worldgen.removed:connect(function(cx: number, cz: number)
+                    local key = worldgen.key(cx, cz)
+                    local records = byChunk[key]
+                    if not records then
+                        return
+                    end
+                    for _, record in ipairs(records) do
+                        forget(record)
+                    end
+                    byChunk[key] = nil
+                end)
+            )
+        end
     else
         spawnDisc()
     end
 
     return {
+        wireWorld = wireWorld,
         collected = collected,
         items = items,
         byChunk = byChunk,
@@ -275,6 +289,11 @@ function Collectables.Init(ctx: any): any
 end
 
 function Collectables.Start(_ctx: any, api: any)
+    -- World mode wires before the first sweep: this `Start` runs after every `Init`, so by the
+    -- time it asks, the world has had its turn. A game in Disc mode has no `wireWorld` at all.
+    if api.wireWorld then
+        api.wireWorld()
+    end
     task.spawn(function()
         while api.isRunning() do
             task.wait(api.animationSeconds)
