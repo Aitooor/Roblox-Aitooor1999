@@ -62,8 +62,8 @@ return {
 
         Shop = {
             Offers = {
-                { Id = "Speed", PerLevel = 2, BaseCost = 150, Growth = 1.6, MaxLevel = 5 },
-                { Id = "Magnet", PerLevel = 4, BaseCost = 200, Growth = 1.7, MaxLevel = 5 },
+                { Id = "Speed", PerLevel = 2, BaseCost = 60, Growth = 1.6, MaxLevel = 15 },
+                { Id = "Magnet", PerLevel = 4, BaseCost = 80, Growth = 1.7, MaxLevel = 15 },
             },
         },
 

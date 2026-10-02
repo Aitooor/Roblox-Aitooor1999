@@ -69,8 +69,8 @@ return {
         -- Dearer than Orb Rush's, because a round pays faster.
         Shop = {
             Offers = {
-                { Id = "Speed", PerLevel = 3, BaseCost = 250, Growth = 1.8, MaxLevel = 4 },
-                { Id = "Magnet", PerLevel = 5, BaseCost = 300, Growth = 1.9, MaxLevel = 4 },
+                { Id = "Speed", PerLevel = 3, BaseCost = 80, Growth = 1.8, MaxLevel = 12 },
+                { Id = "Magnet", PerLevel = 5, BaseCost = 100, Growth = 1.9, MaxLevel = 12 },
             },
         },
 
