@@ -369,7 +369,7 @@ function Ui.Init(ctx: any): any
     end)
     GuiService.SelectedObject = current.toggle
 
-    return {
+    local api = {
         -- A capability fills its own tab: the first call for an id creates the tab, later calls
         -- update its rows, and the handler receives the id of the row that was pressed.
         render = function(id: string, label: string, rows: { any }, onRow: (string) -> ())
@@ -390,6 +390,37 @@ function Ui.Init(ctx: any): any
         end,
         theme = theme,
     }
+
+    -- A menu that can only ever be empty is a dead button: it always carries a HOW TO PLAY tab of
+    -- its own, drawn from the game's `Config.Help` when it has one. It needs no server and no
+    -- capability, so the screen answers the first question every player asks even before anything
+    -- else fills a tab.
+    local help = if type(ctx.Config) == "table" then ctx.Config.Help else nil
+    local lines = if type(help) == "table" and type(help.Lines) == "table"
+        then help.Lines
+        else {
+            "Move with WASD, jump with Space.",
+            "Run into the glowing things to collect them.",
+            "Spend coins on upgrades, claim the daily reward, climb the ranking.",
+        }
+    local helpRows: { any } = {}
+    for index, line in ipairs(lines) do
+        table.insert(helpRows, {
+            Id = `help_{index}`,
+            Label = tostring(line),
+            Value = "",
+            Action = "none",
+            Enabled = false,
+        })
+    end
+    api.render(
+        "help",
+        if type(help) == "table" and type(help.Title) == "string" then help.Title else "HOW TO PLAY",
+        helpRows,
+        function() end
+    )
+
+    return api
 end
 
 function Ui.Destroy(_ctx: any, _api: any)
