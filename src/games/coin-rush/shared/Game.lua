@@ -107,6 +107,10 @@ return {
         -- (which starts at zero every minute and would wipe a record).
         Leaderboard = { Counter = "rush_best", PublishSeconds = 30, TopCount = 10 },
 
+        -- The look of this game's screens: the same shell as the others, its own colours. Coin Rush
+        -- is gold, like its coins.
+        Ui = { Accent = { 255, 202, 64 } },
+
         -- What the HOW TO PLAY tab says. Short lines: the tab is a reminder, not a manual.
         Help = {
             Title = "HOW TO PLAY",

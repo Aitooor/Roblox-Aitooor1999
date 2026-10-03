@@ -118,6 +118,10 @@ return {
         -- The Ui capability draws a claim screen, so the player presses the button.
         DailyRewards = { Cycle = { 50, 100, 250, 500, 1000 }, AutoClaim = false },
 
+        -- The look of this game's screens: the same shell as the others, its own colours.
+        -- Collect An Orb is pink-violet, like the orb on top of its totem.
+        Ui = { Accent = { 220, 120, 255 } },
+
         -- What the HOW TO PLAY tab says. Short lines: the tab is a reminder, not a manual.
         Help = {
             Title = "HOW TO PLAY",

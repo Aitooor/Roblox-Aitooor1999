@@ -117,6 +117,10 @@ return {
         --       { Capability = "Collectables", Signal = "collected", Sfx = "Collect" },
         --       { Capability = "Shop", Signal = "purchased", Sfx = "Purchase" },
         --   },
+        -- The look of this game's screens: the same shell as the others, its own colours. Orb Rush
+        -- is cyan, like its orbs.
+        Ui = { Accent = { 120, 220, 255 } },
+
         -- What the HOW TO PLAY tab says. Short lines: the tab is a reminder, not a manual.
         Help = {
             Title = "HOW TO PLAY",
