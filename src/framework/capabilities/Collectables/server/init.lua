@@ -105,7 +105,11 @@ function Collectables.Init(ctx: any): any
             active = true,
         }
 
-        prompt.Triggered:Connect(function(player: Player)
+        -- One claim, two doors: the prompt for whoever looks for it, and touch for everyone else.
+        -- The genre promises "run into the orbs", and a prompt nobody was told about is a mechanic
+        -- nobody uses. The same pure rule and the same `active` flag guard both, so a touch and a
+        -- press can never pay twice.
+        local function claim(player: Player)
             local character = player.Character
             local root = character and character:FindFirstChild("HumanoidRootPart")
             if not root or not root:IsA("BasePart") then
@@ -138,6 +142,14 @@ function Collectables.Init(ctx: any): any
                 prompt.Enabled = true
                 part.Transparency = 0
             end)
+        end
+
+        prompt.Triggered:Connect(claim)
+        part.Touched:Connect(function(hit: BasePart)
+            local player = Players:GetPlayerFromCharacter(hit.Parent)
+            if player then
+                claim(player)
+            end
         end)
 
         table.insert(items, record)
