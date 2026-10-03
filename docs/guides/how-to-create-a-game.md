@@ -111,12 +111,12 @@ Two rules make this work, and breaking either breaks the build:
 
 ## 5. What goes in a game, and what does not
 
-| Goes in the game | Goes in the framework |
-|---|---|
-| World spec (islands, structures, spawn points as data) | `Worldgen`, `Environment` (how to build a world) |
-| Game rules and balance numbers (in `Config`) | `Economy`, `Reward`, `Progress` (how currency/achievements work) |
-| Content by asset id (audio, images) | `Audio`, `Images` (how to play/show them) |
-| Which capabilities it composes | The capabilities themselves |
+| Goes in the game                                       | Goes in the framework                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| World spec (islands, structures, spawn points as data) | `Worldgen`, `Environment` (how to build a world)                 |
+| Game rules and balance numbers (in `Config`)           | `Economy`, `Reward`, `Progress` (how currency/achievements work) |
+| Content by asset id (audio, images)                    | `Audio`, `Images` (how to play/show them)                        |
+| Which capabilities it composes                         | The capabilities themselves                                      |
 
 If a game needs something the framework does not have, it is **not** written in the game: it is added
 as a capability, so every game gets it. A capability is born abstract, configured per game.
@@ -152,13 +152,15 @@ Config = {
 
 Two more capabilities keep players coming back, and both are config-only:```lua
 Config = {
-    -- A streak that grows for seven days and starts over after a missed day.
-    DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 } },
+-- A streak that grows for seven days and starts over after a missed day.
+DailyRewards = { Cycle = { 10, 20, 30, 50, 75, 100, 200 } },
 
     -- The board ranks the coin balance by default; Counter = "orbs" ranks a counter.
     Leaderboard = { PublishSeconds = 60, TopCount = 10 },
+
 }
-```
+
+````
 
 The world is reproducible from a **seed**, and that seed is config: `Worldgen.Seed` decides the platforms,
 and `Collectables.Seed` decides which orbs sit on them. Both default to the same value, so a game that
@@ -186,7 +188,7 @@ Audio = {
         { Capability = "Shop", Signal = "purchased", Sfx = "Purchase" },
     },
 }
-```
+````
 
 A `SoundId` must **look like** `rbxassetid://123456`; anything else is refused while the config is read, so
 a malformed id fails loudly instead of playing silence. The shape is all the framework can check: whether the
@@ -211,14 +213,21 @@ the **visual playtest** in Studio, which is the human step.
 
 ## 8. Ship
 
+One command, with the slug as the only argument. It builds the place, publishes the version, pushes
+the name and description, and writes the art:
+
 ```bash
-rojo build projects/<slug>.project.json -o build/<Name>.rbxlx
+scripts/ship.sh <slug>
 ```
 
-Publishing the place version and pushing the storefront (name, description, **game icon**, thumbnails,
-badges) is done by tooling over Open Cloud — the endpoints are listed in the design spec, §8.1, and the
-tools land in the `framework-publishing-storefront` plan. The only human step there is creating the
-experience and an Open Cloud API key.
+```bash
+scripts/ship.sh <slug> --dry-run   # prints what it would do, touches nothing
+```
+
+The key comes from `ROBLOX_API_KEY` or the macOS keychain, never from a file. The icon and the
+thumbnails are written to `build/storefront/<slug>/` for the one manual drag — Roblox has no endpoint
+that uploads them — and flipping the experience to Public is a dashboard switch for the same reason.
+Everything else the API allows is in that one command.
 
 ## 8b. A second game in the same repo
 
