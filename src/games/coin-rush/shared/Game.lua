@@ -42,7 +42,11 @@ return {
         },
 
         -- A short, bright day, so a round sees more than one mood.
-        Environment = { DayLengthSeconds = 120 },
+        Environment = {
+            DayLengthSeconds = 120,
+            -- A warm golden hour to match its coins.
+            Day = { Atmosphere = { 255, 213, 148 }, Ambient = { 150, 134, 118 } },
+        },
 
         -- "World" mode puts the pickups on the arena's actual platforms, so none of them
         -- float over the gap between the disc and the islands.

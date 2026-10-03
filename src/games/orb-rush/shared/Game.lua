@@ -36,7 +36,12 @@ return {
             PlatformsMax = 3,
         },
 
-        Environment = { DayLengthSeconds = 240 },
+        Environment = {
+            DayLengthSeconds = 240,
+            -- Crisp cool daylight in the colour of its orbs: the first thing that tells the three
+            -- games apart is the sky itself.
+            Day = { Atmosphere = { 168, 202, 255 }, Ambient = { 122, 132, 144 } },
+        },
 
         Collectables = {
             -- World: the pickups sit on the generated platforms and leave with the

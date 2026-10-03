@@ -40,7 +40,11 @@ return {
             PlatformMaxRadius = 16,
         },
 
-        Environment = { DayLengthSeconds = 180 },
+        Environment = {
+            DayLengthSeconds = 180,
+            -- A soft violet dusk, like the orb crowning its totem.
+            Day = { Atmosphere = { 202, 162, 236 }, Ambient = { 130, 120, 146 } },
+        },
 
         -- Orbs come back fast and are worth little per orb: the growth is the multiplier.
         Collectables = {
