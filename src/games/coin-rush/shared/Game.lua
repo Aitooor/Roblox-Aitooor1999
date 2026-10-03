@@ -107,6 +107,16 @@ return {
         -- (which starts at zero every minute and would wipe a record).
         Leaderboard = { Counter = "rush_best", PublishSeconds = 30, TopCount = 10 },
 
+        -- What the HOW TO PLAY tab says. Short lines: the tab is a reminder, not a manual.
+        Help = {
+            Title = "HOW TO PLAY",
+            Lines = {
+                "Grab as many coins as you can before the clock runs out.",
+                "The arena resets every round — learn it and beat your best.",
+                "Spend coins on Speed and Magnet in UPGRADES.",
+            },
+        },
+
         Audio = {},
         Timers = {},
     },

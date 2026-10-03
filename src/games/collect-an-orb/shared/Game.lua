@@ -118,6 +118,16 @@ return {
         -- The Ui capability draws a claim screen, so the player presses the button.
         DailyRewards = { Cycle = { 50, 100, 250, 500, 1000 }, AutoClaim = false },
 
+        -- What the HOW TO PLAY tab says. Short lines: the tab is a reminder, not a manual.
+        Help = {
+            Title = "HOW TO PLAY",
+            Lines = {
+                "Run into orbs to collect them and buy upgrades.",
+                "Rebirth trades your farm for a permanent multiplier.",
+                "Each run reaches further than the last.",
+            },
+        },
+
         Audio = {},
     },
 }

@@ -117,6 +117,16 @@ return {
         --       { Capability = "Collectables", Signal = "collected", Sfx = "Collect" },
         --       { Capability = "Shop", Signal = "purchased", Sfx = "Purchase" },
         --   },
+        -- What the HOW TO PLAY tab says. Short lines: the tab is a reminder, not a manual.
+        Help = {
+            Title = "HOW TO PLAY",
+            Lines = {
+                "Run into the glowing orbs to collect them.",
+                "Coins buy Speed and Magnet upgrades in UPGRADES.",
+                "Come back every day to claim your streak in DAILY.",
+            },
+        },
+
         Audio = {},
     },
 }
