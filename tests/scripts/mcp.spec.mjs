@@ -53,6 +53,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
         "obby",
         "pvp-arena",
         "tower-defense",
+        "survival-horror",
         "minimal",
     ]);
 
@@ -64,6 +65,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     const simulator = presets.payload.presets.find((p) => p.id === "simulator");
     assert.ok(simulator.capabilities.includes("PlaytimeRewards"));
     assert.ok(simulator.capabilities.includes("SpinWheel"));
+    assert.ok(simulator.capabilities.includes("Boosts"));
+    assert.ok(simulator.capabilities.includes("Mounts"));
 
     const roguelike = presets.payload.presets.find((p) => p.id === "roguelike-arena");
     assert.ok(roguelike.capabilities.includes("RunLoop"));
@@ -94,6 +97,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(tycoon.capabilities.includes("Achievements"));
     assert.ok(tycoon.capabilities.includes("PlaytimeRewards"));
     assert.ok(tycoon.capabilities.includes("SpinWheel"));
+    assert.ok(tycoon.capabilities.includes("Boosts"));
+    assert.ok(tycoon.capabilities.includes("Mounts"));
 
     const obby = presets.payload.presets.find((p) => p.id === "obby");
     assert.ok(obby.capabilities.includes("Obby"));
@@ -109,6 +114,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(pvp.capabilities.includes("ActionCamera"));
     assert.ok(pvp.capabilities.includes("Settings"));
     assert.ok(pvp.capabilities.includes("Achievements"));
+    assert.ok(pvp.capabilities.includes("Matchmaking"));
 
     const towerDefense = presets.payload.presets.find((p) => p.id === "tower-defense");
     assert.ok(towerDefense.capabilities.includes("TowerDefense"));
@@ -120,6 +126,23 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(towerDefense.capabilities.includes("ActionCamera"));
     assert.ok(towerDefense.capabilities.includes("Environment"));
     assert.ok(towerDefense.capabilities.includes("Worldgen"));
+
+    const survivalHorror = presets.payload.presets.find((p) => p.id === "survival-horror");
+    assert.ok(survivalHorror.capabilities.includes("ResourceMeter"));
+    assert.ok(survivalHorror.capabilities.includes("Enemies"));
+    assert.ok(survivalHorror.capabilities.includes("Combat"));
+    assert.ok(survivalHorror.capabilities.includes("Abilities"));
+    assert.ok(survivalHorror.capabilities.includes("Boosts"));
+    assert.ok(survivalHorror.capabilities.includes("ActionCamera"));
+    assert.ok(survivalHorror.capabilities.includes("Environment"));
+    assert.ok(survivalHorror.capabilities.includes("Worldgen"));
+});
+
+test("recommend_blueprint maps game ideas to presets and capabilities", () => {
+    const rec = toolResult("recommend_blueprint", { idea: "first-person survival horror dungeon" });
+    assert.equal(rec.isError, false);
+    assert.equal(typeof rec.payload.preset, "string");
+    assert.ok(rec.payload.preset.length > 0);
 });
 
 test("list_themes returns all 4 themes with Font and Style", () => {
@@ -345,6 +368,8 @@ test("stdio MCP server handles initialize, tools/list, prompts/get, and tools/ca
     assert.equal(replies.length, 4, "notification produces no reply; 4 requests produce 4 replies");
     assert.equal(replies[0].result.serverInfo.name, "roblox-gamefactory");
     assert.ok(replies[1].result.tools.some((t) => t.name === "scaffold_capability"));
+    assert.ok(replies[1].result.tools.some((t) => t.name === "recommend_blueprint"));
+    assert.equal(replies[1].result.tools.length, 14);
     assert.match(replies[2].result.messages[0].content.text, /Archero 2/);
     assert.equal(replies[3].result.isError, undefined);
 });

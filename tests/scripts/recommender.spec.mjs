@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { recommendBlueprint } from "../../mcp/lib/recommender.mjs";
+import { THEMES } from "../../mcp/lib/presets.mjs";
+
+const VALID_THEMES = new Set(Object.keys(THEMES));
+const VALID_PRESETS = new Set([
+    "simulator",
+    "endless-collectathon",
+    "timed-rounds",
+    "roguelike-arena",
+    "tycoon",
+    "obby",
+    "pvp-arena",
+    "tower-defense",
+    "survival-horror",
+    "minimal",
+]);
+
+function assertValidShape(rec) {
+    assert.ok(VALID_PRESETS.has(rec.preset), `unexpected preset: ${rec.preset}`);
+    assert.ok(VALID_THEMES.has(rec.theme), `unexpected theme: ${rec.theme}`);
+    assert.equal(typeof rec.cameraMode, "string");
+    assert.ok(Array.isArray(rec.extraCapabilities));
+    assert.equal(typeof rec.suggestedName, "string");
+    assert.ok(rec.suggestedName.length > 0);
+    assert.equal(typeof rec.reasoning, "string");
+    assert.ok(rec.reasoning.length > 0);
+}
+
+test("recommends English game ideas across all major genres", () => {
+    const cases = [
+        ["Archero 2 roguelike dungeon", "roguelike-arena", "dark-dungeon"],
+        ["Doors survival horror escape", "survival-horror", "dark-dungeon"],
+        ["Tower Defense waves", "tower-defense", "cyber-neon"],
+        ["Blade Ball PvP ranked duel", "pvp-arena", "cyber-neon"],
+        ["Adopt Me pets simulator", "simulator", "candy-pop"],
+        ["Build your factory Tycoon", "tycoon", "sunset-adventure"],
+        ["Cyber Obby parkour checkpoints", "obby", "cyber-neon"],
+        ["Endless Collectathon open world", "endless-collectathon", "sunset-adventure"],
+        ["Timed rounds party minigames", "timed-rounds", "candy-pop"],
+        ["Blank starter template", "minimal", "sunset-adventure"],
+    ];
+
+    for (const [idea, expectedPreset, expectedTheme] of cases) {
+        const rec = recommendBlueprint(idea);
+        assertValidShape(rec);
+        assert.equal(rec.preset, expectedPreset, `idea: ${idea}`);
+        assert.equal(rec.theme, expectedTheme, `idea: ${idea}`);
+    }
+});
+
+test("recommends Spanish game ideas across genres with diacritics", () => {
+    const cases = [
+        ["Juego de terror y miedo con linterna en habitaciones oscuras", "survival-horror", "dark-dungeon"],
+        ["Mazmorra roguelike con oleadas y autodisparo", "roguelike-arena", "dark-dungeon"],
+        ["Defensa de torres futurista con torretas", "tower-defense", "cyber-neon"],
+        ["Arena PvP de duelos 1v1 clasificatoria con Elo", "pvp-arena", "cyber-neon"],
+        ["Simulador de mascotas adorables con huevos gacha", "simulator", "candy-pop"],
+        ["Tycoon de fábrica e imperio de restaurante", "tycoon", "sunset-adventure"],
+        ["Obby de obstáculos y saltos con puntos de control", "obby", "cyber-neon"],
+        ["Exploración de mundo abierto infinito para coleccionar", "endless-collectathon", "sunset-adventure"],
+        ["Minijuegos por rondas con cuenta atrás", "timed-rounds", "candy-pop"],
+    ];
+
+    for (const [idea, expectedPreset, expectedTheme] of cases) {
+        const rec = recommendBlueprint(idea);
+        assertValidShape(rec);
+        assert.equal(rec.preset, expectedPreset, `idea: ${idea}`);
+        assert.equal(rec.theme, expectedTheme, `idea: ${idea}`);
+    }
+});
+
+test("recommendBlueprint is deterministic and enriches PvP with Matchmaking", () => {
+    const prompt = "Duelos PvP 2v2 por equipos";
+    const first = recommendBlueprint(prompt);
+    const second = recommendBlueprint(prompt);
+    assert.deepEqual(first, second);
+    assert.ok(first.extraCapabilities.includes("Matchmaking"));
+});

@@ -4,31 +4,32 @@ Fast, deterministic reference for **any AI model** building or extending games w
 
 ---
 
-## 1. 48 Capabilities by Genre
+## 1. 52 Capabilities by Genre
 
 - **Core & Data:** `Persistence`, `Economy`, `Progress`, `Reward`, `Analytics`, `Timers`, `Settings`
 - **World & Visuals:** `Worldgen`, `Environment`, `AssetKit`, `Audio`, `Vfx`, `Npc`, `Zones`
-- **HUD & UI:** `Feedback`, `Hud`, `Ui`, `BossBar`, `Tutorial`, `VipChat`
-- **Combat & Action:** `Combat`, `Abilities`, `AutoAttack`, `Enemies`, `TowerDefense`, `ActionCamera`, `SkillDraft`, `RunLoop`, `Lobby`
-- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Pets`, `Inventory`, `Gacha`, `Crafting`
-- **Shop & LiveOps:** `Shop`, `Monetization`, `DailyRewards`, `PlaytimeRewards`, `SpinWheel`, `Trading`, `Leaderboard`, `Quests`, `Codes`, `Achievements`, `SeasonPass`, `DayEvents`
+- **HUD & UI:** `Feedback`, `Hud`, `Ui`, `BossBar`, `ResourceMeter`, `Tutorial`, `VipChat`
+- **Combat & Action:** `Combat`, `Abilities`, `AutoAttack`, `Enemies`, `TowerDefense`, `ActionCamera`, `SkillDraft`, `RunLoop`, `Lobby`, `Matchmaking`
+- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Pets`, `Mounts`, `Inventory`, `Gacha`, `Crafting`
+- **Shop & LiveOps:** `Shop`, `Boosts`, `Monetization`, `DailyRewards`, `PlaytimeRewards`, `SpinWheel`, `Trading`, `Leaderboard`, `Quests`, `Codes`, `Achievements`, `SeasonPass`, `DayEvents`
 
 > Run `get_capability_details` for exact config keys and APIs. Never call `ctx.get(...)` for undeclared collaborators inside `Init`—always do lazy lookups inside `Start`.
 
 ---
 
-## 2. 9 Ready-to-Use Presets
+## 2. 10 Ready-to-Use Presets
 
 | Preset | Default Theme | Core Loop |
 |---|---|---|
-| `simulator` | — | Bounded world + collectables + shop + rebirth + `Crafting` + `PlaytimeRewards` + `SpinWheel` + leaderboard |
+| `simulator` | — | Bounded world + collectables + shop + rebirth + `Crafting` + `PlaytimeRewards` + `SpinWheel` + `Boosts` + `Mounts` + leaderboard |
 | `endless-collectathon` | — | Infinite streaming chunks + collectables + shop + milestones |
 | `timed-rounds` | — | Bounded arena + server countdown `Timers` + collectables + shop |
 | `roguelike-arena` | `dark-dungeon` | `TopDown` `ActionCamera` + `Enemies` + `AutoAttack` + `Abilities` + `BossBar` + `SkillDraft` + `RunLoop` + `PlaytimeRewards` + `SpinWheel` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
-| `tycoon` | `sunset-adventure` | `Tycoon` pads + `Pets` + `Zones` + `Gacha` + `Crafting` + `Rebirth` + `PlaytimeRewards` + `SpinWheel` + `Settings` + `Achievements` |
+| `tycoon` | `sunset-adventure` | `Tycoon` pads + `Pets` + `Mounts` + `Zones` + `Gacha` + `Crafting` + `Rebirth` + `Boosts` + `PlaytimeRewards` + `SpinWheel` + `Settings` + `Achievements` |
 | `obby` | `cyber-neon` | `Obby` checkpoints/killbricks/jump pads + `Pets` + `Codes` + `Settings` + `Achievements` |
-| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Abilities` + `OverShoulder` `ActionCamera` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
+| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Matchmaking` + `Abilities` + `OverShoulder` `ActionCamera` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
 | `tower-defense` | `cyber-neon` | `Isometric` `ActionCamera` + `TowerDefense` + `PlaytimeRewards` + `SpinWheel` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
+| `survival-horror` | `dark-dungeon` | `FirstPersonBob` `ActionCamera` + `ResourceMeter` + `Enemies` + `Combat` + `Abilities` + `Boosts` + `DayEvents` + `Settings` + `Achievements` |
 | `minimal` | — | Bare playable base (`Persistence`, `Economy`, `Worldgen`, `Environment`, `Feedback`, `Hud`, `Ui`) |
 
 ---
@@ -47,7 +48,7 @@ Fast, deterministic reference for **any AI model** building or extending games w
 
 ## 4. MCP Tools (`roblox-gamefactory`)
 
-- **Discover:** `list_capabilities`, `get_capability_details`, `list_presets`, `list_themes`, `list_assets`, `list_external_kits`, `list_games`, `inspect_game`
+- **Discover:** `list_capabilities`, `get_capability_details`, `list_presets`, `recommend_blueprint`, `list_themes`, `list_assets`, `list_external_kits`, `list_games`, `inspect_game`
 - **Author & Compose:** `scaffold_capability`, `create_game`, `refresh_project`
 - **Verify & Ship:** `verify_project`, `ship_game` (`dryRun: true` by default)
 
@@ -60,3 +61,10 @@ Fast, deterministic reference for **any AI model** building or extending games w
 3. **Scaffold Only What's Missing:** Use `scaffold_capability` for new reusable mechanics with pure `--!strict` shared logic + headless `.spec.luau` tests. Never edit unrelated games.
 4. **Compose / Refresh:** Call `create_game` (with `preset`, `theme`, `cameraMode`, `config`) or `refresh_project` after manifest edits.
 5. **Verify & Playtest:** Call `verify_project` (`ok: true` required across StyLua, Selene, Rojo, `luau-analyze`, and all specs), playtest in `Roblox_Studio` (`start_stop_play`, `get_console_output`, `screen_capture`), and dry-run `ship_game`.
+
+## Architecture Rule: <= 100 Lines/File & SOLID
+- **Small Files (`<= 100 lines`):** Keep every newly created `.lua` and `.mjs` source file at **<= 100 lines** (ideally 40–80 lines). Split large logic into cohesive submodules (`shared/Spec.lua`, `shared/Logic.lua`, `server/Loop.lua`, `client/Widget.lua`).
+- **SOLID & Clean Paradigms:**
+  - **S**ingle Responsibility: pure math/state rules in `shared/`, Roblox instance/network wiring in `server/`/`client/`.
+  - **O**pen/Closed: configure behaviour through `Game.lua` `Config` tables, never hardcode game titles or constants.
+  - **D**ependency Inversion: depend on capability contracts via `ctx.get(...)` (optional collaborators only in `Start`).

@@ -21,7 +21,9 @@ local function mixChannels(night: { number }, day: { number }, daytime: number):
 end
 
 local function applyPhase(elapsed: number, spec: Spec.Spec, atmosphere: Atmosphere, rays: SunRaysEffect?)
-    local phase = DayCycle.phase(elapsed, spec.DayLengthSeconds)
+    local clockOffset = (spec.Day.ClockTime - 12) % 24
+    local shiftedElapsed = elapsed + (clockOffset / 24) * spec.DayLengthSeconds
+    local phase = DayCycle.phase(shiftedElapsed, spec.DayLengthSeconds)
     local daytime = 1 - phase.nightness
 
     Lighting.ClockTime = phase.clockTime

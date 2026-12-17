@@ -93,6 +93,15 @@ export const GAMES = {
         accent: [255, 84, 176],
         rim: [56, 232, 255],
     },
+    "nightfall-survival": {
+        skyTop: [8, 8, 16],
+        skyBottom: [28, 22, 42],
+        glow: [148, 92, 255],
+        orb: [255, 198, 96],
+        core: [255, 248, 220],
+        accent: [220, 64, 72],
+        rim: [120, 96, 168],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -548,6 +557,35 @@ function paintCyberDefense(palette, x, y, width, height) {
     return colour;
 }
 
+function paintNightfallSurvival(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.45;
+    const cy = height * 0.42;
+    let colour = sky(palette, y, height);
+
+    // Moonlit lantern glow in a dark dungeon corridor.
+    colour = add(colour, palette.glow, halo(x, y, cx, cy, min * 0.9) * 0.45);
+    const moon = sphere(palette, x, y, cx, cy, min * 0.19);
+    if (moon) {
+        colour = moon;
+    }
+
+    // Twin danger eyes in the lower shadow.
+    for (const ex of [cx - min * 0.1, cx + min * 0.1]) {
+        const ey = height * 0.68;
+        if (Math.hypot(x - ex, y - ey) < min * 0.032) {
+            colour = palette.accent;
+        }
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.85);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
@@ -557,6 +595,7 @@ const PAINTERS = {
     "neon-obby": paintNeonObby,
     "blade-clash": paintBladeClash,
     "cyber-defense": paintCyberDefense,
+    "nightfall-survival": paintNightfallSurvival,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

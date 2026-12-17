@@ -28,7 +28,7 @@ depends on and whether it is part of the seed or backlog.
 | `scripts/storefront` | Generates the icon/thumbnails and pushes the page (Open Cloud) | tooling | `scripts/lib` | seed |
 | `scripts/lib/{png,art,storefront,keychain}` | Pure PNG encoder, the art, the request builders, the keychain reader | tooling | — | seed |
 | `scripts/inspect-kit` | Inspects external 3D asset kits under `assets/kits/` and validates kit manifests | tooling | — | seed |
-| `mcp/server` | `roblox-gamefactory` stdio MCP server (9 presets, 48 capabilities, verify & ship) | tooling | `scripts/` | seed |
+| `mcp/server` | `roblox-gamefactory` stdio MCP server (10 presets, 52 capabilities, 14 tools, verify & ship) | tooling | `scripts/` | seed |
 | `capabilities/Abilities` | Server-authoritative player skills (Dash, Shockwave, Heal) with cooldown bar | shared, server, client | `Ui` | seed |
 | `capabilities/Achievements` | Persisted milestone badges (`BadgeService`) and coin rewards with unlock toasts | shared, server, client | `Persistence`, `Progress`, `Ui` | seed |
 | `capabilities/ActionCamera` | Multi-view action camera (7 modes + V/CAM toggle) and ground aim ring | shared, client | — | seed |
@@ -36,6 +36,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/AssetKit` | Curated and external 3D asset kit registry for zero-placeholder worlds | shared, server | — | seed |
 | `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
 | `capabilities/AutoAttack` | Server-authoritative auto-archer firing at the nearest enemy | shared, server | `Enemies` | seed |
+| `capabilities/Boosts` | Timed server-authoritative multipliers (Coin/XP/Speed) with active countdowns | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/BossBar` | Top-center Boss HP bar synced from active boss enemies | shared, server, client | — | seed |
 | `capabilities/Codes` | Redeemable promo codes with case-insensitive lookup and single-use persistence | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Combat` | Server-authoritative melee hitbox, swing cooldowns, knockback, and optional PvP | shared, server, client | — | seed |
@@ -52,7 +53,9 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Inventory` | Persisted equipment bag (Weapon/Armor/Accessory) with equip/unequip and stat totals | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server, client | `Persistence`, `Economy` | seed |
 | `capabilities/Lobby` | Ready-up queue, countdown timer, and `matchStarted` signal with status banner | shared, server, client | — | seed |
+| `capabilities/Matchmaking` | Server-authoritative queue and skill/party matchmaker for PvP and arena modes | shared, server, client | — | seed |
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Mounts` | Unlockable/equipable rideable mounts with speed bonuses | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Npc` | Stylized anchored NPC rigs with floating nameplates, ProximityPrompt, and UI tab routing | shared, server, client | `Ui` | seed |
 | `capabilities/Obby` | Deterministic obstacle course with checkpoints, killbricks, jump pads, and stage rewards | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
@@ -61,6 +64,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Progress` | Named counters and milestones | shared, server | `Persistence` | seed |
 | `capabilities/Quests` | Tracked player objectives with progress sync and reward claims | shared, server, client | `Persistence`, `Economy`, `Progress`, `Ui` | seed |
 | `capabilities/Rebirth` | A prestige ladder: reset the farm for a permanent multiplier | shared, server | `Persistence` | seed |
+| `capabilities/ResourceMeter` | Persisted/runtime player resource bar (stamina, battery, oxygen) with drain/regen | shared, server, client | — | seed |
 | `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
 | `capabilities/RunLoop` | Server-authoritative run-end detection and restart modal | shared, server, client | `Ui` | seed |
 | `capabilities/SeasonPass` | XP-based progression pass with persisted tier claims and coin rewards | shared, server, client | `Persistence`, `Economy`, `Progress`, `Ui` | seed |

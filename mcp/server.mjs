@@ -11,6 +11,7 @@ import { ASSET_CATEGORIES, MODEL_CATEGORIES, listAssets } from "./lib/assets.mjs
 import { EXTERNAL_KIT_CATEGORIES, listExternalKits } from "./lib/external-kits.mjs";
 import { CAMERA_MODES, createGame, inspectGame, refreshProject, scaffoldCapability } from "./lib/generator.mjs";
 import { listPresets, listThemes } from "./lib/presets.mjs";
+import { recommendBlueprint } from "./lib/recommender.mjs";
 import { getCapabilityDetails, listCapabilities, listGames } from "./lib/registry.mjs";
 import { shipGame, verifyProject } from "./lib/runner.mjs";
 
@@ -39,8 +40,21 @@ const TOOLS = [
     {
         name: "list_presets",
         description:
-            "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, tycoon, obby, pvp-arena, tower-defense, minimal).",
+            "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, tycoon, obby, pvp-arena, tower-defense, survival-horror, minimal).",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    },
+    {
+        name: "recommend_blueprint",
+        description:
+            "Recommend the best matching preset, theme, cameraMode, and capability additions for a 1-line game idea.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                idea: { type: "string", description: "Short game idea or reference title (e.g. 'horror survival dungeon')." },
+            },
+            required: ["idea"],
+            additionalProperties: false,
+        },
     },
     {
         name: "list_themes",
@@ -163,7 +177,18 @@ const TOOLS = [
                 name: { type: "string", description: "PascalCase game name (e.g. ArcherSurvivors)." },
                 preset: {
                     type: "string",
-                    enum: ["simulator", "endless-collectathon", "timed-rounds", "roguelike-arena", "tycoon", "obby", "pvp-arena", "tower-defense", "minimal"],
+                    enum: [
+                        "simulator",
+                        "endless-collectathon",
+                        "timed-rounds",
+                        "roguelike-arena",
+                        "tycoon",
+                        "obby",
+                        "pvp-arena",
+                        "tower-defense",
+                        "survival-horror",
+                        "minimal",
+                    ],
                     description: "Base blueprint (default \"simulator\").",
                 },
                 theme: {
@@ -290,6 +315,8 @@ function executeTool(name, args, repoRoot) {
             return jsonContent(getCapabilityDetails(repoRoot, args?.id));
         case "list_presets":
             return jsonContent({ presets: listPresets() });
+        case "recommend_blueprint":
+            return jsonContent(recommendBlueprint(args?.idea));
         case "list_themes":
             return jsonContent({ themes: listThemes() });
         case "list_assets":
