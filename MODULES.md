@@ -27,26 +27,43 @@ depends on and whether it is part of the seed or backlog.
 | `scripts/publish` | Builds the place and publishes the version (Open Cloud) | tooling | `scripts/lib` | seed |
 | `scripts/storefront` | Generates the icon/thumbnails and pushes the page (Open Cloud) | tooling | `scripts/lib` | seed |
 | `scripts/lib/{png,art,storefront,keychain}` | Pure PNG encoder, the art, the request builders, the keychain reader | tooling | — | seed |
-| `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
-| `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
-| `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
-| `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
-| `capabilities/Economy` | Coin balance through the pure ledger, with the pass multiplier applied to grants | shared, server | `Persistence` | seed |
-| `capabilities/Progress` | Named counters and milestones | shared, server | `Persistence` | seed |
-| `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
-| `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
-| `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server | `Economy`, `Persistence` | seed |
-| `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
-| `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
+| `mcp/server` | `roblox-gamefactory` stdio MCP server (7 presets, 32 capabilities, verify & ship) | tooling | `scripts/` | seed |
+| `capabilities/ActionCamera` | Angled top-down action camera and ground aim ring | shared, client | — | seed |
 | `capabilities/Analytics` | Reports the funnel and the economy by itself, from whatever is composed | shared, server | — | seed |
-| `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server | `Persistence`, `Economy` | seed |
-| `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
+| `capabilities/AutoAttack` | Server-authoritative auto-archer firing at the nearest enemy | shared, server | `Enemies` | seed |
+| `capabilities/Codes` | Redeemable promo codes with case-insensitive lookup and single-use persistence | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
+| `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
+| `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server, client | `Persistence`, `Economy` | seed |
+| `capabilities/Economy` | Coin balance through the pure ledger, with the pass multiplier applied to grants | shared, server | `Persistence` | seed |
+| `capabilities/Enemies` | Server-authoritative wave spawner and enemy chase loop | shared, server | — | seed |
+| `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
+| `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
+| `capabilities/Gacha` | Coin-only weighted item rolls with visible odds and pity counter | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
+| `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
+| `capabilities/Inventory` | Persisted equipment bag (Weapon/Armor/Accessory) with equip/unequip and stat totals | shared, server, client | `Persistence`, `Ui` | seed |
+| `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server, client | `Persistence`, `Economy` | seed |
+| `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Obby` | Deterministic obstacle course with checkpoints, killbricks, jump pads, and stage rewards | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
+| `capabilities/Pets` | Hatchable/equipable follower pets with passive stat bonuses | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
+| `capabilities/Progress` | Named counters and milestones | shared, server | `Persistence` | seed |
+| `capabilities/Quests` | Tracked player objectives with progress sync and reward claims | shared, server, client | `Persistence`, `Economy`, `Progress`, `Ui` | seed |
+| `capabilities/Rebirth` | A prestige ladder: reset the farm for a permanent multiplier | shared, server | `Persistence` | seed |
+| `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
+| `capabilities/RunLoop` | Server-authoritative run-end detection and restart modal | shared, server, client | `Ui` | seed |
+| `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server, client | `Economy`, `Persistence` | seed |
+| `capabilities/SkillDraft` | Server-authoritative 3-card roguelike skill draft between waves | shared, server, client | `Ui` | seed |
 | `capabilities/Timers` | A server-side clock that fires `expired` once, for rounds and cooldowns | shared, server | — | seed |
-| `capabilities/Rebirth` | A prestige ladder: reset the farm for a permanent multiplier | shared, server | `Persistence`, `Progress` | seed |
+| `capabilities/Tycoon` | Glowing purchase pads, persistent structure unlocks, and passive income ticks | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/Ui` | Themed tabbed menu shell (`ScrollingFrame` tab strip + action rows) | shared, client | — | seed |
+| `capabilities/Vfx` | Server-triggered client visual effects (Burst, Shake, LevelUp, Unlock) | shared, server, client | — | seed |
+| `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
+| `capabilities/Zones` | Unlockable progression zones with coin gates and world barriers | shared, server, client | `Persistence`, `Economy` | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 | `games/coin-rush` | The second game: a timed round (its own rule is `server/Round.lua`) | all | the capabilities it declares | seed |
 | `games/collect-an-orb` | The third game: a **simulator with rebirth**, and **no code of its own** | all | the capabilities it declares | seed |
+| `games/archer-arena` | Roguelike auto-archer arena composed from `ActionCamera`, `Enemies`, `AutoAttack`, `SkillDraft`, `RunLoop` | all | the capabilities it declares | seed |
 
 > `platform/` modules are always-on foundations injected through `ctx`; they are **not** declared in a
 > game manifest. Capabilities (declared per game) will be listed here as they land, one per plan.

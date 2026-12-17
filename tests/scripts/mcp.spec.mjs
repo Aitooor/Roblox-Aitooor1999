@@ -49,6 +49,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
         "endless-collectathon",
         "timed-rounds",
         "roguelike-arena",
+        "tycoon",
+        "obby",
         "minimal",
     ]);
 
@@ -60,6 +62,20 @@ test("list_presets and list_games return blueprints and existing games", () => {
     const roguelike = presets.payload.presets.find((p) => p.id === "roguelike-arena");
     assert.ok(roguelike.capabilities.includes("RunLoop"));
     assert.ok(roguelike.capabilities.includes("Quests"));
+    assert.ok(roguelike.capabilities.includes("Codes"));
+    assert.ok(roguelike.capabilities.includes("Vfx"));
+
+    const tycoon = presets.payload.presets.find((p) => p.id === "tycoon");
+    assert.ok(tycoon.capabilities.includes("Tycoon"));
+    assert.ok(tycoon.capabilities.includes("Pets"));
+    assert.ok(tycoon.capabilities.includes("Zones"));
+    assert.ok(tycoon.capabilities.includes("Codes"));
+    assert.ok(tycoon.capabilities.includes("Gacha"));
+
+    const obby = presets.payload.presets.find((p) => p.id === "obby");
+    assert.ok(obby.capabilities.includes("Obby"));
+    assert.ok(obby.capabilities.includes("Codes"));
+    assert.ok(obby.capabilities.includes("Pets"));
 });
 
 test("list_themes returns all 4 themes with Font and Style", () => {

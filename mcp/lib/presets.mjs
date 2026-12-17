@@ -168,6 +168,9 @@ export const PRESETS = {
                         { Id: "slay_50", Title: "Slay 50 Enemies", Counter: "enemies_killed", Target: 50, RewardCoins: 250 },
                     ],
                 },
+                Codes: {
+                    Items: [{ Code: "RELEASE", Coins: 150 }],
+                },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {
@@ -378,6 +381,8 @@ export const PRESETS = {
             "SkillDraft",
             "RunLoop",
             "Quests",
+            "Codes",
+            "Vfx",
             "Worldgen",
             "Environment",
             "Feedback",
@@ -482,6 +487,9 @@ export const PRESETS = {
                         { Id: "slay_50", Title: "Slay 50 Enemies", Counter: "enemies_killed", Target: 50, RewardCoins: 250 },
                     ],
                 },
+                Codes: {
+                    Items: [{ Code: "RELEASE", Coins: 150 }],
+                },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {
@@ -494,6 +502,208 @@ export const PRESETS = {
                         { Capability: "Enemies", Signal: "killed", Sfx: "Hit" },
                         { Capability: "Shop", Signal: "purchased", Sfx: "Pickup" },
                     ],
+                },
+            };
+        },
+    },
+    tycoon: {
+        description:
+            "Plot-based tycoon + pets + zones + gacha + codes + shop upgrades + rebirth prestige + leaderboard + daily rewards + HUD/UI.",
+        defaultTheme: "sunset-adventure",
+        capabilities: [
+            "Persistence",
+            "Economy",
+            "Progress",
+            "Reward",
+            "Tycoon",
+            "Pets",
+            "Zones",
+            "Codes",
+            "Gacha",
+            "Shop",
+            "Rebirth",
+            "Worldgen",
+            "Environment",
+            "Feedback",
+            "Hud",
+            "Ui",
+            "Monetization",
+            "Analytics",
+            "DailyRewards",
+            "Leaderboard",
+            "Audio",
+        ],
+        defaultConfig({ name, title, accent, helpLines }) {
+            return {
+                Persistence: { AutosaveSeconds: 30 },
+                Worldgen: {
+                    Mode: "Bounded",
+                    Style: "Candy",
+                    MapRadius: 95,
+                    IslandCount: 4,
+                    IslandDistance: 50,
+                    CentralRadius: 34,
+                    CentralHeight: 4,
+                    PlatformMinRadius: 12,
+                    PlatformMaxRadius: 18,
+                },
+                Environment: {
+                    DayLengthSeconds: 180,
+                    Day: { Atmosphere: [242, 184, 138], Ambient: [150, 126, 116] },
+                },
+                Progress: { Milestones: [50, 250, 1000, 5000] },
+                Reward: {
+                    Table: {
+                        50: { coins: 50 },
+                        250: { coins: 200 },
+                        1000: { coins: 750 },
+                        5000: { coins: 3500 },
+                    },
+                },
+                Shop: {
+                    Offers: [
+                        { Id: "Speed", PerLevel: 1, BaseCost: 25, Growth: 1.25, MaxLevel: 25 },
+                        { Id: "Magnet", PerLevel: 2, BaseCost: 40, Growth: 1.3, MaxLevel: 25 },
+                    ],
+                },
+                Codes: {
+                    Items: [
+                        { Code: "RELEASE", Coins: 150 },
+                        { Code: "TYCOON", Coins: 250 },
+                    ],
+                },
+                Monetization: { Passes: [], Products: [] },
+                Rebirth: {
+                    AutoRebirth: false,
+                    Levels: [
+                        { Coins: 2500, Multiplier: 2 },
+                        { Coins: 25000, Multiplier: 4 },
+                        { Coins: 250000, Multiplier: 8 },
+                    ],
+                    Reset: ["upgrade_Speed", "upgrade_Magnet"],
+                },
+                Leaderboard: { Counter: "rebirth_count", PublishSeconds: 30, TopCount: 10 },
+                Feedback: {
+                    Title: title,
+                    Rows: [
+                        { Id: "coins", Label: "coins", Color: [255, 214, 92], Size: 22 },
+                        { Id: "rebirth_count", Label: "rebirths", Color: [255, 130, 220], Size: 20 },
+                    ],
+                    Toasts: { Capacity: 4, Ttl: 3 },
+                },
+                Hud: {
+                    Stats: [
+                        { Id: "coins", Source: "Economy" },
+                        { Id: "rebirth_count", Source: "Progress", Counter: "rebirth_count" },
+                    ],
+                },
+                Analytics: {
+                    Name: name,
+                    Funnel: ["join", "first_pickup", "shop"],
+                    Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
+                },
+                DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Ui: { Accent: accent },
+                Help: { Title: "HOW TO PLAY", Lines: helpLines },
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [{ Capability: "Shop", Signal: "purchased", Sfx: "Pickup" }],
+                },
+            };
+        },
+    },
+    obby: {
+        description:
+            "Checkpoint obstacle course + codes + pets + shop upgrades + leaderboard + daily rewards + HUD/UI.",
+        defaultTheme: "cyber-neon",
+        capabilities: [
+            "Persistence",
+            "Economy",
+            "Progress",
+            "Reward",
+            "Obby",
+            "Codes",
+            "Pets",
+            "Shop",
+            "Worldgen",
+            "Environment",
+            "Feedback",
+            "Hud",
+            "Ui",
+            "Monetization",
+            "Analytics",
+            "DailyRewards",
+            "Leaderboard",
+            "Audio",
+        ],
+        defaultConfig({ name, title, accent, helpLines }) {
+            return {
+                Persistence: { AutosaveSeconds: 30 },
+                Worldgen: {
+                    Mode: "Bounded",
+                    Style: "Cyber",
+                    MapRadius: 100,
+                    IslandCount: 0,
+                    CentralRadius: 24,
+                    CentralHeight: 4,
+                },
+                Environment: {
+                    DayLengthSeconds: 240,
+                    Day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
+                },
+                Progress: { Milestones: [5, 15, 30, 50] },
+                Reward: {
+                    Table: {
+                        5: { coins: 50 },
+                        15: { coins: 150 },
+                        30: { coins: 500 },
+                        50: { coins: 1500 },
+                    },
+                },
+                Shop: {
+                    Offers: [{ Id: "Speed", PerLevel: 1, BaseCost: 30, Growth: 1.28, MaxLevel: 20 }],
+                },
+                Codes: {
+                    Items: [
+                        { Code: "RELEASE", Coins: 150 },
+                        { Code: "OBBY", Coins: 200 },
+                    ],
+                },
+                Monetization: { Passes: [], Products: [] },
+                Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
+                Feedback: {
+                    Title: title,
+                    Rows: [
+                        { Id: "coins", Label: "coins", Color: [255, 214, 92], Size: 22 },
+                        { Id: "upgrade_Speed", Label: "speed", Color: [64, 240, 255], Size: 18 },
+                    ],
+                    Toasts: { Capacity: 4, Ttl: 3 },
+                },
+                Hud: {
+                    Stats: [
+                        { Id: "coins", Source: "Economy" },
+                        { Id: "upgrade_Speed", Source: "Progress", Counter: "upgrade_Speed" },
+                    ],
+                },
+                Analytics: {
+                    Name: name,
+                    Funnel: ["join", "first_pickup", "shop"],
+                    Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
+                },
+                DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Ui: { Accent: accent },
+                Help: { Title: "HOW TO PLAY", Lines: helpLines },
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [{ Capability: "Shop", Signal: "purchased", Sfx: "Pickup" }],
                 },
             };
         },

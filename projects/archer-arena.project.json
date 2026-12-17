@@ -47,6 +47,12 @@
           "Quests": {
             "$path": "../src/framework/capabilities/Quests/shared"
           },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/shared"
+          },
+          "Vfx": {
+            "$path": "../src/framework/capabilities/Vfx/shared"
+          },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/shared"
           },
@@ -122,6 +128,12 @@
           "Quests": {
             "$path": "../src/framework/capabilities/Quests/server"
           },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/server"
+          },
+          "Vfx": {
+            "$path": "../src/framework/capabilities/Vfx/server"
+          },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/server"
           },
@@ -182,6 +194,12 @@
             },
             "Quests": {
               "$path": "../src/framework/capabilities/Quests/client"
+            },
+            "Codes": {
+              "$path": "../src/framework/capabilities/Codes/client"
+            },
+            "Vfx": {
+              "$path": "../src/framework/capabilities/Vfx/client"
             },
             "Feedback": {
               "$path": "../src/framework/capabilities/Feedback/client"

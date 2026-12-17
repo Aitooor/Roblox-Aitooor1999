@@ -14,6 +14,8 @@ numbers. The framework knows no game; a game knows no other game. Creating one i
 scripts/new-game.sh <Name> [Capability...]
 ```
 
+Or compose a game from an AI client via the zero-dependency MCP server (`mcp/server.mjs`, registered as `roblox-gamefactory` in `mcp/mcp.example.json`), which exposes `create_game` with 7 ready-to-use presets (`simulator`, `endless-collectathon`, `timed-rounds`, `roguelike-arena`, `tycoon`, `obby`, `minimal`) and auto-resolves capability dependencies.
+
 - `<Name>` is **PascalCase** (letters and digits, e.g. `OrbRush`). It is the instance name in
   `ReplicatedStorage.Games`; the game folder is its **kebab-case** form, `<slug>` (`OrbRush` → `orb-rush`).
 - Each `Capability` must exist under `src/framework/capabilities/` **with a `shared/init.lua`

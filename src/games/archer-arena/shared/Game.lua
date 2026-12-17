@@ -15,6 +15,8 @@ return {
         "SkillDraft",
         "RunLoop",
         "Quests",
+        "Codes",
+        "Vfx",
         "Worldgen",
         "Environment",
         "Feedback",
@@ -179,6 +181,11 @@ return {
                 },
             },
         },
+        Codes = {
+            Items = {
+                { Code = "RELEASE", Coins = 150 },
+            },
+        },
         Ui = {
             Accent = { 255, 110, 72 },
             Background = { 16, 12, 20 },
@@ -195,7 +202,7 @@ return {
             Lines = {
                 "Move to dodge enemies; stand still to auto-shoot.",
                 "Defeat waves to draft 1-of-3 skills and earn coins.",
-                "Open Menu -> Upgrades or Quests to power up!",
+                "Open Menu -> Upgrades, Quests or Codes (RELEASE) to power up!",
             },
         },
         Audio = {

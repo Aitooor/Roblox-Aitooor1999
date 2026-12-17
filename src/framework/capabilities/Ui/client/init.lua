@@ -38,7 +38,7 @@ type State = {
     toggle: TextButton,
     closeBtn: TextButton,
     panel: Frame,
-    strip: Frame,
+    strip: ScrollingFrame,
     list: ScrollingFrame,
     title: TextLabel,
     theme: Theme.Spec,
@@ -169,7 +169,10 @@ local function buildRow(theme: Theme.Spec, parent: Instance): RowView
     return { frame = frame, label = label, value = value, button = button }
 end
 
-local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabel, Frame, ScrollingFrame, TextButton)
+local function buildPanel(
+    theme: Theme.Spec,
+    parent: Instance
+): (Frame, TextLabel, ScrollingFrame, ScrollingFrame, TextButton)
     local panel = Instance.new("Frame")
     panel.Name = "Panel"
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -264,10 +267,16 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     style(closeBtn, theme, theme.Surface, theme.Corner)
     closeBtn.Parent = header
 
-    local strip = Instance.new("Frame")
+    local strip = Instance.new("ScrollingFrame")
+    strip.Name = "TabStrip"
     strip.LayoutOrder = 2
-    strip.Size = UDim2.new(1, 0, 0, theme.RowHeight - 6)
+    strip.Size = UDim2.new(1, 0, 0, theme.RowHeight - 4)
     strip.BackgroundTransparency = 1
+    strip.BorderSizePixel = 0
+    strip.ScrollBarThickness = 2
+    strip.ScrollingDirection = Enum.ScrollingDirection.X
+    strip.CanvasSize = UDim2.new()
+    strip.AutomaticCanvasSize = Enum.AutomaticSize.X
     strip.Parent = content
 
     local stripLayout = Instance.new("UIListLayout")
@@ -278,7 +287,7 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
 
     local list = Instance.new("ScrollingFrame")
     list.LayoutOrder = 3
-    list.Size = UDim2.new(1, 0, 1, -(theme.TitleSize + 8) - (theme.RowHeight - 6) - theme.Spacing * 2)
+    list.Size = UDim2.new(1, 0, 1, -(theme.TitleSize + 12) - (theme.RowHeight - 4) - theme.Spacing * 2)
     list.BackgroundTransparency = 1
     list.BorderSizePixel = 0
     list.ScrollBarThickness = 4
@@ -397,12 +406,18 @@ local function tabButton(current: State, tab: Menu.Tab, order: number): TextButt
     local button = Instance.new("TextButton")
     button.Name = tab.Id
     button.LayoutOrder = order
-    button.Size = UDim2.fromOffset(132, theme.RowHeight - 8)
+    button.Size = UDim2.fromOffset(72, theme.RowHeight - 10)
+    button.AutomaticSize = Enum.AutomaticSize.X
     button.Text = tab.Label
     button.Selectable = true
     text(button, theme.ButtonSize, theme.Muted, theme.Font)
     button.TextXAlignment = Enum.TextXAlignment.Center
     style(button, theme, theme.Surface)
+
+    local tabPadding = Instance.new("UIPadding")
+    tabPadding.PaddingLeft = UDim.new(0, 12)
+    tabPadding.PaddingRight = UDim.new(0, 12)
+    tabPadding.Parent = button
     button.Activated:Connect(function()
         show(current, tab.Id)
     end)

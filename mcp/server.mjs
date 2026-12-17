@@ -37,7 +37,8 @@ const TOOLS = [
     },
     {
         name: "list_presets",
-        description: "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, minimal).",
+        description:
+            "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, tycoon, obby, minimal).",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
     },
     {
@@ -128,7 +129,7 @@ const TOOLS = [
                 name: { type: "string", description: "PascalCase game name (e.g. ArcherSurvivors)." },
                 preset: {
                     type: "string",
-                    enum: ["simulator", "endless-collectathon", "timed-rounds", "roguelike-arena", "minimal"],
+                    enum: ["simulator", "endless-collectathon", "timed-rounds", "roguelike-arena", "tycoon", "obby", "minimal"],
                     description: "Base blueprint (default \"simulator\").",
                 },
                 theme: {
