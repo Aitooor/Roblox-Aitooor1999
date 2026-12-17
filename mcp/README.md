@@ -13,15 +13,16 @@ Copy [`mcp.example.json`](mcp.example.json) into your AI client's MCP config (`m
 
 | Tool | Purpose |
 |---|---|
-| `list_capabilities` | Lists all 32 framework capabilities, dependencies, priority, and realms. |
+| `list_capabilities` | Lists all 37 framework capabilities, dependencies, priority, and realms. |
 | `get_capability_details` | Reads a capability's descriptor and pure shared modules. |
 | `list_presets` | Lists the 7 ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `roguelike-arena`, `tycoon`, `obby`, `minimal`). |
 | `list_themes` | Lists visual themes (`dark-dungeon`, `candy-pop`, `cyber-neon`, `sunset-adventure`) with UI palette, `Font`, `Style`, `Corner`, and `Environment` lighting. |
-| `list_assets` | Lists curated, verified free Creator Store audio IDs grouped by category (`ambient`, `combat`, `ui`, `collect`). |
+| `list_assets` | Lists curated, verified free Creator Store audio and 3D model IDs with optional filtering (`type`, `category`, `genre`, `query`). |
+| `list_external_kits` | Lists curated CC0 external asset kits (3D models, PBR textures, UI icons) for `AssetKit`. |
 | `list_games` | Lists existing games and their Rojo/publish status. |
 | `inspect_game` | Reads an existing game's `Game.lua` manifest, capabilities, realms, and Rojo/publish configuration. |
 | `scaffold_capability` | Creates a new plug-and-play capability (+ pure Luau module + headless test) without touching existing games. |
-| `create_game` | Composes a new game with auto-resolved dependencies, manifest, hosts, Rojo project, and publish config. |
+| `create_game` | Composes a new game with auto-resolved dependencies, optional `theme` and `cameraMode` (`TopDown`, `Isometric`, `ThirdPerson`, `OverShoulder`, `ThirdPersonWide`, `FirstPerson`, `FirstPersonBob`), manifest, hosts, Rojo project, and publish config. |
 | `refresh_project` | Regenerates `projects/<slug>.project.json` from `Game.lua`. |
 | `verify_project` | Runs `./scripts/verify.sh` and returns structured stage results. |
 | `ship_game` | Runs `publish.mjs` + `storefront.mjs` (`dryRun: true` by default). |

@@ -7,8 +7,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { ASSET_CATEGORIES, listAssets } from "./lib/assets.mjs";
-import { createGame, inspectGame, refreshProject, scaffoldCapability } from "./lib/generator.mjs";
+import { ASSET_CATEGORIES, MODEL_CATEGORIES, listAssets } from "./lib/assets.mjs";
+import { EXTERNAL_KIT_CATEGORIES, listExternalKits } from "./lib/external-kits.mjs";
+import { CAMERA_MODES, createGame, inspectGame, refreshProject, scaffoldCapability } from "./lib/generator.mjs";
 import { listPresets, listThemes } from "./lib/presets.mjs";
 import { getCapabilityDetails, listCapabilities, listGames } from "./lib/registry.mjs";
 import { shipGame, verifyProject } from "./lib/runner.mjs";
@@ -50,22 +51,55 @@ const TOOLS = [
     {
         name: "list_assets",
         description:
-            "List curated, verified free Roblox Creator Store audio IDs grouped by category (ambient, combat, ui, collect) with optional filtering.",
+            "List curated, verified free Roblox Creator Store audio and 3D model IDs grouped by category with optional filtering by type, category, genre, or query.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                type: {
+                    type: "string",
+                    enum: ["audio", "model"],
+                    description: "Optional asset type filter ('audio' or 'model').",
+                },
+                category: {
+                    type: "string",
+                    enum: ["ambient", "combat", "ui", "collect", "dungeon", "nature", "cyber", "pets"],
+                    description: "Optional category filter.",
+                },
+                genre: {
+                    type: "string",
+                    description: "Optional genre filter (e.g. adventure, dungeon, action, arcade, ui, nature, cyber, pets).",
+                },
+                query: {
+                    type: "string",
+                    description: "Optional keyword filter matching id, name, type, category, genre, creator, or description.",
+                },
+            },
+            additionalProperties: false,
+        },
+    },
+    {
+        name: "list_external_kits",
+        description:
+            "List curated CC0 external asset kits (3D models, PBR textures, and UI icons) ready for Roblox Studio import via AssetKit.",
         inputSchema: {
             type: "object",
             properties: {
                 category: {
                     type: "string",
-                    enum: ["ambient", "combat", "ui", "collect"],
+                    enum: ["environment", "characters", "props", "ui", "textures"],
                     description: "Optional category filter.",
                 },
-                genre: {
+                format: {
                     type: "string",
-                    description: "Optional genre filter (e.g. adventure, dungeon, action, arcade, ui).",
+                    description: "Optional file format filter (e.g. fbx, glb, obj, png, svg).",
+                },
+                creator: {
+                    type: "string",
+                    description: "Optional creator filter (e.g. Kenney, KayKit, Quaternius, Poly Haven).",
                 },
                 query: {
                     type: "string",
-                    description: "Optional keyword filter matching id, name, category, genre, or description.",
+                    description: "Optional keyword filter matching id, name, creator, category, or description.",
                 },
             },
             additionalProperties: false,
@@ -136,6 +170,11 @@ const TOOLS = [
                     type: "string",
                     enum: ["dark-dungeon", "candy-pop", "cyber-neon", "sunset-adventure"],
                     description: "Optional visual theme overriding abstract UI/Environment colors and corners.",
+                },
+                cameraMode: {
+                    type: "string",
+                    enum: CAMERA_MODES,
+                    description: "Optional ActionCamera mode; sets Config.ActionCamera.Mode and ensures ActionCamera is included.",
                 },
                 capabilities: {
                     type: "array",
@@ -254,7 +293,16 @@ function executeTool(name, args, repoRoot) {
         case "list_themes":
             return jsonContent({ themes: listThemes() });
         case "list_assets":
-            return jsonContent({ assets: listAssets(args), categories: ASSET_CATEGORIES });
+            return jsonContent({
+                assets: listAssets(args),
+                categories: ASSET_CATEGORIES,
+                modelCategories: MODEL_CATEGORIES,
+            });
+        case "list_external_kits":
+            return jsonContent({
+                kits: listExternalKits(args),
+                categories: EXTERNAL_KIT_CATEGORIES,
+            });
         case "list_games":
             return jsonContent({ games: listGames(repoRoot) });
         case "inspect_game":

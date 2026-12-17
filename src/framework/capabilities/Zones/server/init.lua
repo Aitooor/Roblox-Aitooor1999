@@ -10,7 +10,7 @@ local Gates = require(ReplicatedStorage.Framework.Capability.Zones.Gates)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 
 local Zones = { Id = "Zones" }
-local DEFINITION = { Folder = "Zones", Events = { "State", "Unlocked" } }
+local DEFINITION = { Folder = "Zones", Events = { "State", "Unlocked" }, Functions = {} }
 
 local function buildGatePart(gate: Gates.Gate, parent: Instance): Part
     local part = Instance.new("Part")

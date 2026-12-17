@@ -4,7 +4,7 @@
 local Workspace = game:GetService("Workspace")
 
 local Zones = { Id = "Zones" }
-local DEFINITION = { Folder = "Zones", Events = { "State", "Unlocked" } }
+local DEFINITION = { Folder = "Zones", Events = { "State", "Unlocked" }, Functions = {} }
 
 local function openGate(gateId: string)
     local folder = Workspace:FindFirstChild("Zones")

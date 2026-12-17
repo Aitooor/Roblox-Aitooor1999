@@ -167,6 +167,12 @@ emit_realm_capabilities() { # $1 = realm (shared|server|client), $2 = indent
     printf '  "name": "%s",\n' "$NAME"
     printf '  "tree": {\n'
     printf '    "$className": "DataModel",\n\n'
+    printf '    "Lighting": {\n'
+    printf '      "$className": "Lighting",\n'
+    printf '      "$properties": {\n'
+    printf '        "Technology": "ShadowMap"\n'
+    printf '      }\n'
+    printf '    },\n\n'
 
     printf '    "ReplicatedStorage": {\n'
     printf '      "$className": "ReplicatedStorage",\n'

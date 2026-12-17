@@ -1,0 +1,254 @@
+{
+  "name": "SkyTycoon",
+  "tree": {
+    "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": {
+          "$path": "../src/framework/core"
+        },
+        "Platform": {
+          "$path": "../src/framework/platform/shared"
+        },
+        "Capability": {
+          "$className": "Folder",
+          "Persistence": {
+            "$path": "../src/framework/capabilities/Persistence/shared"
+          },
+          "Economy": {
+            "$path": "../src/framework/capabilities/Economy/shared"
+          },
+          "Progress": {
+            "$path": "../src/framework/capabilities/Progress/shared"
+          },
+          "Reward": {
+            "$path": "../src/framework/capabilities/Reward/shared"
+          },
+          "Tycoon": {
+            "$path": "../src/framework/capabilities/Tycoon/shared"
+          },
+          "Ui": {
+            "$path": "../src/framework/capabilities/Ui/shared"
+          },
+          "Pets": {
+            "$path": "../src/framework/capabilities/Pets/shared"
+          },
+          "Zones": {
+            "$path": "../src/framework/capabilities/Zones/shared"
+          },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/shared"
+          },
+          "Gacha": {
+            "$path": "../src/framework/capabilities/Gacha/shared"
+          },
+          "Shop": {
+            "$path": "../src/framework/capabilities/Shop/shared"
+          },
+          "Rebirth": {
+            "$path": "../src/framework/capabilities/Rebirth/shared"
+          },
+          "ActionCamera": {
+            "$path": "../src/framework/capabilities/ActionCamera/shared"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/shared"
+          },
+          "Npc": {
+            "$path": "../src/framework/capabilities/Npc/shared"
+          },
+          "Tutorial": {
+            "$path": "../src/framework/capabilities/Tutorial/shared"
+          },
+          "Worldgen": {
+            "$path": "../src/framework/capabilities/Worldgen/shared"
+          },
+          "Environment": {
+            "$path": "../src/framework/capabilities/Environment/shared"
+          },
+          "Feedback": {
+            "$path": "../src/framework/capabilities/Feedback/shared"
+          },
+          "Hud": {
+            "$path": "../src/framework/capabilities/Hud/shared"
+          },
+          "Monetization": {
+            "$path": "../src/framework/capabilities/Monetization/shared"
+          },
+          "Analytics": {
+            "$path": "../src/framework/capabilities/Analytics/shared"
+          },
+          "DailyRewards": {
+            "$path": "../src/framework/capabilities/DailyRewards/shared"
+          },
+          "Leaderboard": {
+            "$path": "../src/framework/capabilities/Leaderboard/shared"
+          },
+          "Audio": {
+            "$path": "../src/framework/capabilities/Audio/shared"
+          }
+        }
+      },
+      "Games": {
+        "$className": "Folder",
+        "SkyTycoon": {
+          "$path": "../src/games/sky-tycoon/shared"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": {
+          "$path": "../src/framework/platform/server"
+        },
+        "Capability": {
+          "$className": "Folder",
+          "Persistence": {
+            "$path": "../src/framework/capabilities/Persistence/server"
+          },
+          "Economy": {
+            "$path": "../src/framework/capabilities/Economy/server"
+          },
+          "Progress": {
+            "$path": "../src/framework/capabilities/Progress/server"
+          },
+          "Reward": {
+            "$path": "../src/framework/capabilities/Reward/server"
+          },
+          "Tycoon": {
+            "$path": "../src/framework/capabilities/Tycoon/server"
+          },
+          "Pets": {
+            "$path": "../src/framework/capabilities/Pets/server"
+          },
+          "Zones": {
+            "$path": "../src/framework/capabilities/Zones/server"
+          },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/server"
+          },
+          "Gacha": {
+            "$path": "../src/framework/capabilities/Gacha/server"
+          },
+          "Shop": {
+            "$path": "../src/framework/capabilities/Shop/server"
+          },
+          "Rebirth": {
+            "$path": "../src/framework/capabilities/Rebirth/server"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/server"
+          },
+          "Npc": {
+            "$path": "../src/framework/capabilities/Npc/server"
+          },
+          "Tutorial": {
+            "$path": "../src/framework/capabilities/Tutorial/server"
+          },
+          "Worldgen": {
+            "$path": "../src/framework/capabilities/Worldgen/server"
+          },
+          "Environment": {
+            "$path": "../src/framework/capabilities/Environment/server"
+          },
+          "Hud": {
+            "$path": "../src/framework/capabilities/Hud/server"
+          },
+          "Monetization": {
+            "$path": "../src/framework/capabilities/Monetization/server"
+          },
+          "Analytics": {
+            "$path": "../src/framework/capabilities/Analytics/server"
+          },
+          "DailyRewards": {
+            "$path": "../src/framework/capabilities/DailyRewards/server"
+          },
+          "Leaderboard": {
+            "$path": "../src/framework/capabilities/Leaderboard/server"
+          },
+          "Audio": {
+            "$path": "../src/framework/capabilities/Audio/server"
+          }
+        }
+      },
+      "Games": {
+        "$className": "Folder",
+        "SkyTycoon": {
+          "$path": "../src/games/sky-tycoon/server"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": {
+            "$path": "../src/framework/platform/client"
+          },
+          "Capability": {
+            "$className": "Folder",
+            "Ui": {
+              "$path": "../src/framework/capabilities/Ui/client"
+            },
+            "Pets": {
+              "$path": "../src/framework/capabilities/Pets/client"
+            },
+            "Zones": {
+              "$path": "../src/framework/capabilities/Zones/client"
+            },
+            "Codes": {
+              "$path": "../src/framework/capabilities/Codes/client"
+            },
+            "Gacha": {
+              "$path": "../src/framework/capabilities/Gacha/client"
+            },
+            "Shop": {
+              "$path": "../src/framework/capabilities/Shop/client"
+            },
+            "ActionCamera": {
+              "$path": "../src/framework/capabilities/ActionCamera/client"
+            },
+            "Npc": {
+              "$path": "../src/framework/capabilities/Npc/client"
+            },
+            "Tutorial": {
+              "$path": "../src/framework/capabilities/Tutorial/client"
+            },
+            "Feedback": {
+              "$path": "../src/framework/capabilities/Feedback/client"
+            },
+            "Hud": {
+              "$path": "../src/framework/capabilities/Hud/client"
+            },
+            "DailyRewards": {
+              "$path": "../src/framework/capabilities/DailyRewards/client"
+            },
+            "Leaderboard": {
+              "$path": "../src/framework/capabilities/Leaderboard/client"
+            },
+            "Audio": {
+              "$path": "../src/framework/capabilities/Audio/client"
+            }
+          }
+        },
+        "Games": {
+          "$className": "Folder",
+          "SkyTycoon": {
+            "$path": "../src/games/sky-tycoon/client"
+          }
+        }
+      }
+    }
+  }
+}

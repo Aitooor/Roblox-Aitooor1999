@@ -2,6 +2,12 @@
   "name": "ArcherArena",
   "tree": {
     "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Framework": {
@@ -38,6 +44,12 @@
           "Ui": {
             "$path": "../src/framework/capabilities/Ui/shared"
           },
+          "Abilities": {
+            "$path": "../src/framework/capabilities/Abilities/shared"
+          },
+          "BossBar": {
+            "$path": "../src/framework/capabilities/BossBar/shared"
+          },
           "SkillDraft": {
             "$path": "../src/framework/capabilities/SkillDraft/shared"
           },
@@ -52,6 +64,15 @@
           },
           "Vfx": {
             "$path": "../src/framework/capabilities/Vfx/shared"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/shared"
+          },
+          "Npc": {
+            "$path": "../src/framework/capabilities/Npc/shared"
+          },
+          "Tutorial": {
+            "$path": "../src/framework/capabilities/Tutorial/shared"
           },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/shared"
@@ -119,6 +140,12 @@
           "AutoAttack": {
             "$path": "../src/framework/capabilities/AutoAttack/server"
           },
+          "Abilities": {
+            "$path": "../src/framework/capabilities/Abilities/server"
+          },
+          "BossBar": {
+            "$path": "../src/framework/capabilities/BossBar/server"
+          },
           "SkillDraft": {
             "$path": "../src/framework/capabilities/SkillDraft/server"
           },
@@ -133,6 +160,15 @@
           },
           "Vfx": {
             "$path": "../src/framework/capabilities/Vfx/server"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/server"
+          },
+          "Npc": {
+            "$path": "../src/framework/capabilities/Npc/server"
+          },
+          "Tutorial": {
+            "$path": "../src/framework/capabilities/Tutorial/server"
           },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/server"
@@ -186,6 +222,12 @@
             "Ui": {
               "$path": "../src/framework/capabilities/Ui/client"
             },
+            "Abilities": {
+              "$path": "../src/framework/capabilities/Abilities/client"
+            },
+            "BossBar": {
+              "$path": "../src/framework/capabilities/BossBar/client"
+            },
             "SkillDraft": {
               "$path": "../src/framework/capabilities/SkillDraft/client"
             },
@@ -200,6 +242,12 @@
             },
             "Vfx": {
               "$path": "../src/framework/capabilities/Vfx/client"
+            },
+            "Npc": {
+              "$path": "../src/framework/capabilities/Npc/client"
+            },
+            "Tutorial": {
+              "$path": "../src/framework/capabilities/Tutorial/client"
             },
             "Feedback": {
               "$path": "../src/framework/capabilities/Feedback/client"

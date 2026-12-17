@@ -171,6 +171,18 @@ export const PRESETS = {
                 Codes: {
                     Items: [{ Code: "RELEASE", Coins: 150 }],
                 },
+                Npc: {
+                    Npcs: [
+                        {
+                            Id: "shopkeeper",
+                            Name: "Shopkeeper",
+                            Role: "Shopkeeper",
+                            Position: [14, 4, 14],
+                            OpenTab: "shop",
+                            Greeting: "Welcome, warrior! Spend your coins on upgrades.",
+                        },
+                    ],
+                },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {
@@ -378,11 +390,16 @@ export const PRESETS = {
             "Enemies",
             "AutoAttack",
             "ActionCamera",
+            "Abilities",
+            "BossBar",
             "SkillDraft",
             "RunLoop",
             "Quests",
             "Codes",
             "Vfx",
+            "AssetKit",
+            "Npc",
+            "Tutorial",
             "Worldgen",
             "Environment",
             "Feedback",
@@ -407,6 +424,8 @@ export const PRESETS = {
                     CentralHeight: 4,
                 },
                 ActionCamera: {
+                    Mode: "TopDown",
+                    AllowSwitch: true,
                     Height: 34,
                     BackOffset: 24,
                     Fov: 55,
@@ -428,7 +447,7 @@ export const PRESETS = {
                     RewardCoins: 10,
                     ContactDamage: 15,
                     WaveDelaySeconds: 2,
-                    SpawnRadius: 26,
+                    SpawnRadius: 18,
                 },
                 AutoAttack: {
                     BaseDamage: 20,
@@ -490,6 +509,18 @@ export const PRESETS = {
                 Codes: {
                     Items: [{ Code: "RELEASE", Coins: 150 }],
                 },
+                Npc: {
+                    Npcs: [
+                        {
+                            Id: "shopkeeper",
+                            Name: "Shopkeeper",
+                            Role: "Shopkeeper",
+                            Position: [14, 4, 14],
+                            OpenTab: "shop",
+                            Greeting: "Welcome, warrior! Spend your coins on upgrades.",
+                        },
+                    ],
+                },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {
@@ -522,6 +553,10 @@ export const PRESETS = {
             "Gacha",
             "Shop",
             "Rebirth",
+            "ActionCamera",
+            "AssetKit",
+            "Npc",
+            "Tutorial",
             "Worldgen",
             "Environment",
             "Feedback",
@@ -536,6 +571,11 @@ export const PRESETS = {
         defaultConfig({ name, title, accent, helpLines }) {
             return {
                 Persistence: { AutosaveSeconds: 30 },
+                ActionCamera: {
+                    Mode: "ThirdPersonWide",
+                    ShowAimRing: false,
+                    AllowSwitch: true,
+                },
                 Worldgen: {
                     Mode: "Bounded",
                     Style: "Candy",

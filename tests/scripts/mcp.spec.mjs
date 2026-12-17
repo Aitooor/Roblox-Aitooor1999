@@ -64,6 +64,11 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(roguelike.capabilities.includes("Quests"));
     assert.ok(roguelike.capabilities.includes("Codes"));
     assert.ok(roguelike.capabilities.includes("Vfx"));
+    assert.ok(roguelike.capabilities.includes("AssetKit"));
+    assert.ok(roguelike.capabilities.includes("Abilities"));
+    assert.ok(roguelike.capabilities.includes("BossBar"));
+    assert.ok(roguelike.capabilities.includes("Npc"));
+    assert.ok(roguelike.capabilities.includes("Tutorial"));
 
     const tycoon = presets.payload.presets.find((p) => p.id === "tycoon");
     assert.ok(tycoon.capabilities.includes("Tycoon"));
@@ -71,6 +76,10 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(tycoon.capabilities.includes("Zones"));
     assert.ok(tycoon.capabilities.includes("Codes"));
     assert.ok(tycoon.capabilities.includes("Gacha"));
+    assert.ok(tycoon.capabilities.includes("AssetKit"));
+    assert.ok(tycoon.capabilities.includes("ActionCamera"));
+    assert.ok(tycoon.capabilities.includes("Npc"));
+    assert.ok(tycoon.capabilities.includes("Tutorial"));
 
     const obby = presets.payload.presets.find((p) => p.id === "obby");
     assert.ok(obby.capabilities.includes("Obby"));
@@ -122,6 +131,42 @@ test("list_assets returns curated verified audio IDs and supports filtering", ()
     const dungeon = toolResult("list_assets", { query: "dungeon" });
     assert.equal(dungeon.isError, false);
     assert.ok(dungeon.payload.assets.some((a) => a.soundId === "rbxassetid://83107417896713"));
+
+    const models = toolResult("list_assets", { type: "model" });
+    assert.equal(models.isError, false);
+    assert.equal(models.payload.assets.length, 9);
+    assert.ok(models.payload.assets.every((a) => a.type === "model"));
+    const modelIds = new Set(models.payload.assets.map((a) => a.id));
+    for (const id of [
+        "8074049556",
+        "666737805",
+        "13455620376",
+        "74092040814822",
+        "84668467276129",
+        "98888830458193",
+        "15177875883",
+        "74559523986890",
+        "102897928423678",
+    ]) {
+        assert.ok(modelIds.has(id), `missing curated model ${id}`);
+    }
+
+    const dungeonModels = toolResult("list_assets", { type: "model", category: "dungeon" });
+    assert.equal(dungeonModels.isError, false);
+    assert.equal(dungeonModels.payload.assets.length, 3);
+    assert.ok(dungeonModels.payload.assets.every((a) => a.type === "model" && a.category === "dungeon"));
+});
+
+test("list_external_kits returns curated CC0 kits and supports filtering", () => {
+    const res = toolResult("list_external_kits");
+    assert.equal(res.isError, false);
+    assert.ok(Array.isArray(res.payload.kits) && res.payload.kits.length >= 1);
+    assert.deepEqual(res.payload.categories, ["environment", "characters", "props", "ui", "textures"]);
+
+    const kenney = toolResult("list_external_kits", { creator: "Kenney" });
+    assert.equal(kenney.isError, false);
+    assert.ok(kenney.payload.kits.length >= 1);
+    assert.ok(kenney.payload.kits.every((k) => k.creator.includes("Kenney")));
 });
 
 test("inspect_game reads an existing game manifest and errors on missing games", () => {
@@ -206,16 +251,22 @@ test("create_game auto-resolves dependencies, builds with Rojo, and refresh_proj
 
     try {
         // Request only Shop + Ui: Persistence and Economy must be added transitively.
+        // Also pass cameraMode: "Isometric" to verify ActionCamera is added and Mode is set.
         const created = toolResult("create_game", {
             name: "ZzMcpTest",
             preset: "minimal",
             capabilities: ["Shop", "Ui"],
+            cameraMode: "Isometric",
         });
         assert.equal(created.isError, false);
         assert.ok(created.payload.capabilities.includes("Persistence"));
         assert.ok(created.payload.capabilities.includes("Economy"));
         assert.ok(created.payload.capabilities.includes("Shop"));
+        assert.ok(created.payload.capabilities.includes("ActionCamera"));
         assert.ok(existsSync(projFile) && existsSync(pubFile));
+        const inspected = toolResult("inspect_game", { game: "ZzMcpTest" });
+        assert.equal(inspected.isError, false);
+        assert.match(inspected.payload.manifest, /Mode = "Isometric"/);
 
         if (findTool("stylua")) {
             const st = spawnSync("stylua", ["--check", gameDir], { encoding: "utf8" });

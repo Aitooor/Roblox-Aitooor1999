@@ -12,11 +12,16 @@ return {
         "AutoAttack",
         "ActionCamera",
         "Ui",
+        "Abilities",
+        "BossBar",
         "SkillDraft",
         "RunLoop",
         "Quests",
         "Codes",
         "Vfx",
+        "AssetKit",
+        "Npc",
+        "Tutorial",
         "Worldgen",
         "Environment",
         "Feedback",
@@ -39,6 +44,8 @@ return {
             CentralHeight = 4,
         },
         ActionCamera = {
+            Mode = "TopDown",
+            AllowSwitch = true,
             Height = 34,
             BackOffset = 24,
             Fov = 55,
@@ -63,7 +70,7 @@ return {
             RewardCoins = 10,
             ContactDamage = 15,
             WaveDelaySeconds = 2,
-            SpawnRadius = 26,
+            SpawnRadius = 18,
         },
         AutoAttack = {
             BaseDamage = 20,
@@ -186,6 +193,18 @@ return {
                 { Code = "RELEASE", Coins = 150 },
             },
         },
+        Npc = {
+            Npcs = {
+                {
+                    Id = "shopkeeper",
+                    Name = "Shopkeeper",
+                    Role = "Shopkeeper",
+                    Position = { 14, 4, 14 },
+                    OpenTab = "shop",
+                    Greeting = "Welcome, warrior! Spend your coins on upgrades.",
+                },
+            },
+        },
         Ui = {
             Accent = { 255, 110, 72 },
             Background = { 16, 12, 20 },
@@ -201,7 +220,7 @@ return {
             Title = "HOW TO PLAY",
             Lines = {
                 "Move to dodge enemies; stand still to auto-shoot.",
-                "Defeat waves to draft 1-of-3 skills and earn coins.",
+                "Press Shift/Q/E for Abilities and V (or CAM) to switch camera views.",
                 "Open Menu -> Upgrades, Quests or Codes (RELEASE) to power up!",
             },
         },

@@ -57,6 +57,15 @@ export const GAMES = {
         accent: [255, 92, 92],
         rim: [255, 146, 82],
     },
+    "sky-tycoon": {
+        skyTop: [36, 46, 98],
+        skyBottom: [244, 174, 128],
+        glow: [255, 210, 98],
+        orb: [255, 196, 68],
+        core: [255, 250, 224],
+        accent: [120, 232, 168],
+        rim: [255, 196, 68],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -379,11 +388,43 @@ function paintArcherArena(palette, x, y, width, height) {
     return colour;
 }
 
+function paintSkyTycoon(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.4;
+    let colour = sky(palette, y, height);
+
+    colour = add(colour, palette.glow, halo(x, y, cx, height * 0.46, min * 0.95) * 0.35);
+
+    // Stepped tycoon pads + glowing golden coin crown.
+    const steps = [
+        { y: 0.72, w: 0.44, h: 0.1, c: palette.accent },
+        { y: 0.58, w: 0.3, h: 0.1, c: palette.rim },
+    ];
+    for (const st of steps) {
+        if (Math.abs(x - cx) < min * st.w * 0.5 && Math.abs(y - height * st.y) < min * st.h * 0.5) {
+            colour = st.c;
+        }
+    }
+
+    const coin = sphere(palette, x, y, cx, height * 0.34, min * 0.16);
+    if (coin) {
+        colour = coin;
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.88);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
     "collect-an-orb": paintCollectAnOrb,
     "archer-arena": paintArcherArena,
+    "sky-tycoon": paintSkyTycoon,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

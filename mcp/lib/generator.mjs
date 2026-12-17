@@ -100,6 +100,12 @@ function buildRojoProject(repoRoot, name, slug, capabilities) {
         name,
         tree: {
             $className: "DataModel",
+            Lighting: {
+                $className: "Lighting",
+                $properties: {
+                    Technology: "ShadowMap",
+                },
+            },
             ReplicatedStorage: {
                 $className: "ReplicatedStorage",
                 Framework: {
@@ -169,6 +175,16 @@ function deepMerge(base, extra) {
     return out;
 }
 
+export const CAMERA_MODES = [
+    "TopDown",
+    "Isometric",
+    "ThirdPerson",
+    "OverShoulder",
+    "ThirdPersonWide",
+    "FirstPerson",
+    "FirstPersonBob",
+];
+
 export function createGame(repoRoot, params) {
     const name = params?.name;
     assertPascalCase(name, "Game name");
@@ -180,9 +196,17 @@ export function createGame(repoRoot, params) {
         throw new Error(`Unknown preset '${presetId}'. Available: ${Object.keys(PRESETS).join(", ")}`);
     }
 
+    const cameraMode = params?.cameraMode;
+    if (cameraMode !== undefined && !CAMERA_MODES.includes(cameraMode)) {
+        throw new Error(`Unknown cameraMode '${cameraMode}'. Available: ${CAMERA_MODES.join(", ")}`);
+    }
+
     const requested = Array.isArray(params?.capabilities) && params.capabilities.length > 0
-        ? params.capabilities
-        : preset.capabilities;
+        ? [...params.capabilities]
+        : [...preset.capabilities];
+    if (cameraMode && !requested.includes("ActionCamera")) {
+        requested.push("ActionCamera");
+    }
     const capabilities = resolveDependencies(repoRoot, requested);
 
     const gameDir = path.join(repoRoot, "src", "games", slug);
@@ -219,6 +243,9 @@ export function createGame(repoRoot, params) {
         }
     }
     const config = params?.config ? deepMerge(baseConfig, params.config) : baseConfig;
+    if (cameraMode) {
+        config.ActionCamera = { ...(config.ActionCamera ?? {}), Mode: cameraMode };
+    }
 
     const manifestSource = [
         "--!strict",

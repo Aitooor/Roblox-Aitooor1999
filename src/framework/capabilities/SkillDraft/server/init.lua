@@ -54,11 +54,11 @@ function SkillDraft.Start(ctx: any, api: any)
 
         if card.Effect == "coins" then
             if economy then
-                economy.grant(player, card.Amount)
+                economy.add(player, card.Amount, "skill_draft")
             end
         elseif string.sub(card.Effect, 1, 8) == "upgrade_" then
             if progress then
-                progress.increment(player, card.Effect, card.Amount)
+                progress.add(player, card.Effect, card.Amount)
             end
         elseif card.Effect == "walk_speed" then
             local char = player.Character
