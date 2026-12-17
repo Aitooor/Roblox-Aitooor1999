@@ -249,3 +249,25 @@ test("server/init.lua and client/init.lua must not use require('./...) (must use
 
     assert.deepEqual(violations, [], `Forbidden relative string require( calls found:\n${violations.join("\n")}`);
 });
+
+const SOLID_CAPABILITY_DIRS = [
+    "ResourceMeter", "Boosts", "Mounts", "Matchmaking", "Clans", "LootTable",
+    "Checkpoints", "Minigames", "Dialogue", "Weather", "Emotes", "Plots",
+    "Worldgen/server", "Ui/client", "Enemies/server",
+];
+const MAX_LUA_LINES = 100;
+
+test("Guard 7: SOLID capability .lua files must be <= 100 lines", () => {
+    const violations = [];
+    for (const rel of SOLID_CAPABILITY_DIRS) {
+        const dir = path.join(CAPABILITIES_DIR, rel);
+        assert.ok(existsSync(dir), `expected directory ${rel}`);
+        for (const file of collectAllLuaFiles(dir)) {
+            const count = readFileSync(file, "utf8").replace(/\r?\n$/, "").split(/\r?\n/).length;
+            if (count > MAX_LUA_LINES) {
+                violations.push(`${file} has ${count} lines (max ${MAX_LUA_LINES})`);
+            }
+        }
+    }
+    assert.deepEqual(violations, [], `Files exceeding ${MAX_LUA_LINES} lines:\n${violations.join("\n")}`);
+});
