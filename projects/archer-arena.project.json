@@ -35,6 +35,12 @@
           "ActionCamera": {
             "$path": "../src/framework/capabilities/ActionCamera/shared"
           },
+          "Ui": {
+            "$path": "../src/framework/capabilities/Ui/shared"
+          },
+          "SkillDraft": {
+            "$path": "../src/framework/capabilities/SkillDraft/shared"
+          },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/shared"
           },
@@ -46,9 +52,6 @@
           },
           "Hud": {
             "$path": "../src/framework/capabilities/Hud/shared"
-          },
-          "Ui": {
-            "$path": "../src/framework/capabilities/Ui/shared"
           },
           "Shop": {
             "$path": "../src/framework/capabilities/Shop/shared"
@@ -104,6 +107,9 @@
           "AutoAttack": {
             "$path": "../src/framework/capabilities/AutoAttack/server"
           },
+          "SkillDraft": {
+            "$path": "../src/framework/capabilities/SkillDraft/server"
+          },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/server"
           },
@@ -153,14 +159,17 @@
             "ActionCamera": {
               "$path": "../src/framework/capabilities/ActionCamera/client"
             },
+            "Ui": {
+              "$path": "../src/framework/capabilities/Ui/client"
+            },
+            "SkillDraft": {
+              "$path": "../src/framework/capabilities/SkillDraft/client"
+            },
             "Feedback": {
               "$path": "../src/framework/capabilities/Feedback/client"
             },
             "Hud": {
               "$path": "../src/framework/capabilities/Hud/client"
-            },
-            "Ui": {
-              "$path": "../src/framework/capabilities/Ui/client"
             },
             "Shop": {
               "$path": "../src/framework/capabilities/Shop/client"

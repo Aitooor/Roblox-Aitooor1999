@@ -11,11 +11,12 @@ return {
         "Enemies",
         "AutoAttack",
         "ActionCamera",
+        "Ui",
+        "SkillDraft",
         "Worldgen",
         "Environment",
         "Feedback",
         "Hud",
-        "Ui",
         "Shop",
         "Monetization",
         "Analytics",
@@ -168,6 +169,16 @@ return {
                 "Open Menu -> Upgrades for Damage, Speed and Multishot.",
             },
         },
-        Audio = {},
+        Audio = {
+            Ambient = { SoundId = "rbxassetid://137658646948907", Volume = 0.25 },
+            Sfx = {
+                Hit = { SoundId = "rbxassetid://9113161406", Volume = 0.5 },
+                Pickup = { SoundId = "rbxassetid://93529351909119", Volume = 0.45 },
+            },
+            Hooks = {
+                { Capability = "Enemies", Signal = "killed", Sfx = "Hit" },
+                { Capability = "Shop", Signal = "purchased", Sfx = "Pickup" },
+            },
+        },
     },
 }

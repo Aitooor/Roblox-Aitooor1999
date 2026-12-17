@@ -155,7 +155,17 @@ export const PRESETS = {
                 DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
-                Audio: {},
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [
+                        { Capability: "Enemies", Signal: "killed", Sfx: "Hit" },
+                        { Capability: "Shop", Signal: "purchased", Sfx: "Pickup" },
+                    ],
+                },
             };
         },
     },
@@ -237,7 +247,17 @@ export const PRESETS = {
                 DailyRewards: { Cycle: [25, 50, 100, 200, 500], AutoClaim: false },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
-                Audio: {},
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [
+                        { Capability: "Enemies", Signal: "killed", Sfx: "Hit" },
+                        { Capability: "Shop", Signal: "purchased", Sfx: "Pickup" },
+                    ],
+                },
             };
         },
     },
@@ -314,7 +334,17 @@ export const PRESETS = {
                 DailyRewards: { Cycle: [50, 100, 200, 400, 800], AutoClaim: false },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
-                Audio: {},
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [
+                        { Capability: "Enemies", Signal: "killed", Sfx: "Hit" },
+                        { Capability: "Shop", Signal: "purchased", Sfx: "Pickup" },
+                    ],
+                },
             };
         },
     },
@@ -330,6 +360,7 @@ export const PRESETS = {
             "Enemies",
             "AutoAttack",
             "ActionCamera",
+            "SkillDraft",
             "Worldgen",
             "Environment",
             "Feedback",
@@ -429,7 +460,17 @@ export const PRESETS = {
                 DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
-                Audio: {},
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [
+                        { Capability: "Enemies", Signal: "killed", Sfx: "Hit" },
+                        { Capability: "Shop", Signal: "purchased", Sfx: "Pickup" },
+                    ],
+                },
             };
         },
     },
