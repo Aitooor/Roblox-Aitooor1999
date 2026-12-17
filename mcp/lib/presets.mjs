@@ -194,6 +194,7 @@ export const PRESETS = {
                 SpinWheel: {},
                 Clans: {},
                 LootTable: {},
+                Weather: {},
                 Npc: {
                     Npcs: [
                         {
@@ -450,6 +451,7 @@ export const PRESETS = {
             "Matchmaking",
             "Clans",
             "LootTable",
+            "Weather",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -561,6 +563,7 @@ export const PRESETS = {
                 SpinWheel: {},
                 Clans: {},
                 LootTable: {},
+                Weather: {},
                 Npc: {
                     Npcs: [
                         {
@@ -864,6 +867,7 @@ export const PRESETS = {
             "Matchmaking",
             "Clans",
             "LootTable",
+            "Weather",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -923,6 +927,7 @@ export const PRESETS = {
                 Matchmaking: {},
                 Clans: {},
                 LootTable: {},
+                Weather: {},
                 Monetization: { Passes: [], Products: [] },
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
@@ -1012,6 +1017,7 @@ export const PRESETS = {
                 SeasonPass: {},
                 DayEvents: {},
                 VipChat: {},
+                Emotes: {},
                 Progress: { Milestones: [5, 25, 100, 500] },
                 Reward: {
                     Table: {
@@ -1108,6 +1114,7 @@ export const PRESETS = {
             "PlaytimeRewards",
             "DayEvents",
             "VipChat",
+            "Weather",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -1175,6 +1182,7 @@ export const PRESETS = {
                 PlaytimeRewards: {},
                 DayEvents: {},
                 VipChat: {},
+                Weather: {},
                 Monetization: { Passes: [], Products: [] },
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
@@ -1250,6 +1258,7 @@ export const PRESETS = {
             "Audio",
             "Settings",
             "Achievements",
+            "Emotes",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -1283,6 +1292,7 @@ export const PRESETS = {
                 SeasonPass: {},
                 DayEvents: {},
                 VipChat: {},
+                Emotes: {},
                 Progress: { Milestones: [5, 25, 100, 500] },
                 Reward: {
                     Table: {
@@ -1308,6 +1318,138 @@ export const PRESETS = {
                     Items: [
                         { Id: "first_win", Title: "Party Starter", Counter: "wins", Target: 1, RewardCoins: 100 },
                         { Id: "champion", Title: "Party Champion", Counter: "coins", Target: 500, RewardCoins: 250 },
+                    ],
+                },
+                Monetization: { Passes: [], Products: [] },
+                Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
+                Feedback: {
+                    Title: title,
+                    Rows: [{ Id: "coins", Label: "coins", Color: [255, 214, 92], Size: 22 }],
+                    Toasts: { Capacity: 4, Ttl: 3 },
+                },
+                Hud: {
+                    Stats: [{ Id: "coins", Source: "Economy" }],
+                },
+                Analytics: {
+                    Name: name,
+                    Funnel: ["join", "first_pickup", "shop"],
+                    Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
+                },
+                DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Ui: { Accent: accent },
+                Help: { Title: "HOW TO PLAY", Lines: helpLines },
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [{ Capability: "Shop", Signal: "purchased", Sfx: "Pickup" }],
+                },
+            };
+        },
+    },
+    "sandbox-rp": {
+        description:
+            "Sunset meadow sandbox roleplay with player plots, branching NPC dialogue, dynamic weather, emotes, mounts, pets, clans, and trading.",
+        defaultTheme: "sunset-adventure",
+        capabilities: [
+            "Plots",
+            "Dialogue",
+            "Weather",
+            "Emotes",
+            "Mounts",
+            "Pets",
+            "Clans",
+            "Trading",
+            "Boosts",
+            "SpinWheel",
+            "PlaytimeRewards",
+            "SeasonPass",
+            "DayEvents",
+            "VipChat",
+            "ActionCamera",
+            "Environment",
+            "Worldgen",
+            "Shop",
+            "Codes",
+            "Vfx",
+            "AssetKit",
+            "Feedback",
+            "Hud",
+            "Ui",
+            "Persistence",
+            "Economy",
+            "Progress",
+            "Reward",
+            "Monetization",
+            "Analytics",
+            "DailyRewards",
+            "Leaderboard",
+            "Audio",
+            "Settings",
+            "Achievements",
+        ],
+        defaultConfig({ name, title, accent, helpLines }) {
+            return {
+                Persistence: { AutosaveSeconds: 30 },
+                Worldgen: {
+                    Mode: "Bounded",
+                    Style: "Meadow",
+                    MapRadius: 85,
+                    IslandCount: 0,
+                    CentralRadius: 42,
+                    CentralHeight: 4,
+                },
+                ActionCamera: {
+                    Mode: "ThirdPerson",
+                    AllowSwitch: true,
+                    ShowAimRing: false,
+                },
+                Environment: {
+                    Preset: "Sunset",
+                    DayLengthSeconds: 240,
+                    Day: { Atmosphere: [242, 184, 138], Ambient: [150, 126, 116] },
+                },
+                Plots: {},
+                Dialogue: {},
+                Weather: {},
+                Emotes: {},
+                Mounts: {},
+                Pets: {},
+                Clans: {},
+                Trading: {},
+                Boosts: {},
+                SpinWheel: {},
+                PlaytimeRewards: {},
+                SeasonPass: {},
+                DayEvents: {},
+                VipChat: {},
+                Progress: { Milestones: [5, 25, 100, 500] },
+                Reward: {
+                    Table: {
+                        5: { coins: 50 },
+                        25: { coins: 200 },
+                        100: { coins: 1000 },
+                        500: { coins: 5000 },
+                    },
+                },
+                Shop: {
+                    Offers: [
+                        { Id: "Speed", PerLevel: 1, BaseCost: 30, Growth: 1.28, MaxLevel: 20 },
+                        { Id: "Magnet", PerLevel: 2, BaseCost: 40, Growth: 1.3, MaxLevel: 20 },
+                    ],
+                },
+                Codes: {
+                    Items: [
+                        { Code: "RELEASE", Coins: 150 },
+                        { Code: "ROLEPLAY", Coins: 250 },
+                    ],
+                },
+                Achievements: {
+                    Items: [
+                        { Id: "first_plot", Title: "Homeowner", Counter: "coins", Target: 100, RewardCoins: 100 },
+                        { Id: "social_star", Title: "Town Regular", Counter: "coins", Target: 500, RewardCoins: 250 },
                     ],
                 },
                 Monetization: { Passes: [], Products: [] },

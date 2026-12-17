@@ -111,6 +111,15 @@ export const GAMES = {
         accent: [88, 236, 255],
         rim: [255, 112, 198],
     },
+    "sunset-haven": {
+        skyTop: [62, 42, 108],
+        skyBottom: [255, 142, 92],
+        glow: [255, 204, 108],
+        orb: [255, 204, 108],
+        core: [255, 248, 220],
+        accent: [116, 218, 156],
+        rim: [255, 166, 98],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -624,6 +633,34 @@ function paintPartyRoyale(palette, x, y, width, height) {
     return colour;
 }
 
+function paintSunsetHaven(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.44;
+    const cy = height * 0.46;
+    let colour = sky(palette, y, height);
+
+    // Warm sunset sun above a cozy house silhouette.
+    colour = add(colour, palette.glow, halo(x, y, cx, cy, min * 1.1) * 0.4);
+    const sun = sphere(palette, x, y, cx, cy - min * 0.08, min * 0.22);
+    if (sun) {
+        colour = sun;
+    }
+
+    // Cozy cabin body + roof on the right/center.
+    const hx = cx + min * 0.06;
+    const hy = height * 0.68;
+    if (Math.abs(x - hx) < min * 0.16 && Math.abs(y - hy) < min * 0.1) {
+        colour = palette.rim;
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.84);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
@@ -635,6 +672,7 @@ const PAINTERS = {
     "cyber-defense": paintCyberDefense,
     "nightfall-survival": paintNightfallSurvival,
     "party-royale": paintPartyRoyale,
+    "sunset-haven": paintSunsetHaven,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

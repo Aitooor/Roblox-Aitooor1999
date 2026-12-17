@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-17
+
+### Added
+
+- **60 modular plug-and-play capabilities** (adding `Dialogue`, `Weather`, `Emotes`, and `Plots`).
+- **12 presets** in `roblox-gamefactory`, adding `sandbox-rp` (`sunset-adventure` theme, `ThirdPerson` camera,
+  `Meadow` worldgen, `Sunset` environment, `Plots`, `Dialogue`, `Weather`, `Emotes`, `Mounts`, `Pets`, `Clans`,
+  `Trading`, `Boosts`, `SpinWheel`, `PlaytimeRewards`, `SeasonPass`, `DayEvents`, `VipChat`) and wiring `Weather`
+  into `survival-horror` and `roguelike-arena` and `Emotes` into `party-minigames`.
+
 ## [2.3.0] - 2026-12-17
 
 ### Added

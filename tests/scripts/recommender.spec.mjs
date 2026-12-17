@@ -6,6 +6,7 @@ import { THEMES } from "../../mcp/lib/presets.mjs";
 const VALID_THEMES = new Set(Object.keys(THEMES));
 const VALID_PRESETS = new Set([
     "simulator",
+    "sandbox-rp",
     "endless-collectathon",
     "timed-rounds",
     "party-minigames",
@@ -90,6 +91,22 @@ test("recommends party-minigames for Fall Guys, Epic Minigames, racing, and chec
         const rec = recommendBlueprint(idea);
         assertValidShape(rec);
         assert.equal(rec.preset, "party-minigames", `idea: ${idea}`);
+        assert.equal(rec.theme, "candy-pop", `idea: ${idea}`);
+    }
+});
+
+test("recommends sandbox-rp for Brookhaven, Adopt Me, roleplay, housing, garden, farm, and sandbox in English and Spanish", () => {
+    const cases = [
+        "Brookhaven roleplay housing town",
+        "Adopt Me roleplay with pets and house",
+        "Grow a Garden farm sandbox",
+        "Juego de rol estilo Brookhaven con casa, granja y jardín",
+        "Simulación de vida en vecindario sandbox para adoptar mascotas",
+    ];
+    for (const idea of cases) {
+        const rec = recommendBlueprint(idea);
+        assertValidShape(rec);
+        assert.equal(rec.preset, "sandbox-rp", `idea: ${idea}`);
         assert.equal(rec.theme, "candy-pop", `idea: ${idea}`);
     }
 });

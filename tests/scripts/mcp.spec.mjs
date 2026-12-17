@@ -55,6 +55,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
         "tower-defense",
         "survival-horror",
         "party-minigames",
+        "sandbox-rp",
         "minimal",
     ]);
 
@@ -85,6 +86,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(roguelike.capabilities.includes("SpinWheel"));
     assert.ok(roguelike.capabilities.includes("Clans"));
     assert.ok(roguelike.capabilities.includes("LootTable"));
+    assert.ok(roguelike.capabilities.includes("Weather"));
 
     const tycoon = presets.payload.presets.find((p) => p.id === "tycoon");
     assert.ok(tycoon.capabilities.includes("Tycoon"));
@@ -141,6 +143,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(survivalHorror.capabilities.includes("ActionCamera"));
     assert.ok(survivalHorror.capabilities.includes("Environment"));
     assert.ok(survivalHorror.capabilities.includes("Worldgen"));
+    assert.ok(survivalHorror.capabilities.includes("Weather"));
 
     const partyMinigames = presets.payload.presets.find((p) => p.id === "party-minigames");
     assert.ok(partyMinigames.capabilities.includes("Minigames"));
@@ -157,6 +160,26 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(partyMinigames.capabilities.includes("ActionCamera"));
     assert.ok(partyMinigames.capabilities.includes("Environment"));
     assert.ok(partyMinigames.capabilities.includes("Worldgen"));
+    assert.ok(partyMinigames.capabilities.includes("Emotes"));
+
+    const sandboxRp = presets.payload.presets.find((p) => p.id === "sandbox-rp");
+    assert.ok(sandboxRp.capabilities.includes("Plots"));
+    assert.ok(sandboxRp.capabilities.includes("Dialogue"));
+    assert.ok(sandboxRp.capabilities.includes("Weather"));
+    assert.ok(sandboxRp.capabilities.includes("Emotes"));
+    assert.ok(sandboxRp.capabilities.includes("Mounts"));
+    assert.ok(sandboxRp.capabilities.includes("Pets"));
+    assert.ok(sandboxRp.capabilities.includes("Clans"));
+    assert.ok(sandboxRp.capabilities.includes("Trading"));
+    assert.ok(sandboxRp.capabilities.includes("Boosts"));
+    assert.ok(sandboxRp.capabilities.includes("SpinWheel"));
+    assert.ok(sandboxRp.capabilities.includes("PlaytimeRewards"));
+    assert.ok(sandboxRp.capabilities.includes("SeasonPass"));
+    assert.ok(sandboxRp.capabilities.includes("DayEvents"));
+    assert.ok(sandboxRp.capabilities.includes("VipChat"));
+    assert.ok(sandboxRp.capabilities.includes("ActionCamera"));
+    assert.ok(sandboxRp.capabilities.includes("Environment"));
+    assert.ok(sandboxRp.capabilities.includes("Worldgen"));
 });
 
 test("recommend_blueprint maps game ideas to presets and capabilities", () => {
