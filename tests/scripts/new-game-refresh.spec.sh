@@ -38,7 +38,7 @@ fi
 rm -f "$PROJECT.before"
 
 # A new capability in the manifest reaches the project on the next refresh.
-sed -i '' 's/        "Feedback",/        "Feedback",\n        "Hud",/' "$GAME_DIR/shared/Game.lua"
+node -e 'const fs=require("fs"); const p=process.argv[1]; fs.writeFileSync(p, fs.readFileSync(p,"utf8").replace("        \"Feedback\",", "        \"Feedback\",\n        \"Hud\","));' "$GAME_DIR/shared/Game.lua"
 scripts/new-game.sh --refresh "$NAME" >/dev/null 2>&1
 if grep -q 'capabilities/Hud/' "$PROJECT"; then
     echo "ok   a capability added to the manifest is mapped after a refresh"

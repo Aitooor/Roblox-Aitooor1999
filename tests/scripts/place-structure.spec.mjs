@@ -15,13 +15,22 @@ function rojo() {
     if (process.env.ROJO) {
         return process.env.ROJO;
     }
-    const fallback = `${process.env.HOME}/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo`;
-    if (existsSync(fallback)) {
+    const home = process.env.USERPROFILE || process.env.HOME || "";
+    const rokitBin = process.platform === "win32" ? `${home}/.rokit/bin/rojo.exe` : `${home}/.rokit/bin/rojo`;
+    if (home && existsSync(rokitBin)) {
+        return rokitBin;
+    }
+    const fallback = `${home}/.aftman/tool-storage/rojo-rbx/rojo/7.5.1/rojo`;
+    if (home && existsSync(fallback)) {
         return fallback;
     }
-    const found = spawnSync("command", ["-v", "rojo"], { shell: true, encoding: "utf8" });
-    const path = (found.stdout ?? "").trim();
-    return path === "" ? undefined : path;
+    const locator = process.platform === "win32" ? "where" : "which";
+    const found = spawnSync(locator, ["rojo"], { encoding: "utf8" });
+    const first = (found.stdout ?? "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find(Boolean);
+    return first || undefined;
 }
 
 // `<Item class="X">` whose name property is the one we want.

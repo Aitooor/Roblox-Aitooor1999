@@ -1,0 +1,35 @@
+# Roblox GameFactory MCP (`roblox-gamefactory`)
+
+Zero-dependency Node.js MCP server (`stdio`) that exposes the Roblox GameFramework so **any AI client** (Antigravity, OpenCode, Cursor, Claude Desktop/Code, Gemini CLI) can create, extend, verify, and ship games without depending on a heavyweight model.
+
+## 1. Connect from any AI client
+
+Copy [`mcp.example.json`](mcp.example.json) into your AI client's MCP config (`mcp_config.json` / `mcp.json`). It pairs:
+
+- **`roblox-gamefactory`**: creates plug-and-play capabilities, composes games, generates Rojo projects, runs `./scripts/verify.sh`, and runs `scripts/ship.sh`.
+- **`Roblox_Studio`**: Roblox Studio's built-in MCP server (`%LOCALAPPDATA%\Roblox\mcp.bat`) for live playtesting, console logs, and viewport screenshots.
+
+## 2. Tools exposed
+
+| Tool | Purpose |
+|---|---|
+| `list_capabilities` | Lists every framework capability, dependencies, priority, and realms. |
+| `get_capability_details` | Reads a capability's descriptor and pure shared modules. |
+| `list_presets` | Lists ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `minimal`). |
+| `list_games` | Lists existing games and their Rojo/publish status. |
+| `scaffold_capability` | Creates a new plug-and-play capability (+ pure Luau module + headless test) without touching existing games. |
+| `create_game` | Composes a new game with auto-resolved dependencies, manifest, hosts, Rojo project, and publish config. |
+| `refresh_project` | Regenerates `projects/<slug>.project.json` from `Game.lua`. |
+| `verify_project` | Runs `./scripts/verify.sh` and returns structured stage results. |
+| `ship_game` | Runs `publish.mjs` + `storefront.mjs` (`dryRun: true` by default). |
+
+## 3. One-prompt autonomous workflow
+
+Use the `build_game_from_idea` prompt (e.g. `idea: "Archero 2"`):
+
+1. Inspect existing capabilities (`list_capabilities`, `list_presets`).
+2. Reuse everything already built.
+3. Only scaffold missing reusable mechanics (`scaffold_capability`) with pure logic + headless tests.
+4. Compose the new game (`create_game`).
+5. Prove zero regressions (`verify_project`).
+6. Visually playtest in `Roblox_Studio` and dry-run `ship_game`.

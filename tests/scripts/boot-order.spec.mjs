@@ -16,7 +16,7 @@ const CAPABILITIES = "src/framework/capabilities";
 // The body of the first `function <Module>.Init(...)` in a source, or undefined. The repo is
 // stylua-formatted, so a top-level function closes with `end` at column 0.
 export function initBody(source) {
-    const lines = source.split("\n");
+    const lines = source.split(/\r?\n/);
     const start = lines.findIndex((line) => /^function\s+[\w.]+\.Init\(/.test(line));
     if (start === -1) {
         return undefined;
@@ -84,7 +84,7 @@ export function capabilities() {
 export function offendersIn(capability, all) {
     const found = [];
     for (const part of capability.realms) {
-        const source = readFileSync(part.file, "utf8").split("\n");
+        const source = readFileSync(part.file, "utf8").split(/\r?\n/);
         const body = initBody(source.join("\n"));
         if (body === undefined) {
             continue;
@@ -94,7 +94,7 @@ export function offendersIn(capability, all) {
         // the lint has to read the same place. Reading only the shared descriptor made a client part
         // that legitimately depends on a client-only capability look like a violation.
         const depends = [...declaredDepends(capability.source), ...declaredDepends(source.join("\n"))];
-        const lines = body.split("\n");
+        const lines = body.split(/\r?\n/);
         for (const [index, line] of lines.entries()) {
             for (const lookedUp of lookups(line)) {
                 const other = all.find((entry) => entry.name === lookedUp);

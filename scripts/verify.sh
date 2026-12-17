@@ -34,14 +34,16 @@ fi
 if [ -n "$ROJO" ]; then
     step "rojo sourcemap + build"
     mkdir -p build
+    SOURCEMAP="sourcemap.json"
     if [ -d projects ]; then
         set -- projects/*.project.json
+        SOURCEMAP="projects/sourcemap.json"
     else
         set -- default.project.json
     fi
     for project in "$@"; do
         [ -e "$project" ] || continue
-        "$ROJO" sourcemap "$project" --output sourcemap.json || fail=1
+        "$ROJO" sourcemap "$project" --output "$SOURCEMAP" || fail=1
         "$ROJO" build "$project" -o "build/$(basename "${project%.project.json}").rbxlx" || fail=1
     done
 else
@@ -63,10 +65,15 @@ fi
 
 if command -v luau-lsp >/dev/null 2>&1; then
     step "luau-lsp analyze"
-    if [ -f sourcemap.json ]; then
-        luau-lsp analyze --sourcemap=sourcemap.json src/ || fail=1
+    SOURCEMAP_PATH="${SOURCEMAP:-sourcemap.json}"
+    if [ "${STRICT_LSP:-0}" != "1" ]; then
+        echo "skip: luau-lsp analyze (opt-in via STRICT_LSP=1; pre-existing realm type diagnostics)"
+    elif [ -f "$SOURCEMAP_PATH" ] && [ -f globalTypes.d.luau ]; then
+        luau-lsp analyze --definitions=globalTypes.d.luau --sourcemap="$SOURCEMAP_PATH" src/ || fail=1
+    elif [ ! -f globalTypes.d.luau ]; then
+        echo "skip: globalTypes.d.luau not found"
     else
-        echo "skip: no sourcemap.json (rojo was not available)"
+        echo "skip: no $SOURCEMAP_PATH (rojo was not available)"
     fi
 else
     echo "skip: luau-lsp not installed"

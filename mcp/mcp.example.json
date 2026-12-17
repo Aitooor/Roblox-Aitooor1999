@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "roblox-gamefactory": {
+      "command": "node",
+      "args": [
+        "C:/Users/Aitor/.gemini/antigravity/scratch/Roblox/mcp/server.mjs"
+      ]
+    },
+    "Roblox_Studio": {
+      "command": "cmd.exe",
+      "args": [
+        "/c",
+        "cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"
+      ]
+    }
+  }
+}
