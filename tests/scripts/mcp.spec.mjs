@@ -56,6 +56,83 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.equal(games.isError, false);
     const slugs = games.payload.games.map((g) => g.slug);
     assert.ok(slugs.includes("orb-rush") && slugs.includes("coin-rush") && slugs.includes("collect-an-orb"));
+
+    const roguelike = presets.payload.presets.find((p) => p.id === "roguelike-arena");
+    assert.ok(roguelike.capabilities.includes("RunLoop"));
+    assert.ok(roguelike.capabilities.includes("Quests"));
+});
+
+test("list_themes returns all 4 themes with Font and Style", () => {
+    const { isError, payload } = toolResult("list_themes");
+    assert.equal(isError, false);
+    const byId = new Map(payload.themes.map((t) => [t.id, t]));
+    assert.deepEqual([...byId.keys()], ["dark-dungeon", "candy-pop", "cyber-neon", "sunset-adventure"]);
+    assert.equal(byId.get("dark-dungeon").ui.Font, "Merriweather");
+    assert.equal(byId.get("dark-dungeon").ui.Style, "Ornate");
+    assert.equal(byId.get("candy-pop").ui.Font, "FredokaOne");
+    assert.equal(byId.get("candy-pop").ui.Style, "Chunky");
+    assert.equal(byId.get("cyber-neon").ui.Font, "Michroma");
+    assert.equal(byId.get("cyber-neon").ui.Style, "Cyber");
+    assert.equal(byId.get("sunset-adventure").ui.Font, "GothamBold");
+    assert.equal(byId.get("sunset-adventure").ui.Style, "Sleek");
+});
+
+test("list_assets returns curated verified audio IDs and supports filtering", () => {
+    const all = toolResult("list_assets");
+    assert.equal(all.isError, false);
+    assert.deepEqual(all.payload.categories, ["ambient", "combat", "ui", "collect"]);
+    const soundIds = new Set(all.payload.assets.map((a) => a.soundId));
+    for (const expected of [
+        "rbxassetid://137658646948907",
+        "rbxassetid://9113161406",
+        "rbxassetid://93529351909119",
+        "rbxassetid://83107417896713",
+        "rbxassetid://2415965014",
+        "rbxassetid://119370493144159",
+        "rbxassetid://86604842687155",
+    ]) {
+        assert.ok(soundIds.has(expected), `missing curated audio ${expected}`);
+    }
+
+    const combat = toolResult("list_assets", { category: "combat" });
+    assert.equal(combat.isError, false);
+    assert.ok(combat.payload.assets.length >= 2);
+    assert.ok(combat.payload.assets.every((a) => a.category === "combat"));
+
+    const ui = toolResult("list_assets", { category: "ui" });
+    assert.equal(ui.isError, false);
+    assert.ok(ui.payload.assets.some((a) => a.soundId === "rbxassetid://2415965014"));
+
+    const dungeon = toolResult("list_assets", { query: "dungeon" });
+    assert.equal(dungeon.isError, false);
+    assert.ok(dungeon.payload.assets.some((a) => a.soundId === "rbxassetid://83107417896713"));
+});
+
+test("inspect_game reads an existing game manifest and errors on missing games", () => {
+    const bySlug = toolResult("inspect_game", { game: "orb-rush" });
+    assert.equal(bySlug.isError, false);
+    assert.equal(bySlug.payload.name, "OrbRush");
+    assert.equal(bySlug.payload.slug, "orb-rush");
+    assert.ok(bySlug.payload.capabilities.includes("Economy"));
+    assert.ok(bySlug.payload.realms.includes("shared"));
+    assert.equal(bySlug.payload.hasProject, true);
+    assert.equal(bySlug.payload.hasPublish, true);
+    assert.match(bySlug.payload.manifest, /Name = "OrbRush"/);
+
+    const byName = toolResult("inspect_game", { game: "OrbRush" });
+    assert.equal(byName.isError, false);
+    assert.equal(byName.payload.slug, "orb-rush");
+
+    const missing = handleRequest(
+        {
+            jsonrpc: "2.0",
+            id: 2,
+            method: "tools/call",
+            params: { name: "inspect_game", arguments: { game: "does-not-exist" } },
+        },
+        REPO_ROOT
+    );
+    assert.equal(missing.result.isError, true);
 });
 
 test("scaffold_capability generates plug-and-play Luau that passes lint, format, and headless test", () => {

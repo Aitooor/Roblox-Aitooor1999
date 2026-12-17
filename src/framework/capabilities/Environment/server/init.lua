@@ -20,15 +20,30 @@ local function mixChannels(night: { number }, day: { number }, daytime: number):
     )
 end
 
-local function applyPhase(elapsed: number, spec: Spec.Spec, atmosphere: Atmosphere)
+local function applyPhase(elapsed: number, spec: Spec.Spec, atmosphere: Atmosphere, rays: SunRaysEffect?)
     local phase = DayCycle.phase(elapsed, spec.DayLengthSeconds)
     local daytime = 1 - phase.nightness
 
     Lighting.ClockTime = phase.clockTime
-    Lighting.Ambient = mixChannels(spec.Night.Ambient, spec.Day.Ambient, daytime)
-    Lighting.OutdoorAmbient = mixChannels(spec.Night.Ambient, spec.Day.Ambient, daytime)
-    atmosphere.Color = mixChannels(spec.Night.Atmosphere, spec.Day.Atmosphere, daytime)
+    Lighting.Brightness = DayCycle.mix(1.15, 2.35, daytime)
+    Lighting.ExposureCompensation = DayCycle.mix(-0.1, 0.08, daytime)
+    Lighting.EnvironmentDiffuseScale = DayCycle.mix(0.45, 0.75, daytime)
+    Lighting.EnvironmentSpecularScale = DayCycle.mix(0.5, 0.85, daytime)
+
+    local ambientColor = mixChannels(spec.Night.Ambient, spec.Day.Ambient, daytime)
+    Lighting.Ambient = ambientColor
+    Lighting.OutdoorAmbient = ambientColor
+
+    local atmoColor = mixChannels(spec.Night.Atmosphere, spec.Day.Atmosphere, daytime)
+    atmosphere.Color = atmoColor
+    atmosphere.Decay = Color3.new(atmoColor.R * 0.55, atmoColor.G * 0.45, atmoColor.B * 0.5)
     atmosphere.Density = DayCycle.mix(spec.Night.Density, spec.Day.Density, daytime)
+    atmosphere.Haze = DayCycle.mix(1.75, 1.05, daytime)
+    atmosphere.Glare = DayCycle.mix(0.08, 0.32, daytime)
+
+    if rays then
+        rays.Intensity = DayCycle.mix(0.02, 0.12, daytime)
+    end
 end
 
 function Environment.Init(ctx: any): any
@@ -36,6 +51,7 @@ function Environment.Init(ctx: any): any
     pcall(function()
         Lighting.LightingStyle = Enum.LightingStyle.Realistic
     end)
+    Lighting.GlobalShadows = true
     Lighting.Brightness = 2
 
     local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
@@ -45,8 +61,8 @@ function Environment.Init(ctx: any): any
 
     local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
     bloom.Intensity = spec.Bloom
-    bloom.Size = 24
-    bloom.Threshold = 1.1
+    bloom.Size = 28
+    bloom.Threshold = 0.95
     bloom.Parent = Lighting
 
     local correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
@@ -60,17 +76,18 @@ function Environment.Init(ctx: any): any
     rays.Spread = 0.9
     rays.Parent = Lighting
 
-    applyPhase(0, spec, atmosphere)
+    applyPhase(0, spec, atmosphere, rays)
 
-    return { spec = spec, started = os.clock(), atmosphere = atmosphere, connection = nil }
+    return { spec = spec, started = os.clock(), atmosphere = atmosphere, rays = rays, connection = nil }
 end
 
 function Environment.Start(_ctx: any, api: any)
     local spec = api.spec
     local atmosphere = api.atmosphere
+    local rays = api.rays
     local started = api.started
     api.connection = RunService.Heartbeat:Connect(function()
-        applyPhase(os.clock() - started, spec, atmosphere)
+        applyPhase(os.clock() - started, spec, atmosphere, rays)
     end)
 end
 

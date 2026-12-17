@@ -41,6 +41,12 @@
           "SkillDraft": {
             "$path": "../src/framework/capabilities/SkillDraft/shared"
           },
+          "RunLoop": {
+            "$path": "../src/framework/capabilities/RunLoop/shared"
+          },
+          "Quests": {
+            "$path": "../src/framework/capabilities/Quests/shared"
+          },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/shared"
           },
@@ -110,6 +116,12 @@
           "SkillDraft": {
             "$path": "../src/framework/capabilities/SkillDraft/server"
           },
+          "RunLoop": {
+            "$path": "../src/framework/capabilities/RunLoop/server"
+          },
+          "Quests": {
+            "$path": "../src/framework/capabilities/Quests/server"
+          },
           "Worldgen": {
             "$path": "../src/framework/capabilities/Worldgen/server"
           },
@@ -164,6 +176,12 @@
             },
             "SkillDraft": {
               "$path": "../src/framework/capabilities/SkillDraft/client"
+            },
+            "RunLoop": {
+              "$path": "../src/framework/capabilities/RunLoop/client"
+            },
+            "Quests": {
+              "$path": "../src/framework/capabilities/Quests/client"
             },
             "Feedback": {
               "$path": "../src/framework/capabilities/Feedback/client"

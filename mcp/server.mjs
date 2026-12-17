@@ -7,8 +7,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { createGame, refreshProject, scaffoldCapability } from "./lib/generator.mjs";
-import { listPresets } from "./lib/presets.mjs";
+import { ASSET_CATEGORIES, listAssets } from "./lib/assets.mjs";
+import { createGame, inspectGame, refreshProject, scaffoldCapability } from "./lib/generator.mjs";
+import { listPresets, listThemes } from "./lib/presets.mjs";
 import { getCapabilityDetails, listCapabilities, listGames } from "./lib/registry.mjs";
 import { shipGame, verifyProject } from "./lib/runner.mjs";
 
@@ -36,13 +37,56 @@ const TOOLS = [
     },
     {
         name: "list_presets",
-        description: "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, minimal).",
+        description: "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, minimal).",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    },
+    {
+        name: "list_themes",
+        description:
+            "List available visual themes (dark-dungeon, candy-pop, cyber-neon, sunset-adventure) with UI palette, Font, Style, Corner, and Environment lighting.",
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    },
+    {
+        name: "list_assets",
+        description:
+            "List curated, verified free Roblox Creator Store audio IDs grouped by category (ambient, combat, ui, collect) with optional filtering.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                category: {
+                    type: "string",
+                    enum: ["ambient", "combat", "ui", "collect"],
+                    description: "Optional category filter.",
+                },
+                genre: {
+                    type: "string",
+                    description: "Optional genre filter (e.g. adventure, dungeon, action, arcade, ui).",
+                },
+                query: {
+                    type: "string",
+                    description: "Optional keyword filter matching id, name, category, genre, or description.",
+                },
+            },
+            additionalProperties: false,
+        },
     },
     {
         name: "list_games",
         description: "List all existing games in src/games/ with their declared capabilities and Rojo/publish status.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    },
+    {
+        name: "inspect_game",
+        description:
+            "Inspect an existing game's Game.lua manifest, declared capabilities, realms, and Rojo/publish configuration.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                game: { type: "string", description: "Game PascalCase Name or kebab-case slug (e.g. OrbRush or orb-rush)." },
+            },
+            required: ["game"],
+            additionalProperties: false,
+        },
     },
     {
         name: "scaffold_capability",
@@ -184,10 +228,10 @@ function buildGamePromptText(idea) {
         `Build a complete, playable Roblox game inspired by "${idea}" using the plug-and-play GameFramework.`,
         "",
         "Follow these steps strictly:",
-        "1. Call `list_capabilities` and `list_presets` to see everything already implemented.",
-        "2. Reuse every existing capability that fits (Persistence, Economy, Progress, Reward, Shop, Monetization, Analytics, DailyRewards, Leaderboard, Audio, Hud, Ui, Feedback, Environment, Worldgen, Timers, Rebirth).",
+        "1. Call `list_capabilities`, `list_presets`, `list_themes`, and `list_assets` to see everything already implemented (including verified free Creator Store audio IDs).",
+        "2. Reuse every existing capability that fits (Persistence, Economy, Progress, Reward, Enemies, AutoAttack, ActionCamera, SkillDraft, RunLoop, Quests, Pets, Zones, Shop, Monetization, Analytics, DailyRewards, Leaderboard, Audio, Hud, Ui, Feedback, Environment, Worldgen, Timers, Rebirth).",
         "3. Only for core mechanics not covered yet, call `scaffold_capability` to create clean, server-authoritative, reusable capabilities with pure logic + headless Luau tests. Never modify or break existing games.",
-        "4. Call `create_game` (or `refresh_project` after manifest edits) to compose the new game from a preset + capabilities + tuned Config.",
+        "4. Call `create_game` (with a matching `preset`, `theme`, and verified `list_assets` audio IDs) or `inspect_game` + `refresh_project` after manifest edits.",
         "5. Call `verify_project` and ensure every stage passes (`ok: true`) with zero regressions on existing games.",
         "6. If Roblox Studio MCP (`Roblox_Studio`) is connected, run a live playtest (`start_stop_play`), inspect logs (`get_console_output`), and verify visuals (`screen_capture`).",
         "7. Call `ship_game` with `dryRun: true` to validate the publish config and generate storefront art.",
@@ -206,8 +250,14 @@ function executeTool(name, args, repoRoot) {
             return jsonContent(getCapabilityDetails(repoRoot, args?.id));
         case "list_presets":
             return jsonContent({ presets: listPresets() });
+        case "list_themes":
+            return jsonContent({ themes: listThemes() });
+        case "list_assets":
+            return jsonContent({ assets: listAssets(args), categories: ASSET_CATEGORIES });
         case "list_games":
             return jsonContent({ games: listGames(repoRoot) });
+        case "inspect_game":
+            return jsonContent(inspectGame(repoRoot, args?.game));
         case "scaffold_capability":
             return jsonContent(scaffoldCapability(repoRoot, args));
         case "create_game":

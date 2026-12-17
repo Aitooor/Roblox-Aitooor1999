@@ -65,6 +65,124 @@ local function newPart(
     return part
 end
 
+local function newDecorPart(
+    parent: Instance,
+    name: string,
+    size: Vector3,
+    cframe: CFrame,
+    color: Color3,
+    material: Enum.Material,
+    canCollide: boolean
+): Part
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Anchored = true
+    part.CanCollide = canCollide
+    part.Size = size
+    part.CFrame = cframe
+    part.Color = color
+    part.Material = material
+    part.TopSurface = Enum.SurfaceType.Smooth
+    part.BottomSurface = Enum.SurfaceType.Smooth
+    part.Parent = parent
+    return part
+end
+
+local function addBrazier(
+    folder: Folder,
+    prefix: string,
+    x: number,
+    topY: number,
+    z: number,
+    baseColor: Color3,
+    emberColor: Color3,
+    fireColor: Color3,
+    lightColor: Color3
+)
+    newPart(
+        folder,
+        `{prefix}Base`,
+        Vector3.new(3.2, 3.5, 3.2),
+        Vector3.new(x, topY + 1.75, z),
+        baseColor,
+        Enum.Material.Slate
+    )
+    newPart(
+        folder,
+        `{prefix}Rim`,
+        Vector3.new(3.8, 0.7, 3.8),
+        Vector3.new(x, topY + 3.65, z),
+        baseColor,
+        Enum.Material.Metal
+    )
+    local ember = newPart(
+        folder,
+        `{prefix}Fire`,
+        Vector3.new(2.2, 0.9, 2.2),
+        Vector3.new(x, topY + 4.0, z),
+        emberColor,
+        Enum.Material.Neon
+    )
+    local fire = Instance.new("Fire")
+    fire.Heat = 6
+    fire.Size = 4
+    fire.Color = fireColor
+    fire.SecondaryColor = Color3.fromRGB(255, 225, 130)
+    fire.Parent = ember
+
+    local light = Instance.new("PointLight")
+    light.Color = lightColor
+    light.Range = 38
+    light.Brightness = 2.2
+    light.Parent = ember
+end
+
+local function addArticulatedPillar(
+    folder: Folder,
+    prefix: string,
+    x: number,
+    topY: number,
+    z: number,
+    stoneColor: Color3,
+    trimColor: Color3,
+    glowColor: Color3,
+    material: Enum.Material
+)
+    -- Wide base
+    newPart(folder, `{prefix}Base`, Vector3.new(7.0, 1.8, 7.0), Vector3.new(x, topY + 0.9, z), trimColor, material)
+    -- Shaft
+    newPart(folder, `{prefix}Shaft`, Vector3.new(4.8, 9.2, 4.8), Vector3.new(x, topY + 6.4, z), stoneColor, material)
+    -- Glowing rune band
+    local band = newPart(
+        folder,
+        `{prefix}Band`,
+        Vector3.new(5.2, 0.9, 5.2),
+        Vector3.new(x, topY + 4.4, z),
+        glowColor,
+        Enum.Material.Neon
+    )
+    band.CanCollide = false
+    -- Capital
+    newPart(folder, `{prefix}Capital`, Vector3.new(6.6, 1.6, 6.6), Vector3.new(x, topY + 11.8, z), trimColor, material)
+end
+
+local function addPerimeterRing(
+    folder: Folder,
+    prefix: string,
+    radius: number,
+    topY: number,
+    width: number,
+    color: Color3,
+    material: Enum.Material
+)
+    local span = radius * 2
+    local y = topY + 0.04
+    newDecorPart(folder, `{prefix}N`, Vector3.new(span, 0.08, width), CFrame.new(0, y, -radius), color, material, false)
+    newDecorPart(folder, `{prefix}S`, Vector3.new(span, 0.08, width), CFrame.new(0, y, radius), color, material, false)
+    newDecorPart(folder, `{prefix}W`, Vector3.new(width, 0.08, span), CFrame.new(-radius, y, 0), color, material, false)
+    newDecorPart(folder, `{prefix}E`, Vector3.new(width, 0.08, span), CFrame.new(radius, y, 0), color, material, false)
+end
+
 local function styleFrom(spec: any): string
     local style = if type(spec) == "table" then spec.Style else nil
     if type(style) == "string" and style ~= "" then
@@ -86,11 +204,13 @@ end
 local function buildDungeonArena(folder: Folder, area: Layout.Area, topY: number)
     local r = area.Central.Radius
     local floorColor = Color3.fromRGB(44, 42, 54)
+    local slateColor = Color3.fromRGB(58, 55, 70)
     local trimColor = Color3.fromRGB(76, 66, 88)
     local wallColor = Color3.fromRGB(36, 34, 46)
     local accentColor = Color3.fromRGB(255, 110, 72)
 
-    local floor = newPart(
+    -- Contrasting cobblestone outer floor + inlaid slate inner arena + stone border ring.
+    newPart(
         folder,
         "Central",
         Vector3.new(r * 2, area.Central.Height, r * 2),
@@ -98,9 +218,19 @@ local function buildDungeonArena(folder: Folder, area: Layout.Area, topY: number
         floorColor,
         Enum.Material.Cobblestone
     )
-    floor.Name = "Central"
+    local innerSpan = math.max(16, r * 1.35)
+    newDecorPart(
+        folder,
+        "InnerSlateFloor",
+        Vector3.new(innerSpan, 0.06, innerSpan),
+        CFrame.new(0, topY + 0.03, 0),
+        slateColor,
+        Enum.Material.Slate,
+        false
+    )
+    addPerimeterRing(folder, "StoneBorder", r - 1.8, topY, 2.4, trimColor, Enum.Material.Slate)
 
-    -- Glowing spawn rune disc flush with the floor.
+    -- Glowing central spawn rune disc + outer rune ring flush with the floor.
     local rune = Instance.new("Part")
     rune.Name = "SpawnRune"
     rune.Shape = Enum.PartType.Cylinder
@@ -113,57 +243,99 @@ local function buildDungeonArena(folder: Folder, area: Layout.Area, topY: number
     rune.Transparency = 0.55
     rune.Parent = folder
 
-    -- Perimeter walls with battlements so the arena feels enclosed and readable.
+    -- Perimeter fortress walls with crenellations/battlements.
     local wallHeight = 14
     local wallThick = 4
     local span = r * 2 + wallThick * 2
     local wallConfigs = {
-        { Vector3.new(span, wallHeight, wallThick), Vector3.new(0, topY + wallHeight / 2, -r - wallThick / 2) },
-        { Vector3.new(span, wallHeight, wallThick), Vector3.new(0, topY + wallHeight / 2, r + wallThick / 2) },
-        { Vector3.new(wallThick, wallHeight, r * 2), Vector3.new(-r - wallThick / 2, topY + wallHeight / 2, 0) },
-        { Vector3.new(wallThick, wallHeight, r * 2), Vector3.new(r + wallThick / 2, topY + wallHeight / 2, 0) },
+        { Vector3.new(span, wallHeight, wallThick), Vector3.new(0, topY + wallHeight / 2, -r - wallThick / 2), true },
+        { Vector3.new(span, wallHeight, wallThick), Vector3.new(0, topY + wallHeight / 2, r + wallThick / 2), true },
+        { Vector3.new(wallThick, wallHeight, r * 2), Vector3.new(-r - wallThick / 2, topY + wallHeight / 2, 0), false },
+        { Vector3.new(wallThick, wallHeight, r * 2), Vector3.new(r + wallThick / 2, topY + wallHeight / 2, 0), false },
     }
     for i, cfg in ipairs(wallConfigs) do
-        newPart(folder, `Wall{i}`, cfg[1], cfg[2], wallColor, Enum.Material.Slate)
+        local size = cfg[1] :: Vector3
+        local pos = cfg[2] :: Vector3
+        local alongX = cfg[3] :: boolean
+        newPart(folder, `Wall{i}`, size, pos, wallColor, Enum.Material.Slate)
+
+        local step = 8
+        local halfSpan = (r - 6)
+        local merlonCount = math.max(1, math.floor((halfSpan * 2) / step))
+        for m = 0, merlonCount do
+            local offset = -halfSpan + (m / math.max(1, merlonCount)) * (halfSpan * 2)
+            local mx = if alongX then offset else pos.X
+            local mz = if alongX then pos.Z else offset
+            local mSize = if alongX
+                then Vector3.new(3.6, 3.2, wallThick + 0.4)
+                else Vector3.new(wallThick + 0.4, 3.2, 3.6)
+            newPart(
+                folder,
+                `Merlon{i}_{m}`,
+                mSize,
+                Vector3.new(mx, topY + wallHeight + 1.6, mz),
+                trimColor,
+                Enum.Material.Slate
+            )
+        end
+    end
+
+    -- 4 corner towers with collars and glowing beacon caps.
+    local cornerDist = r + wallThick / 2
+    local corners = {
+        { -cornerDist, -cornerDist },
+        { cornerDist, -cornerDist },
+        { -cornerDist, cornerDist },
+        { cornerDist, cornerDist },
+    }
+    for i, c in ipairs(corners) do
+        newPart(
+            folder,
+            `CornerTower{i}`,
+            Vector3.new(9, 22, 9),
+            Vector3.new(c[1], topY + 11, c[2]),
+            wallColor,
+            Enum.Material.Slate
+        )
+        newPart(
+            folder,
+            `CornerTowerCollar{i}`,
+            Vector3.new(10.2, 1.8, 10.2),
+            Vector3.new(c[1], topY + 19, c[2]),
+            trimColor,
+            Enum.Material.Slate
+        )
+        local beacon = newPart(
+            folder,
+            `CornerBeacon{i}`,
+            Vector3.new(4, 2.2, 4),
+            Vector3.new(c[1], topY + 23.1, c[2]),
+            accentColor,
+            Enum.Material.Neon
+        )
+        beacon.CanCollide = false
     end
 
     -- 8 perimeter braziers with warm fire and point lights.
-    local brazierRing = r - 3
+    local brazierRing = r - 4
     for i = 0, 7 do
         local angle = (i / 8) * math.pi * 2
         local bx = math.cos(angle) * brazierRing
         local bz = math.sin(angle) * brazierRing
-        newPart(
+        addBrazier(
             folder,
-            `BrazierBase{i}`,
-            Vector3.new(3.2, 3.5, 3.2),
-            Vector3.new(bx, topY + 1.75, bz),
+            `Brazier{i}`,
+            bx,
+            topY,
+            bz,
             trimColor,
-            Enum.Material.Slate
-        )
-        local ember = newPart(
-            folder,
-            `BrazierFire{i}`,
-            Vector3.new(2.0, 1.0, 2.0),
-            Vector3.new(bx, topY + 3.8, bz),
             accentColor,
-            Enum.Material.Neon
+            Color3.fromRGB(255, 130, 60),
+            Color3.fromRGB(255, 155, 95)
         )
-        local fire = Instance.new("Fire")
-        fire.Heat = 6
-        fire.Size = 4
-        fire.Color = Color3.fromRGB(255, 130, 60)
-        fire.SecondaryColor = Color3.fromRGB(255, 220, 120)
-        fire.Parent = ember
-
-        local light = Instance.new("PointLight")
-        light.Color = Color3.fromRGB(255, 155, 95)
-        light.Range = 36
-        light.Brightness = 2.2
-        light.Parent = ember
     end
 
-    -- 4 symmetrical stone cover pillars for Archero-style kiting.
+    -- 4 symmetrical articulated cover pillars (wide base + shaft + glowing rune band + capital).
     local pillarOffset = math.max(14, math.floor(r * 0.42))
     local offsets = {
         { pillarOffset, pillarOffset },
@@ -172,23 +344,364 @@ local function buildDungeonArena(folder: Folder, area: Layout.Area, topY: number
         { -pillarOffset, -pillarOffset },
     }
     for i, pos in ipairs(offsets) do
-        newPart(
+        addArticulatedPillar(
             folder,
             `Pillar{i}`,
-            Vector3.new(5, 11, 5),
-            Vector3.new(pos[1], topY + 5.5, pos[2]),
+            pos[1],
+            topY,
+            pos[2],
+            wallColor,
             trimColor,
+            accentColor,
             Enum.Material.Slate
         )
-        local band = newPart(
+    end
+
+    -- Decorative perimeter props (crates & crystals) clear of the center.
+    local propRing = r - 6.5
+    local crateColor = Color3.fromRGB(118, 82, 52)
+    local crystalColor = Color3.fromRGB(148, 92, 255)
+    for i = 0, 3 do
+        local angle = (i / 4) * math.pi * 2 + math.pi / 8
+        local px = math.cos(angle) * propRing
+        local pz = math.sin(angle) * propRing
+        newDecorPart(
             folder,
-            `PillarBand{i}`,
-            Vector3.new(5.3, 0.8, 5.3),
-            Vector3.new(pos[1], topY + 3.5, pos[2]),
-            accentColor,
+            `Crate{i}A`,
+            Vector3.new(3.2, 3.2, 3.2),
+            CFrame.new(px, topY + 1.6, pz) * CFrame.Angles(0, angle, 0),
+            crateColor,
+            Enum.Material.WoodPlanks,
+            true
+        )
+        newDecorPart(
+            folder,
+            `Crate{i}B`,
+            Vector3.new(2.2, 2.2, 2.2),
+            CFrame.new(px, topY + 4.3, pz) * CFrame.Angles(0, angle + 0.4, 0),
+            crateColor,
+            Enum.Material.WoodPlanks,
+            true
+        )
+
+        local cAngle = angle + math.pi / 4
+        local cx = math.cos(cAngle) * propRing
+        local cz = math.sin(cAngle) * propRing
+        newDecorPart(
+            folder,
+            `Crystal{i}`,
+            Vector3.new(2.0, 5.2, 2.0),
+            CFrame.new(cx, topY + 2.4, cz) * CFrame.Angles(0.18, cAngle, -0.15),
+            crystalColor,
+            Enum.Material.Neon,
+            false
+        )
+    end
+end
+
+local function buildCandyArena(folder: Folder, area: Layout.Area, topY: number)
+    local r = area.Central.Radius
+    local pastelGrass = Color3.fromRGB(134, 224, 154)
+    local stonePath = Color3.fromRGB(240, 226, 208)
+    local fenceWhite = Color3.fromRGB(248, 248, 252)
+    local trunkColor = Color3.fromRGB(186, 128, 96)
+    local canopyPalette = {
+        Color3.fromRGB(255, 148, 198),
+        Color3.fromRGB(132, 232, 214),
+        Color3.fromRGB(255, 210, 128),
+    }
+
+    -- Bright pastel terrain
+    newPart(
+        folder,
+        "Central",
+        Vector3.new(r * 2, area.Central.Height, r * 2),
+        Vector3.new(0, topY - area.Central.Height / 2, 0),
+        pastelGrass,
+        Enum.Material.SmoothPlastic
+    )
+
+    -- Stone paths (cross walkways + central plaza circle)
+    newDecorPart(
+        folder,
+        "StonePathX",
+        Vector3.new(r * 1.9, 0.08, 9),
+        CFrame.new(0, topY + 0.04, 0),
+        stonePath,
+        Enum.Material.Cobblestone,
+        false
+    )
+    newDecorPart(
+        folder,
+        "StonePathZ",
+        Vector3.new(9, 0.08, r * 1.9),
+        CFrame.new(0, topY + 0.04, 0),
+        stonePath,
+        Enum.Material.Cobblestone,
+        false
+    )
+    local plaza = Instance.new("Part")
+    plaza.Name = "CandyPlaza"
+    plaza.Shape = Enum.PartType.Cylinder
+    plaza.Anchored = true
+    plaza.CanCollide = false
+    plaza.Size = Vector3.new(0.1, 18, 18)
+    plaza.CFrame = CFrame.new(0, topY + 0.05, 0) * CFrame.Angles(0, 0, math.rad(90))
+    plaza.Material = Enum.Material.Cobblestone
+    plaza.Color = stonePath
+    plaza.Parent = folder
+
+    -- White perimeter fences
+    local fenceEdge = r - 1.5
+    local fenceSpan = fenceEdge * 2
+    local rails = {
+        { Vector3.new(fenceSpan, 0.5, 0.5), Vector3.new(0, topY + 1.8, -fenceEdge) },
+        { Vector3.new(fenceSpan, 0.5, 0.5), Vector3.new(0, topY + 3.4, -fenceEdge) },
+        { Vector3.new(fenceSpan, 0.5, 0.5), Vector3.new(0, topY + 1.8, fenceEdge) },
+        { Vector3.new(fenceSpan, 0.5, 0.5), Vector3.new(0, topY + 3.4, fenceEdge) },
+        { Vector3.new(0.5, 0.5, fenceSpan), Vector3.new(-fenceEdge, topY + 1.8, 0) },
+        { Vector3.new(0.5, 0.5, fenceSpan), Vector3.new(-fenceEdge, topY + 3.4, 0) },
+        { Vector3.new(0.5, 0.5, fenceSpan), Vector3.new(fenceEdge, topY + 1.8, 0) },
+        { Vector3.new(0.5, 0.5, fenceSpan), Vector3.new(fenceEdge, topY + 3.4, 0) },
+    }
+    for i, rail in ipairs(rails) do
+        newPart(folder, `FenceRail{i}`, rail[1], rail[2], fenceWhite, Enum.Material.SmoothPlastic)
+    end
+
+    local postCount = math.max(4, math.floor(fenceSpan / 10))
+    for i = 0, postCount do
+        local offset = -fenceEdge + (i / postCount) * fenceSpan
+        newPart(
+            folder,
+            `FencePostN{i}`,
+            Vector3.new(0.9, 4.4, 0.9),
+            Vector3.new(offset, topY + 2.2, -fenceEdge),
+            fenceWhite,
+            Enum.Material.SmoothPlastic
+        )
+        newPart(
+            folder,
+            `FencePostS{i}`,
+            Vector3.new(0.9, 4.4, 0.9),
+            Vector3.new(offset, topY + 2.2, fenceEdge),
+            fenceWhite,
+            Enum.Material.SmoothPlastic
+        )
+        newPart(
+            folder,
+            `FencePostW{i}`,
+            Vector3.new(0.9, 4.4, 0.9),
+            Vector3.new(-fenceEdge, topY + 2.2, offset),
+            fenceWhite,
+            Enum.Material.SmoothPlastic
+        )
+        newPart(
+            folder,
+            `FencePostE{i}`,
+            Vector3.new(0.9, 4.4, 0.9),
+            Vector3.new(fenceEdge, topY + 2.2, offset),
+            fenceWhite,
+            Enum.Material.SmoothPlastic
+        )
+    end
+
+    -- Stylized round-top trees around the perimeter
+    local treeRing = r - 7
+    for i = 0, 7 do
+        local angle = (i / 8) * math.pi * 2 + math.pi / 8
+        local tx = math.cos(angle) * treeRing
+        local tz = math.sin(angle) * treeRing
+        newPart(
+            folder,
+            `CandyTrunk{i}`,
+            Vector3.new(2.2, 8, 2.2),
+            Vector3.new(tx, topY + 4, tz),
+            trunkColor,
+            Enum.Material.SmoothPlastic
+        )
+        local top = Instance.new("Part")
+        top.Name = `CandyTop{i}`
+        top.Shape = Enum.PartType.Ball
+        top.Anchored = true
+        top.Size = Vector3.new(9, 9, 9)
+        top.Position = Vector3.new(tx, topY + 10.5, tz)
+        top.Color = canopyPalette[(i % #canopyPalette) + 1]
+        top.Material = Enum.Material.SmoothPlastic
+        top.TopSurface = Enum.SurfaceType.Smooth
+        top.BottomSurface = Enum.SurfaceType.Smooth
+        top.Parent = folder
+    end
+end
+
+local function buildCyberArena(folder: Folder, area: Layout.Area, topY: number)
+    local r = area.Central.Radius
+    local deckColor = Color3.fromRGB(18, 22, 38)
+    local frameColor = Color3.fromRGB(32, 40, 62)
+    local cyanColor = Color3.fromRGB(0, 225, 255)
+
+    -- Dark tech platform
+    newPart(
+        folder,
+        "Central",
+        Vector3.new(r * 2, area.Central.Height, r * 2),
+        Vector3.new(0, topY - area.Central.Height / 2, 0),
+        deckColor,
+        Enum.Material.SmoothPlastic
+    )
+
+    -- Glowing cyan grid trim
+    addPerimeterRing(folder, "CyberRim", r - 1.5, topY, 1.2, cyanColor, Enum.Material.Neon)
+    local gridStep = math.max(16, math.floor(r / 2.5))
+    local gridIndex = 0
+    for offset = -gridStep, gridStep, gridStep do
+        gridIndex += 1
+        newDecorPart(
+            folder,
+            `GridLineX{gridIndex}`,
+            Vector3.new(r * 1.92, 0.06, 0.55),
+            CFrame.new(0, topY + 0.03, offset),
+            cyanColor,
+            Enum.Material.Neon,
+            false
+        )
+        newDecorPart(
+            folder,
+            `GridLineZ{gridIndex}`,
+            Vector3.new(0.55, 0.06, r * 1.92),
+            CFrame.new(offset, topY + 0.03, 0),
+            cyanColor,
+            Enum.Material.Neon,
+            false
+        )
+    end
+
+    -- Translucent holographic perimeter barriers
+    local barrierHeight = 12
+    local span = r * 2 + 2
+    local barriers = {
+        { Vector3.new(span, barrierHeight, 0.8), Vector3.new(0, topY + barrierHeight / 2, -r - 0.4) },
+        { Vector3.new(span, barrierHeight, 0.8), Vector3.new(0, topY + barrierHeight / 2, r + 0.4) },
+        { Vector3.new(0.8, barrierHeight, r * 2), Vector3.new(-r - 0.4, topY + barrierHeight / 2, 0) },
+        { Vector3.new(0.8, barrierHeight, r * 2), Vector3.new(r + 0.4, topY + barrierHeight / 2, 0) },
+    }
+    for i, b in ipairs(barriers) do
+        local holo = newPart(folder, `HoloBarrier{i}`, b[1], b[2], cyanColor, Enum.Material.ForceField)
+        holo.Transparency = 0.7
+    end
+
+    -- 4 symmetrical energy pillars
+    local pillarOffset = math.max(14, math.floor(r * 0.42))
+    local offsets = {
+        { pillarOffset, pillarOffset },
+        { -pillarOffset, pillarOffset },
+        { pillarOffset, -pillarOffset },
+        { -pillarOffset, -pillarOffset },
+    }
+    for i, pos in ipairs(offsets) do
+        addArticulatedPillar(
+            folder,
+            `EnergyPillar{i}`,
+            pos[1],
+            topY,
+            pos[2],
+            deckColor,
+            frameColor,
+            cyanColor,
+            Enum.Material.Metal
+        )
+        local core = newPart(
+            folder,
+            `EnergyCore{i}`,
+            Vector3.new(2.4, 9.6, 2.4),
+            Vector3.new(pos[1], topY + 6.4, pos[2]),
+            cyanColor,
             Enum.Material.Neon
         )
-        band.CanCollide = false
+        core.CanCollide = false
+        local light = Instance.new("PointLight")
+        light.Color = cyanColor
+        light.Range = 30
+        light.Brightness = 1.8
+        light.Parent = core
+    end
+end
+
+local function buildVolcanoArena(folder: Folder, area: Layout.Area, topY: number)
+    local r = area.Central.Radius
+    local basaltColor = Color3.fromRGB(34, 30, 32)
+    local obsidianColor = Color3.fromRGB(20, 16, 24)
+    local lavaColor = Color3.fromRGB(255, 92, 24)
+
+    -- Dark basalt arena
+    newPart(
+        folder,
+        "Central",
+        Vector3.new(r * 2, area.Central.Height, r * 2),
+        Vector3.new(0, topY - area.Central.Height / 2, 0),
+        basaltColor,
+        Enum.Material.Slate
+    )
+
+    -- Glowing lava trim strips
+    addPerimeterRing(folder, "LavaRim", r - 2, topY, 2.2, lavaColor, Enum.Material.Neon)
+    newDecorPart(
+        folder,
+        "LavaFissureA",
+        Vector3.new(r * 1.4, 0.08, 1.2),
+        CFrame.new(0, topY + 0.04, 0) * CFrame.Angles(0, math.rad(45), 0),
+        lavaColor,
+        Enum.Material.Neon,
+        false
+    )
+    newDecorPart(
+        folder,
+        "LavaFissureB",
+        Vector3.new(r * 1.4, 0.08, 1.2),
+        CFrame.new(0, topY + 0.04, 0) * CFrame.Angles(0, math.rad(-45), 0),
+        lavaColor,
+        Enum.Material.Neon,
+        false
+    )
+
+    -- 4 obsidian pillars
+    local pillarOffset = math.max(14, math.floor(r * 0.42))
+    local offsets = {
+        { pillarOffset, pillarOffset },
+        { -pillarOffset, pillarOffset },
+        { pillarOffset, -pillarOffset },
+        { -pillarOffset, -pillarOffset },
+    }
+    for i, pos in ipairs(offsets) do
+        addArticulatedPillar(
+            folder,
+            `ObsidianPillar{i}`,
+            pos[1],
+            topY,
+            pos[2],
+            obsidianColor,
+            basaltColor,
+            lavaColor,
+            Enum.Material.Slate
+        )
+    end
+
+    -- 8 ember braziers
+    local brazierRing = r - 4.5
+    for i = 0, 7 do
+        local angle = (i / 8) * math.pi * 2
+        local bx = math.cos(angle) * brazierRing
+        local bz = math.sin(angle) * brazierRing
+        addBrazier(
+            folder,
+            `EmberBrazier{i}`,
+            bx,
+            topY,
+            bz,
+            obsidianColor,
+            lavaColor,
+            Color3.fromRGB(255, 95, 20),
+            Color3.fromRGB(255, 130, 50)
+        )
     end
 end
 
@@ -258,23 +771,20 @@ local function buildBounded(spec: any, seed: number): (Layout.Area, Folder)
 
     if style == "Dungeon" then
         buildDungeonArena(folder, area, topY)
+    elseif style == "Candy" then
+        buildCandyArena(folder, area, topY)
+    elseif style == "Cyber" then
+        buildCyberArena(folder, area, topY)
+    elseif style == "Volcano" then
+        buildVolcanoArena(folder, area, topY)
     else
-        local floorColor = GRASS
-        local floorMat = Enum.Material.Grass
-        if style == "Cyber" then
-            floorColor = Color3.fromRGB(22, 28, 48)
-            floorMat = Enum.Material.SmoothPlastic
-        elseif style == "Candy" then
-            floorColor = Color3.fromRGB(122, 212, 134)
-            floorMat = Enum.Material.SmoothPlastic
-        end
         newPart(
             folder,
             "Central",
             Vector3.new(area.Central.Radius * 2, area.Central.Height, area.Central.Radius * 2),
             Vector3.new(0, topY - area.Central.Height / 2, 0),
-            floorColor,
-            floorMat
+            GRASS,
+            Enum.Material.Grass
         )
     end
     for index, island in ipairs(area.Islands) do

@@ -15,6 +15,14 @@ local Ui = { Id = "Ui" }
 
 local OPEN_SECONDS = 0.18
 local BASE_VIEWPORT = 900
+local ORNATE_GOLD = Color3.fromRGB(218, 178, 84)
+
+local FONT_MAP: { [string]: Enum.Font } = {
+    GothamBold = Enum.Font.GothamBold,
+    FredokaOne = Enum.Font.FredokaOne,
+    Merriweather = Enum.Font.Merriweather,
+    Michroma = Enum.Font.Michroma,
+}
 
 type RowView = {
     frame: Frame,
@@ -26,7 +34,7 @@ type RowView = {
 type State = {
     gui: ScreenGui,
     scale: UIScale,
-    backdrop: Frame,
+    backdrop: TextButton,
     toggle: TextButton,
     closeBtn: TextButton,
     panel: Frame,
@@ -48,18 +56,71 @@ local function colour(channels: Theme.Channel): Color3
     return Color3.fromRGB(channels[1], channels[2], channels[3])
 end
 
+local function darken(channels: Theme.Channel, factor: number): Color3
+    return Color3.fromRGB(
+        math.floor(channels[1] * factor),
+        math.floor(channels[2] * factor),
+        math.floor(channels[3] * factor)
+    )
+end
+
+local function fontEnum(name: Theme.FontName): Enum.Font
+    return FONT_MAP[name] or Enum.Font.GothamBold
+end
+
+local function resolvedRadius(theme: Theme.Spec, radius: number?): number
+    if theme.Style == "Cyber" then
+        return 0
+    end
+    return math.max(0, radius or theme.Corner)
+end
+
+local function addStroke(instance: Instance, theme: Theme.Spec, color: Color3, transparency: number?)
+    if theme.StrokeThickness <= 0 and theme.Style ~= "Cyber" and theme.Style ~= "Ornate" then
+        return
+    end
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color
+    stroke.Thickness = if theme.StrokeThickness > 0 then theme.StrokeThickness else 1
+    stroke.Transparency = transparency or 0.25
+    stroke.Parent = instance
+end
+
 local function style(instance: Instance, theme: Theme.Spec, surface: Theme.Channel, radius: number?)
     local frame = instance :: any
     frame.BackgroundColor3 = colour(surface)
     frame.BackgroundTransparency = 0
     frame.BorderSizePixel = 0
+
+    local r = resolvedRadius(theme, radius)
     local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, radius or theme.Corner)
+    corner.CornerRadius = UDim.new(0, r)
     corner.Parent = instance
+
+    if theme.Style == "Chunky" then
+        local lip = Instance.new("Frame")
+        lip.Name = "BottomLip"
+        lip.AnchorPoint = Vector2.new(0, 1)
+        lip.Position = UDim2.fromScale(0, 1)
+        lip.Size = UDim2.new(1, 0, 0, 4)
+        lip.BackgroundColor3 = darken(surface, 0.62)
+        lip.BorderSizePixel = 0
+        lip.ZIndex = 0
+        lip.Parent = instance
+        if r > 0 then
+            local lipCorner = Instance.new("UICorner")
+            lipCorner.CornerRadius = UDim.new(0, math.min(r, 4))
+            lipCorner.Parent = lip
+        end
+    elseif theme.Style == "Cyber" then
+        addStroke(instance, theme, colour(theme.Accent), 0.15)
+    elseif theme.Style == "Ornate" then
+        addStroke(instance, theme, ORNATE_GOLD, 0.2)
+    end
 end
 
-local function text(instance: TextLabel | TextButton, size: number, tone: Theme.Channel)
-    instance.Font = Enum.Font.GothamBold
+local function text(instance: TextLabel | TextButton, size: number, tone: Theme.Channel, fontName: Theme.FontName)
+    instance.Font = fontEnum(fontName)
     instance.TextSize = size
     instance.TextColor3 = colour(tone)
     instance.BackgroundTransparency = 1
@@ -83,14 +144,14 @@ local function buildRow(theme: Theme.Spec, parent: Instance): RowView
     label.Size = UDim2.fromScale(0.55, 1)
     label.Position = UDim2.fromOffset(12, 0)
     label.Text = ""
-    text(label, theme.TextSize, theme.Text)
+    text(label, theme.TextSize, theme.Text, theme.Font)
     label.Parent = frame
 
     local value = Instance.new("TextLabel")
     value.Size = UDim2.new(0.45, -132, 1, 0)
     value.Position = UDim2.fromScale(0.55, 0)
     value.Text = ""
-    text(value, theme.TextSize, theme.Muted)
+    text(value, theme.TextSize, theme.Muted, theme.Font)
     value.Parent = frame
 
     local button = Instance.new("TextButton")
@@ -99,7 +160,7 @@ local function buildRow(theme: Theme.Spec, parent: Instance): RowView
     button.Text = ""
     button.AutoButtonColor = true
     button.Selectable = true
-    text(button, theme.ButtonSize, theme.Text)
+    text(button, theme.ButtonSize, theme.Text, theme.Font)
     button.TextXAlignment = Enum.TextXAlignment.Center
     style(button, theme, theme.Accent, theme.Corner - 2)
     button.Parent = frame
@@ -122,43 +183,73 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     constraint.MaxSize = Vector2.new(720, 560)
     constraint.Parent = panel
 
+    local strokeColor = if theme.Style == "Ornate" then ORNATE_GOLD else colour(theme.Accent)
     local stroke = Instance.new("UIStroke")
-    stroke.Color = colour(theme.Accent)
-    stroke.Thickness = 2
-    stroke.Transparency = 0.35
+    stroke.Color = strokeColor
+    stroke.Thickness = if theme.Style == "Chunky"
+        then math.max(3, theme.StrokeThickness)
+        elseif theme.Style == "Ornate" then math.max(2, theme.StrokeThickness)
+        else theme.StrokeThickness
+    stroke.Transparency = if theme.Style == "Cyber" then 0.05 else 0.25
     stroke.Parent = panel
 
     local gradient = Instance.new("UIGradient")
     gradient.Rotation = 90
     gradient.Color = ColorSequence.new({
         ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 210, 224)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(215, 215, 224)),
     })
     gradient.Parent = panel
+
+    local content = Instance.new("Frame")
+    content.Name = "Content"
+    content.Size = UDim2.fromScale(1, 1)
+    content.BackgroundTransparency = 1
+    content.Parent = panel
+
+    if theme.Style == "Ornate" then
+        local innerBorder = Instance.new("Frame")
+        innerBorder.Name = "OrnateInner"
+        innerBorder.Size = UDim2.new(1, -8, 1, -8)
+        innerBorder.Position = UDim2.fromOffset(4, 4)
+        innerBorder.BackgroundTransparency = 1
+        innerBorder.ZIndex = 0
+        innerBorder.Parent = panel
+
+        local innerCorner = Instance.new("UICorner")
+        innerCorner.CornerRadius = UDim.new(0, math.max(0, theme.Corner - 3))
+        innerCorner.Parent = innerBorder
+
+        local innerStroke = Instance.new("UIStroke")
+        innerStroke.Color = colour(theme.Accent)
+        innerStroke.Thickness = 1
+        innerStroke.Transparency = 0.35
+        innerStroke.Parent = innerBorder
+    end
 
     local padding = Instance.new("UIPadding")
     padding.PaddingLeft = UDim.new(0, theme.Padding)
     padding.PaddingRight = UDim.new(0, theme.Padding)
     padding.PaddingTop = UDim.new(0, theme.Padding)
     padding.PaddingBottom = UDim.new(0, theme.Padding)
-    padding.Parent = panel
+    padding.Parent = content
 
     local layout = Instance.new("UIListLayout")
     layout.SortOrder = Enum.SortOrder.LayoutOrder
     layout.Padding = UDim.new(0, theme.Spacing)
-    layout.Parent = panel
+    layout.Parent = content
 
     local header = Instance.new("Frame")
     header.Name = "Header"
     header.LayoutOrder = 1
     header.Size = UDim2.new(1, 0, 0, theme.TitleSize + 12)
     header.BackgroundTransparency = 1
-    header.Parent = panel
+    header.Parent = content
 
     local title = Instance.new("TextLabel")
     title.Size = UDim2.new(1, -40, 1, 0)
     title.Text = theme.Title
-    text(title, theme.TitleSize, theme.Text)
+    text(title, theme.TitleSize, theme.Text, theme.Font)
     title.Parent = header
 
     local closeBtn = Instance.new("TextButton")
@@ -168,7 +259,7 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     closeBtn.Size = UDim2.fromOffset(32, 32)
     closeBtn.Text = "X"
     closeBtn.Selectable = true
-    text(closeBtn, theme.ButtonSize, theme.Text)
+    text(closeBtn, theme.ButtonSize, theme.Text, theme.Font)
     closeBtn.TextXAlignment = Enum.TextXAlignment.Center
     style(closeBtn, theme, theme.Surface, theme.Corner)
     closeBtn.Parent = header
@@ -177,7 +268,7 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     strip.LayoutOrder = 2
     strip.Size = UDim2.new(1, 0, 0, theme.RowHeight - 6)
     strip.BackgroundTransparency = 1
-    strip.Parent = panel
+    strip.Parent = content
 
     local stripLayout = Instance.new("UIListLayout")
     stripLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -193,7 +284,7 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     list.ScrollBarThickness = 4
     list.CanvasSize = UDim2.new()
     list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    list.Parent = panel
+    list.Parent = content
 
     local listLayout = Instance.new("UIListLayout")
     listLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -227,12 +318,14 @@ local function build(theme: Theme.Spec): State
     scale.Scale = scaleFor(gui.AbsoluteSize)
     scale.Parent = root
 
-    local backdrop = Instance.new("Frame")
+    local backdrop = Instance.new("TextButton")
     backdrop.Name = "Backdrop"
     backdrop.Size = UDim2.fromScale(1, 1)
     backdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     backdrop.BackgroundTransparency = 0.45
     backdrop.BorderSizePixel = 0
+    backdrop.Text = ""
+    backdrop.AutoButtonColor = false
     backdrop.Visible = false
     backdrop.Parent = root
 
@@ -243,15 +336,17 @@ local function build(theme: Theme.Spec): State
     toggle.Size = UDim2.fromOffset(148, 48)
     toggle.Text = theme.Title
     toggle.Selectable = true
-    text(toggle, theme.ButtonSize + 2, theme.Text)
+    text(toggle, theme.ButtonSize + 2, theme.Text, theme.Font)
     toggle.TextXAlignment = Enum.TextXAlignment.Center
     style(toggle, theme, theme.Accent, 14)
 
-    local toggleStroke = Instance.new("UIStroke")
-    toggleStroke.Color = colour(theme.Text)
-    toggleStroke.Thickness = 1.8
-    toggleStroke.Transparency = 0.35
-    toggleStroke.Parent = toggle
+    if theme.Style ~= "Cyber" and theme.Style ~= "Ornate" and theme.StrokeThickness > 0 then
+        local toggleStroke = Instance.new("UIStroke")
+        toggleStroke.Color = colour(theme.Text)
+        toggleStroke.Thickness = theme.StrokeThickness
+        toggleStroke.Transparency = 0.35
+        toggleStroke.Parent = toggle
+    end
 
     local toggleGrad = Instance.new("UIGradient")
     toggleGrad.Rotation = 90
@@ -305,7 +400,7 @@ local function tabButton(current: State, tab: Menu.Tab, order: number): TextButt
     button.Size = UDim2.fromOffset(132, theme.RowHeight - 8)
     button.Text = tab.Label
     button.Selectable = true
-    text(button, theme.ButtonSize, theme.Muted)
+    text(button, theme.ButtonSize, theme.Muted, theme.Font)
     button.TextXAlignment = Enum.TextXAlignment.Center
     style(button, theme, theme.Surface)
     button.Activated:Connect(function()
@@ -425,6 +520,11 @@ function Ui.Init(ctx: any): any
     end)
     current.closeBtn.Activated:Connect(function()
         setOpen(current, false)
+    end)
+    current.backdrop.Activated:Connect(function()
+        if current.open then
+            setOpen(current, false)
+        end
     end)
     GuiService.SelectedObject = current.toggle
 

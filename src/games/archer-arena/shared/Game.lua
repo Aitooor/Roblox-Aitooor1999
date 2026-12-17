@@ -13,6 +13,8 @@ return {
         "ActionCamera",
         "Ui",
         "SkillDraft",
+        "RunLoop",
+        "Quests",
         "Worldgen",
         "Environment",
         "Feedback",
@@ -152,6 +154,31 @@ return {
             Cycle = { 50, 100, 250, 500, 1000 },
             AutoClaim = false,
         },
+        Quests = {
+            Items = {
+                {
+                    Id = "slay_10",
+                    Title = "Slay 10 Enemies",
+                    Counter = "enemies_killed",
+                    Target = 10,
+                    RewardCoins = 50,
+                },
+                {
+                    Id = "clear_3",
+                    Title = "Clear 3 Waves",
+                    Counter = "waves_cleared",
+                    Target = 3,
+                    RewardCoins = 100,
+                },
+                {
+                    Id = "slay_50",
+                    Title = "Slay 50 Enemies",
+                    Counter = "enemies_killed",
+                    Target = 50,
+                    RewardCoins = 250,
+                },
+            },
+        },
         Ui = {
             Accent = { 255, 110, 72 },
             Background = { 16, 12, 20 },
@@ -160,13 +187,15 @@ return {
             Muted = { 164, 146, 160 },
             Disabled = { 96, 82, 98 },
             Corner = 6,
+            Font = "Merriweather",
+            Style = "Ornate",
         },
         Help = {
             Title = "HOW TO PLAY",
             Lines = {
                 "Move to dodge enemies; stand still to auto-shoot.",
-                "Defeat waves to earn coins and climb the leaderboard.",
-                "Open Menu -> Upgrades for Damage, Speed and Multishot.",
+                "Defeat waves to draft 1-of-3 skills and earn coins.",
+                "Open Menu -> Upgrades or Quests to power up!",
             },
         },
         Audio = {

@@ -15,8 +15,11 @@ Copy [`mcp.example.json`](mcp.example.json) into your AI client's MCP config (`m
 |---|---|
 | `list_capabilities` | Lists every framework capability, dependencies, priority, and realms. |
 | `get_capability_details` | Reads a capability's descriptor and pure shared modules. |
-| `list_presets` | Lists ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `minimal`). |
+| `list_presets` | Lists ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `roguelike-arena`, `minimal`). |
+| `list_themes` | Lists visual themes (`dark-dungeon`, `candy-pop`, `cyber-neon`, `sunset-adventure`) with UI palette, `Font`, `Style`, `Corner`, and `Environment` lighting. |
+| `list_assets` | Lists curated, verified free Creator Store audio IDs grouped by category (`ambient`, `combat`, `ui`, `collect`). |
 | `list_games` | Lists existing games and their Rojo/publish status. |
+| `inspect_game` | Reads an existing game's `Game.lua` manifest, capabilities, realms, and Rojo/publish configuration. |
 | `scaffold_capability` | Creates a new plug-and-play capability (+ pure Luau module + headless test) without touching existing games. |
 | `create_game` | Composes a new game with auto-resolved dependencies, manifest, hosts, Rojo project, and publish config. |
 | `refresh_project` | Regenerates `projects/<slug>.project.json` from `Game.lua`. |
@@ -27,9 +30,9 @@ Copy [`mcp.example.json`](mcp.example.json) into your AI client's MCP config (`m
 
 Use the `build_game_from_idea` prompt (e.g. `idea: "Archero 2"`):
 
-1. Inspect existing capabilities (`list_capabilities`, `list_presets`).
+1. Inspect existing capabilities, blueprints, themes, and audio assets (`list_capabilities`, `list_presets`, `list_themes`, `list_assets`).
 2. Reuse everything already built.
 3. Only scaffold missing reusable mechanics (`scaffold_capability`) with pure logic + headless tests.
-4. Compose the new game (`create_game`).
+4. Compose the new game (`create_game`), or inspect/update an existing one (`inspect_game`, `refresh_project`).
 5. Prove zero regressions (`verify_project`).
 6. Visually playtest in `Roblox_Studio` and dry-run `ship_game`.

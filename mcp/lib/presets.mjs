@@ -12,6 +12,8 @@ export const THEMES = {
             Muted: [164, 146, 160],
             Disabled: [96, 82, 98],
             Corner: 6,
+            Font: "Merriweather",
+            Style: "Ornate",
         },
         day: { Atmosphere: [152, 96, 138], Ambient: [110, 88, 120] },
     },
@@ -25,6 +27,8 @@ export const THEMES = {
             Muted: [176, 192, 226],
             Disabled: [110, 122, 152],
             Corner: 18,
+            Font: "FredokaOne",
+            Style: "Chunky",
         },
         day: { Atmosphere: [190, 224, 255], Ambient: [156, 164, 186] },
     },
@@ -38,6 +42,8 @@ export const THEMES = {
             Muted: [132, 168, 196],
             Disabled: [76, 94, 120],
             Corner: 4,
+            Font: "Michroma",
+            Style: "Cyber",
         },
         day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
     },
@@ -51,6 +57,8 @@ export const THEMES = {
             Muted: [188, 162, 140],
             Disabled: [118, 98, 88],
             Corner: 12,
+            Font: "GothamBold",
+            Style: "Sleek",
         },
         day: { Atmosphere: [242, 184, 138], Ambient: [150, 126, 116] },
     },
@@ -153,6 +161,13 @@ export const PRESETS = {
                     Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
                 },
                 DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Quests: {
+                    Items: [
+                        { Id: "slay_10", Title: "Slay 10 Enemies", Counter: "enemies_killed", Target: 10, RewardCoins: 50 },
+                        { Id: "clear_3", Title: "Clear 3 Waves", Counter: "waves_cleared", Target: 3, RewardCoins: 100 },
+                        { Id: "slay_50", Title: "Slay 50 Enemies", Counter: "enemies_killed", Target: 50, RewardCoins: 250 },
+                    ],
+                },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {
@@ -361,6 +376,8 @@ export const PRESETS = {
             "AutoAttack",
             "ActionCamera",
             "SkillDraft",
+            "RunLoop",
+            "Quests",
             "Worldgen",
             "Environment",
             "Feedback",
@@ -458,6 +475,13 @@ export const PRESETS = {
                     Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
                 },
                 DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Quests: {
+                    Items: [
+                        { Id: "slay_10", Title: "Slay 10 Enemies", Counter: "enemies_killed", Target: 10, RewardCoins: 50 },
+                        { Id: "clear_3", Title: "Clear 3 Waves", Counter: "waves_cleared", Target: 3, RewardCoins: 100 },
+                        { Id: "slay_50", Title: "Slay 50 Enemies", Counter: "enemies_killed", Target: 50, RewardCoins: 250 },
+                    ],
+                },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {
@@ -500,5 +524,14 @@ export function listPresets() {
         id,
         description: preset.description,
         capabilities: preset.capabilities,
+    }));
+}
+
+export function listThemes() {
+    return Object.entries(THEMES).map(([id, theme]) => ({
+        id,
+        description: theme.description,
+        ui: theme.ui,
+        day: theme.day,
     }));
 }

@@ -287,7 +287,7 @@ export function createGame(repoRoot, params) {
     };
 }
 
-export function refreshProject(repoRoot, nameOrSlug) {
+function readGameManifest(repoRoot, nameOrSlug) {
     if (typeof nameOrSlug !== "string" || nameOrSlug.trim() === "") {
         throw new Error("A game Name or slug is required");
     }
@@ -307,6 +307,45 @@ export function refreshProject(repoRoot, nameOrSlug) {
     if (capabilities.length === 0) {
         throw new Error(`Could not read any capability from src/games/${slug}/shared/Game.lua`);
     }
+
+    return { slug, name, capabilities, manifestPath, source };
+}
+
+export function inspectGame(repoRoot, nameOrSlug) {
+    const { slug, name, capabilities, manifestPath, source } = readGameManifest(repoRoot, nameOrSlug);
+    const gameDir = path.join(repoRoot, "src", "games", slug);
+    const projectPath = path.join(repoRoot, "projects", `${slug}.project.json`);
+    const publishPath = path.join(repoRoot, "projects", `${slug}.publish.json`);
+
+    const realms = ["shared", "server", "client"].filter((r) => existsSync(path.join(gameDir, r)));
+    const hasProject = existsSync(projectPath);
+    const hasPublish = existsSync(publishPath);
+    let publish = null;
+    if (hasPublish) {
+        try {
+            publish = JSON.parse(readFileSync(publishPath, "utf8"));
+        } catch {
+            publish = null;
+        }
+    }
+
+    return {
+        name,
+        slug,
+        capabilities,
+        realms,
+        hasProject,
+        hasPublish,
+        publish,
+        manifestPath: path.relative(repoRoot, manifestPath).replace(/\\/g, "/"),
+        projectPath: hasProject ? path.relative(repoRoot, projectPath).replace(/\\/g, "/") : null,
+        publishPath: hasPublish ? path.relative(repoRoot, publishPath).replace(/\\/g, "/") : null,
+        manifest: source,
+    };
+}
+
+export function refreshProject(repoRoot, nameOrSlug) {
+    const { slug, name, capabilities } = readGameManifest(repoRoot, nameOrSlug);
 
     const projectPath = path.join(repoRoot, "projects", `${slug}.project.json`);
     const rojoProject = buildRojoProject(repoRoot, name, slug, capabilities);

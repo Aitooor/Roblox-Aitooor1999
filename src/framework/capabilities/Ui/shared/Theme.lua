@@ -9,6 +9,8 @@
 local Theme = {}
 
 export type Channel = { number }
+export type FontName = "GothamBold" | "FredokaOne" | "Merriweather" | "Michroma"
+export type StyleName = "Sleek" | "Chunky" | "Ornate" | "Cyber"
 
 export type Spec = {
     Title: string,
@@ -25,6 +27,9 @@ export type Spec = {
     TextSize: number,
     TitleSize: number,
     ButtonSize: number,
+    Font: FontName,
+    Style: StyleName,
+    StrokeThickness: number,
 }
 
 local DEFAULTS: Spec = {
@@ -42,6 +47,9 @@ local DEFAULTS: Spec = {
     TextSize = 16,
     TitleSize = 20,
     ButtonSize = 16,
+    Font = "GothamBold",
+    Style = "Sleek",
+    StrokeThickness = 2,
 }
 
 local CHANNELS = {
@@ -61,6 +69,21 @@ local NUMBERS: { [string]: { minimum: number, maximum: number } } = {
     TextSize = { minimum = 8, maximum = 48 },
     TitleSize = { minimum = 8, maximum = 48 },
     ButtonSize = { minimum = 8, maximum = 48 },
+    StrokeThickness = { minimum = 0, maximum = 6 },
+}
+
+local FONTS: { [string]: boolean } = {
+    GothamBold = true,
+    FredokaOne = true,
+    Merriweather = true,
+    Michroma = true,
+}
+
+local STYLES: { [string]: boolean } = {
+    Sleek = true,
+    Chunky = true,
+    Ornate = true,
+    Cyber = true,
 }
 
 local function channel(value: any, label: string): Channel
@@ -132,6 +155,16 @@ function Theme.normalise(config: any): Spec
                 error("Ui.Title must be a non-empty string", 2)
             end
             spec.Title = value
+        elseif key == "Font" then
+            if type(value) ~= "string" or not FONTS[value] then
+                error("Ui.Font must be GothamBold, FredokaOne, Merriweather, or Michroma", 2)
+            end
+            spec.Font = value :: FontName
+        elseif key == "Style" then
+            if type(value) ~= "string" or not STYLES[value] then
+                error("Ui.Style must be Sleek, Chunky, Ornate, or Cyber", 2)
+            end
+            spec.Style = value :: StyleName
         else
             error(`Ui.{key} is not a theme setting`, 2)
         end
