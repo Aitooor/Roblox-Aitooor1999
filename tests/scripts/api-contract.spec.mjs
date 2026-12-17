@@ -254,6 +254,7 @@ const SOLID_CAPABILITY_DIRS = [
     "ResourceMeter", "Boosts", "Mounts", "Matchmaking", "Clans", "LootTable",
     "Checkpoints", "Minigames", "Dialogue", "Weather", "Emotes", "Plots",
     "Worldgen/server", "Ui/client", "Enemies/server",
+    "Feedback/client", "TowerDefense/server", "Collectables/server", "ActionCamera/client",
 ];
 const MAX_LUA_LINES = 100;
 

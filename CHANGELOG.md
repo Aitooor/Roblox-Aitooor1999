@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring of `Feedback/client`, `TowerDefense/server`, `Collectables/server`, and `ActionCamera/client`
+  into submodules of at most 100 lines each.
+- `Collectables` mounts its pickup source through `Mount.lua`, shares the live-chunk sweep with `World.lua`, and
+  keeps the round reset in `Lifecycle.lua`.
+
+### Added
+
+- Guard 7 now covers `Feedback/client`, `TowerDefense/server`, `Collectables/server`, and `ActionCamera/client`.
+
 ## [2.5.0] - 2026-12-17
 
 ### Changed
