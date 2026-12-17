@@ -12,6 +12,13 @@ local Signal = require(ReplicatedStorage.Framework.Core.Signal)
 local Zones = { Id = "Zones" }
 local DEFINITION = { Folder = "Zones", Events = { "State", "Unlocked" }, Functions = {} }
 
+local function hasModelKey(config: any, key: string): boolean
+    if type(config) ~= "table" or type(config.AssetKit) ~= "table" or type(config.AssetKit.Models) ~= "table" then
+        return false
+    end
+    return config.AssetKit.Models[key] ~= nil
+end
+
 local function buildGatePart(gate: Gates.Gate, parent: Instance): Part
     local part = Instance.new("Part")
     part.Name = `Gate_{gate.Id}`
@@ -64,6 +71,7 @@ function Zones.Init(ctx: any): any
     folder.Parent = Workspace
 
     local debounce: { [Player]: { [string]: boolean } } = {}
+    local partsById: { [string]: Part } = {}
 
     local function unlockedIdsFor(player: Player): { string }
         local ids: { string } = {}
@@ -94,6 +102,7 @@ function Zones.Init(ctx: any): any
 
     for _, gate in ipairs(gates) do
         local part = buildGatePart(gate, folder)
+        partsById[gate.Id] = part
         part.Touched:Connect(function(hit: BasePart)
             local character = hit.Parent
             local player = if character then Players:GetPlayerFromCharacter(character) else nil
@@ -127,7 +136,25 @@ function Zones.Init(ctx: any): any
         unlocked = unlocked,
         tryUnlock = tryUnlock,
         folder = folder,
+        partsById = partsById,
     }
+end
+
+function Zones.Start(ctx: any, api: any)
+    local assetKit = ctx.get("AssetKit")
+    if type(assetKit) ~= "table" or type(assetKit.spawn) ~= "function" then
+        return
+    end
+    if not hasModelKey(ctx.Config, "Portal") then
+        return
+    end
+    for _, gate in ipairs(api.gates) do
+        local cf = CFrame.new(gate.Position[1], gate.Position[2], gate.Position[3])
+        local portal = assetKit.spawn("Portal", cf, api.folder)
+        if portal ~= nil and api.partsById[gate.Id] then
+            api.partsById[gate.Id].Transparency = 1
+        end
+    end
 end
 
 function Zones.Destroy(_ctx: any, api: any)

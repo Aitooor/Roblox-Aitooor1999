@@ -7,6 +7,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Menu = require(ReplicatedStorage.Framework.Capability.Ui.Menu)
 local Theme = require(ReplicatedStorage.Framework.Capability.Ui.Theme)
@@ -48,6 +49,7 @@ type State = {
     handlers: { [string]: (string) -> () },
     selected: string?,
     open: boolean,
+    inputConn: RBXScriptConnection?,
 }
 
 local state: State? = nil
@@ -385,6 +387,7 @@ local function build(theme: Theme.Spec): State
         handlers = {},
         selected = nil,
         open = false,
+        inputConn = nil,
     }
 end
 
@@ -541,6 +544,14 @@ function Ui.Init(ctx: any): any
             setOpen(current, false)
         end
     end)
+    current.inputConn = UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+        if gameProcessed then
+            return
+        end
+        if input.KeyCode == Enum.KeyCode.M then
+            setOpen(current, not current.open)
+        end
+    end)
     GuiService.SelectedObject = current.toggle
 
     local api = {
@@ -561,6 +572,11 @@ function Ui.Init(ctx: any): any
         end,
         close = function()
             setOpen(current, false)
+        end,
+        selectTab = function(id: string)
+            if type(id) == "string" and id ~= "" and current.tabButtons[id] then
+                show(current, id)
+            end
         end,
         theme = theme,
     }
@@ -605,6 +621,10 @@ function Ui.Destroy(_ctx: any, _api: any)
     -- Give the gamepad back to the game before the screen goes.
     if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(current.gui) then
         GuiService.SelectedObject = nil
+    end
+    if current.inputConn then
+        current.inputConn:Disconnect()
+        current.inputConn = nil
     end
     current.gui:Destroy()
     state = nil

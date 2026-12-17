@@ -16,12 +16,20 @@ local EQUIPPED_COUNTER = "pet_equipped_index"
 
 type Companion = {
     model: Model,
-    body: Part,
-    leftEye: Part,
-    rightEye: Part,
+    body: Part?,
+    leftEye: Part?,
+    rightEye: Part?,
+    isCustomModel: boolean,
     pet: Catalog.Pet,
     currentCFrame: CFrame?,
 }
+
+local function hasModelKey(config: any, key: string): boolean
+    if type(config) ~= "table" or type(config.AssetKit) ~= "table" or type(config.AssetKit.Models) ~= "table" then
+        return false
+    end
+    return config.AssetKit.Models[key] ~= nil
+end
 
 local function makePart(name: string, size: Vector3, color: { number }, material: Enum.Material): Part
     local part = Instance.new("Part")
@@ -56,6 +64,8 @@ function Pets.Init(ctx: any): any
     local equippedByPlayer: { [Player]: string? } = {}
     local sent: { [Player]: string } = {}
     local watched: { [Player]: { any } } = {}
+    local assetKit: any = nil
+    local kitConfig: any = nil
 
     local function destroyCompanion(player: Player)
         local existing = companions[player]
@@ -67,6 +77,36 @@ function Pets.Init(ctx: any): any
 
     local function spawnCompanion(player: Player, pet: Catalog.Pet)
         destroyCompanion(player)
+
+        local startCFrame: CFrame? = nil
+        local character = player.Character
+        local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+        if root and root:IsA("BasePart") then
+            startCFrame = root.CFrame * CFrame.new(3, 2.2, 2.5)
+        end
+
+        if assetKit and type(assetKit.spawn) == "function" then
+            local key = if hasModelKey(kitConfig, pet.Id)
+                then pet.Id
+                elseif hasModelKey(kitConfig, "Pet") then "Pet"
+                else nil
+            if key then
+                local customModel = assetKit.spawn(key, startCFrame, folder)
+                if customModel ~= nil then
+                    customModel.Name = `Pet_{player.UserId}`
+                    companions[player] = {
+                        model = customModel,
+                        body = nil,
+                        leftEye = nil,
+                        rightEye = nil,
+                        isCustomModel = true,
+                        pet = pet,
+                        currentCFrame = startCFrame,
+                    }
+                    return
+                end
+            end
+        end
 
         local model = Instance.new("Model")
         model.Name = `Pet_{player.UserId}`
@@ -84,18 +124,12 @@ function Pets.Init(ctx: any): any
         model.PrimaryPart = body
         model.Parent = folder
 
-        local startCFrame: CFrame? = nil
-        local character = player.Character
-        local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
-        if root and root:IsA("BasePart") then
-            startCFrame = root.CFrame * CFrame.new(3, 2.2, 2.5)
-        end
-
         companions[player] = {
             model = model,
             body = body,
             leftEye = leftEye,
             rightEye = rightEye,
+            isCustomModel = false,
             pet = pet,
             currentCFrame = startCFrame,
         }
@@ -213,10 +247,14 @@ function Pets.Init(ctx: any): any
                 local nextCFrame = current:Lerp(target, alpha)
                 companion.currentCFrame = nextCFrame
 
-                local s = companion.pet.Size
-                companion.body.CFrame = nextCFrame
-                companion.leftEye.CFrame = nextCFrame * CFrame.new(-s * 0.22, s * 0.12, -s * 0.48)
-                companion.rightEye.CFrame = nextCFrame * CFrame.new(s * 0.22, s * 0.12, -s * 0.48)
+                if companion.isCustomModel then
+                    companion.model:PivotTo(nextCFrame)
+                elseif companion.body and companion.leftEye and companion.rightEye then
+                    local s = companion.pet.Size
+                    companion.body.CFrame = nextCFrame
+                    companion.leftEye.CFrame = nextCFrame * CFrame.new(-s * 0.22, s * 0.12, -s * 0.48)
+                    companion.rightEye.CFrame = nextCFrame * CFrame.new(s * 0.22, s * 0.12, -s * 0.48)
+                end
             end
         end
     end)
@@ -243,7 +281,18 @@ function Pets.Init(ctx: any): any
         push = push,
         folder = folder,
         heartbeat = heartbeat,
+        setAssetKit = function(kit: any, config: any)
+            assetKit = kit
+            kitConfig = config
+        end,
     }
+end
+
+function Pets.Start(ctx: any, api: any)
+    local assetKit = ctx.get("AssetKit")
+    if type(api) == "table" and type(api.setAssetKit) == "function" then
+        api.setAssetKit(assetKit, ctx.Config)
+    end
 end
 
 function Pets.Destroy(_ctx: any, api: any)

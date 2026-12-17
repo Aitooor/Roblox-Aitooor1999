@@ -51,6 +51,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
         "roguelike-arena",
         "tycoon",
         "obby",
+        "pvp-arena",
         "minimal",
     ]);
 
@@ -69,6 +70,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(roguelike.capabilities.includes("BossBar"));
     assert.ok(roguelike.capabilities.includes("Npc"));
     assert.ok(roguelike.capabilities.includes("Tutorial"));
+    assert.ok(roguelike.capabilities.includes("Settings"));
+    assert.ok(roguelike.capabilities.includes("Achievements"));
 
     const tycoon = presets.payload.presets.find((p) => p.id === "tycoon");
     assert.ok(tycoon.capabilities.includes("Tycoon"));
@@ -80,11 +83,23 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(tycoon.capabilities.includes("ActionCamera"));
     assert.ok(tycoon.capabilities.includes("Npc"));
     assert.ok(tycoon.capabilities.includes("Tutorial"));
+    assert.ok(tycoon.capabilities.includes("Settings"));
+    assert.ok(tycoon.capabilities.includes("Achievements"));
 
     const obby = presets.payload.presets.find((p) => p.id === "obby");
     assert.ok(obby.capabilities.includes("Obby"));
     assert.ok(obby.capabilities.includes("Codes"));
     assert.ok(obby.capabilities.includes("Pets"));
+    assert.ok(obby.capabilities.includes("Settings"));
+    assert.ok(obby.capabilities.includes("Achievements"));
+
+    const pvp = presets.payload.presets.find((p) => p.id === "pvp-arena");
+    assert.ok(pvp.capabilities.includes("Combat"));
+    assert.ok(pvp.capabilities.includes("Lobby"));
+    assert.ok(pvp.capabilities.includes("Abilities"));
+    assert.ok(pvp.capabilities.includes("ActionCamera"));
+    assert.ok(pvp.capabilities.includes("Settings"));
+    assert.ok(pvp.capabilities.includes("Achievements"));
 });
 
 test("list_themes returns all 4 themes with Font and Style", () => {

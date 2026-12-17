@@ -94,6 +94,12 @@
           },
           "Audio": {
             "$path": "../src/framework/capabilities/Audio/shared"
+          },
+          "Settings": {
+            "$path": "../src/framework/capabilities/Settings/shared"
+          },
+          "Achievements": {
+            "$path": "../src/framework/capabilities/Achievements/shared"
           }
         }
       },
@@ -178,6 +184,12 @@
           },
           "Audio": {
             "$path": "../src/framework/capabilities/Audio/server"
+          },
+          "Settings": {
+            "$path": "../src/framework/capabilities/Settings/server"
+          },
+          "Achievements": {
+            "$path": "../src/framework/capabilities/Achievements/server"
           }
         }
       },
@@ -239,6 +251,12 @@
             },
             "Audio": {
               "$path": "../src/framework/capabilities/Audio/client"
+            },
+            "Settings": {
+              "$path": "../src/framework/capabilities/Settings/client"
+            },
+            "Achievements": {
+              "$path": "../src/framework/capabilities/Achievements/client"
             }
           }
         },

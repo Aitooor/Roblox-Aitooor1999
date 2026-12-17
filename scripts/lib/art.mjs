@@ -66,6 +66,15 @@ export const GAMES = {
         accent: [120, 232, 168],
         rim: [255, 196, 68],
     },
+    "neon-obby": {
+        skyTop: [8, 12, 26],
+        skyBottom: [20, 48, 86],
+        glow: [64, 240, 255],
+        orb: [64, 240, 255],
+        core: [232, 252, 255],
+        accent: [255, 68, 196],
+        rim: [64, 240, 255],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -419,12 +428,42 @@ function paintSkyTycoon(palette, x, y, width, height) {
     return colour;
 }
 
+function paintNeonObby(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.42;
+    let colour = sky(palette, y, height);
+
+    colour = add(colour, palette.glow, halo(x, y, cx, height * 0.5, min * 0.9) * 0.35);
+
+    // Ascending neon cyber obby platforms.
+    const platforms = [
+        { x: -0.22, y: 0.72, w: 0.24, c: palette.rim },
+        { x: 0.0, y: 0.52, w: 0.24, c: palette.accent },
+        { x: 0.22, y: 0.32, w: 0.24, c: palette.core },
+    ];
+    for (const p of platforms) {
+        const px = cx + min * p.x;
+        const py = height * p.y;
+        if (Math.abs(x - px) < min * p.w * 0.5 && Math.abs(y - py) < min * 0.045) {
+            colour = p.c;
+        }
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.88);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
     "collect-an-orb": paintCollectAnOrb,
     "archer-arena": paintArcherArena,
     "sky-tycoon": paintSkyTycoon,
+    "neon-obby": paintNeonObby,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

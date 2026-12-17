@@ -171,6 +171,12 @@ export const PRESETS = {
                 Codes: {
                     Items: [{ Code: "RELEASE", Coins: 150 }],
                 },
+                Achievements: {
+                    Items: [
+                        { Id: "first_blood", Title: "First Blood", Counter: "enemies_killed", Target: 1, RewardCoins: 50 },
+                        { Id: "wave_5", Title: "Wave Survivor", Counter: "waves_cleared", Target: 5, RewardCoins: 150 },
+                    ],
+                },
                 Npc: {
                     Npcs: [
                         {
@@ -411,6 +417,8 @@ export const PRESETS = {
             "DailyRewards",
             "Leaderboard",
             "Audio",
+            "Settings",
+            "Achievements",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -509,6 +517,12 @@ export const PRESETS = {
                 Codes: {
                     Items: [{ Code: "RELEASE", Coins: 150 }],
                 },
+                Achievements: {
+                    Items: [
+                        { Id: "first_blood", Title: "First Blood", Counter: "enemies_killed", Target: 1, RewardCoins: 50 },
+                        { Id: "wave_5", Title: "Wave Survivor", Counter: "waves_cleared", Target: 5, RewardCoins: 150 },
+                    ],
+                },
                 Npc: {
                     Npcs: [
                         {
@@ -567,6 +581,8 @@ export const PRESETS = {
             "DailyRewards",
             "Leaderboard",
             "Audio",
+            "Settings",
+            "Achievements",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -610,6 +626,12 @@ export const PRESETS = {
                     Items: [
                         { Code: "RELEASE", Coins: 150 },
                         { Code: "TYCOON", Coins: 250 },
+                    ],
+                },
+                Achievements: {
+                    Items: [
+                        { Id: "first_coins", Title: "Getting Started", Counter: "coins", Target: 100, RewardCoins: 50 },
+                        { Id: "first_rebirth", Title: "Reborn", Counter: "rebirth_count", Target: 1, RewardCoins: 250 },
                     ],
                 },
                 Monetization: { Passes: [], Products: [] },
@@ -679,6 +701,8 @@ export const PRESETS = {
             "DailyRewards",
             "Leaderboard",
             "Audio",
+            "Settings",
+            "Achievements",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -713,6 +737,12 @@ export const PRESETS = {
                         { Code: "OBBY", Coins: 200 },
                     ],
                 },
+                Achievements: {
+                    Items: [
+                        { Id: "runner", Title: "Course Runner", Counter: "coins", Target: 100, RewardCoins: 50 },
+                        { Id: "champion", Title: "Obby Champion", Counter: "coins", Target: 1000, RewardCoins: 250 },
+                    ],
+                },
                 Monetization: { Passes: [], Products: [] },
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
@@ -728,6 +758,114 @@ export const PRESETS = {
                         { Id: "coins", Source: "Economy" },
                         { Id: "upgrade_Speed", Source: "Progress", Counter: "upgrade_Speed" },
                     ],
+                },
+                Analytics: {
+                    Name: name,
+                    Funnel: ["join", "first_pickup", "shop"],
+                    Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
+                },
+                DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Ui: { Accent: accent },
+                Help: { Title: "HOW TO PLAY", Lines: helpLines },
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [{ Capability: "Shop", Signal: "purchased", Sfx: "Pickup" }],
+                },
+            };
+        },
+    },
+    "pvp-arena": {
+        description:
+            "Cyber neon PvP arena with lobby ready-up, melee combat, abilities, over-shoulder camera, settings, achievements, and leaderboards.",
+        defaultTheme: "cyber-neon",
+        capabilities: [
+            "Combat",
+            "Lobby",
+            "Abilities",
+            "ActionCamera",
+            "Settings",
+            "Achievements",
+            "Shop",
+            "Codes",
+            "Vfx",
+            "AssetKit",
+            "Worldgen",
+            "Environment",
+            "Feedback",
+            "Hud",
+            "Ui",
+            "Persistence",
+            "Economy",
+            "Progress",
+            "Reward",
+            "Monetization",
+            "Analytics",
+            "DailyRewards",
+            "Leaderboard",
+            "Audio",
+        ],
+        defaultConfig({ name, title, accent, helpLines }) {
+            return {
+                Persistence: { AutosaveSeconds: 30 },
+                Worldgen: {
+                    Mode: "Bounded",
+                    Style: "Cyber",
+                    MapRadius: 90,
+                    IslandCount: 0,
+                    CentralRadius: 42,
+                    CentralHeight: 4,
+                },
+                ActionCamera: {
+                    Mode: "OverShoulder",
+                    AllowSwitch: true,
+                    ShowAimRing: false,
+                },
+                Combat: { PvpEnabled: true },
+                Lobby: { MinPlayers: 2, CountdownSeconds: 5 },
+                Environment: {
+                    DayLengthSeconds: 240,
+                    Day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
+                },
+                Progress: { Milestones: [5, 25, 100, 500] },
+                Reward: {
+                    Table: {
+                        5: { coins: 50 },
+                        25: { coins: 200 },
+                        100: { coins: 1000 },
+                        500: { coins: 5000 },
+                    },
+                },
+                Shop: {
+                    Offers: [
+                        { Id: "Damage", PerLevel: 1, BaseCost: 35, Growth: 1.3, MaxLevel: 20 },
+                        { Id: "Speed", PerLevel: 1, BaseCost: 30, Growth: 1.28, MaxLevel: 20 },
+                    ],
+                },
+                Codes: {
+                    Items: [
+                        { Code: "RELEASE", Coins: 150 },
+                        { Code: "ARENA", Coins: 250 },
+                    ],
+                },
+                Achievements: {
+                    Items: [
+                        { Id: "first_win", Title: "First Victory", Counter: "wins", Target: 1, RewardCoins: 100 },
+                        { Id: "veteran", Title: "Arena Veteran", Counter: "coins", Target: 500, RewardCoins: 250 },
+                    ],
+                },
+                Monetization: { Passes: [], Products: [] },
+                Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
+                Feedback: {
+                    Title: title,
+                    Rows: [{ Id: "coins", Label: "coins", Color: [255, 214, 92], Size: 22 }],
+                    Toasts: { Capacity: 4, Ttl: 3 },
+                },
+                Hud: {
+                    Stats: [{ Id: "coins", Source: "Economy" }],
                 },
                 Analytics: {
                     Name: name,

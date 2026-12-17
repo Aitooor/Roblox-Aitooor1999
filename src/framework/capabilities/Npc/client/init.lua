@@ -15,8 +15,14 @@ function Npc.Init(ctx: any): any
         if type(payload) ~= "table" then
             return
         end
-        if ui and type(ui.open) == "function" then
-            ui.open()
+        if ui then
+            if type(ui.open) == "function" then
+                ui.open()
+            end
+            local openTab = payload.OpenTab or payload.openTab
+            if type(ui.selectTab) == "function" and type(openTab) == "string" and openTab ~= "" then
+                ui.selectTab(openTab)
+            end
         end
         if feedback and type(feedback.notify) == "function" then
             local name = if type(payload.Name) == "string" and payload.Name ~= "" then payload.Name else "NPC"

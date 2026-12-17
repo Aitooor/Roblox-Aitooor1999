@@ -890,9 +890,36 @@ function Worldgen.Init(ctx: any): any
     }
 end
 
+local function hasModelKey(config: any, key: string): boolean
+    if type(config) ~= "table" or type(config.AssetKit) ~= "table" or type(config.AssetKit.Models) ~= "table" then
+        return false
+    end
+    return config.AssetKit.Models[key] ~= nil
+end
+
+local function spawnPropsForPlatforms(assetKit: any, parent: Instance, platforms: { Layout.Platform })
+    for _, platform in ipairs(platforms) do
+        local offset = math.min(18, platform.Radius * 0.45)
+        local cframe = CFrame.new(platform.X + offset, platform.Y + platform.Height / 2, platform.Z)
+        assetKit.spawn("Prop", cframe, parent)
+    end
+end
+
 function Worldgen.Start(ctx: any, api: any)
+    local assetKit = ctx.get("AssetKit")
+    local useProp = type(assetKit) == "table" and type(assetKit.spawn) == "function" and hasModelKey(ctx.Config, "Prop")
+
     if api.mode ~= "Infinite" then
+        if useProp and api.world and type(api.platforms) == "function" then
+            spawnPropsForPlatforms(assetKit, api.world, api.platforms())
+        end
         return
+    end
+
+    if useProp then
+        for _, live in pairs(api.chunks) do
+            spawnPropsForPlatforms(assetKit, live.folder, live.platforms)
+        end
     end
 
     local spec = api.spec
@@ -940,6 +967,9 @@ function Worldgen.Start(ctx: any, api: any)
                     local ok, folder = pcall(buildChunk, plan)
                     if ok then
                         chunks[key] = { folder = folder, cx = coord.X, cz = coord.Z, platforms = plan.Platforms }
+                        if useProp then
+                            spawnPropsForPlatforms(assetKit, folder, plan.Platforms)
+                        end
                         -- Published after the build is safely tracked.
                         publish(coord.X, coord.Z, plan.Platforms)
                     elseif log then

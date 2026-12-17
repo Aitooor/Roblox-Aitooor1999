@@ -29,6 +29,8 @@ return {
         "DailyRewards",
         "Leaderboard",
         "Audio",
+        "Settings",
+        "Achievements",
     },
     Config = {
         Persistence = { AutosaveSeconds = 30 },
@@ -84,6 +86,24 @@ return {
             Items = {
                 { Code = "RELEASE", Coins = 150 },
                 { Code = "TYCOON", Coins = 250 },
+            },
+        },
+        Achievements = {
+            Items = {
+                {
+                    Id = "first_coins",
+                    Title = "Getting Started",
+                    Counter = "coins",
+                    Target = 100,
+                    RewardCoins = 50,
+                },
+                {
+                    Id = "first_rebirth",
+                    Title = "Reborn",
+                    Counter = "rebirth_count",
+                    Target = 1,
+                    RewardCoins = 250,
+                },
             },
         },
         Monetization = {
@@ -148,7 +168,7 @@ return {
             Title = "HOW TO PLAY",
             Lines = {
                 "Step on glowing green pads to buy droppers and earn passive coins.",
-                "Open Menu -> Pets, Gacha, Quests or Codes (RELEASE) to boost income.",
+                "Press M for Menu -> Pets, Gacha, Quests, Codes or Settings.",
                 "Press V (or CAM) to switch between 3rd person, 1st person, and top-down!",
             },
         },

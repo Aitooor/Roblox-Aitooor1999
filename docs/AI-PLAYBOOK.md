@@ -1,0 +1,61 @@
+# Roblox GameFactory — AI Playbook (1-Page Reference)
+
+Fast, deterministic reference for **any AI model** building or extending games with `roblox-gamefactory` MCP + `Roblox_Studio` MCP.
+
+---
+
+## 1. 41 Capabilities by Genre
+
+- **Core & Data:** `Persistence`, `Economy`, `Progress`, `Reward`, `Analytics`, `Timers`, `Settings`
+- **World & Visuals:** `Worldgen`, `Environment`, `AssetKit`, `Audio`, `Vfx`, `Npc`, `Zones`
+- **HUD & UI:** `Feedback`, `Hud`, `Ui`, `BossBar`, `Tutorial`
+- **Combat & Action:** `Combat`, `Abilities`, `AutoAttack`, `Enemies`, `ActionCamera`, `SkillDraft`, `RunLoop`, `Lobby`
+- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Pets`, `Inventory`, `Gacha`
+- **Shop & LiveOps:** `Shop`, `Monetization`, `DailyRewards`, `Leaderboard`, `Quests`, `Codes`, `Achievements`
+
+> Run `get_capability_details` for exact config keys and APIs. Never call `ctx.get(...)` for undeclared collaborators inside `Init`—always do lazy lookups inside `Start`.
+
+---
+
+## 2. 8 Ready-to-Use Presets
+
+| Preset | Default Theme | Core Loop |
+|---|---|---|
+| `simulator` | — | Bounded world + collectables + shop + rebirth + leaderboard |
+| `endless-collectathon` | — | Infinite streaming chunks + collectables + shop + milestones |
+| `timed-rounds` | — | Bounded arena + server countdown `Timers` + collectables + shop |
+| `roguelike-arena` | `dark-dungeon` | `TopDown` `ActionCamera` + `Enemies` + `AutoAttack` + `Abilities` + `BossBar` + `SkillDraft` + `RunLoop` + `Settings` + `Achievements` |
+| `tycoon` | `sunset-adventure` | `Tycoon` pads + `Pets` + `Zones` + `Gacha` + `Rebirth` + `Settings` + `Achievements` |
+| `obby` | `cyber-neon` | `Obby` checkpoints/killbricks/jump pads + `Pets` + `Codes` + `Settings` + `Achievements` |
+| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Abilities` + `OverShoulder` `ActionCamera` + `Settings` + `Achievements` |
+| `minimal` | — | Bare playable base (`Persistence`, `Economy`, `Worldgen`, `Environment`, `Feedback`, `Hud`, `Ui`) |
+
+---
+
+## 3. 7 Camera Modes (`ActionCamera.Mode`) & 4 Themes
+
+- **Camera Modes (`V` key or `CAM` button when `AllowSwitch = true`):**
+  `TopDown` · `Isometric` · `ThirdPerson` · `OverShoulder` · `ThirdPersonWide` · `FirstPerson` · `FirstPersonBob`
+- **Themes:**
+  - `dark-dungeon` (`Merriweather`, `Ornate`, Corner `6`)
+  - `candy-pop` (`FredokaOne`, `Chunky`, Corner `18`)
+  - `cyber-neon` (`Michroma`, `Cyber`, Corner `4`)
+  - `sunset-adventure` (`GothamBold`, `Sleek`, Corner `12`)
+
+---
+
+## 4. MCP Tools (`roblox-gamefactory`)
+
+- **Discover:** `list_capabilities`, `get_capability_details`, `list_presets`, `list_themes`, `list_assets`, `list_external_kits`, `list_games`, `inspect_game`
+- **Author & Compose:** `scaffold_capability`, `create_game`, `refresh_project`
+- **Verify & Ship:** `verify_project`, `ship_game` (`dryRun: true` by default)
+
+---
+
+## 5. 5-Step Zero-Regression Workflow
+
+1. **Discover:** Call `list_capabilities`, `list_presets`, `list_themes`, and `list_assets` (never invent sound/model IDs).
+2. **Reuse:** Pick the closest preset and existing capabilities; check `get_capability_details` for config keys.
+3. **Scaffold Only What's Missing:** Use `scaffold_capability` for new reusable mechanics with pure `--!strict` shared logic + headless `.spec.luau` tests. Never edit unrelated games.
+4. **Compose / Refresh:** Call `create_game` (with `preset`, `theme`, `cameraMode`, `config`) or `refresh_project` after manifest edits.
+5. **Verify & Playtest:** Call `verify_project` (`ok: true` required across StyLua, Selene, Rojo, `luau-analyze`, and all specs), playtest in `Roblox_Studio` (`start_stop_play`, `get_console_output`, `screen_capture`), and dry-run `ship_game`.

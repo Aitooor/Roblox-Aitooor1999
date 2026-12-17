@@ -32,6 +32,8 @@ return {
         "DailyRewards",
         "Leaderboard",
         "Audio",
+        "Settings",
+        "Achievements",
     },
     Config = {
         Persistence = { AutosaveSeconds = 30 },
@@ -193,6 +195,24 @@ return {
                 { Code = "RELEASE", Coins = 150 },
             },
         },
+        Achievements = {
+            Items = {
+                {
+                    Id = "first_blood",
+                    Title = "First Blood",
+                    Counter = "enemies_killed",
+                    Target = 1,
+                    RewardCoins = 50,
+                },
+                {
+                    Id = "wave_5",
+                    Title = "Wave Survivor",
+                    Counter = "waves_cleared",
+                    Target = 5,
+                    RewardCoins = 150,
+                },
+            },
+        },
         Npc = {
             Npcs = {
                 {
@@ -220,8 +240,8 @@ return {
             Title = "HOW TO PLAY",
             Lines = {
                 "Move to dodge enemies; stand still to auto-shoot.",
-                "Press Shift/Q/E for Abilities and V (or CAM) to switch camera views.",
-                "Open Menu -> Upgrades, Quests or Codes (RELEASE) to power up!",
+                "Press Shift/Q/E for Abilities, 1/2/3 for Skill Cards, and V for Camera.",
+                "Press M for Menu -> Upgrades, Quests, Achievements or Settings!",
             },
         },
         Audio = {

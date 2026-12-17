@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Theme = require(ReplicatedStorage.Framework.Capability.Ui.Theme)
 
@@ -20,6 +21,12 @@ local FONT_MAP: { [string]: Enum.Font } = {
     FredokaOne = Enum.Font.FredokaOne,
     Merriweather = Enum.Font.Merriweather,
     Michroma = Enum.Font.Michroma,
+}
+
+local KEY_TO_INDEX: { [Enum.KeyCode]: number } = {
+    [Enum.KeyCode.One] = 1,
+    [Enum.KeyCode.Two] = 2,
+    [Enum.KeyCode.Three] = 3,
 }
 
 local function colour(channels: Theme.Channel): Color3
@@ -110,6 +117,8 @@ function SkillDraft.Start(ctx: any, api: any)
     local feedback = ctx.get("Feedback")
     local theme: Theme.Spec = api.theme
 
+    local currentCards: { any } = {}
+
     local function clearCards()
         for _, child in ipairs(api.row:GetChildren()) do
             if child:IsA("GuiObject") then
@@ -118,10 +127,33 @@ function SkillDraft.Start(ctx: any, api: any)
         end
     end
 
+    local function pickCard(card: any)
+        if not api.backdrop.Visible then
+            return
+        end
+        api.backdrop.Visible = false
+        currentCards = {}
+        api.pickEvent:FireServer(card.Id)
+        if feedback then
+            feedback.notify(`Picked {card.Title}!`)
+        end
+    end
+
+    api.inputConn = UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+        if gameProcessed or not api.backdrop.Visible then
+            return
+        end
+        local index = KEY_TO_INDEX[input.KeyCode]
+        if index and currentCards[index] then
+            pickCard(currentCards[index])
+        end
+    end)
+
     api.offerEvent.OnClientEvent:Connect(function(cards: { any })
         clearCards()
+        currentCards = cards
         local font = fontEnum(theme.Font)
-        for _, card in ipairs(cards) do
+        for index, card in ipairs(cards) do
             local rarityKey = tostring(card.Rarity)
             local rarityColor = RARITY_COLORS[rarityKey] or colour(theme.Accent)
 
@@ -218,15 +250,11 @@ function SkillDraft.Start(ctx: any, api: any)
             pickHint.Font = font
             pickHint.TextSize = 11
             pickHint.TextColor3 = rarityColor
-            pickHint.Text = "SELECT"
+            pickHint.Text = if index <= 3 then `[{index}] SELECT` else "SELECT"
             pickHint.Parent = btn
 
             btn.Activated:Connect(function()
-                api.backdrop.Visible = false
-                api.pickEvent:FireServer(card.Id)
-                if feedback then
-                    feedback.notify(`Picked {card.Title}!`)
-                end
+                pickCard(card)
             end)
         end
         api.backdrop.Visible = true
@@ -234,6 +262,10 @@ function SkillDraft.Start(ctx: any, api: any)
 end
 
 function SkillDraft.Destroy(_ctx: any, api: any)
+    if api.inputConn then
+        api.inputConn:Disconnect()
+        api.inputConn = nil
+    end
     api.gui:Destroy()
 end
 
