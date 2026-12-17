@@ -38,7 +38,7 @@ local function buildBanner(theme: Theme.Spec): (ScreenGui, Frame, TextLabel, Tex
     local banner = Instance.new("Frame")
     banner.Name = "Banner"
     banner.AnchorPoint = Vector2.new(0.5, 0)
-    banner.Position = UDim2.fromScale(0.5, 0.02)
+    banner.Position = UDim2.new(0.5, 0, 0, 68)
     banner.Size = UDim2.fromOffset(380, 42)
     banner.BackgroundColor3 = colour(theme.Background)
     banner.BackgroundTransparency = 0.08

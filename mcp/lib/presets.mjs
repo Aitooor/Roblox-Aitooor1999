@@ -87,6 +87,8 @@ export const PRESETS = {
             "Audio",
             "Rebirth",
             "Crafting",
+            "PlaytimeRewards",
+            "SpinWheel",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -140,6 +142,8 @@ export const PRESETS = {
                     Reset: ["upgrade_Speed", "upgrade_Magnet"],
                 },
                 Crafting: {},
+                PlaytimeRewards: {},
+                SpinWheel: {},
                 Leaderboard: { Counter: "rebirth_count", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
                     Title: title,
@@ -182,6 +186,8 @@ export const PRESETS = {
                 SeasonPass: {},
                 DayEvents: {},
                 VipChat: {},
+                PlaytimeRewards: {},
+                SpinWheel: {},
                 Npc: {
                     Npcs: [
                         {
@@ -233,6 +239,8 @@ export const PRESETS = {
             "SeasonPass",
             "DayEvents",
             "VipChat",
+            "PlaytimeRewards",
+            "SpinWheel",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -430,6 +438,8 @@ export const PRESETS = {
             "SeasonPass",
             "DayEvents",
             "VipChat",
+            "PlaytimeRewards",
+            "SpinWheel",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -537,6 +547,8 @@ export const PRESETS = {
                 SeasonPass: {},
                 DayEvents: {},
                 VipChat: {},
+                PlaytimeRewards: {},
+                SpinWheel: {},
                 Npc: {
                     Npcs: [
                         {
@@ -598,6 +610,8 @@ export const PRESETS = {
             "Settings",
             "Achievements",
             "Crafting",
+            "PlaytimeRewards",
+            "SpinWheel",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -660,6 +674,8 @@ export const PRESETS = {
                     Reset: ["upgrade_Speed", "upgrade_Magnet"],
                 },
                 Crafting: {},
+                PlaytimeRewards: {},
+                SpinWheel: {},
                 Leaderboard: { Counter: "rebirth_count", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
                     Title: title,
@@ -732,6 +748,7 @@ export const PRESETS = {
                     CentralHeight: 4,
                 },
                 Environment: {
+                    Preset: "Cyber",
                     DayLengthSeconds: 240,
                     Day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
                 },
@@ -826,6 +843,8 @@ export const PRESETS = {
             "SeasonPass",
             "DayEvents",
             "VipChat",
+            "PlaytimeRewards",
+            "SpinWheel",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -846,6 +865,7 @@ export const PRESETS = {
                 Combat: { PvpEnabled: true },
                 Lobby: { MinPlayers: 2, CountdownSeconds: 5 },
                 Environment: {
+                    Preset: "Cyber",
                     DayLengthSeconds: 240,
                     Day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
                 },
@@ -879,6 +899,8 @@ export const PRESETS = {
                 SeasonPass: {},
                 DayEvents: {},
                 VipChat: {},
+                PlaytimeRewards: {},
+                SpinWheel: {},
                 Monetization: { Passes: [], Products: [] },
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
@@ -888,6 +910,128 @@ export const PRESETS = {
                 },
                 Hud: {
                     Stats: [{ Id: "coins", Source: "Economy" }],
+                },
+                Analytics: {
+                    Name: name,
+                    Funnel: ["join", "first_pickup", "shop"],
+                    Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
+                },
+                DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
+                Ui: { Accent: accent },
+                Help: { Title: "HOW TO PLAY", Lines: helpLines },
+                Audio: {
+                    Ambient: { SoundId: "rbxassetid://137658646948907", Volume: 0.25 },
+                    Sfx: {
+                        Hit: { SoundId: "rbxassetid://9113161406", Volume: 0.5 },
+                        Pickup: { SoundId: "rbxassetid://93529351909119", Volume: 0.45 },
+                    },
+                    Hooks: [{ Capability: "Shop", Signal: "purchased", Sfx: "Pickup" }],
+                },
+            };
+        },
+    },
+    "tower-defense": {
+        description:
+            "Cyber neon tower defense with isometric camera, wave pathing, tower placement, playtime rewards, spin wheel, season pass, and leaderboards.",
+        defaultTheme: "cyber-neon",
+        capabilities: [
+            "TowerDefense",
+            "PlaytimeRewards",
+            "SpinWheel",
+            "SeasonPass",
+            "DayEvents",
+            "VipChat",
+            "ActionCamera",
+            "Environment",
+            "Worldgen",
+            "Shop",
+            "Codes",
+            "Vfx",
+            "AssetKit",
+            "Feedback",
+            "Hud",
+            "Ui",
+            "Persistence",
+            "Economy",
+            "Progress",
+            "Reward",
+            "Monetization",
+            "Analytics",
+            "DailyRewards",
+            "Leaderboard",
+            "Audio",
+            "Settings",
+            "Achievements",
+        ],
+        defaultConfig({ name, title, accent, helpLines }) {
+            return {
+                Persistence: { AutosaveSeconds: 30 },
+                Worldgen: {
+                    Mode: "Bounded",
+                    Style: "Cyber",
+                    MapRadius: 95,
+                    IslandCount: 0,
+                    CentralRadius: 48,
+                    CentralHeight: 4,
+                },
+                ActionCamera: {
+                    Mode: "Isometric",
+                    AllowSwitch: true,
+                    ShowAimRing: false,
+                },
+                Environment: {
+                    Preset: "Cyber",
+                    DayLengthSeconds: 240,
+                    Day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
+                },
+                TowerDefense: {},
+                PlaytimeRewards: {},
+                SpinWheel: {},
+                SeasonPass: {},
+                DayEvents: {},
+                VipChat: {},
+                Progress: { Milestones: [5, 25, 100, 500] },
+                Reward: {
+                    Table: {
+                        5: { coins: 50 },
+                        25: { coins: 200 },
+                        100: { coins: 1000 },
+                        500: { coins: 5000 },
+                    },
+                },
+                Shop: {
+                    Offers: [
+                        { Id: "Damage", PerLevel: 1, BaseCost: 35, Growth: 1.3, MaxLevel: 20 },
+                        { Id: "Speed", PerLevel: 1, BaseCost: 30, Growth: 1.28, MaxLevel: 20 },
+                    ],
+                },
+                Codes: {
+                    Items: [
+                        { Code: "RELEASE", Coins: 150 },
+                        { Code: "DEFENSE", Coins: 250 },
+                    ],
+                },
+                Achievements: {
+                    Items: [
+                        { Id: "first_wave", Title: "Wave Defender", Counter: "waves_cleared", Target: 1, RewardCoins: 100 },
+                        { Id: "veteran", Title: "Tower Master", Counter: "coins", Target: 500, RewardCoins: 250 },
+                    ],
+                },
+                Monetization: { Passes: [], Products: [] },
+                Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
+                Feedback: {
+                    Title: title,
+                    Rows: [
+                        { Id: "coins", Label: "coins", Color: [255, 214, 92], Size: 22 },
+                        { Id: "waves_cleared", Label: "waves", Color: [64, 240, 255], Size: 20 },
+                    ],
+                    Toasts: { Capacity: 4, Ttl: 3 },
+                },
+                Hud: {
+                    Stats: [
+                        { Id: "coins", Source: "Economy" },
+                        { Id: "waves_cleared", Source: "Progress", Counter: "waves_cleared" },
+                    ],
                 },
                 Analytics: {
                     Name: name,

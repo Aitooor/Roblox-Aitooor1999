@@ -155,3 +155,66 @@ test("capabilities using ctx.Remotes declare both Events and Functions in DEFINI
     }
     assert.deepEqual(violations, [], `Invalid Remotes DEFINITION:\n${violations.join("\n")}`);
 });
+
+test("every capability init.lua declares Id matching its capability folder name", () => {
+    assert.ok(existsSync(CAPABILITIES_DIR), "expected capabilities directory");
+    const caps = readdirSync(CAPABILITIES_DIR, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    const violations = [];
+    for (const cap of caps) {
+        for (const realm of ["shared", "server", "client"]) {
+            const initPath = path.join(CAPABILITIES_DIR, cap.name, realm, "init.lua");
+            if (!existsSync(initPath)) {
+                continue;
+            }
+            const source = readFileSync(initPath, "utf8");
+            const idPattern = new RegExp(`\\bId\\s*=\\s*["']${cap.name}["']`);
+            const hasMatchingId = source
+                .split(/\r?\n/)
+                .some((rawLine) => idPattern.test(stripLineComment(rawLine)));
+            if (!hasMatchingId) {
+                violations.push(`${initPath.replace(/\\/g, "/")} must declare Id = "${cap.name}"`);
+            }
+        }
+    }
+
+    assert.deepEqual(violations, [], `Missing or mismatched capability Id:\n${violations.join("\n")}`);
+});
+
+function collectAllLuaFiles(dir) {
+    if (!existsSync(dir)) {
+        return [];
+    }
+    const files = [];
+    const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            files.push(...collectAllLuaFiles(fullPath));
+        } else if (entry.isFile() && entry.name.endsWith(".lua")) {
+            files.push(fullPath.replace(/\\/g, "/"));
+        }
+    }
+    return files;
+}
+
+test("no capability .lua file calls Theme.resolve( (must use Theme.normalise()", () => {
+    const luaFiles = collectAllLuaFiles(CAPABILITIES_DIR);
+    assert.ok(luaFiles.length > 0, "expected at least one capability .lua file");
+
+    const violations = [];
+    for (const file of luaFiles) {
+        const source = readFileSync(file, "utf8");
+        const lines = source.split(/\r?\n/);
+        for (const [index, rawLine] of lines.entries()) {
+            const line = stripLineComment(rawLine);
+            if (/\bTheme\.resolve\s*\(/.test(line)) {
+                violations.push(`${file}:${index + 1} calls Theme.resolve( instead of Theme.normalise(`);
+            }
+        }
+    }
+
+    assert.deepEqual(violations, [], `Forbidden Theme.resolve( calls found:\n${violations.join("\n")}`);
+});

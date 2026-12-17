@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-17
+
+### Added
+
+- **48 modular plug-and-play capabilities** (adding `TowerDefense`, `SpinWheel`, `PlaytimeRewards`, and `Trading`).
+- **9 presets** in `roblox-gamefactory`, adding `tower-defense` (`cyber-neon` theme, `Isometric` camera) and wiring
+  `PlaytimeRewards` and `SpinWheel` into `simulator`, `tycoon`, and `roguelike-arena`.
+- `Environment` presets (including `Preset = "Cyber"` lighting and atmosphere in `pvp-arena`, `obby`, and
+  `tower-defense`).
+- `CyberDefense` showcase game built from the `tower-defense` preset.
+
+### Fixed
+
+- `Lobby` HUD visibility and state synchronization.
+- Permanent `Id` and `Theme` guards across capabilities to prevent missing-`Id` and `Theme.resolve` regressions.
+
 ## [2.0.0] - 2026-12-17
 
 ### Added

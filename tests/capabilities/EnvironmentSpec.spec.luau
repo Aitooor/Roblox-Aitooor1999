@@ -33,4 +33,22 @@ Assert.isTrue(rejects({ Environment = { DayLengthSeconds = -5 } }), "a negative 
 Assert.isTrue(rejects({ Environment = { Day = { Ambient = { 1, 2 } } } }), "an ambient needs three channels")
 Assert.isTrue(rejects({ Environment = { Night = { Density = 2 } } }), "density must be 0..1")
 
+local cyber = Spec.normalise({ Environment = { Preset = "Cyber" } })
+Assert.isTrue(cyber.Bloom > defaults.Bloom, "Cyber preset boosts bloom for neon")
+Assert.isTrue(cyber.Day.Ambient[1] < defaults.Day.Ambient[1], "Cyber preset uses moody day ambient")
+
+local cyberOverride = Spec.normalise({
+    Environment = {
+        Preset = "Cyber",
+        Bloom = 2.5,
+        Correction = { Contrast = 0.3 },
+    },
+})
+Assert.equal(cyberOverride.Bloom, 2.5, "explicit Bloom overrides Preset")
+Assert.equal(cyberOverride.Correction.Contrast, 0.3, "explicit Correction overrides Preset")
+Assert.equal(cyberOverride.DayLengthSeconds, cyber.DayLengthSeconds, "unset fields keep Preset defaults")
+
+Assert.isTrue(rejects({ Environment = { Preset = "UnknownPreset" } }), "unknown Preset is rejected")
+Assert.isTrue(rejects({ Environment = { Preset = 123 } }), "non-string Preset is rejected")
+
 print("Environment/Spec tests passed")

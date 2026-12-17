@@ -84,6 +84,15 @@ export const GAMES = {
         accent: [255, 56, 156],
         rim: [0, 228, 255],
     },
+    "cyber-defense": {
+        skyTop: [6, 10, 24],
+        skyBottom: [18, 40, 88],
+        glow: [56, 232, 255],
+        orb: [56, 232, 255],
+        core: [232, 252, 255],
+        accent: [255, 84, 176],
+        rim: [56, 232, 255],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -507,6 +516,38 @@ function paintBladeClash(palette, x, y, width, height) {
     return colour;
 }
 
+function paintCyberDefense(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.45;
+    const cy = height * 0.5;
+    let colour = sky(palette, y, height);
+
+    colour = add(colour, palette.glow, halo(x, y, cx, cy, min * 0.95) * 0.35);
+
+    // Neon lane path and three defense turret nodes.
+    if (Math.abs(y - cy) < min * 0.035) {
+        colour = palette.accent;
+    }
+    const turrets = [
+        { tx: cx - min * 0.24, ty: cy - min * 0.16, r: min * 0.09 },
+        { tx: cx, ty: cy + min * 0.17, r: min * 0.11 },
+        { tx: cx + min * 0.24, ty: cy - min * 0.16, r: min * 0.09 },
+    ];
+    for (const t of turrets) {
+        const node = sphere(palette, x, y, t.tx, t.ty, t.r);
+        if (node) {
+            colour = node;
+        }
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.87);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
@@ -515,6 +556,7 @@ const PAINTERS = {
     "sky-tycoon": paintSkyTycoon,
     "neon-obby": paintNeonObby,
     "blade-clash": paintBladeClash,
+    "cyber-defense": paintCyberDefense,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

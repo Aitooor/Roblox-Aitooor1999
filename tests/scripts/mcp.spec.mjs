@@ -52,6 +52,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
         "tycoon",
         "obby",
         "pvp-arena",
+        "tower-defense",
         "minimal",
     ]);
 
@@ -59,6 +60,10 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.equal(games.isError, false);
     const slugs = games.payload.games.map((g) => g.slug);
     assert.ok(slugs.includes("orb-rush") && slugs.includes("coin-rush") && slugs.includes("collect-an-orb"));
+
+    const simulator = presets.payload.presets.find((p) => p.id === "simulator");
+    assert.ok(simulator.capabilities.includes("PlaytimeRewards"));
+    assert.ok(simulator.capabilities.includes("SpinWheel"));
 
     const roguelike = presets.payload.presets.find((p) => p.id === "roguelike-arena");
     assert.ok(roguelike.capabilities.includes("RunLoop"));
@@ -72,6 +77,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(roguelike.capabilities.includes("Tutorial"));
     assert.ok(roguelike.capabilities.includes("Settings"));
     assert.ok(roguelike.capabilities.includes("Achievements"));
+    assert.ok(roguelike.capabilities.includes("PlaytimeRewards"));
+    assert.ok(roguelike.capabilities.includes("SpinWheel"));
 
     const tycoon = presets.payload.presets.find((p) => p.id === "tycoon");
     assert.ok(tycoon.capabilities.includes("Tycoon"));
@@ -85,6 +92,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(tycoon.capabilities.includes("Tutorial"));
     assert.ok(tycoon.capabilities.includes("Settings"));
     assert.ok(tycoon.capabilities.includes("Achievements"));
+    assert.ok(tycoon.capabilities.includes("PlaytimeRewards"));
+    assert.ok(tycoon.capabilities.includes("SpinWheel"));
 
     const obby = presets.payload.presets.find((p) => p.id === "obby");
     assert.ok(obby.capabilities.includes("Obby"));
@@ -100,6 +109,17 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(pvp.capabilities.includes("ActionCamera"));
     assert.ok(pvp.capabilities.includes("Settings"));
     assert.ok(pvp.capabilities.includes("Achievements"));
+
+    const towerDefense = presets.payload.presets.find((p) => p.id === "tower-defense");
+    assert.ok(towerDefense.capabilities.includes("TowerDefense"));
+    assert.ok(towerDefense.capabilities.includes("PlaytimeRewards"));
+    assert.ok(towerDefense.capabilities.includes("SpinWheel"));
+    assert.ok(towerDefense.capabilities.includes("SeasonPass"));
+    assert.ok(towerDefense.capabilities.includes("DayEvents"));
+    assert.ok(towerDefense.capabilities.includes("VipChat"));
+    assert.ok(towerDefense.capabilities.includes("ActionCamera"));
+    assert.ok(towerDefense.capabilities.includes("Environment"));
+    assert.ok(towerDefense.capabilities.includes("Worldgen"));
 });
 
 test("list_themes returns all 4 themes with Font and Style", () => {
