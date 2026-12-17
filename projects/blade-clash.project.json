@@ -1,0 +1,278 @@
+{
+  "name": "BladeClash",
+  "tree": {
+    "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": {
+          "$path": "../src/framework/core"
+        },
+        "Platform": {
+          "$path": "../src/framework/platform/shared"
+        },
+        "Capability": {
+          "$className": "Folder",
+          "Combat": {
+            "$path": "../src/framework/capabilities/Combat/shared"
+          },
+          "Lobby": {
+            "$path": "../src/framework/capabilities/Lobby/shared"
+          },
+          "Ui": {
+            "$path": "../src/framework/capabilities/Ui/shared"
+          },
+          "Abilities": {
+            "$path": "../src/framework/capabilities/Abilities/shared"
+          },
+          "ActionCamera": {
+            "$path": "../src/framework/capabilities/ActionCamera/shared"
+          },
+          "Persistence": {
+            "$path": "../src/framework/capabilities/Persistence/shared"
+          },
+          "Settings": {
+            "$path": "../src/framework/capabilities/Settings/shared"
+          },
+          "Progress": {
+            "$path": "../src/framework/capabilities/Progress/shared"
+          },
+          "Achievements": {
+            "$path": "../src/framework/capabilities/Achievements/shared"
+          },
+          "Economy": {
+            "$path": "../src/framework/capabilities/Economy/shared"
+          },
+          "Shop": {
+            "$path": "../src/framework/capabilities/Shop/shared"
+          },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/shared"
+          },
+          "Vfx": {
+            "$path": "../src/framework/capabilities/Vfx/shared"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/shared"
+          },
+          "Worldgen": {
+            "$path": "../src/framework/capabilities/Worldgen/shared"
+          },
+          "Environment": {
+            "$path": "../src/framework/capabilities/Environment/shared"
+          },
+          "Feedback": {
+            "$path": "../src/framework/capabilities/Feedback/shared"
+          },
+          "Hud": {
+            "$path": "../src/framework/capabilities/Hud/shared"
+          },
+          "Reward": {
+            "$path": "../src/framework/capabilities/Reward/shared"
+          },
+          "Monetization": {
+            "$path": "../src/framework/capabilities/Monetization/shared"
+          },
+          "Analytics": {
+            "$path": "../src/framework/capabilities/Analytics/shared"
+          },
+          "DailyRewards": {
+            "$path": "../src/framework/capabilities/DailyRewards/shared"
+          },
+          "Leaderboard": {
+            "$path": "../src/framework/capabilities/Leaderboard/shared"
+          },
+          "Audio": {
+            "$path": "../src/framework/capabilities/Audio/shared"
+          },
+          "SeasonPass": {
+            "$path": "../src/framework/capabilities/SeasonPass/shared"
+          },
+          "DayEvents": {
+            "$path": "../src/framework/capabilities/DayEvents/shared"
+          },
+          "VipChat": {
+            "$path": "../src/framework/capabilities/VipChat/shared"
+          }
+        }
+      },
+      "Games": {
+        "$className": "Folder",
+        "BladeClash": {
+          "$path": "../src/games/blade-clash/shared"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": {
+          "$path": "../src/framework/platform/server"
+        },
+        "Capability": {
+          "$className": "Folder",
+          "Combat": {
+            "$path": "../src/framework/capabilities/Combat/server"
+          },
+          "Lobby": {
+            "$path": "../src/framework/capabilities/Lobby/server"
+          },
+          "Abilities": {
+            "$path": "../src/framework/capabilities/Abilities/server"
+          },
+          "Persistence": {
+            "$path": "../src/framework/capabilities/Persistence/server"
+          },
+          "Settings": {
+            "$path": "../src/framework/capabilities/Settings/server"
+          },
+          "Progress": {
+            "$path": "../src/framework/capabilities/Progress/server"
+          },
+          "Achievements": {
+            "$path": "../src/framework/capabilities/Achievements/server"
+          },
+          "Economy": {
+            "$path": "../src/framework/capabilities/Economy/server"
+          },
+          "Shop": {
+            "$path": "../src/framework/capabilities/Shop/server"
+          },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/server"
+          },
+          "Vfx": {
+            "$path": "../src/framework/capabilities/Vfx/server"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/server"
+          },
+          "Worldgen": {
+            "$path": "../src/framework/capabilities/Worldgen/server"
+          },
+          "Environment": {
+            "$path": "../src/framework/capabilities/Environment/server"
+          },
+          "Hud": {
+            "$path": "../src/framework/capabilities/Hud/server"
+          },
+          "Reward": {
+            "$path": "../src/framework/capabilities/Reward/server"
+          },
+          "Monetization": {
+            "$path": "../src/framework/capabilities/Monetization/server"
+          },
+          "Analytics": {
+            "$path": "../src/framework/capabilities/Analytics/server"
+          },
+          "DailyRewards": {
+            "$path": "../src/framework/capabilities/DailyRewards/server"
+          },
+          "Leaderboard": {
+            "$path": "../src/framework/capabilities/Leaderboard/server"
+          },
+          "Audio": {
+            "$path": "../src/framework/capabilities/Audio/server"
+          },
+          "SeasonPass": {
+            "$path": "../src/framework/capabilities/SeasonPass/server"
+          },
+          "DayEvents": {
+            "$path": "../src/framework/capabilities/DayEvents/server"
+          },
+          "VipChat": {
+            "$path": "../src/framework/capabilities/VipChat/server"
+          }
+        }
+      },
+      "Games": {
+        "$className": "Folder",
+        "BladeClash": {
+          "$path": "../src/games/blade-clash/server"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": {
+            "$path": "../src/framework/platform/client"
+          },
+          "Capability": {
+            "$className": "Folder",
+            "Combat": {
+              "$path": "../src/framework/capabilities/Combat/client"
+            },
+            "Lobby": {
+              "$path": "../src/framework/capabilities/Lobby/client"
+            },
+            "Ui": {
+              "$path": "../src/framework/capabilities/Ui/client"
+            },
+            "Abilities": {
+              "$path": "../src/framework/capabilities/Abilities/client"
+            },
+            "ActionCamera": {
+              "$path": "../src/framework/capabilities/ActionCamera/client"
+            },
+            "Settings": {
+              "$path": "../src/framework/capabilities/Settings/client"
+            },
+            "Achievements": {
+              "$path": "../src/framework/capabilities/Achievements/client"
+            },
+            "Shop": {
+              "$path": "../src/framework/capabilities/Shop/client"
+            },
+            "Codes": {
+              "$path": "../src/framework/capabilities/Codes/client"
+            },
+            "Vfx": {
+              "$path": "../src/framework/capabilities/Vfx/client"
+            },
+            "Feedback": {
+              "$path": "../src/framework/capabilities/Feedback/client"
+            },
+            "Hud": {
+              "$path": "../src/framework/capabilities/Hud/client"
+            },
+            "DailyRewards": {
+              "$path": "../src/framework/capabilities/DailyRewards/client"
+            },
+            "Leaderboard": {
+              "$path": "../src/framework/capabilities/Leaderboard/client"
+            },
+            "Audio": {
+              "$path": "../src/framework/capabilities/Audio/client"
+            },
+            "SeasonPass": {
+              "$path": "../src/framework/capabilities/SeasonPass/client"
+            },
+            "DayEvents": {
+              "$path": "../src/framework/capabilities/DayEvents/client"
+            },
+            "VipChat": {
+              "$path": "../src/framework/capabilities/VipChat/client"
+            }
+          }
+        },
+        "Games": {
+          "$className": "Folder",
+          "BladeClash": {
+            "$path": "../src/games/blade-clash/client"
+          }
+        }
+      }
+    }
+  }
+}

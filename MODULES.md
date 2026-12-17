@@ -28,7 +28,7 @@ depends on and whether it is part of the seed or backlog.
 | `scripts/storefront` | Generates the icon/thumbnails and pushes the page (Open Cloud) | tooling | `scripts/lib` | seed |
 | `scripts/lib/{png,art,storefront,keychain}` | Pure PNG encoder, the art, the request builders, the keychain reader | tooling | — | seed |
 | `scripts/inspect-kit` | Inspects external 3D asset kits under `assets/kits/` and validates kit manifests | tooling | — | seed |
-| `mcp/server` | `roblox-gamefactory` stdio MCP server (8 presets, 41 capabilities, verify & ship) | tooling | `scripts/` | seed |
+| `mcp/server` | `roblox-gamefactory` stdio MCP server (8 presets, 44 capabilities, verify & ship) | tooling | `scripts/` | seed |
 | `capabilities/Abilities` | Server-authoritative player skills (Dash, Shockwave, Heal) with cooldown bar | shared, server, client | `Ui` | seed |
 | `capabilities/Achievements` | Persisted milestone badges (`BadgeService`) and coin rewards with unlock toasts | shared, server, client | `Persistence`, `Progress`, `Ui` | seed |
 | `capabilities/ActionCamera` | Multi-view action camera (7 modes + V/CAM toggle) and ground aim ring | shared, client | — | seed |
@@ -40,7 +40,9 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Codes` | Redeemable promo codes with case-insensitive lookup and single-use persistence | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Combat` | Server-authoritative melee hitbox, swing cooldowns, knockback, and optional PvP | shared, server, client | — | seed |
 | `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
+| `capabilities/Crafting` | Coin-sink crafting recipes with optional counter gates and `Inventory` or coin rewards | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server, client | `Persistence`, `Economy` | seed |
+| `capabilities/DayEvents` | Rotating server-wide timed events with announcement toasts | shared, server, client | — | seed |
 | `capabilities/Economy` | Coin balance through the pure ledger, with the pass multiplier applied to grants | shared, server | `Persistence` | seed |
 | `capabilities/Enemies` | Server-authoritative wave spawner and enemy chase loop | shared, server | — | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
@@ -60,6 +62,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Rebirth` | A prestige ladder: reset the farm for a permanent multiplier | shared, server | `Persistence` | seed |
 | `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
 | `capabilities/RunLoop` | Server-authoritative run-end detection and restart modal | shared, server, client | `Ui` | seed |
+| `capabilities/SeasonPass` | XP-based progression pass with persisted tier claims and coin rewards | shared, server, client | `Persistence`, `Economy`, `Progress`, `Ui` | seed |
 | `capabilities/Settings` | Persisted player preferences (Music, SFX, LowGraphics, CameraMode) with SETTINGS tab | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server, client | `Economy`, `Persistence` | seed |
 | `capabilities/SkillDraft` | Server-authoritative 3-card roguelike skill draft between waves | shared, server, client | `Ui` | seed |
@@ -68,6 +71,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Tycoon` | Glowing purchase pads, persistent structure unlocks, and passive income ticks | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Ui` | Themed tabbed menu shell (`ScrollingFrame` tab strip + action rows) | shared, client | — | seed |
 | `capabilities/Vfx` | Server-triggered client visual effects (Burst, Shake, LevelUp, Unlock) | shared, server, client | — | seed |
+| `capabilities/VipChat` | Overhead rank/prestige `BillboardGui` tags driven by `Progress` counter thresholds | shared, server, client | `Progress` | seed |
 | `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
 | `capabilities/Zones` | Unlockable progression zones with coin gates and world barriers | shared, server, client | `Persistence`, `Economy` | seed |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |

@@ -13,7 +13,7 @@ Copy [`mcp.example.json`](mcp.example.json) into your AI client's MCP config (`m
 
 | Tool | Purpose |
 |---|---|
-| `list_capabilities` | Lists all 41 framework capabilities, dependencies, priority, and realms. |
+| `list_capabilities` | Lists all 44 framework capabilities, dependencies, priority, and realms. |
 | `get_capability_details` | Reads a capability's descriptor and pure shared modules. |
 | `list_presets` | Lists the 8 ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `roguelike-arena`, `tycoon`, `obby`, `pvp-arena`, `minimal`). |
 | `list_themes` | Lists visual themes (`dark-dungeon`, `candy-pop`, `cyber-neon`, `sunset-adventure`) with UI palette, `Font`, `Style`, `Corner`, and `Environment` lighting. |

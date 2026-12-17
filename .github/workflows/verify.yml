@@ -1,0 +1,33 @@
+name: Verify
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Rokit toolchain
+        uses: rokit-org/setup-rokit@v1
+
+      - name: Install Luau CLI
+        run: |
+          curl -sSL -o /tmp/luau-ubuntu.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          mkdir -p "$HOME/.local/bin"
+          unzip -o /tmp/luau-ubuntu.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/luau" "$HOME/.local/bin/luau-analyze"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run verification gate
+        run: ./scripts/verify.sh

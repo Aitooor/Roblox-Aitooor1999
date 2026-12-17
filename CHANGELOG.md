@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-17
+
+### Added
+
+- **44 modular plug-and-play capabilities** across the framework, including `SeasonPass`, `Crafting`, `DayEvents`,
+  `VipChat`, `Combat`, `Lobby`, `Settings`, `Achievements`, `AssetKit`, `Abilities`, `BossBar`, `Npc`, `Tutorial`,
+  and more.
+- **7 switchable camera modes** in `ActionCamera`, abstract `Ui/shared/Theme.lua` theming, **5 `Worldgen` biomes**,
+  and Creator Store / CC0 asset kits.
+- **Zero-dependency MCP server `roblox-gamefactory`** (13 tools, 8 presets, 4 themes) alongside `docs/AI-PLAYBOOK.md`.
+- **GitHub Actions CI** (`.github/workflows/verify.yml`), preset build matrix test (`tests/scripts/presets-build.spec.mjs`),
+  and **7 verified games**.
+
 ## [Unreleased]
 
 ### Added

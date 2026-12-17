@@ -4,14 +4,14 @@ Fast, deterministic reference for **any AI model** building or extending games w
 
 ---
 
-## 1. 41 Capabilities by Genre
+## 1. 44 Capabilities by Genre
 
 - **Core & Data:** `Persistence`, `Economy`, `Progress`, `Reward`, `Analytics`, `Timers`, `Settings`
 - **World & Visuals:** `Worldgen`, `Environment`, `AssetKit`, `Audio`, `Vfx`, `Npc`, `Zones`
-- **HUD & UI:** `Feedback`, `Hud`, `Ui`, `BossBar`, `Tutorial`
+- **HUD & UI:** `Feedback`, `Hud`, `Ui`, `BossBar`, `Tutorial`, `VipChat`
 - **Combat & Action:** `Combat`, `Abilities`, `AutoAttack`, `Enemies`, `ActionCamera`, `SkillDraft`, `RunLoop`, `Lobby`
-- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Pets`, `Inventory`, `Gacha`
-- **Shop & LiveOps:** `Shop`, `Monetization`, `DailyRewards`, `Leaderboard`, `Quests`, `Codes`, `Achievements`
+- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Pets`, `Inventory`, `Gacha`, `Crafting`
+- **Shop & LiveOps:** `Shop`, `Monetization`, `DailyRewards`, `Leaderboard`, `Quests`, `Codes`, `Achievements`, `SeasonPass`, `DayEvents`
 
 > Run `get_capability_details` for exact config keys and APIs. Never call `ctx.get(...)` for undeclared collaborators inside `Init`—always do lazy lookups inside `Start`.
 
@@ -21,13 +21,13 @@ Fast, deterministic reference for **any AI model** building or extending games w
 
 | Preset | Default Theme | Core Loop |
 |---|---|---|
-| `simulator` | — | Bounded world + collectables + shop + rebirth + leaderboard |
+| `simulator` | — | Bounded world + collectables + shop + rebirth + `Crafting` + leaderboard |
 | `endless-collectathon` | — | Infinite streaming chunks + collectables + shop + milestones |
 | `timed-rounds` | — | Bounded arena + server countdown `Timers` + collectables + shop |
-| `roguelike-arena` | `dark-dungeon` | `TopDown` `ActionCamera` + `Enemies` + `AutoAttack` + `Abilities` + `BossBar` + `SkillDraft` + `RunLoop` + `Settings` + `Achievements` |
-| `tycoon` | `sunset-adventure` | `Tycoon` pads + `Pets` + `Zones` + `Gacha` + `Rebirth` + `Settings` + `Achievements` |
+| `roguelike-arena` | `dark-dungeon` | `TopDown` `ActionCamera` + `Enemies` + `AutoAttack` + `Abilities` + `BossBar` + `SkillDraft` + `RunLoop` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
+| `tycoon` | `sunset-adventure` | `Tycoon` pads + `Pets` + `Zones` + `Gacha` + `Crafting` + `Rebirth` + `Settings` + `Achievements` |
 | `obby` | `cyber-neon` | `Obby` checkpoints/killbricks/jump pads + `Pets` + `Codes` + `Settings` + `Achievements` |
-| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Abilities` + `OverShoulder` `ActionCamera` + `Settings` + `Achievements` |
+| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Abilities` + `OverShoulder` `ActionCamera` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
 | `minimal` | — | Bare playable base (`Persistence`, `Economy`, `Worldgen`, `Environment`, `Feedback`, `Hud`, `Ui`) |
 
 ---

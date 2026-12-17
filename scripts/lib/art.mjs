@@ -75,6 +75,15 @@ export const GAMES = {
         accent: [255, 68, 196],
         rim: [64, 240, 255],
     },
+    "blade-clash": {
+        skyTop: [12, 8, 28],
+        skyBottom: [36, 18, 72],
+        glow: [0, 228, 255],
+        orb: [0, 228, 255],
+        core: [240, 252, 255],
+        accent: [255, 56, 156],
+        rim: [0, 228, 255],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -457,6 +466,47 @@ function paintNeonObby(palette, x, y, width, height) {
     return colour;
 }
 
+function paintBladeClash(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.44;
+    const cy = height * 0.48;
+    let colour = sky(palette, y, height);
+
+    colour = add(colour, palette.glow, halo(x, y, cx, cy, min * 0.85) * 0.35);
+
+    const dx = x - cx;
+    const dy = y - cy;
+    const bladeLen = min * 0.34;
+    const bladeHalf = min * 0.028;
+
+    // Crossed cyber blades forming an X at the arena centre.
+    const d1 = Math.abs(dx - dy) / Math.SQRT2;
+    const a1 = Math.abs(dx + dy) / Math.SQRT2;
+    if (d1 < bladeHalf && a1 < bladeLen) {
+        colour = palette.rim;
+    }
+
+    const d2 = Math.abs(dx + dy) / Math.SQRT2;
+    const a2 = Math.abs(dx - dy) / Math.SQRT2;
+    if (d2 < bladeHalf && a2 < bladeLen) {
+        colour = palette.accent;
+    }
+
+    const spark = sphere({ orb: palette.core, core: [255, 255, 255] }, x, y, cx, cy, min * 0.09);
+    if (spark) {
+        colour = spark;
+    } else {
+        colour = add(colour, palette.core, halo(x, y, cx, cy, min * 0.25) * 0.65);
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.86);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
@@ -464,6 +514,7 @@ const PAINTERS = {
     "archer-arena": paintArcherArena,
     "sky-tycoon": paintSkyTycoon,
     "neon-obby": paintNeonObby,
+    "blade-clash": paintBladeClash,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

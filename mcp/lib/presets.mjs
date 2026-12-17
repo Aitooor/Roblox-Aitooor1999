@@ -86,6 +86,7 @@ export const PRESETS = {
             "Leaderboard",
             "Audio",
             "Rebirth",
+            "Crafting",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -138,6 +139,7 @@ export const PRESETS = {
                     ],
                     Reset: ["upgrade_Speed", "upgrade_Magnet"],
                 },
+                Crafting: {},
                 Leaderboard: { Counter: "rebirth_count", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
                     Title: title,
@@ -177,6 +179,9 @@ export const PRESETS = {
                         { Id: "wave_5", Title: "Wave Survivor", Counter: "waves_cleared", Target: 5, RewardCoins: 150 },
                     ],
                 },
+                SeasonPass: {},
+                DayEvents: {},
+                VipChat: {},
                 Npc: {
                     Npcs: [
                         {
@@ -225,6 +230,9 @@ export const PRESETS = {
             "DailyRewards",
             "Leaderboard",
             "Audio",
+            "SeasonPass",
+            "DayEvents",
+            "VipChat",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -419,6 +427,9 @@ export const PRESETS = {
             "Audio",
             "Settings",
             "Achievements",
+            "SeasonPass",
+            "DayEvents",
+            "VipChat",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -523,6 +534,9 @@ export const PRESETS = {
                         { Id: "wave_5", Title: "Wave Survivor", Counter: "waves_cleared", Target: 5, RewardCoins: 150 },
                     ],
                 },
+                SeasonPass: {},
+                DayEvents: {},
+                VipChat: {},
                 Npc: {
                     Npcs: [
                         {
@@ -583,6 +597,7 @@ export const PRESETS = {
             "Audio",
             "Settings",
             "Achievements",
+            "Crafting",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -644,6 +659,7 @@ export const PRESETS = {
                     ],
                     Reset: ["upgrade_Speed", "upgrade_Magnet"],
                 },
+                Crafting: {},
                 Leaderboard: { Counter: "rebirth_count", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
                     Title: title,
@@ -807,6 +823,9 @@ export const PRESETS = {
             "DailyRewards",
             "Leaderboard",
             "Audio",
+            "SeasonPass",
+            "DayEvents",
+            "VipChat",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -857,6 +876,9 @@ export const PRESETS = {
                         { Id: "veteran", Title: "Arena Veteran", Counter: "coins", Target: 500, RewardCoins: 250 },
                     ],
                 },
+                SeasonPass: {},
+                DayEvents: {},
+                VipChat: {},
                 Monetization: { Passes: [], Products: [] },
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {

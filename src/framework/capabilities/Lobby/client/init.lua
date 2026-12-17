@@ -94,7 +94,7 @@ function Lobby.Init(ctx: any): any
     local stateEvent = remotes.State :: RemoteEvent
     local readyEvent = remotes.Ready :: RemoteEvent
 
-    local theme = Theme.resolve(ctx.Config)
+    local theme = Theme.normalise(ctx.Config)
     local gui, banner, statusLabel, readyBtn = buildBanner(theme)
     local isReady = false
     local connections: { RBXScriptConnection } = {}
