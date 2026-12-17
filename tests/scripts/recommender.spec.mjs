@@ -8,6 +8,7 @@ const VALID_PRESETS = new Set([
     "simulator",
     "endless-collectathon",
     "timed-rounds",
+    "party-minigames",
     "roguelike-arena",
     "tycoon",
     "obby",
@@ -77,4 +78,18 @@ test("recommendBlueprint is deterministic and enriches PvP with Matchmaking", ()
     const second = recommendBlueprint(prompt);
     assert.deepEqual(first, second);
     assert.ok(first.extraCapabilities.includes("Matchmaking"));
+});
+
+test("recommends party-minigames for Fall Guys, Epic Minigames, racing, and checkpoints in English and Spanish", () => {
+    const cases = [
+        "Fall Guys party minigames racing with checkpoints",
+        "Epic Minigames race to finish line",
+        "Juego de fiesta tipo Fall Guys con carreras y puntos de control",
+    ];
+    for (const idea of cases) {
+        const rec = recommendBlueprint(idea);
+        assertValidShape(rec);
+        assert.equal(rec.preset, "party-minigames", `idea: ${idea}`);
+        assert.equal(rec.theme, "candy-pop", `idea: ${idea}`);
+    }
 });

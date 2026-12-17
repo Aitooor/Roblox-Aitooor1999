@@ -13,9 +13,9 @@ Copy [`mcp.example.json`](mcp.example.json) into your AI client's MCP config (`m
 
 | Tool | Purpose |
 |---|---|
-| `list_capabilities` | Lists all 52 framework capabilities, dependencies, priority, and realms. |
+| `list_capabilities` | Lists all 56 framework capabilities, dependencies, priority, and realms. |
 | `get_capability_details` | Reads a capability's descriptor and pure shared modules. |
-| `list_presets` | Lists the 10 ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `roguelike-arena`, `tycoon`, `obby`, `pvp-arena`, `tower-defense`, `survival-horror`, `minimal`). |
+| `list_presets` | Lists the 11 ready-to-use game blueprints (`simulator`, `endless-collectathon`, `timed-rounds`, `roguelike-arena`, `tycoon`, `obby`, `pvp-arena`, `tower-defense`, `survival-horror`, `party-minigames`, `minimal`). |
 | `recommend_blueprint` | Recommends the best matching preset, theme, `cameraMode`, and capability additions for a 1-line game idea. |
 | `list_themes` | Lists visual themes (`dark-dungeon`, `candy-pop`, `cyber-neon`, `sunset-adventure`) with UI palette, `Font`, `Style`, `Corner`, and `Environment` lighting. |
 | `list_assets` | Lists curated, verified free Creator Store audio and 3D model IDs with optional filtering (`type`, `category`, `genre`, `query`). |

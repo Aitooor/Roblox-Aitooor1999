@@ -218,3 +218,34 @@ test("no capability .lua file calls Theme.resolve( (must use Theme.normalise()",
 
     assert.deepEqual(violations, [], `Forbidden Theme.resolve( calls found:\n${violations.join("\n")}`);
 });
+
+const FORBIDDEN_RELATIVE_REQUIRE = /\brequire\s*\(\s*["']\.\//;
+
+test("server/init.lua and client/init.lua must not use require('./...) (must use require(script.<Submodule>))", () => {
+    assert.ok(existsSync(CAPABILITIES_DIR), "expected capabilities directory");
+    const caps = readdirSync(CAPABILITIES_DIR, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    const violations = [];
+    for (const cap of caps) {
+        for (const realm of ["server", "client"]) {
+            const initPath = path.join(CAPABILITIES_DIR, cap.name, realm, "init.lua");
+            if (!existsSync(initPath)) {
+                continue;
+            }
+            const source = readFileSync(initPath, "utf8");
+            const lines = source.split(/\r?\n/);
+            for (const [index, rawLine] of lines.entries()) {
+                const line = stripLineComment(rawLine);
+                if (FORBIDDEN_RELATIVE_REQUIRE.test(line)) {
+                    violations.push(
+                        `${initPath.replace(/\\/g, "/")}:${index + 1} uses relative string require("./...") instead of require(script.<Submodule>)`
+                    );
+                }
+            }
+        }
+    }
+
+    assert.deepEqual(violations, [], `Forbidden relative string require( calls found:\n${violations.join("\n")}`);
+});

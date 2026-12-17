@@ -102,6 +102,15 @@ export const GAMES = {
         accent: [220, 64, 72],
         rim: [120, 96, 168],
     },
+    "party-royale": {
+        skyTop: [124, 56, 206],
+        skyBottom: [255, 154, 214],
+        glow: [255, 224, 96],
+        orb: [255, 224, 96],
+        core: [255, 252, 232],
+        accent: [88, 236, 255],
+        rim: [255, 112, 198],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -586,6 +595,35 @@ function paintNightfallSurvival(palette, x, y, width, height) {
     return colour;
 }
 
+function paintPartyRoyale(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.44;
+    const cy = height * 0.48;
+    let colour = sky(palette, y, height);
+
+    colour = add(colour, palette.glow, halo(x, y, cx, cy, min * 0.9) * 0.35);
+
+    // Three colourful party crown/balloons floating above a candy track.
+    const nodes = [
+        { nx: cx - min * 0.22, ny: cy - min * 0.04, r: min * 0.12, p: { orb: palette.accent, core: palette.core } },
+        { nx: cx + min * 0.22, ny: cy - min * 0.04, r: min * 0.12, p: { orb: palette.rim, core: palette.core } },
+        { nx: cx, ny: cy - min * 0.14, r: min * 0.18, p: palette },
+    ];
+    for (const n of nodes) {
+        const s = sphere(n.p, x, y, n.nx, n.ny, n.r);
+        if (s) {
+            colour = s;
+        }
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.86);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
@@ -596,6 +634,7 @@ const PAINTERS = {
     "blade-clash": paintBladeClash,
     "cyber-defense": paintCyberDefense,
     "nightfall-survival": paintNightfallSurvival,
+    "party-royale": paintPartyRoyale,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

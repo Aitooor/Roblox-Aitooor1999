@@ -4,32 +4,33 @@ Fast, deterministic reference for **any AI model** building or extending games w
 
 ---
 
-## 1. 52 Capabilities by Genre
+## 1. 56 Capabilities by Genre
 
 - **Core & Data:** `Persistence`, `Economy`, `Progress`, `Reward`, `Analytics`, `Timers`, `Settings`
 - **World & Visuals:** `Worldgen`, `Environment`, `AssetKit`, `Audio`, `Vfx`, `Npc`, `Zones`
 - **HUD & UI:** `Feedback`, `Hud`, `Ui`, `BossBar`, `ResourceMeter`, `Tutorial`, `VipChat`
-- **Combat & Action:** `Combat`, `Abilities`, `AutoAttack`, `Enemies`, `TowerDefense`, `ActionCamera`, `SkillDraft`, `RunLoop`, `Lobby`, `Matchmaking`
-- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Pets`, `Mounts`, `Inventory`, `Gacha`, `Crafting`
-- **Shop & LiveOps:** `Shop`, `Boosts`, `Monetization`, `DailyRewards`, `PlaytimeRewards`, `SpinWheel`, `Trading`, `Leaderboard`, `Quests`, `Codes`, `Achievements`, `SeasonPass`, `DayEvents`
+- **Combat & Action:** `Combat`, `Abilities`, `AutoAttack`, `Enemies`, `TowerDefense`, `ActionCamera`, `SkillDraft`, `RunLoop`, `Lobby`, `Matchmaking`, `Minigames`
+- **Simulator / Tycoon / Obby:** `Collectables`, `Rebirth`, `Tycoon`, `Obby`, `Checkpoints`, `Pets`, `Mounts`, `Inventory`, `Gacha`, `Crafting`, `LootTable`
+- **Shop & LiveOps:** `Shop`, `Boosts`, `Monetization`, `DailyRewards`, `PlaytimeRewards`, `SpinWheel`, `Trading`, `Leaderboard`, `Quests`, `Codes`, `Achievements`, `SeasonPass`, `DayEvents`, `Clans`
 
 > Run `get_capability_details` for exact config keys and APIs. Never call `ctx.get(...)` for undeclared collaborators inside `Init`—always do lazy lookups inside `Start`.
 
 ---
 
-## 2. 10 Ready-to-Use Presets
+## 2. 11 Ready-to-Use Presets
 
 | Preset | Default Theme | Core Loop |
 |---|---|---|
 | `simulator` | — | Bounded world + collectables + shop + rebirth + `Crafting` + `PlaytimeRewards` + `SpinWheel` + `Boosts` + `Mounts` + leaderboard |
 | `endless-collectathon` | — | Infinite streaming chunks + collectables + shop + milestones |
 | `timed-rounds` | — | Bounded arena + server countdown `Timers` + collectables + shop |
-| `roguelike-arena` | `dark-dungeon` | `TopDown` `ActionCamera` + `Enemies` + `AutoAttack` + `Abilities` + `BossBar` + `SkillDraft` + `RunLoop` + `PlaytimeRewards` + `SpinWheel` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
+| `roguelike-arena` | `dark-dungeon` | `TopDown` `ActionCamera` + `Enemies` + `AutoAttack` + `Abilities` + `BossBar` + `SkillDraft` + `RunLoop` + `Clans` + `LootTable` + `PlaytimeRewards` + `SpinWheel` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
 | `tycoon` | `sunset-adventure` | `Tycoon` pads + `Pets` + `Mounts` + `Zones` + `Gacha` + `Crafting` + `Rebirth` + `Boosts` + `PlaytimeRewards` + `SpinWheel` + `Settings` + `Achievements` |
 | `obby` | `cyber-neon` | `Obby` checkpoints/killbricks/jump pads + `Pets` + `Codes` + `Settings` + `Achievements` |
-| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Matchmaking` + `Abilities` + `OverShoulder` `ActionCamera` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
+| `pvp-arena` | `cyber-neon` | `Combat` + `Lobby` + `Matchmaking` + `Clans` + `LootTable` + `Abilities` + `OverShoulder` `ActionCamera` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
 | `tower-defense` | `cyber-neon` | `Isometric` `ActionCamera` + `TowerDefense` + `PlaytimeRewards` + `SpinWheel` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
 | `survival-horror` | `dark-dungeon` | `FirstPersonBob` `ActionCamera` + `ResourceMeter` + `Enemies` + `Combat` + `Abilities` + `Boosts` + `DayEvents` + `Settings` + `Achievements` |
+| `party-minigames` | `candy-pop` | `ThirdPersonWide` `ActionCamera` + `Candy` world/env + `Minigames` + `LootTable` + `Checkpoints` + `Clans` + `Boosts` + `Mounts` + `SpinWheel` + `PlaytimeRewards` + `SeasonPass` + `DayEvents` + `VipChat` + `Settings` + `Achievements` |
 | `minimal` | — | Bare playable base (`Persistence`, `Economy`, `Worldgen`, `Environment`, `Feedback`, `Hud`, `Ui`) |
 
 ---

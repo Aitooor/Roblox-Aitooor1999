@@ -1,0 +1,323 @@
+{
+  "name": "PartyRoyale",
+  "tree": {
+    "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": {
+          "$path": "../src/framework/core"
+        },
+        "Platform": {
+          "$path": "../src/framework/platform/shared"
+        },
+        "Capability": {
+          "$className": "Folder",
+          "Persistence": {
+            "$path": "../src/framework/capabilities/Persistence/shared"
+          },
+          "Economy": {
+            "$path": "../src/framework/capabilities/Economy/shared"
+          },
+          "Progress": {
+            "$path": "../src/framework/capabilities/Progress/shared"
+          },
+          "Ui": {
+            "$path": "../src/framework/capabilities/Ui/shared"
+          },
+          "Minigames": {
+            "$path": "../src/framework/capabilities/Minigames/shared"
+          },
+          "LootTable": {
+            "$path": "../src/framework/capabilities/LootTable/shared"
+          },
+          "Checkpoints": {
+            "$path": "../src/framework/capabilities/Checkpoints/shared"
+          },
+          "Clans": {
+            "$path": "../src/framework/capabilities/Clans/shared"
+          },
+          "Boosts": {
+            "$path": "../src/framework/capabilities/Boosts/shared"
+          },
+          "Mounts": {
+            "$path": "../src/framework/capabilities/Mounts/shared"
+          },
+          "SpinWheel": {
+            "$path": "../src/framework/capabilities/SpinWheel/shared"
+          },
+          "PlaytimeRewards": {
+            "$path": "../src/framework/capabilities/PlaytimeRewards/shared"
+          },
+          "SeasonPass": {
+            "$path": "../src/framework/capabilities/SeasonPass/shared"
+          },
+          "DayEvents": {
+            "$path": "../src/framework/capabilities/DayEvents/shared"
+          },
+          "VipChat": {
+            "$path": "../src/framework/capabilities/VipChat/shared"
+          },
+          "ActionCamera": {
+            "$path": "../src/framework/capabilities/ActionCamera/shared"
+          },
+          "Environment": {
+            "$path": "../src/framework/capabilities/Environment/shared"
+          },
+          "Worldgen": {
+            "$path": "../src/framework/capabilities/Worldgen/shared"
+          },
+          "Shop": {
+            "$path": "../src/framework/capabilities/Shop/shared"
+          },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/shared"
+          },
+          "Vfx": {
+            "$path": "../src/framework/capabilities/Vfx/shared"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/shared"
+          },
+          "Feedback": {
+            "$path": "../src/framework/capabilities/Feedback/shared"
+          },
+          "Hud": {
+            "$path": "../src/framework/capabilities/Hud/shared"
+          },
+          "Reward": {
+            "$path": "../src/framework/capabilities/Reward/shared"
+          },
+          "Monetization": {
+            "$path": "../src/framework/capabilities/Monetization/shared"
+          },
+          "Analytics": {
+            "$path": "../src/framework/capabilities/Analytics/shared"
+          },
+          "DailyRewards": {
+            "$path": "../src/framework/capabilities/DailyRewards/shared"
+          },
+          "Leaderboard": {
+            "$path": "../src/framework/capabilities/Leaderboard/shared"
+          },
+          "Audio": {
+            "$path": "../src/framework/capabilities/Audio/shared"
+          },
+          "Settings": {
+            "$path": "../src/framework/capabilities/Settings/shared"
+          },
+          "Achievements": {
+            "$path": "../src/framework/capabilities/Achievements/shared"
+          }
+        }
+      },
+      "Games": {
+        "$className": "Folder",
+        "PartyRoyale": {
+          "$path": "../src/games/party-royale/shared"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": {
+          "$path": "../src/framework/platform/server"
+        },
+        "Capability": {
+          "$className": "Folder",
+          "Persistence": {
+            "$path": "../src/framework/capabilities/Persistence/server"
+          },
+          "Economy": {
+            "$path": "../src/framework/capabilities/Economy/server"
+          },
+          "Progress": {
+            "$path": "../src/framework/capabilities/Progress/server"
+          },
+          "Minigames": {
+            "$path": "../src/framework/capabilities/Minigames/server"
+          },
+          "LootTable": {
+            "$path": "../src/framework/capabilities/LootTable/server"
+          },
+          "Checkpoints": {
+            "$path": "../src/framework/capabilities/Checkpoints/server"
+          },
+          "Clans": {
+            "$path": "../src/framework/capabilities/Clans/server"
+          },
+          "Boosts": {
+            "$path": "../src/framework/capabilities/Boosts/server"
+          },
+          "Mounts": {
+            "$path": "../src/framework/capabilities/Mounts/server"
+          },
+          "SpinWheel": {
+            "$path": "../src/framework/capabilities/SpinWheel/server"
+          },
+          "PlaytimeRewards": {
+            "$path": "../src/framework/capabilities/PlaytimeRewards/server"
+          },
+          "SeasonPass": {
+            "$path": "../src/framework/capabilities/SeasonPass/server"
+          },
+          "DayEvents": {
+            "$path": "../src/framework/capabilities/DayEvents/server"
+          },
+          "VipChat": {
+            "$path": "../src/framework/capabilities/VipChat/server"
+          },
+          "Environment": {
+            "$path": "../src/framework/capabilities/Environment/server"
+          },
+          "Worldgen": {
+            "$path": "../src/framework/capabilities/Worldgen/server"
+          },
+          "Shop": {
+            "$path": "../src/framework/capabilities/Shop/server"
+          },
+          "Codes": {
+            "$path": "../src/framework/capabilities/Codes/server"
+          },
+          "Vfx": {
+            "$path": "../src/framework/capabilities/Vfx/server"
+          },
+          "AssetKit": {
+            "$path": "../src/framework/capabilities/AssetKit/server"
+          },
+          "Hud": {
+            "$path": "../src/framework/capabilities/Hud/server"
+          },
+          "Reward": {
+            "$path": "../src/framework/capabilities/Reward/server"
+          },
+          "Monetization": {
+            "$path": "../src/framework/capabilities/Monetization/server"
+          },
+          "Analytics": {
+            "$path": "../src/framework/capabilities/Analytics/server"
+          },
+          "DailyRewards": {
+            "$path": "../src/framework/capabilities/DailyRewards/server"
+          },
+          "Leaderboard": {
+            "$path": "../src/framework/capabilities/Leaderboard/server"
+          },
+          "Audio": {
+            "$path": "../src/framework/capabilities/Audio/server"
+          },
+          "Settings": {
+            "$path": "../src/framework/capabilities/Settings/server"
+          },
+          "Achievements": {
+            "$path": "../src/framework/capabilities/Achievements/server"
+          }
+        }
+      },
+      "Games": {
+        "$className": "Folder",
+        "PartyRoyale": {
+          "$path": "../src/games/party-royale/server"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": {
+            "$path": "../src/framework/platform/client"
+          },
+          "Capability": {
+            "$className": "Folder",
+            "Ui": {
+              "$path": "../src/framework/capabilities/Ui/client"
+            },
+            "Minigames": {
+              "$path": "../src/framework/capabilities/Minigames/client"
+            },
+            "LootTable": {
+              "$path": "../src/framework/capabilities/LootTable/client"
+            },
+            "Checkpoints": {
+              "$path": "../src/framework/capabilities/Checkpoints/client"
+            },
+            "Clans": {
+              "$path": "../src/framework/capabilities/Clans/client"
+            },
+            "Boosts": {
+              "$path": "../src/framework/capabilities/Boosts/client"
+            },
+            "Mounts": {
+              "$path": "../src/framework/capabilities/Mounts/client"
+            },
+            "SpinWheel": {
+              "$path": "../src/framework/capabilities/SpinWheel/client"
+            },
+            "PlaytimeRewards": {
+              "$path": "../src/framework/capabilities/PlaytimeRewards/client"
+            },
+            "SeasonPass": {
+              "$path": "../src/framework/capabilities/SeasonPass/client"
+            },
+            "DayEvents": {
+              "$path": "../src/framework/capabilities/DayEvents/client"
+            },
+            "VipChat": {
+              "$path": "../src/framework/capabilities/VipChat/client"
+            },
+            "ActionCamera": {
+              "$path": "../src/framework/capabilities/ActionCamera/client"
+            },
+            "Shop": {
+              "$path": "../src/framework/capabilities/Shop/client"
+            },
+            "Codes": {
+              "$path": "../src/framework/capabilities/Codes/client"
+            },
+            "Vfx": {
+              "$path": "../src/framework/capabilities/Vfx/client"
+            },
+            "Feedback": {
+              "$path": "../src/framework/capabilities/Feedback/client"
+            },
+            "Hud": {
+              "$path": "../src/framework/capabilities/Hud/client"
+            },
+            "DailyRewards": {
+              "$path": "../src/framework/capabilities/DailyRewards/client"
+            },
+            "Leaderboard": {
+              "$path": "../src/framework/capabilities/Leaderboard/client"
+            },
+            "Audio": {
+              "$path": "../src/framework/capabilities/Audio/client"
+            },
+            "Settings": {
+              "$path": "../src/framework/capabilities/Settings/client"
+            },
+            "Achievements": {
+              "$path": "../src/framework/capabilities/Achievements/client"
+            }
+          }
+        },
+        "Games": {
+          "$className": "Folder",
+          "PartyRoyale": {
+            "$path": "../src/games/party-royale/client"
+          }
+        }
+      }
+    }
+  }
+}

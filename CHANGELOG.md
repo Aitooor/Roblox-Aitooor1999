@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-17
+
+### Added
+
+- **56 modular plug-and-play capabilities** (adding `Clans`, `LootTable`, `Checkpoints`, and `Minigames`).
+- **11 presets** in `roblox-gamefactory`, adding `party-minigames` (`candy-pop` theme, `ThirdPersonWide` camera,
+  `Candy` worldgen/environment, `Minigames`, `LootTable`, `Checkpoints`, `Clans`, `Boosts`, `Mounts`, `SpinWheel`,
+  `PlaytimeRewards`, `SeasonPass`, `DayEvents`, `VipChat`) and wiring `Clans` + `LootTable` into `roguelike-arena`
+  and `pvp-arena`.
+
 ## [2.2.0] - 2026-12-17
 
 ### Added

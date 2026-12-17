@@ -40,7 +40,7 @@ const TOOLS = [
     {
         name: "list_presets",
         description:
-            "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, tycoon, obby, pvp-arena, tower-defense, survival-horror, minimal).",
+            "List ready-to-use game blueprints (simulator, endless-collectathon, timed-rounds, roguelike-arena, tycoon, obby, pvp-arena, tower-defense, survival-horror, party-minigames, minimal).",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
     },
     {
@@ -187,6 +187,7 @@ const TOOLS = [
                         "pvp-arena",
                         "tower-defense",
                         "survival-horror",
+                        "party-minigames",
                         "minimal",
                     ],
                     description: "Base blueprint (default \"simulator\").",

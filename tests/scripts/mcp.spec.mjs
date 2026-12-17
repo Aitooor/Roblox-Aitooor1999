@@ -54,6 +54,7 @@ test("list_presets and list_games return blueprints and existing games", () => {
         "pvp-arena",
         "tower-defense",
         "survival-horror",
+        "party-minigames",
         "minimal",
     ]);
 
@@ -82,6 +83,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(roguelike.capabilities.includes("Achievements"));
     assert.ok(roguelike.capabilities.includes("PlaytimeRewards"));
     assert.ok(roguelike.capabilities.includes("SpinWheel"));
+    assert.ok(roguelike.capabilities.includes("Clans"));
+    assert.ok(roguelike.capabilities.includes("LootTable"));
 
     const tycoon = presets.payload.presets.find((p) => p.id === "tycoon");
     assert.ok(tycoon.capabilities.includes("Tycoon"));
@@ -115,6 +118,8 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(pvp.capabilities.includes("Settings"));
     assert.ok(pvp.capabilities.includes("Achievements"));
     assert.ok(pvp.capabilities.includes("Matchmaking"));
+    assert.ok(pvp.capabilities.includes("Clans"));
+    assert.ok(pvp.capabilities.includes("LootTable"));
 
     const towerDefense = presets.payload.presets.find((p) => p.id === "tower-defense");
     assert.ok(towerDefense.capabilities.includes("TowerDefense"));
@@ -136,6 +141,22 @@ test("list_presets and list_games return blueprints and existing games", () => {
     assert.ok(survivalHorror.capabilities.includes("ActionCamera"));
     assert.ok(survivalHorror.capabilities.includes("Environment"));
     assert.ok(survivalHorror.capabilities.includes("Worldgen"));
+
+    const partyMinigames = presets.payload.presets.find((p) => p.id === "party-minigames");
+    assert.ok(partyMinigames.capabilities.includes("Minigames"));
+    assert.ok(partyMinigames.capabilities.includes("LootTable"));
+    assert.ok(partyMinigames.capabilities.includes("Checkpoints"));
+    assert.ok(partyMinigames.capabilities.includes("Clans"));
+    assert.ok(partyMinigames.capabilities.includes("Boosts"));
+    assert.ok(partyMinigames.capabilities.includes("Mounts"));
+    assert.ok(partyMinigames.capabilities.includes("SpinWheel"));
+    assert.ok(partyMinigames.capabilities.includes("PlaytimeRewards"));
+    assert.ok(partyMinigames.capabilities.includes("SeasonPass"));
+    assert.ok(partyMinigames.capabilities.includes("DayEvents"));
+    assert.ok(partyMinigames.capabilities.includes("VipChat"));
+    assert.ok(partyMinigames.capabilities.includes("ActionCamera"));
+    assert.ok(partyMinigames.capabilities.includes("Environment"));
+    assert.ok(partyMinigames.capabilities.includes("Worldgen"));
 });
 
 test("recommend_blueprint maps game ideas to presets and capabilities", () => {
