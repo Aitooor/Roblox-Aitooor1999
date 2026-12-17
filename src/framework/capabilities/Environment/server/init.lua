@@ -33,7 +33,9 @@ end
 
 function Environment.Init(ctx: any): any
     local spec = Spec.normalise(ctx.Config)
-    Lighting.LightingStyle = Enum.LightingStyle.Realistic
+    pcall(function()
+        Lighting.LightingStyle = Enum.LightingStyle.Realistic
+    end)
     Lighting.Brightness = 2
 
     local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")

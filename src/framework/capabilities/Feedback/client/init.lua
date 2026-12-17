@@ -63,9 +63,10 @@ local function newLabel(parent: Instance, order: number, size: number, color: Co
     local label = Instance.new("TextLabel")
     label.LayoutOrder = order
     label.BackgroundTransparency = 1
-    label.Size = UDim2.new(1, 0, 0, size + 4)
+    label.AutomaticSize = Enum.AutomaticSize.X
+    label.Size = UDim2.fromOffset(0, size + 8)
     label.Font = Enum.Font.GothamBold
-    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextXAlignment = Enum.TextXAlignment.Center
     label.TextYAlignment = Enum.TextYAlignment.Center
     label.TextSize = size
     label.TextColor3 = color
@@ -77,34 +78,48 @@ end
 local function buildPanel(gui: ScreenGui, title: string): Frame
     local panel = Instance.new("Frame")
     panel.Name = "Stats"
-    panel.Position = UDim2.fromOffset(24, 24)
-    panel.BackgroundColor3 = Color3.fromRGB(16, 18, 28)
+    panel.AnchorPoint = Vector2.new(0.5, 0)
+    panel.Position = UDim2.new(0.5, 0, 0, 12)
+    panel.AutomaticSize = Enum.AutomaticSize.XY
+    panel.Size = UDim2.fromOffset(0, 44)
+    panel.BackgroundColor3 = Color3.fromRGB(20, 22, 34)
     panel.BackgroundTransparency = 0.08
     panel.BorderSizePixel = 0
     panel.Parent = gui
 
     local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 12)
+    corner.CornerRadius = UDim.new(0, 14)
     corner.Parent = panel
 
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 90
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 196, 220)),
+    })
+    gradient.Parent = panel
+
     local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(90, 100, 140)
-    stroke.Transparency = 0.25
+    stroke.Color = Color3.fromRGB(110, 122, 168)
+    stroke.Thickness = 1.8
+    stroke.Transparency = 0.2
     stroke.Parent = panel
 
     local padding = Instance.new("UIPadding")
     padding.PaddingLeft = UDim.new(0, 16)
-    padding.PaddingTop = UDim.new(0, 12)
+    padding.PaddingTop = UDim.new(0, 6)
     padding.PaddingRight = UDim.new(0, 16)
-    padding.PaddingBottom = UDim.new(0, 12)
+    padding.PaddingBottom = UDim.new(0, 6)
     padding.Parent = panel
 
     local layout = Instance.new("UIListLayout")
+    layout.FillDirection = Enum.FillDirection.Horizontal
+    layout.VerticalAlignment = Enum.VerticalAlignment.Center
     layout.SortOrder = Enum.SortOrder.LayoutOrder
-    layout.Padding = UDim.new(0, 6)
+    layout.Padding = UDim.new(0, 16)
     layout.Parent = panel
 
-    local titleLabel = newLabel(panel, 1, 18, Color3.fromRGB(230, 236, 255))
+    local titleLabel = newLabel(panel, 1, 15, Color3.fromRGB(210, 220, 248))
     titleLabel.Text = string.upper(title)
 
     return panel
@@ -141,12 +156,31 @@ local function buildHud(spec: Panel.Spec): (ScreenGui, { [string]: TextLabel }, 
     gui.Parent = player:WaitForChild("PlayerGui")
 
     local panel = buildPanel(gui, spec.Title)
-    panel.Size = UDim2.fromOffset(250, 40 + #spec.Rows * 26)
 
     local labels: { [string]: TextLabel } = {}
     for index, row in ipairs(spec.Rows) do
         local color = Color3.fromRGB(row.Color[1], row.Color[2], row.Color[3])
-        local label = newLabel(panel, index + 1, row.Size, color)
+        local chip = Instance.new("Frame")
+        chip.Name = `Chip_{row.Id}`
+        chip.LayoutOrder = index + 1
+        chip.AutomaticSize = Enum.AutomaticSize.X
+        chip.Size = UDim2.fromOffset(0, 30)
+        chip.BackgroundColor3 = Color3.fromRGB(30, 34, 52)
+        chip.BackgroundTransparency = 0.25
+        chip.BorderSizePixel = 0
+        chip.Parent = panel
+
+        local chipCorner = Instance.new("UICorner")
+        chipCorner.CornerRadius = UDim.new(0, 8)
+        chipCorner.Parent = chip
+
+        local chipPad = Instance.new("UIPadding")
+        chipPad.PaddingLeft = UDim.new(0, 10)
+        chipPad.PaddingRight = UDim.new(0, 10)
+        chipPad.Parent = chip
+
+        local label = newLabel(chip, 1, math.min(row.Size, 18), color)
+        label.Size = UDim2.fromScale(0, 1)
         label.Text = `0 {row.Label}`
         labels[row.Id] = label
     end
@@ -154,8 +188,8 @@ local function buildHud(spec: Panel.Spec): (ScreenGui, { [string]: TextLabel }, 
     local stack = Instance.new("ScrollingFrame")
     stack.Name = "Toasts"
     stack.AnchorPoint = Vector2.new(0.5, 0)
-    stack.Position = UDim2.new(0.5, 0, 0, 24)
-    stack.Size = UDim2.fromOffset(360, 200)
+    stack.Position = UDim2.new(0.5, 0, 0, 74)
+    stack.Size = UDim2.fromOffset(380, 200)
     stack.BackgroundTransparency = 1
     stack.BorderSizePixel = 0
     stack.ScrollBarThickness = 0
@@ -184,7 +218,10 @@ function Feedback.Init(ctx: any): any
 
     state = {
         gui = gui,
-        queue = Toasts.new(settings.Toasts),
+        queue = Toasts.new({
+            capacity = settings.Toasts.Capacity,
+            ttl = settings.Toasts.Ttl,
+        }),
         stack = stack,
         labels = labels,
         suffixes = suffixes,

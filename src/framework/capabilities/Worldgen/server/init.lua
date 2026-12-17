@@ -44,18 +44,152 @@ local function publish(cx: number, cz: number, platforms: { Layout.Platform })
     built:fire(cx, cz, platforms)
 end
 
-local function newPart(parent: Instance, name: string, size: Vector3, position: Vector3, color: Color3): Part
+local function newPart(
+    parent: Instance,
+    name: string,
+    size: Vector3,
+    position: Vector3,
+    color: Color3,
+    material: Enum.Material?
+): Part
     local part = Instance.new("Part")
     part.Name = name
     part.Anchored = true
     part.Size = size
     part.Position = position
     part.Color = color
-    part.Material = Enum.Material.Grass
+    part.Material = material or Enum.Material.Grass
     part.TopSurface = Enum.SurfaceType.Smooth
     part.BottomSurface = Enum.SurfaceType.Smooth
     part.Parent = parent
     return part
+end
+
+local function styleFrom(spec: any): string
+    local style = if type(spec) == "table" then spec.Style else nil
+    if type(style) == "string" and style ~= "" then
+        return style
+    end
+    return "Meadow"
+end
+
+local function hideDefaultSpawn(spawn: SpawnLocation)
+    spawn.Transparency = 1
+    spawn.CanCollide = false
+    for _, child in ipairs(spawn:GetChildren()) do
+        if child:IsA("Decal") then
+            child:Destroy()
+        end
+    end
+end
+
+local function buildDungeonArena(folder: Folder, area: Layout.Area, topY: number)
+    local r = area.Central.Radius
+    local floorColor = Color3.fromRGB(44, 42, 54)
+    local trimColor = Color3.fromRGB(76, 66, 88)
+    local wallColor = Color3.fromRGB(36, 34, 46)
+    local accentColor = Color3.fromRGB(255, 110, 72)
+
+    local floor = newPart(
+        folder,
+        "Central",
+        Vector3.new(r * 2, area.Central.Height, r * 2),
+        Vector3.new(0, topY - area.Central.Height / 2, 0),
+        floorColor,
+        Enum.Material.Cobblestone
+    )
+    floor.Name = "Central"
+
+    -- Glowing spawn rune disc flush with the floor.
+    local rune = Instance.new("Part")
+    rune.Name = "SpawnRune"
+    rune.Shape = Enum.PartType.Cylinder
+    rune.Anchored = true
+    rune.CanCollide = false
+    rune.Size = Vector3.new(0.15, 14, 14)
+    rune.CFrame = CFrame.new(0, topY + 0.08, 0) * CFrame.Angles(0, 0, math.rad(90))
+    rune.Material = Enum.Material.Neon
+    rune.Color = accentColor
+    rune.Transparency = 0.55
+    rune.Parent = folder
+
+    -- Perimeter walls with battlements so the arena feels enclosed and readable.
+    local wallHeight = 14
+    local wallThick = 4
+    local span = r * 2 + wallThick * 2
+    local wallConfigs = {
+        { Vector3.new(span, wallHeight, wallThick), Vector3.new(0, topY + wallHeight / 2, -r - wallThick / 2) },
+        { Vector3.new(span, wallHeight, wallThick), Vector3.new(0, topY + wallHeight / 2, r + wallThick / 2) },
+        { Vector3.new(wallThick, wallHeight, r * 2), Vector3.new(-r - wallThick / 2, topY + wallHeight / 2, 0) },
+        { Vector3.new(wallThick, wallHeight, r * 2), Vector3.new(r + wallThick / 2, topY + wallHeight / 2, 0) },
+    }
+    for i, cfg in ipairs(wallConfigs) do
+        newPart(folder, `Wall{i}`, cfg[1], cfg[2], wallColor, Enum.Material.Slate)
+    end
+
+    -- 8 perimeter braziers with warm fire and point lights.
+    local brazierRing = r - 3
+    for i = 0, 7 do
+        local angle = (i / 8) * math.pi * 2
+        local bx = math.cos(angle) * brazierRing
+        local bz = math.sin(angle) * brazierRing
+        newPart(
+            folder,
+            `BrazierBase{i}`,
+            Vector3.new(3.2, 3.5, 3.2),
+            Vector3.new(bx, topY + 1.75, bz),
+            trimColor,
+            Enum.Material.Slate
+        )
+        local ember = newPart(
+            folder,
+            `BrazierFire{i}`,
+            Vector3.new(2.0, 1.0, 2.0),
+            Vector3.new(bx, topY + 3.8, bz),
+            accentColor,
+            Enum.Material.Neon
+        )
+        local fire = Instance.new("Fire")
+        fire.Heat = 6
+        fire.Size = 4
+        fire.Color = Color3.fromRGB(255, 130, 60)
+        fire.SecondaryColor = Color3.fromRGB(255, 220, 120)
+        fire.Parent = ember
+
+        local light = Instance.new("PointLight")
+        light.Color = Color3.fromRGB(255, 155, 95)
+        light.Range = 36
+        light.Brightness = 2.2
+        light.Parent = ember
+    end
+
+    -- 4 symmetrical stone cover pillars for Archero-style kiting.
+    local pillarOffset = math.max(14, math.floor(r * 0.42))
+    local offsets = {
+        { pillarOffset, pillarOffset },
+        { -pillarOffset, pillarOffset },
+        { pillarOffset, -pillarOffset },
+        { -pillarOffset, -pillarOffset },
+    }
+    for i, pos in ipairs(offsets) do
+        newPart(
+            folder,
+            `Pillar{i}`,
+            Vector3.new(5, 11, 5),
+            Vector3.new(pos[1], topY + 5.5, pos[2]),
+            trimColor,
+            Enum.Material.Slate
+        )
+        local band = newPart(
+            folder,
+            `PillarBand{i}`,
+            Vector3.new(5.3, 0.8, 5.3),
+            Vector3.new(pos[1], topY + 3.5, pos[2]),
+            accentColor,
+            Enum.Material.Neon
+        )
+        band.CanCollide = false
+    end
 end
 
 local function buildPlatform(parent: Instance, platform: Layout.Platform, name: string, seed: number)
@@ -119,13 +253,30 @@ local function buildBounded(spec: any, seed: number): (Layout.Area, Folder)
     folder.Name = "World"
     folder.Parent = Workspace
 
-    newPart(
-        folder,
-        "Central",
-        Vector3.new(area.Central.Radius * 2, area.Central.Height, area.Central.Radius * 2),
-        Vector3.new(0, area.Spawn.Y - area.Central.Height / 2, 0),
-        GRASS
-    )
+    local style = styleFrom(spec)
+    local topY = area.Spawn.Y
+
+    if style == "Dungeon" then
+        buildDungeonArena(folder, area, topY)
+    else
+        local floorColor = GRASS
+        local floorMat = Enum.Material.Grass
+        if style == "Cyber" then
+            floorColor = Color3.fromRGB(22, 28, 48)
+            floorMat = Enum.Material.SmoothPlastic
+        elseif style == "Candy" then
+            floorColor = Color3.fromRGB(122, 212, 134)
+            floorMat = Enum.Material.SmoothPlastic
+        end
+        newPart(
+            folder,
+            "Central",
+            Vector3.new(area.Central.Radius * 2, area.Central.Height, area.Central.Radius * 2),
+            Vector3.new(0, topY - area.Central.Height / 2, 0),
+            floorColor,
+            floorMat
+        )
+    end
     for index, island in ipairs(area.Islands) do
         buildPlatform(folder, island, `Island{index}`, area.Seed)
     end
@@ -135,6 +286,7 @@ local function buildBounded(spec: any, seed: number): (Layout.Area, Folder)
     spawn.Anchored = true
     spawn.Size = Vector3.new(8, 1, 8)
     spawn.Position = Vector3.new(area.Spawn.X, area.Spawn.Y, area.Spawn.Z)
+    hideDefaultSpawn(spawn)
     spawn.Parent = folder
 
     return area, folder

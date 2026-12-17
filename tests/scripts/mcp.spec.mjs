@@ -44,7 +44,13 @@ test("list_presets and list_games return blueprints and existing games", () => {
     const presets = toolResult("list_presets");
     assert.equal(presets.isError, false);
     const presetIds = presets.payload.presets.map((p) => p.id);
-    assert.deepEqual(presetIds, ["simulator", "endless-collectathon", "timed-rounds", "minimal"]);
+    assert.deepEqual(presetIds, [
+        "simulator",
+        "endless-collectathon",
+        "timed-rounds",
+        "roguelike-arena",
+        "minimal",
+    ]);
 
     const games = toolResult("list_games");
     assert.equal(games.isError, false);

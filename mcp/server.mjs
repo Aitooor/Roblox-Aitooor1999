@@ -84,8 +84,13 @@ const TOOLS = [
                 name: { type: "string", description: "PascalCase game name (e.g. ArcherSurvivors)." },
                 preset: {
                     type: "string",
-                    enum: ["simulator", "endless-collectathon", "timed-rounds", "minimal"],
+                    enum: ["simulator", "endless-collectathon", "timed-rounds", "roguelike-arena", "minimal"],
                     description: "Base blueprint (default \"simulator\").",
+                },
+                theme: {
+                    type: "string",
+                    enum: ["dark-dungeon", "candy-pop", "cyber-neon", "sunset-adventure"],
+                    description: "Optional visual theme overriding abstract UI/Environment colors and corners.",
                 },
                 capabilities: {
                     type: "array",

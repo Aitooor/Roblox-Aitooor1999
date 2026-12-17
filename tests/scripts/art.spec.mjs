@@ -40,13 +40,15 @@ test("an impossible size is refused", () => {
 });
 
 test("every game has its own art, and an unknown game is refused", () => {
-    assert.equal(SLUGS.length, 3, "one palette per game");
+    assert.ok(SLUGS.length >= 4, "one palette per game");
     assert.throws(() => icon("no-such-game", 512), /no art for "no-such-game"/);
 });
 
 test("the games do not share an icon: the art sells the game it draws", () => {
-    const [first, second, third] = SLUGS.map((slug) => thumbnail(slug, 64, 64).rgba);
-    assert.notDeepEqual(first, second);
-    assert.notDeepEqual(second, third);
-    assert.notDeepEqual(first, third);
+    const thumbs = SLUGS.map((slug) => thumbnail(slug, 64, 64).rgba);
+    for (let i = 0; i < thumbs.length; i += 1) {
+        for (let j = i + 1; j < thumbs.length; j += 1) {
+            assert.notDeepEqual(thumbs[i], thumbs[j]);
+        }
+    }
 });

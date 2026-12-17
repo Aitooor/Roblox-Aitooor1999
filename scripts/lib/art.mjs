@@ -48,6 +48,15 @@ export const GAMES = {
         accent: [255, 120, 220],
         rim: [186, 116, 255],
     },
+    "archer-arena": {
+        skyTop: [16, 10, 24],
+        skyBottom: [84, 26, 44],
+        glow: [255, 110, 72],
+        orb: [255, 206, 78],
+        core: [255, 248, 220],
+        accent: [255, 92, 92],
+        rim: [255, 146, 82],
+    },
 };
 
 const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
@@ -332,10 +341,49 @@ function paintCollectAnOrb(palette, x, y, width, height) {
     return colour;
 }
 
+function paintArcherArena(palette, x, y, width, height) {
+    const square = width === height;
+    const min = Math.min(width, height);
+    const cx = square ? width * 0.5 : width * 0.42;
+    const cy = square ? height * 0.5 : height * 0.46;
+    let colour = sky(palette, y, height);
+
+    const dist = Math.hypot(x - cx, y - cy);
+    colour = add(colour, palette.glow, halo(x, y, cx, cy, min * 0.9) * 0.45);
+
+    // Concentric target rings + glowing golden arrow core.
+    const rOuter = min * 0.34;
+    const rMid = min * 0.21;
+    const rInner = min * 0.09;
+    if (Math.abs(dist - rOuter) < min * 0.025) {
+        colour = palette.accent;
+    } else if (Math.abs(dist - rMid) < min * 0.022) {
+        colour = palette.orb;
+    } else if (dist < rInner) {
+        colour = palette.core;
+    }
+
+    // Diagonal arrow shaft + fletching toward center.
+    const dx = x - cx;
+    const dy = y - cy;
+    const along = (dx - dy) * 0.7071;
+    const perp = Math.abs(dx + dy) * 0.7071;
+    if (along >= 0 && along < min * 0.42 && perp < min * 0.018) {
+        colour = palette.orb;
+    }
+
+    const land = square ? null : ground(palette, x, y, width, height, height * 0.88);
+    if (land) {
+        colour = land;
+    }
+    return colour;
+}
+
 const PAINTERS = {
     "orb-rush": paintOrbRush,
     "coin-rush": paintCoinRush,
     "collect-an-orb": paintCollectAnOrb,
+    "archer-arena": paintArcherArena,
 };
 
 // The frame: a vignette so the eye lands on the subject, and a fine grain so the background is

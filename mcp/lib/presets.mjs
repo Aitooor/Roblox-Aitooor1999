@@ -1,6 +1,61 @@
 // Ready-to-use, Charts-oriented game blueprints so any AI can scaffold a full,
 // balanced game in one call and only customize theme, numbers, and new mechanics.
 
+export const THEMES = {
+    "dark-dungeon": {
+        description: "Dark roguelike dungeon (Archero / Doors / Dungeon Quest).",
+        ui: {
+            Background: [16, 12, 20],
+            Surface: [32, 22, 36],
+            Accent: [255, 110, 72],
+            Text: [245, 236, 230],
+            Muted: [164, 146, 160],
+            Disabled: [96, 82, 98],
+            Corner: 6,
+        },
+        day: { Atmosphere: [152, 96, 138], Ambient: [110, 88, 120] },
+    },
+    "candy-pop": {
+        description: "Vibrant playful simulator (Pet Simulator / Adopt Me / Grow a Garden).",
+        ui: {
+            Background: [24, 30, 56],
+            Surface: [44, 54, 92],
+            Accent: [255, 112, 210],
+            Text: [250, 250, 255],
+            Muted: [176, 192, 226],
+            Disabled: [110, 122, 152],
+            Corner: 18,
+        },
+        day: { Atmosphere: [190, 224, 255], Ambient: [156, 164, 186] },
+    },
+    "cyber-neon": {
+        description: "High-contrast neon arena (Blade Ball / BedWars / Anime Defenders).",
+        ui: {
+            Background: [8, 14, 28],
+            Surface: [18, 28, 52],
+            Accent: [64, 240, 255],
+            Text: [232, 248, 255],
+            Muted: [132, 168, 196],
+            Disabled: [76, 94, 120],
+            Corner: 4,
+        },
+        day: { Atmosphere: [110, 178, 236], Ambient: [108, 128, 160] },
+    },
+    "sunset-adventure": {
+        description: "Warm adventure & tycoon (Blox Fruits / Brookhaven).",
+        ui: {
+            Background: [28, 20, 18],
+            Surface: [48, 34, 28],
+            Accent: [255, 196, 68],
+            Text: [255, 244, 228],
+            Muted: [188, 162, 140],
+            Disabled: [118, 98, 88],
+            Corner: 12,
+        },
+        day: { Atmosphere: [242, 184, 138], Ambient: [150, 126, 116] },
+    },
+};
+
 export const PRESETS = {
     simulator: {
         description:
@@ -257,6 +312,121 @@ export const PRESETS = {
                     Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
                 },
                 DailyRewards: { Cycle: [50, 100, 200, 400, 800], AutoClaim: false },
+                Ui: { Accent: accent },
+                Help: { Title: "HOW TO PLAY", Lines: helpLines },
+                Audio: {},
+            };
+        },
+    },
+    "roguelike-arena": {
+        description:
+            "Archero-style wave survival arena: stand still to auto-shoot waves of enemies, buy Damage/AttackSpeed/Multishot upgrades, and climb the wave leaderboard.",
+        defaultTheme: "dark-dungeon",
+        capabilities: [
+            "Persistence",
+            "Economy",
+            "Progress",
+            "Reward",
+            "Enemies",
+            "AutoAttack",
+            "ActionCamera",
+            "Worldgen",
+            "Environment",
+            "Feedback",
+            "Hud",
+            "Ui",
+            "Shop",
+            "Monetization",
+            "Analytics",
+            "DailyRewards",
+            "Leaderboard",
+            "Audio",
+        ],
+        defaultConfig({ name, title, accent, helpLines }) {
+            return {
+                Persistence: { AutosaveSeconds: 30 },
+                Worldgen: {
+                    Mode: "Bounded",
+                    Style: "Dungeon",
+                    MapRadius: 85,
+                    IslandCount: 0,
+                    CentralRadius: 48,
+                    CentralHeight: 4,
+                },
+                ActionCamera: {
+                    Height: 34,
+                    BackOffset: 24,
+                    Fov: 55,
+                    Smoothness: 10,
+                    ShowAimRing: true,
+                    RingRadius: 4.2,
+                },
+                Environment: {
+                    DayLengthSeconds: 240,
+                    Day: { Atmosphere: [152, 96, 138], Ambient: [110, 88, 120] },
+                },
+                Enemies: {
+                    BaseCount: 4,
+                    CountPerWave: 2,
+                    BaseHp: 35,
+                    HpGrowth: 1.25,
+                    BaseSpeed: 9,
+                    SpeedPerWave: 0.4,
+                    RewardCoins: 10,
+                    ContactDamage: 15,
+                    WaveDelaySeconds: 2,
+                    SpawnRadius: 26,
+                },
+                AutoAttack: {
+                    BaseDamage: 20,
+                    DamagePerLevel: 8,
+                    FireIntervalSeconds: 0.65,
+                    SpeedPerLevel: 0.04,
+                    MinIntervalSeconds: 0.18,
+                    Range: 65,
+                    ProjectileSpeed: 85,
+                    StandStillRequired: true,
+                },
+                Progress: { Milestones: [5, 25, 100, 500] },
+                Reward: {
+                    Table: {
+                        5: { coins: 50 },
+                        25: { coins: 200 },
+                        100: { coins: 1000 },
+                        500: { coins: 5000 },
+                    },
+                },
+                Shop: {
+                    Offers: [
+                        { Id: "Damage", PerLevel: 1, BaseCost: 30, Growth: 1.28, MaxLevel: 25 },
+                        { Id: "AttackSpeed", PerLevel: 1, BaseCost: 40, Growth: 1.32, MaxLevel: 15 },
+                        { Id: "Multishot", PerLevel: 1, BaseCost: 120, Growth: 1.75, MaxLevel: 5 },
+                    ],
+                },
+                Monetization: { Passes: [], Products: [] },
+                Leaderboard: { Counter: "waves_cleared", PublishSeconds: 30, TopCount: 10 },
+                Feedback: {
+                    Title: title,
+                    Rows: [
+                        { Id: "coins", Label: "coins", Color: [255, 214, 92], Size: 22 },
+                        { Id: "waves_cleared", Label: "waves", Color: [255, 110, 72], Size: 20 },
+                        { Id: "enemies_killed", Label: "kills", Color: [120, 220, 255], Size: 18 },
+                    ],
+                    Toasts: { Capacity: 4, Ttl: 3 },
+                },
+                Hud: {
+                    Stats: [
+                        { Id: "coins", Source: "Economy" },
+                        { Id: "waves_cleared", Source: "Progress", Counter: "waves_cleared" },
+                        { Id: "enemies_killed", Source: "Progress", Counter: "enemies_killed" },
+                    ],
+                },
+                Analytics: {
+                    Name: name,
+                    Funnel: ["join", "first_pickup", "shop"],
+                    Steps: { Join: "join", FirstCollectable: "first_pickup", Shop: "shop" },
+                },
+                DailyRewards: { Cycle: [50, 100, 250, 500, 1000], AutoClaim: false },
                 Ui: { Accent: accent },
                 Help: { Title: "HOW TO PLAY", Lines: helpLines },
                 Audio: {},

@@ -3,7 +3,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { PRESETS } from "./presets.mjs";
+import { PRESETS, THEMES } from "./presets.mjs";
 import { listCapabilities, resolveDependencies } from "./registry.mjs";
 
 export function assertPascalCase(name, label = "Name") {
@@ -204,6 +204,20 @@ export function createGame(repoRoot, params) {
         ];
 
     const baseConfig = preset.defaultConfig({ name, title, accent, helpLines });
+    const themeId = params?.theme ?? preset.defaultTheme;
+    if (themeId) {
+        const theme = THEMES[themeId];
+        if (!theme) {
+            throw new Error(`Unknown theme '${themeId}'. Available: ${Object.keys(THEMES).join(", ")}`);
+        }
+        baseConfig.Ui = { ...(baseConfig.Ui ?? {}), ...theme.ui };
+        if (params?.accent) {
+            baseConfig.Ui.Accent = params.accent;
+        }
+        if (baseConfig.Environment) {
+            baseConfig.Environment.Day = { ...theme.day };
+        }
+    }
     const config = params?.config ? deepMerge(baseConfig, params.config) : baseConfig;
 
     const manifestSource = [

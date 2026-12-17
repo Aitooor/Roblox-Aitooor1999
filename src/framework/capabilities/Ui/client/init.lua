@@ -26,7 +26,9 @@ type RowView = {
 type State = {
     gui: ScreenGui,
     scale: UIScale,
+    backdrop: Frame,
     toggle: TextButton,
+    closeBtn: TextButton,
     panel: Frame,
     strip: Frame,
     list: ScrollingFrame,
@@ -49,6 +51,7 @@ end
 local function style(instance: Instance, theme: Theme.Spec, surface: Theme.Channel, radius: number?)
     local frame = instance :: any
     frame.BackgroundColor3 = colour(surface)
+    frame.BackgroundTransparency = 0
     frame.BorderSizePixel = 0
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, radius or theme.Corner)
@@ -105,7 +108,7 @@ local function buildRow(theme: Theme.Spec, parent: Instance): RowView
     return { frame = frame, label = label, value = value, button = button }
 end
 
-local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabel, Frame, ScrollingFrame)
+local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabel, Frame, ScrollingFrame, TextButton)
     local panel = Instance.new("Frame")
     panel.Name = "Panel"
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -121,8 +124,17 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
 
     local stroke = Instance.new("UIStroke")
     stroke.Color = colour(theme.Accent)
-    stroke.Transparency = 0.6
+    stroke.Thickness = 2
+    stroke.Transparency = 0.35
     stroke.Parent = panel
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 90
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 210, 224)),
+    })
+    gradient.Parent = panel
 
     local padding = Instance.new("UIPadding")
     padding.PaddingLeft = UDim.new(0, theme.Padding)
@@ -136,12 +148,30 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     layout.Padding = UDim.new(0, theme.Spacing)
     layout.Parent = panel
 
+    local header = Instance.new("Frame")
+    header.Name = "Header"
+    header.LayoutOrder = 1
+    header.Size = UDim2.new(1, 0, 0, theme.TitleSize + 12)
+    header.BackgroundTransparency = 1
+    header.Parent = panel
+
     local title = Instance.new("TextLabel")
-    title.LayoutOrder = 1
-    title.Size = UDim2.new(1, 0, 0, theme.TitleSize + 8)
+    title.Size = UDim2.new(1, -40, 1, 0)
     title.Text = theme.Title
     text(title, theme.TitleSize, theme.Text)
-    title.Parent = panel
+    title.Parent = header
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Name = "Close"
+    closeBtn.AnchorPoint = Vector2.new(1, 0.5)
+    closeBtn.Position = UDim2.fromScale(1, 0.5)
+    closeBtn.Size = UDim2.fromOffset(32, 32)
+    closeBtn.Text = "X"
+    closeBtn.Selectable = true
+    text(closeBtn, theme.ButtonSize, theme.Text)
+    closeBtn.TextXAlignment = Enum.TextXAlignment.Center
+    style(closeBtn, theme, theme.Surface, theme.Corner)
+    closeBtn.Parent = header
 
     local strip = Instance.new("Frame")
     strip.LayoutOrder = 2
@@ -175,7 +205,7 @@ local function buildPanel(theme: Theme.Spec, parent: Instance): (Frame, TextLabe
     listPadding.Parent = list
 
     panel.Parent = parent
-    return panel, title, strip, list
+    return panel, title, strip, list, closeBtn
 end
 
 local function build(theme: Theme.Spec): State
@@ -197,24 +227,49 @@ local function build(theme: Theme.Spec): State
     scale.Scale = scaleFor(gui.AbsoluteSize)
     scale.Parent = root
 
+    local backdrop = Instance.new("Frame")
+    backdrop.Name = "Backdrop"
+    backdrop.Size = UDim2.fromScale(1, 1)
+    backdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    backdrop.BackgroundTransparency = 0.45
+    backdrop.BorderSizePixel = 0
+    backdrop.Visible = false
+    backdrop.Parent = root
+
     local toggle = Instance.new("TextButton")
     toggle.Name = "Toggle"
-    toggle.AnchorPoint = Vector2.new(0, 1)
-    toggle.Position = UDim2.new(0, 16, 1, -16)
-    toggle.Size = UDim2.fromOffset(96, 44)
+    toggle.AnchorPoint = Vector2.new(1, 1)
+    toggle.Position = UDim2.new(1, -24, 1, -24)
+    toggle.Size = UDim2.fromOffset(148, 48)
     toggle.Text = theme.Title
     toggle.Selectable = true
+    text(toggle, theme.ButtonSize + 2, theme.Text)
     toggle.TextXAlignment = Enum.TextXAlignment.Center
-    text(toggle, theme.ButtonSize, theme.Text)
-    style(toggle, theme, theme.Accent)
+    style(toggle, theme, theme.Accent, 14)
+
+    local toggleStroke = Instance.new("UIStroke")
+    toggleStroke.Color = colour(theme.Text)
+    toggleStroke.Thickness = 1.8
+    toggleStroke.Transparency = 0.35
+    toggleStroke.Parent = toggle
+
+    local toggleGrad = Instance.new("UIGradient")
+    toggleGrad.Rotation = 90
+    toggleGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(205, 205, 220)),
+    })
+    toggleGrad.Parent = toggle
     toggle.Parent = root
 
-    local panel, title, strip, list = buildPanel(theme, root)
+    local panel, title, strip, list, closeBtn = buildPanel(theme, root)
 
     return {
         gui = gui,
         scale = scale,
+        backdrop = backdrop,
         toggle = toggle,
+        closeBtn = closeBtn,
         panel = panel,
         strip = strip,
         list = list,
@@ -330,6 +385,7 @@ end
 
 local function setOpen(current: State, open: boolean)
     current.open = open
+    current.backdrop.Visible = open
     if open then
         current.panel.Visible = true
         current.panel.BackgroundTransparency = 1
@@ -366,6 +422,9 @@ function Ui.Init(ctx: any): any
     end)
     current.toggle.Activated:Connect(function()
         setOpen(current, not current.open)
+    end)
+    current.closeBtn.Activated:Connect(function()
+        setOpen(current, false)
     end)
     GuiService.SelectedObject = current.toggle
 
