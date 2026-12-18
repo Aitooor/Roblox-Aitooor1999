@@ -288,6 +288,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Quests/shared",
     "SeasonPass/shared",
     "Rebirth/shared",
+    "Lobby/client",
+    "Vfx/shared",
+    "Crafting/server",
+    "RunLoop/client",
 ];
 const MAX_LUA_LINES = 100;
 
