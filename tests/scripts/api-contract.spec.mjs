@@ -280,6 +280,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Gacha/shared",
     "Npc/server",
     "Ui/shared",
+    "Leaderboard/server",
+    "PlaytimeRewards/server",
+    "Lobby/server",
+    "Zones/server",
 ];
 const MAX_LUA_LINES = 100;
 
