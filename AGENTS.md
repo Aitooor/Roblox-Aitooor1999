@@ -74,6 +74,7 @@ src/games/                  the games: a manifest + two hosts per game
 projects/                   one Rojo project per game
 tests/                      pure Luau specs, shell specs, Node specs
 scripts/                    tooling (verify, new-game, publish, MCP server)
+hub/                        AldoAitor Swarm Hub (Rust + Postgres 17 + MCP/REST/Web UI/Telegram)
 docs/                       guides, conventions, plans, specs
 ```
 
@@ -87,6 +88,9 @@ docs/                       guides, conventions, plans, specs
 5. Add the change under the next version in `CHANGELOG.md`.
 6. Commit with Conventional Commits (`feat(scope): ...`, `fix(scope): ...`,
    `refactor(scope): ...`). Push to `origin/main` when the user asked for it.
+7. If the Swarm Hub MCP/API (`https://aldoaitor.casaarias.eu`) is configured, call `hub_overview`
+   at session start, acquire locks with `claim_acquire` before editing hot files, and call
+   `handoff_sync` + `board_post` before finishing or switching AI apps.
 
 ## Docs index
 
@@ -97,6 +101,10 @@ docs/                       guides, conventions, plans, specs
 | `docs/CONVENTIONS.md` | code, architecture and testing conventions |
 | `docs/COLLABORATION.md` | two humans + many agents: worktrees, claims, PRs, Telegram topics |
 | `docs/AI-PLAYBOOK.md` | how an AI builds a game with the MCP server |
+| `docs/SETUP-COMPLETO.md` | Beginner-friendly Spanish onboarding guide for Aldo (Roblox stack + ChatGPT/AI Hub setup) |
+| `hub/docs/SETUP-N100.md` | Ubuntu Server N100 Docker Compose + Cloudflare Tunnel deployment guide |
+| `hub/docs/CONNECT-AIS.md` | Copy-paste configs for Antigravity, Claude Code, Cursor, OpenCode, VS Code, and ChatGPT |
+| `hub/docs/SECURITY.md` | Zero-RCE boundary, SHA-256 tokens, role matrix, HMAC webhook, and privacy guarantees |
 | `docs/STUDIO-MCP.md` | connecting any AI client to Roblox Studio's MCP |
 | `docs/guides/` | create a game, publish |
 | `docs/specs/` | the framework design spec |

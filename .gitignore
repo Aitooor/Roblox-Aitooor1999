@@ -14,3 +14,5 @@ globalTypes.d.luau
 *.rbxlx
 
 .local/
+hub/target/
+hub/deploy/.env

@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.0] - 2026-12-19
+
+### Added
+- **AldoAitor Roblox Swarm Hub** (`hub/`): lightweight Rust (`axum` + `sqlx`) + PostgreSQL 17 coordination hub exposed solely over Cloudflare Tunnel at `https://aldoaitor.casaarias.eu` (zero router ports, Nginx on 443 untouched, zero RCE, no automatic backups, low CPU/RAM/disk tuning).
+- **Dual API**: REST `/v1/*` + `/v1/openapi.json` (for ChatGPT Custom GPT Actions), live SSE `/v1/events`, secret scrubbing, active-branch uniqueness check, GitHub HMAC-SHA256 webhook (`/webhooks/github`), and Streamable HTTP Remote MCP (`/mcp`) with 8 tools (`hub_overview`, `board_read`, `board_post`, `task_list`, `task_upsert`, `claim_acquire`, `claim_release`, `handoff_sync`).
+- **Visual Web Admin UI** (`hub/src/ui/`): zero-dependency dark-mode Spanish dashboard embedded at `/ui` with live SSE updates, metrics, 5-column Kanban tasks, Swarm Board, Aitor/Aldo idea voting, TTL locks, handoff resume-prompt copy button, and `provider_profiles`.
+- **Redesigned Telegram bot** (`hub/src/telegram/`): zero-command `Pensar Ideas` (dual voting Aitor/Aldo + promote to `Crear`), zero-command `Crear` (auto-queued game tasks with inline buttons), `General` (alerts + direct *Reply*), `Logs`, and `/panel`, `/ahora`, `/nota`, `/handoff`.
+- **Deployment & onboarding**: `hub/deploy/` (`Dockerfile`, low-footprint `docker-compose.yml`, `check-nodes.sh`, `install-ubuntu.sh`, `.env.example`), Spanish AI-executable onboarding guide [`docs/SETUP-COMPLETO.md`](docs/SETUP-COMPLETO.md), [`hub/docs/SETUP-N100.md`](hub/docs/SETUP-N100.md), [`hub/docs/CONNECT-AIS.md`](hub/docs/CONNECT-AIS.md), and [`hub/docs/SECURITY.md`](hub/docs/SECURITY.md).
+
 ## [3.8.0] - 2026-12-18
 
 ### Added

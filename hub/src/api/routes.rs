@@ -1,0 +1,565 @@
+use std::convert::Infallible;
+
+use axum::extract::{DefaultBodyLimit, Path, Query, State};
+use axum::http::header::AUTHORIZATION;
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::Response;
+use axum::routing::{delete, get, patch, post};
+use axum::{Json, Router};
+use chrono::{DateTime, Utc};
+use futures_util::stream;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use tokio::sync::broadcast::error::RecvError;
+use uuid::Uuid;
+
+use crate::api::auth_mw::{
+    authenticate_raw_token, error_response, extract_bearer_token, ApiError, AuthUser,
+};
+use crate::api::openapi;
+use crate::api::scrub::scrub_secrets;
+use crate::api::state::AppState;
+use crate::api::webhook;
+use crate::domain::models::{
+    Claim, Handoff, HubError, IdeaVote, Message, MessageKind, NewClaim, NewHandoff, NewMessage,
+    NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, ProviderProfile,
+    ProviderStatus, Task, TaskStatus,
+};
+use crate::events::HubEvent;
+
+/// Build the HTTP API router with state and body-size limits attached.
+pub fn router(state: AppState) -> Router {
+    let max_body = state.config.max_body_bytes;
+    Router::new()
+        .route("/v1/health", get(health))
+        .route("/v1/openapi.json", get(openapi_spec))
+        .route("/v1/events", get(sse_events))
+        .route("/v1/overview", get(get_overview))
+        .route("/v1/messages", get(list_messages).post(post_message))
+        .route("/v1/messages/{seq}/votes", get(list_idea_votes))
+        .route("/v1/messages/{seq}/vote", post(toggle_idea_vote))
+        .route("/v1/tasks", get(list_tasks).post(create_task))
+        .route("/v1/tasks/{id}", patch(patch_task))
+        .route("/v1/claims", get(list_claims).post(acquire_claim))
+        .route("/v1/claims/{id}", delete(release_claim))
+        .route("/v1/handoffs/latest", get(latest_handoff))
+        .route("/v1/handoffs", post(save_handoff))
+        .route("/v1/providers", get(list_providers).post(upsert_provider))
+        .route("/v1/providers/{id}", patch(patch_provider))
+        .route("/webhooks/github", post(webhook::github_webhook))
+        .layer(DefaultBodyLimit::max(max_body))
+        .with_state(state)
+}
+
+fn resolve_project<'a>(requested: Option<&'a str>, state: &'a AppState) -> &'a str {
+    requested
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(&state.config.default_project)
+}
+
+#[derive(Deserialize)]
+struct ProjectQuery {
+    project: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct EventsQuery {
+    token: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct MessagesQuery {
+    project: Option<String>,
+    since: Option<i64>,
+    limit: Option<i64>,
+}
+
+#[derive(Deserialize)]
+struct PostMessageBody {
+    project: Option<String>,
+    task_id: Option<Uuid>,
+    kind: Option<MessageKind>,
+    body: String,
+    mentions: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+struct TasksQuery {
+    project: Option<String>,
+    status: Option<TaskStatus>,
+}
+
+#[derive(Deserialize)]
+struct CreateTaskBody {
+    project: Option<String>,
+    title: String,
+    status: Option<TaskStatus>,
+    owner: Option<String>,
+    branch: Option<String>,
+    pr_url: Option<String>,
+    tg_topic_id: Option<i64>,
+}
+
+#[derive(Deserialize)]
+struct AcquireClaimBody {
+    project: Option<String>,
+    path_pattern: String,
+    task_id: Option<Uuid>,
+    reason: String,
+    ttl_secs: Option<i64>,
+}
+
+#[derive(Deserialize)]
+struct SaveHandoffBody {
+    project: Option<String>,
+    task_id: Option<Uuid>,
+    branch: Option<String>,
+    worktree: Option<String>,
+    summary: String,
+    next_steps: String,
+    touched_files: Option<Vec<String>>,
+    open_risks: Option<String>,
+    resume_prompt: String,
+}
+
+#[derive(Deserialize)]
+struct ProvidersQuery {
+    owner: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct UpsertProviderBody {
+    provider: String,
+    label: String,
+    env_key_name: String,
+    status: Option<ProviderStatus>,
+    cooldown_until: Option<DateTime<Utc>>,
+    priority: Option<i32>,
+}
+
+async fn health(State(state): State<AppState>) -> Json<Value> {
+    Json(json!({
+        "ok": true,
+        "service": "swarm-hub",
+        "public_url": state.config.hub_public_url
+    }))
+}
+
+async fn openapi_spec(State(state): State<AppState>) -> Json<Value> {
+    Json(openapi::spec(&state.config.hub_public_url))
+}
+
+async fn sse_events(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<EventsQuery>,
+) -> Result<Sse<impl futures_util::Stream<Item = Result<Event, Infallible>>>, Response> {
+    let bearer = headers
+        .get(AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(extract_bearer_token);
+
+    let raw_token = bearer
+        .or_else(|| {
+            query
+                .token
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+        })
+        .ok_or_else(|| {
+            error_response(HubError::unauthorized(
+                "missing Authorization Bearer header or ?token= query parameter",
+            ))
+        })?;
+
+    let client_header = headers.get("x-hub-client").and_then(|v| v.to_str().ok());
+
+    let _auth = authenticate_raw_token(&state, raw_token, client_header).await?;
+    let rx = state.events.subscribe();
+
+    let event_stream = stream::unfold(rx, |mut rx| async move {
+        loop {
+            match rx.recv().await {
+                Ok(ev) => {
+                    if let Ok(data) = serde_json::to_string(&ev) {
+                        let event = Event::default().event(event_name(&ev)).data(data);
+                        return Some((Ok(event), rx));
+                    }
+                }
+                Err(RecvError::Lagged(_)) => continue,
+                Err(RecvError::Closed) => return None,
+            }
+        }
+    });
+
+    Ok(Sse::new(event_stream).keep_alive(KeepAlive::default()))
+}
+
+fn event_name(ev: &HubEvent) -> &'static str {
+    match ev {
+        HubEvent::MessagePosted(_) => "message_posted",
+        HubEvent::TaskChanged(_) => "task_changed",
+        HubEvent::ClaimAcquired(_) => "claim_acquired",
+        HubEvent::ClaimReleased { .. } => "claim_released",
+        HubEvent::HandoffSaved(_) => "handoff_saved",
+    }
+}
+
+async fn get_overview(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<ProjectQuery>,
+) -> Result<Json<Overview>, ApiError> {
+    let project = resolve_project(query.project.as_deref(), &state);
+    Ok(Json(state.store.overview(project).await?))
+}
+
+async fn list_messages(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<MessagesQuery>,
+) -> Result<Json<Vec<Message>>, ApiError> {
+    let project = resolve_project(query.project.as_deref(), &state);
+    let limit = query.limit.unwrap_or(50).clamp(1, 200);
+    Ok(Json(
+        state
+            .store
+            .list_messages(project, query.since, limit)
+            .await?,
+    ))
+}
+
+async fn post_message(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Json(req): Json<PostMessageBody>,
+) -> Result<(StatusCode, Json<Message>), ApiError> {
+    let project = resolve_project(req.project.as_deref(), &state);
+    let saved = state
+        .store
+        .post_message(
+            project,
+            NewMessage {
+                task_id: req.task_id,
+                author: auth.actor.clone(),
+                client_ai: auth.client_ai.clone(),
+                kind: req.kind.unwrap_or_default(),
+                body: scrub_secrets(&req.body),
+                mentions: req.mentions.unwrap_or_default(),
+            },
+        )
+        .await?;
+
+    let _ = state.events.send(HubEvent::MessagePosted(saved.clone()));
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "post_message",
+            &saved.seq.to_string(),
+        )
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(saved)))
+}
+
+async fn list_idea_votes(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Path(seq): Path<i64>,
+) -> Result<Json<Vec<IdeaVote>>, ApiError> {
+    Ok(Json(state.store.list_idea_votes(seq).await?))
+}
+
+async fn toggle_idea_vote(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(seq): Path<i64>,
+) -> Result<Json<Vec<IdeaVote>>, ApiError> {
+    let votes = state.store.toggle_idea_vote(seq, &auth.actor).await?;
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "toggle_idea_vote",
+            &seq.to_string(),
+        )
+        .await?;
+    Ok(Json(votes))
+}
+
+async fn list_tasks(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<TasksQuery>,
+) -> Result<Json<Vec<Task>>, ApiError> {
+    let project = resolve_project(query.project.as_deref(), &state);
+    Ok(Json(state.store.list_tasks(project, query.status).await?))
+}
+
+async fn create_task(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Json(req): Json<CreateTaskBody>,
+) -> Result<(StatusCode, Json<Task>), ApiError> {
+    let project = resolve_project(req.project.as_deref(), &state);
+    let branch = req
+        .branch
+        .as_deref()
+        .map(str::trim)
+        .filter(|b| !b.is_empty())
+        .map(ToOwned::to_owned);
+
+    if let Some(ref b) = branch {
+        let existing = state.store.list_tasks(project, None).await?;
+        if existing
+            .iter()
+            .any(|t| t.status != TaskStatus::Done && t.branch.as_deref() == Some(b.as_str()))
+        {
+            return Err(ApiError(HubError::conflict(format!(
+                "active task already exists on branch '{b}'"
+            ))));
+        }
+    }
+
+    let task = state
+        .store
+        .create_task(
+            project,
+            NewTask {
+                title: scrub_secrets(&req.title),
+                status: req.status,
+                owner: req.owner,
+                branch,
+                pr_url: req.pr_url,
+                tg_topic_id: req.tg_topic_id,
+            },
+        )
+        .await?;
+
+    let _ = state.events.send(HubEvent::TaskChanged(task.clone()));
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "create_task",
+            &task.id.to_string(),
+        )
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(task)))
+}
+
+async fn patch_task(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+    Json(mut patch): Json<PatchTask>,
+) -> Result<Json<Task>, ApiError> {
+    if let Some(title) = patch.title.take() {
+        patch.title = Some(scrub_secrets(&title));
+    }
+    let task = state.store.patch_task(id, patch).await?;
+    let _ = state.events.send(HubEvent::TaskChanged(task.clone()));
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "patch_task",
+            &task.id.to_string(),
+        )
+        .await?;
+    Ok(Json(task))
+}
+
+async fn list_claims(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<ProjectQuery>,
+) -> Result<Json<Vec<Claim>>, ApiError> {
+    let project = resolve_project(query.project.as_deref(), &state);
+    Ok(Json(state.store.list_claims(project).await?))
+}
+
+async fn acquire_claim(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Json(req): Json<AcquireClaimBody>,
+) -> Result<(StatusCode, Json<Claim>), ApiError> {
+    let project = resolve_project(req.project.as_deref(), &state);
+    let ttl_secs = req
+        .ttl_secs
+        .unwrap_or(state.config.claim_default_ttl_secs as i64);
+
+    let claim = state
+        .store
+        .acquire_claim(
+            project,
+            NewClaim {
+                path_pattern: req.path_pattern,
+                owner: auth.actor.clone(),
+                task_id: req.task_id,
+                reason: scrub_secrets(&req.reason),
+                ttl_secs,
+            },
+        )
+        .await?;
+
+    let _ = state.events.send(HubEvent::ClaimAcquired(claim.clone()));
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "acquire_claim",
+            &claim.id.to_string(),
+        )
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(claim)))
+}
+
+async fn release_claim(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<Claim>, ApiError> {
+    let claim = state
+        .store
+        .release_claim(id, &auth.actor, auth.role)
+        .await?;
+    let _ = state.events.send(HubEvent::ClaimReleased {
+        id,
+        actor: auth.actor.clone(),
+    });
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "release_claim",
+            &id.to_string(),
+        )
+        .await?;
+    Ok(Json(claim))
+}
+
+async fn latest_handoff(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<ProjectQuery>,
+) -> Result<Json<Option<Handoff>>, ApiError> {
+    let project = resolve_project(query.project.as_deref(), &state);
+    Ok(Json(state.store.latest_handoff(project).await?))
+}
+
+async fn save_handoff(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Json(req): Json<SaveHandoffBody>,
+) -> Result<(StatusCode, Json<Handoff>), ApiError> {
+    let project = resolve_project(req.project.as_deref(), &state);
+    let handoff = state
+        .store
+        .save_handoff(
+            project,
+            NewHandoff {
+                task_id: req.task_id,
+                author: auth.actor.clone(),
+                client_ai: auth.client_ai.clone(),
+                branch: req.branch,
+                worktree: req.worktree,
+                summary: scrub_secrets(&req.summary),
+                next_steps: scrub_secrets(&req.next_steps),
+                touched_files: req.touched_files.unwrap_or_default(),
+                open_risks: scrub_secrets(req.open_risks.as_deref().unwrap_or("")),
+                resume_prompt: scrub_secrets(&req.resume_prompt),
+            },
+        )
+        .await?;
+
+    let _ = state.events.send(HubEvent::HandoffSaved(handoff.clone()));
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "save_handoff",
+            &handoff.id.to_string(),
+        )
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(handoff)))
+}
+
+async fn list_providers(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<ProvidersQuery>,
+) -> Result<Json<Vec<ProviderProfile>>, ApiError> {
+    Ok(Json(
+        state.store.list_providers(query.owner.as_deref()).await?,
+    ))
+}
+
+async fn upsert_provider(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Json(req): Json<UpsertProviderBody>,
+) -> Result<(StatusCode, Json<ProviderProfile>), ApiError> {
+    let profile = state
+        .store
+        .upsert_provider(NewProviderProfile {
+            owner: auth.actor.clone(),
+            provider: req.provider,
+            label: req.label,
+            env_key_name: req.env_key_name,
+            status: req.status,
+            cooldown_until: req.cooldown_until,
+            priority: req.priority,
+        })
+        .await?;
+
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "upsert_provider",
+            &profile.id.to_string(),
+        )
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(profile)))
+}
+
+async fn patch_provider(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+    Json(patch): Json<PatchProviderProfile>,
+) -> Result<Json<ProviderProfile>, ApiError> {
+    let profile = state
+        .store
+        .patch_provider(id, &auth.actor, auth.role, patch)
+        .await?;
+
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "patch_provider",
+            &profile.id.to_string(),
+        )
+        .await?;
+
+    Ok(Json(profile))
+}
