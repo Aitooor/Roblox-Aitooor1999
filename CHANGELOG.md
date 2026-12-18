@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring of `SkillDraft/client/init.lua` into focused modules: style look-ups, panel
+  construction, rarity badge, card builder, keyboard shortcuts, and offer handling.
+
+### Added
+
+- Guard 7 now covers `SkillDraft/client`.
+
 ## [2.10.0] - 2026-12-18
 
 ### Changed

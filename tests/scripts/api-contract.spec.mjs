@@ -259,6 +259,7 @@ const SOLID_CAPABILITY_DIRS = [
     "Inventory/shared",
     "Obby/shared",
     "Tycoon/shared",
+    "SkillDraft/client",
 ];
 const MAX_LUA_LINES = 100;
 
