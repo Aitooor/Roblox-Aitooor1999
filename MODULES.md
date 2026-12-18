@@ -43,6 +43,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Clans` | Persistent player clans/guilds with membership, roles, and shared clan stats | shared, server, client | — | seed |
 | `capabilities/Codes` | Redeemable promo codes with case-insensitive lookup and single-use persistence | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Combat` | Server-authoritative melee hitbox, swing cooldowns, knockback, and optional PvP | shared, server, client | — | seed |
+| `capabilities/Combo` | Dopamine streak counter, escalating tiers (`x1`..`x5.0 FEVER MODE!`), and animated Fever HUD | shared, server, client | — | seed |
 | `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
 | `capabilities/Crafting` | Coin-sink crafting recipes with optional counter gates and `Inventory` or coin rewards | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server, client | `Persistence`, `Economy` | seed |
@@ -53,6 +54,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Enemies` | Server-authoritative wave spawner and enemy chase loop | shared, server | — | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
+| `capabilities/FloatingText` | 3D world-space animated popups (`normal`, `crit`, `coin`, `xp`, `heal`, `fever`, `lucky`) | shared, server, client | — | seed |
 | `capabilities/Gacha` | Coin-only weighted item rolls with visible odds and pity counter | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
 | `capabilities/Inventory` | Persisted equipment bag (Weapon/Armor/Accessory) with equip/unequip and stat totals | shared, server, client | `Persistence`, `Ui` | seed |
@@ -74,6 +76,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Rebirth` | A prestige ladder: reset the farm for a permanent multiplier | shared, server | `Persistence` | seed |
 | `capabilities/ResourceMeter` | Persisted/runtime player resource bar (stamina, battery, oxygen) with drain/regen | shared, server, client | — | seed |
 | `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
+| `capabilities/RobuxStore` | Plug-and-play Robux microtransactions (bundles, passes, starter packs, boosts) with `MarketplaceService` | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/RunLoop` | Server-authoritative run-end detection and restart modal | shared, server, client | `Ui` | seed |
 | `capabilities/SeasonPass` | XP-based progression pass with persisted tier claims and coin rewards | shared, server, client | `Persistence`, `Economy`, `Progress`, `Ui` | seed |
 | `capabilities/Settings` | Persisted player preferences (Music, SFX, LowGraphics, CameraMode) with SETTINGS tab | shared, server, client | `Persistence`, `Ui` | seed |
@@ -83,6 +86,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Timers` | A server-side clock that fires `expired` once, for rounds and cooldowns | shared, server | — | seed |
 | `capabilities/TowerDefense` | Pathing wave arena with tower placement pads, auto-targeting towers, and coin rewards | shared, server, client | `Economy`, `Progress`, `Ui` | seed |
 | `capabilities/Trading` | Server-authoritative 2-player atomic coin trading with offer/confirm state machine | shared, server, client | `Economy`, `Ui` | seed |
+| `capabilities/TreasureChest` | High-dopamine chest/crate opening with pity, suspense shake, rarity light beam, and burst FX | shared, server, client | `Economy` | seed |
 | `capabilities/Tutorial` | 30-second onboarding steps with persisted progress and dismissible objective pill | shared, server, client | `Persistence` | seed |
 | `capabilities/Tycoon` | Glowing purchase pads, persistent structure unlocks, and passive income ticks | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Ui` | Themed tabbed menu shell (`ScrollingFrame` tab strip + action rows) | shared, client | — | seed |

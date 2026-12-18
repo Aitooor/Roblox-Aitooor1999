@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-18
+
+### Added
+
+- **Dopamine & Robux Microtransactions Suite** (brings total to **66 plug-and-play capabilities**, all `<= 100` lines/file under Global Guard 7):
+  - `Combo`: streak counter, escalating tiers (`x1` -> `x5.0 FEVER MODE!`), decay timer, server multiplier API, and animated `TweenService` Fever HUD.
+  - `FloatingText`: 3D world-space animated popups (`normal`, `crit`, `coin`, `xp`, `heal`, `fever`, `lucky`) with `UIStroke` and arc-fade tweens.
+  - `TreasureChest`: high-dopamine chest/crate opening with pity threshold, suspense shake, rarity light beam (`common`..`mythic`), and burst particles.
+  - `RobuxStore`: plug-and-play Robux microtransactions (`bundle` with bonus %, `pass` permanent perks, one-time `starter` pack, impulse `boost`) with `MarketplaceService` integration and `ROBUX` UI tab.
+
 ## [2.29.0] - 2026-12-18
 
 ### Changed
