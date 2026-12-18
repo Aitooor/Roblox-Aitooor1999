@@ -85,6 +85,9 @@ dispatched and followed from the phone without mixing contexts.
 - Host it on an always-on machine (for example the Casa Arias minipc), not a laptop.
 - Suggested topics: `#general` (humans), `#agents` (log), one per task, `#releases`,
   `#lumen` (the friend's game).
+- The bot lives in `bot/` (zero npm dependencies); its commands and limits are in
+  `bot/README.md`. v0 tracks one task per topic and emits `start`/`verify`/`pr` effects;
+  wiring those effects to worktrees and `gh` is the next step.
 
 ## Working with the friend
 

@@ -1,0 +1,73 @@
+// Long-polls Telegram and keeps one task per topic on disk.
+// It only answers the allowlisted chat and never runs an unrestricted command.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { handle } from "./lib/dispatch.mjs";
+import { api } from "./lib/telegram.mjs";
+import * as Tasks from "./lib/tasks.mjs";
+
+const repo = dirname(dirname(fileURLToPath(import.meta.url)));
+const dataDir = join(repo, ".local", "telegram");
+const boardFile = join(dataDir, "board.json");
+const offsetFile = join(dataDir, "offset.json");
+
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const chatId = process.env.TELEGRAM_CHAT_ID;
+if (!token || !chatId) {
+    console.error("set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID");
+    process.exit(2);
+}
+const telegram = api(token);
+
+function readJson(file, fallback) {
+    try {
+        return JSON.parse(readFileSync(file, "utf8"));
+    } catch {
+        return fallback;
+    }
+}
+
+function save(file, value) {
+    mkdirSync(dataDir, { recursive: true });
+    writeFileSync(file, JSON.stringify(value, null, 2));
+}
+
+let board = readJson(boardFile, Tasks.blank());
+let offset = readJson(offsetFile, 0);
+
+function note(effect) {
+    if (effect) {
+        console.log(`[${effect.type}] ${effect.task.branch}`);
+    }
+}
+
+async function loop() {
+    for (;;) {
+        const updates = await telegram.updates(offset);
+        for (const update of updates) {
+            offset = update.update_id + 1;
+            save(offsetFile, offset);
+            const message = update.message;
+            if (!message) {
+                continue;
+            }
+            if (String(message.chat.id) !== String(chatId)) {
+                console.log(`ignoring chat ${message.chat.id} (${message.chat.title ?? "private"})`);
+                continue;
+            }
+            const result = handle(board, message, Date.now());
+            if (!result) {
+                continue;
+            }
+            save(boardFile, board);
+            note(result.effect);
+            await telegram.say(chatId, result.text, message.message_thread_id);
+        }
+    }
+}
+
+loop().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+});
