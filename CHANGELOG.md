@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.1] - 2026-12-19
+
+### Changed
+- **Telegram `Logs` live activity stream** (`hub/src/telegram/worker.rs`): mirrors startup, every backend `HubEvent` (`MessagePosted`, `TaskChanged`, `ClaimAcquired`, `ClaimReleased`, `HandoffSaved`), and every handled/errored bot interaction (token-redacted, 1.2s paced) into the `Logs` topic.
+- **Deployment for `casa-salon-1` Nginx** (`hub/deploy/docker-compose.yml`): binds `swarm-hub` strictly to `127.0.0.1:8787` for existing Nginx proxying with the `*.casaarias.eu` Cloudflare Origin cert; `cloudflared` moved under optional `profiles: ["tunnel"]`.
+
 ## [3.9.0] - 2026-12-19
 
 ### Added

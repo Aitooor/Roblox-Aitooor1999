@@ -10,7 +10,7 @@ use crate::config::Config;
 use crate::domain::models::{MessageKind, TaskStatus};
 use crate::events::HubEvent;
 use crate::store::HubStore;
-use crate::telegram::client::{TelegramClient, TgUpdate};
+use crate::telegram::client::{redact_token, TelegramClient, TgUpdate};
 use crate::telegram::format;
 use crate::telegram::handler::{self, AlertLink, BotAction, BotState, TopicKind};
 
@@ -83,6 +83,13 @@ pub async fn run(
     });
 
     info!(chat_id = %chat_id, "telegram worker started");
+    if let Some(logs_tid) = state.topic_id_for(TopicKind::Logs) {
+        let start_msg = format!(
+            "🟢 swarm-hub online ({} · project: {})",
+            config.hub_public_url, config.default_project
+        );
+        send_log(&client, &chat_id, logs_tid, &mut pacer, &start_msg, token).await;
+    }
 
     loop {
         tokio::select! {
@@ -90,12 +97,24 @@ pub async fn run(
                 let Some(update) = maybe_update else {
                     break;
                 };
+                let summary = summarize_update(&update);
                 match handler::handle_update(store.as_ref(), &mut state, &update, config.as_ref()).await {
                     Ok(actions) => {
+                        let count = actions.len();
                         execute_actions(&client, &chat_id, &mut state, &mut pacer, actions).await;
+                        if count > 0 {
+                            if let Some(logs_tid) = state.topic_id_for(TopicKind::Logs) {
+                                let line = format!("🤖 [bot] {summary} ({count} acción(es))");
+                                send_log(&client, &chat_id, logs_tid, &mut pacer, &line, token).await;
+                            }
+                        }
                     }
                     Err(err) => {
                         error!(error = %err, "telegram update handler error");
+                        if let Some(logs_tid) = state.topic_id_for(TopicKind::Logs) {
+                            let line = format!("⚠️ [bot] error en {summary}: {err}");
+                            send_log(&client, &chat_id, logs_tid, &mut pacer, &line, token).await;
+                        }
                     }
                 }
             }
@@ -112,6 +131,53 @@ pub async fn run(
                 }
             }
         }
+    }
+}
+
+async fn send_log(
+    client: &TelegramClient,
+    chat_id: &str,
+    logs_tid: i64,
+    pacer: &mut TopicPacer,
+    text: &str,
+    token: &str,
+) {
+    let safe = truncate_line(&redact_token(text, token), 300);
+    pacer.wait_for_topic(Some(logs_tid)).await;
+    if let Err(err) = client
+        .send_message(chat_id, Some(logs_tid), &safe, None, None)
+        .await
+    {
+        warn!(error = %err, "telegram log sendMessage failed");
+    }
+}
+
+fn summarize_update(update: &TgUpdate) -> String {
+    if let Some(ref msg) = update.message {
+        let who = msg
+            .from
+            .as_ref()
+            .map(|u| u.username.as_deref().unwrap_or(&u.first_name))
+            .unwrap_or("unknown");
+        let text = msg.text.as_deref().unwrap_or("<no-text>");
+        return format!("{who}: {}", truncate_line(text, 80));
+    }
+    if let Some(ref cb) = update.callback_query {
+        let who = cb.from.username.as_deref().unwrap_or(&cb.from.first_name);
+        let data = cb.data.as_deref().unwrap_or("<no-data>");
+        return format!("{who} cb={}", truncate_line(data, 60));
+    }
+    format!("update#{}", update.update_id)
+}
+
+fn truncate_line(s: &str, max_chars: usize) -> String {
+    let single = s.replace(['\r', '\n'], " ");
+    if single.chars().count() <= max_chars {
+        single
+    } else {
+        let mut out: String = single.chars().take(max_chars.saturating_sub(1)).collect();
+        out.push('…');
+        out
     }
 }
 
@@ -183,24 +249,45 @@ async fn execute_actions(
     }
 }
 
-fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
+fn log_action(logs_thread: Option<i64>, text: String) -> BotAction {
+    BotAction::SendMessage {
+        thread_id: logs_thread,
+        text: truncate_line(&text, 300),
+        reply_markup: None,
+        reply_to_message_id: None,
+        track_alert_task_id: None,
+    }
+}
+
+pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
     let general_thread = state.topic_id_for(TopicKind::General);
     let logs_thread = state.topic_id_for(TopicKind::Logs);
+    let mut out = Vec::new();
 
     match event {
         HubEvent::MessagePosted(msg) => {
-            if msg.client_ai == "telegram" {
-                return Vec::new();
+            if msg.kind == MessageKind::Ci {
+                out.push(log_action(
+                    logs_thread,
+                    format!("🧪 CI #{}: {}", msg.seq, msg.body),
+                ));
+                return out;
             }
 
-            if msg.kind == MessageKind::Ci {
-                return vec![BotAction::SendMessage {
-                    thread_id: logs_thread,
-                    text: format!("🧪 CI #{}: {}", msg.seq, msg.body),
-                    reply_markup: None,
-                    reply_to_message_id: None,
-                    track_alert_task_id: None,
-                }];
+            out.push(log_action(
+                logs_thread,
+                format!(
+                    "📝 [{}] #{} {} ({}): {}",
+                    msg.kind.as_str(),
+                    msg.seq,
+                    msg.author,
+                    msg.client_ai,
+                    msg.body
+                ),
+            ));
+
+            if msg.client_ai == "telegram" {
+                return out;
             }
 
             let body_lower = msg.body.to_ascii_lowercase();
@@ -215,19 +302,17 @@ fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
                     .any(|m| m.eq_ignore_ascii_case("aitor") || m.eq_ignore_ascii_case("aldo"));
 
             if is_alert {
-                vec![BotAction::SendMessage {
+                out.push(BotAction::SendMessage {
                     thread_id: general_thread,
                     text: format::format_alert_message(msg),
                     reply_markup: None,
                     reply_to_message_id: None,
                     track_alert_task_id: msg.task_id,
-                }]
-            } else {
-                Vec::new()
+                });
             }
         }
         HubEvent::TaskChanged(task) => {
-            let mut out = Vec::new();
+            out.push(log_action(logs_thread, format::format_task_event(task)));
             if matches!(task.status, TaskStatus::Blocked | TaskStatus::Done) {
                 out.push(BotAction::SendMessage {
                     thread_id: general_thread,
@@ -237,37 +322,122 @@ fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
                     track_alert_task_id: Some(task.id),
                 });
             }
-            if task.pr_url.is_some() {
-                out.push(BotAction::SendMessage {
-                    thread_id: logs_thread,
-                    text: format::format_task_event(task),
-                    reply_markup: None,
-                    reply_to_message_id: None,
-                    track_alert_task_id: None,
-                });
-            }
-            out
         }
-        HubEvent::ClaimAcquired(claim) => vec![BotAction::SendMessage {
-            thread_id: logs_thread,
-            text: format::format_claim_acquired(claim),
-            reply_markup: None,
-            reply_to_message_id: None,
-            track_alert_task_id: None,
-        }],
-        HubEvent::ClaimReleased { id, actor } => vec![BotAction::SendMessage {
-            thread_id: logs_thread,
-            text: format::format_claim_released(*id, actor),
-            reply_markup: None,
-            reply_to_message_id: None,
-            track_alert_task_id: None,
-        }],
-        HubEvent::HandoffSaved(handoff) => vec![BotAction::SendMessage {
-            thread_id: general_thread,
-            text: format::format_handoff_event(handoff),
-            reply_markup: None,
-            reply_to_message_id: None,
-            track_alert_task_id: handoff.task_id,
-        }],
+        HubEvent::ClaimAcquired(claim) => {
+            out.push(log_action(
+                logs_thread,
+                format::format_claim_acquired(claim),
+            ));
+        }
+        HubEvent::ClaimReleased { id, actor } => {
+            out.push(log_action(
+                logs_thread,
+                format::format_claim_released(*id, actor),
+            ));
+        }
+        HubEvent::HandoffSaved(handoff) => {
+            out.push(log_action(
+                logs_thread,
+                format!(
+                    "🧠 [handoff] {} ({}): {}",
+                    handoff.author, handoff.client_ai, handoff.summary
+                ),
+            ));
+            out.push(BotAction::SendMessage {
+                thread_id: general_thread,
+                text: format::format_handoff_event(handoff),
+                reply_markup: None,
+                reply_to_message_id: None,
+                track_alert_task_id: handoff.task_id,
+            });
+        }
+    }
+
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::models::{Claim, Handoff, Message, Task};
+    use chrono::Utc;
+    use uuid::Uuid;
+
+    fn has_logs_action(actions: &[BotAction], logs_tid: i64) -> bool {
+        actions.iter().any(|a| match a {
+            BotAction::SendMessage { thread_id, .. } => *thread_id == Some(logs_tid),
+            _ => false,
+        })
+    }
+
+    #[test]
+    fn map_hub_event_mirrors_every_variant_to_logs() {
+        let mut state = BotState::new();
+        state.topic_map.insert(1, TopicKind::General);
+        state.topic_map.insert(4, TopicKind::Logs);
+        let now = Utc::now();
+        let pid = Uuid::new_v4();
+
+        let msg = HubEvent::MessagePosted(Message {
+            seq: 1,
+            project_id: pid,
+            task_id: None,
+            author: "aitor".into(),
+            client_ai: "claude".into(),
+            kind: MessageKind::Note,
+            body: "Updated inventory".into(),
+            mentions: vec![],
+            created_at: now,
+        });
+        assert!(has_logs_action(&map_hub_event(&state, &msg), 4));
+
+        let task = HubEvent::TaskChanged(Task {
+            id: Uuid::new_v4(),
+            project_id: pid,
+            title: "Build Arena".into(),
+            status: TaskStatus::Doing,
+            owner: Some("aitor".into()),
+            branch: Some("feat/arena".into()),
+            pr_url: None,
+            tg_topic_id: None,
+            created_at: now,
+            updated_at: now,
+        });
+        assert!(has_logs_action(&map_hub_event(&state, &task), 4));
+
+        let claim = HubEvent::ClaimAcquired(Claim {
+            id: Uuid::new_v4(),
+            project_id: pid,
+            path_pattern: "CHANGELOG.md".into(),
+            owner: "aldo".into(),
+            task_id: None,
+            reason: "release".into(),
+            expires_at: now,
+            created_at: now,
+        });
+        assert!(has_logs_action(&map_hub_event(&state, &claim), 4));
+
+        let released = HubEvent::ClaimReleased {
+            id: Uuid::new_v4(),
+            actor: "aldo".into(),
+        };
+        assert!(has_logs_action(&map_hub_event(&state, &released), 4));
+
+        let handoff = HubEvent::HandoffSaved(Handoff {
+            id: Uuid::new_v4(),
+            project_id: pid,
+            task_id: None,
+            author: "aitor".into(),
+            client_ai: "antigravity".into(),
+            branch: None,
+            worktree: None,
+            summary: "Done step 1".into(),
+            next_steps: "Step 2".into(),
+            touched_files: vec![],
+            open_risks: String::new(),
+            resume_prompt: "Continue".into(),
+            created_at: now,
+        });
+        assert!(has_logs_action(&map_hub_event(&state, &handoff), 4));
     }
 }

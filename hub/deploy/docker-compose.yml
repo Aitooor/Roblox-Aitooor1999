@@ -53,6 +53,8 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    ports:
+      - "127.0.0.1:8787:8787"
     environment:
       DATABASE_URL: postgres://swarm_hub:${POSTGRES_PASSWORD:?required}@postgres:5432/swarm_hub
       HUB_BIND: 0.0.0.0:8787
@@ -76,6 +78,7 @@ services:
   # Outbound-only tunnel: zero router ports opened and Nginx on port 443 stays untouched.
   cloudflared:
     image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
     restart: unless-stopped
     mem_limit: 64m
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?required}
