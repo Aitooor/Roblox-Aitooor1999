@@ -95,6 +95,7 @@ docs/                       guides, conventions, plans, specs
 | `README.md` | what the project is and everyday commands |
 | `MODULES.md` | one line per module: provides, realm, depends |
 | `docs/CONVENTIONS.md` | code, architecture and testing conventions |
+| `docs/COLLABORATION.md` | two humans + many agents: worktrees, claims, PRs, Telegram topics |
 | `docs/AI-PLAYBOOK.md` | how an AI builds a game with the MCP server |
 | `docs/STUDIO-MCP.md` | connecting any AI client to Roblox Studio's MCP |
 | `docs/guides/` | create a game, publish |
