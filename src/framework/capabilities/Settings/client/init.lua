@@ -2,19 +2,13 @@
 -- Settings (client): renders the SETTINGS tab in Ui using Action = "claim" and
 -- lazily wires to ActionCamera in Start to cycle camera mode when CameraMode is toggled.
 
-local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Prefs = require(ReplicatedStorage.Framework.Capability.Settings.Prefs)
+local View = require(script.View)
 
 local Settings = { Id = "Settings" }
 local DEFINITION = { Folder = "Settings", Events = { "State" }, Functions = { "Toggle" } }
-
-local function applyLocalEffects(state: Prefs.State)
-    pcall(function()
-        Lighting.GlobalShadows = not state.LowGraphics
-    end)
-end
 
 function Settings.Init(ctx: any): any
     local ui = ctx.get("Ui")
@@ -26,48 +20,18 @@ function Settings.Init(ctx: any): any
     local actionCamera: any = nil
     local feedback: any = nil
 
-    local function rows(): { any }
-        local current = state
-        if not current then
-            return {}
-        end
-        local list: { any } = {}
-        for _, key in ipairs(Prefs.ORDER) do
-            table.insert(list, {
-                Id = key,
-                Label = Prefs.LABELS[key],
-                Value = Prefs.formatValue(current, key),
-                Action = "claim",
-                Enabled = true,
-            })
-        end
-        return list
-    end
-
-    local function syncCamera(mode: string)
-        if actionCamera and type(actionCamera.setMode) == "function" then
-            actionCamera.setMode(mode)
-        end
-    end
-
     local function render()
         if not state then
             return
         end
-        ui.render("settings", "SETTINGS", rows(), function(id: string)
-            local override: any = nil
-            if id == "CameraMode" and actionCamera and type(actionCamera.getMode) == "function" then
-                local currentMode = actionCamera.getMode()
-                local allowed = if type(actionCamera.spec) == "table" then actionCamera.spec.CycleModes else nil
-                override = Prefs.nextCameraMode(currentMode, allowed)
-            end
-
+        ui.render("settings", "SETTINGS", View.buildRows(state), function(id: string)
+            local override: any = if id == "CameraMode" then View.nextCameraOverride(actionCamera) else nil
             local ok, result = toggleFunction:InvokeServer(id, override)
             if ok and type(result) == "table" then
                 state = result
-                applyLocalEffects(result)
+                View.applyLocalEffects(result)
                 if id == "CameraMode" then
-                    syncCamera(result.CameraMode)
+                    View.syncCamera(actionCamera, result.CameraMode)
                 end
                 render()
             elseif not ok and type(result) == "string" and feedback and type(feedback.notify) == "function" then
@@ -81,8 +45,8 @@ function Settings.Init(ctx: any): any
             return
         end
         state = pushed
-        applyLocalEffects(pushed)
-        syncCamera(pushed.CameraMode)
+        View.applyLocalEffects(pushed)
+        View.syncCamera(actionCamera, pushed.CameraMode)
         render()
     end)
 
@@ -94,7 +58,7 @@ function Settings.Init(ctx: any): any
         setActionCamera = function(api: any)
             actionCamera = api
             if state then
-                syncCamera(state.CameraMode)
+                View.syncCamera(actionCamera, state.CameraMode)
             end
         end,
         setFeedback = function(api: any)

@@ -316,6 +316,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Trading/client",
     "PlaytimeRewards/shared",
     "Achievements/server",
+    "DailyRewards/server",
+    "Lobby/shared",
+    "VipChat/shared",
+    "Settings/client",
 ];
 const MAX_LUA_LINES = 100;
 
