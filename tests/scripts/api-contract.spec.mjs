@@ -300,6 +300,10 @@ const SOLID_CAPABILITY_DIRS = [
     "BossBar/client",
     "Zones/shared",
     "Shop/shared",
+    "Environment/shared",
+    "Npc/shared",
+    "Monetization/server",
+    "Audio/shared",
 ];
 const MAX_LUA_LINES = 100;
 

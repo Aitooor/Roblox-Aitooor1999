@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.23.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Environment/shared/Spec.lua` (6 modules including `DayCycle.lua` and `init.lua`), `Npc/shared/Dialog.lua` (4 modules including `init.lua`), `Monetization/server/init.lua` (3 modules), and `Audio/shared/Mix.lua` (6 modules including `init.lua`).
+
+### Added
+
+- Guard 7 now covers `Environment/shared`, `Npc/shared`, `Monetization/server`, and `Audio/shared`.
+
 ## [2.22.0] - 2026-12-18
 
 ### Changed
