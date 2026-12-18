@@ -33,6 +33,10 @@ const EXTRA_HINTS = [
     { cap: "RobuxStore", terms: ["robux", "monetizacion", "monetization", "micropago", "micropagos", "gamepass", "vip", "tienda", "shop", "store"] },
     { cap: "StatusEffects", terms: ["buff", "buffs", "debuff", "status", "estados", "veneno", "poison", "fuego", "burn", "hielo", "freeze", "archero"] },
     { cap: "ScreenJuice", terms: ["juice", "dopamina", "dopamine", "flash", "impacto", "arcade"] },
+    { cap: "Auras", terms: ["aura", "auras", "rng", "sols rng", "sol's rng", "brillo", "rareza"] },
+    { cap: "FlashSale", terms: ["flash sale", "oferta", "ofertas", "descuento", "fomo", "rebajas"] },
+    { cap: "LuckMeter", terms: ["luck", "suerte", "rng", "sols rng", "gacha", "cofre", "cofres"] },
+    { cap: "Party", terms: ["party", "squad", "coop", "co-op", "cooperativo", "amigos", "friends", "grupo"] },
 ];
 
 function normaliseText(text) {

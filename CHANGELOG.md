@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2026-12-18
+
+### Added
+
+- **LuckMeter** capability (71st): stacks personal luck sources (`base`, `aura`, `boost`, `vip`, `party`) with global Server Luck Surges (`x2`, `x3`, `x5 SUPER LUCK!`) and a pulsing golden HUD pill.
+- **Party** capability (72nd): co-op squads (up to 4 players) with escalating Friend Bonus (`+10%` per member up to `+40%`), leader transfer on leave, and `PARTY` UI tab.
+- **Recommender** (`mcp/lib/recommender.mjs`): added `Auras`, `FlashSale`, `LuckMeter`, and `Party` hints.
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `mcp/lib/assets.mjs` (3 modules) and `mcp/lib/external-kits.mjs` (3 modules).
+
 ## [3.2.0] - 2026-12-18
 
 ### Added

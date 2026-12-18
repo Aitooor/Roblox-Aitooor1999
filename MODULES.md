@@ -63,11 +63,13 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server, client | `Persistence`, `Economy` | seed |
 | `capabilities/Lobby` | Ready-up queue, countdown timer, and `matchStarted` signal with status banner | shared, server, client | — | seed |
 | `capabilities/LootTable` | Weighted deterministic loot tables with rarity tiers and drop rolls | shared, server | — | seed |
+| `capabilities/LuckMeter` | Personal + global Server Luck Surge (`x2`/`x3`/`x5`) multiplier & pulsing HUD pill | shared, server, client | — | seed |
 | `capabilities/Matchmaking` | Server-authoritative queue and skill/party matchmaker for PvP and arena modes | shared, server, client | — | seed |
 | `capabilities/Minigames` | Rotating party minigame queue, round lifecycle, and winner coin rewards | shared, server, client | — | seed |
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Mounts` | Unlockable/equipable rideable mounts with speed bonuses | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Npc` | Stylized anchored NPC rigs with floating nameplates, ProximityPrompt, and UI tab routing | shared, server, client | `Ui` | seed |
+| `capabilities/Party` | Co-op squads (up to 4 players) with escalating Friend Coin/XP Bonus and `PARTY` tab | shared, server, client | `Ui` | seed |
 | `capabilities/Obby` | Deterministic obstacle course with checkpoints, killbricks, jump pads, and stage rewards | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
 | `capabilities/Pets` | Hatchable/equipable follower pets with passive stat bonuses | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |

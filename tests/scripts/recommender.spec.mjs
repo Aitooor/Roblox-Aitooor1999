@@ -140,3 +140,17 @@ test("recommends RobuxStore for micropagos por robux and enriches roguelike-aren
         assert.ok(simRec.extraCapabilities.includes(cap), `expected ${cap} in simulator`);
     }
 });
+
+test("recommends Auras, LuckMeter, FlashSale, and Party for RNG, auras, suerte, oferta, and coop prompts", () => {
+    const rngRec = recommendBlueprint("Juego RNG de auras con mucha suerte");
+    assertValidShape(rngRec);
+    for (const cap of ["Auras", "LuckMeter"]) {
+        assert.ok(rngRec.extraCapabilities.includes(cap), `expected ${cap} for RNG/auras/suerte`);
+    }
+
+    const saleCoopRec = recommendBlueprint("Aventura coop con amigos y oferta flash sale");
+    assertValidShape(saleCoopRec);
+    for (const cap of ["FlashSale", "Party"]) {
+        assert.ok(saleCoopRec.extraCapabilities.includes(cap), `expected ${cap} for oferta/coop`);
+    }
+});
