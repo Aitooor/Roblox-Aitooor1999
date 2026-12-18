@@ -308,6 +308,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Codes/shared",
     "Abilities/server",
     "RunLoop/server",
+    "Combat/server",
+    "DayEvents/shared",
+    "SeasonPass/server",
+    "Collectables/shared",
 ];
 const MAX_LUA_LINES = 100;
 

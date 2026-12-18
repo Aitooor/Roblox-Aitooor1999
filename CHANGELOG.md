@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.25.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Combat/server/init.lua` (3 modules), `DayEvents/shared/Schedule.lua` (6 modules including `init.lua`), `SeasonPass/server/init.lua` (3 modules), and `Collectables/shared/Plan.lua` (5 modules including `Claim.lua` and `init.lua`).
+
+### Added
+
+- Guard 7 now covers `Combat/server`, `DayEvents/shared`, `SeasonPass/server`, and `Collectables/shared`.
+
 ## [2.24.0] - 2026-12-18
 
 ### Changed
