@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring of `Pets/server` into eight submodules of at most 100 lines each: companion model,
+  primitive fallback, follow loop, replicated state, buy/equip actions, and player binding.
+
+### Added
+
+- Guard 7 now covers `Pets/server`.
+
 ## [2.6.0] - 2026-12-18
 
 ### Changed

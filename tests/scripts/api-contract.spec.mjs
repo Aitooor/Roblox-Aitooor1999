@@ -255,6 +255,7 @@ const SOLID_CAPABILITY_DIRS = [
     "Checkpoints", "Minigames", "Dialogue", "Weather", "Emotes", "Plots",
     "Worldgen/server", "Ui/client", "Enemies/server",
     "Feedback/client", "TowerDefense/server", "Collectables/server", "ActionCamera/client",
+    "Pets/server",
 ];
 const MAX_LUA_LINES = 100;
 
