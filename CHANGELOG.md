@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Achievements/shared/Catalog.lua` (5 modules including `init.lua`), `Quests/shared/Board.lua` (5 modules including `init.lua`), `SeasonPass/shared/Tiers.lua` (5 modules including `init.lua`), and `Rebirth/shared/Prestige.lua` (6 modules including `init.lua`).
+
+### Added
+
+- Guard 7 now covers `Achievements/shared`, `Quests/shared`, `SeasonPass/shared`, and `Rebirth/shared`.
+
 ## [2.18.0] - 2026-12-18
 
 ### Changed

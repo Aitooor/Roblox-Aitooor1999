@@ -284,6 +284,10 @@ const SOLID_CAPABILITY_DIRS = [
     "PlaytimeRewards/server",
     "Lobby/server",
     "Zones/server",
+    "Achievements/shared",
+    "Quests/shared",
+    "SeasonPass/shared",
+    "Rebirth/shared",
 ];
 const MAX_LUA_LINES = 100;
 
