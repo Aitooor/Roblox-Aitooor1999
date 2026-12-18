@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Analytics/server/init.lua` (3 modules), `Audio/client/init.lua` (2 modules), `Environment/server/init.lua` (3 modules), `Pets/client/init.lua` (2 modules), and `Feedback/shared/Panel.lua` (4 modules including `Toasts.lua` and `init.lua`).
+- **100% Global Guard 7**: upgraded `tests/scripts/api-contract.spec.mjs` to enforce `<= 100` lines across every `.lua` file in `src/framework/capabilities/` (all 62 capabilities).
+
 ## [2.28.0] - 2026-12-18
 
 ### Changed

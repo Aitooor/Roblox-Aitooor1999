@@ -250,94 +250,17 @@ test("server/init.lua and client/init.lua must not use require('./...) (must use
     assert.deepEqual(violations, [], `Forbidden relative string require( calls found:\n${violations.join("\n")}`);
 });
 
-const SOLID_CAPABILITY_DIRS = [
-    "ResourceMeter", "Boosts", "Mounts", "Matchmaking", "Clans", "LootTable",
-    "Checkpoints", "Minigames", "Dialogue", "Weather", "Emotes", "Plots",
-    "Worldgen/server", "Ui/client", "Enemies/server",
-    "Feedback/client", "TowerDefense/server", "Collectables/server", "ActionCamera/client",
-    "Pets/server",
-    "Inventory/shared",
-    "Obby/shared",
-    "Tycoon/shared",
-    "SkillDraft/client",
-    "Attributes",
-    "Abilities/client",
-    "Gacha/client",
-    "Tycoon/server",
-    "ActionCamera/shared",
-    "Worldgen/shared",
-    "Inventory/server",
-    "Trading/server",
-    "Obby/server",
-    "Tutorial/client",
-    "AutoAttack/server",
-    "Persistence/server",
-    "Settings/shared",
-    "Vfx/client",
-    "Crafting/shared",
-    "Pets/shared",
-    "Enemies/shared",
-    "Gacha/shared",
-    "Npc/server",
-    "Ui/shared",
-    "Leaderboard/server",
-    "PlaytimeRewards/server",
-    "Lobby/server",
-    "Zones/server",
-    "Achievements/shared",
-    "Quests/shared",
-    "SeasonPass/shared",
-    "Rebirth/shared",
-    "Lobby/client",
-    "Vfx/shared",
-    "Crafting/server",
-    "RunLoop/client",
-    "VipChat/server",
-    "Shop/server",
-    "Trading/shared",
-    "Gacha/server",
-    "Tutorial/shared",
-    "BossBar/client",
-    "Zones/shared",
-    "Shop/shared",
-    "Environment/shared",
-    "Npc/shared",
-    "Monetization/server",
-    "Audio/shared",
-    "Monetization/shared",
-    "Codes/shared",
-    "Abilities/server",
-    "RunLoop/server",
-    "Combat/server",
-    "DayEvents/shared",
-    "SeasonPass/server",
-    "Collectables/shared",
-    "Combat/shared",
-    "Trading/client",
-    "PlaytimeRewards/shared",
-    "Achievements/server",
-    "DailyRewards/server",
-    "Lobby/shared",
-    "VipChat/shared",
-    "Settings/client",
-    "Quests/server",
-    "Persistence/shared",
-    "AssetKit/server",
-    "Inventory/client",
-    "AutoAttack/shared",
-];
 const MAX_LUA_LINES = 100;
 
-test("Guard 7: SOLID capability .lua files must be <= 100 lines", () => {
+test("Guard 7: every capability .lua file must be <= 100 lines", () => {
+    const luaFiles = collectAllLuaFiles(CAPABILITIES_DIR);
+    assert.ok(luaFiles.length > 0, "expected at least one capability .lua file");
+
     const violations = [];
-    for (const rel of SOLID_CAPABILITY_DIRS) {
-        const dir = path.join(CAPABILITIES_DIR, rel);
-        assert.ok(existsSync(dir), `expected directory ${rel}`);
-        for (const file of collectAllLuaFiles(dir)) {
-            const count = readFileSync(file, "utf8").replace(/\r?\n$/, "").split(/\r?\n/).length;
-            if (count > MAX_LUA_LINES) {
-                violations.push(`${file} has ${count} lines (max ${MAX_LUA_LINES})`);
-            }
+    for (const file of luaFiles) {
+        const count = readFileSync(file, "utf8").replace(/\r?\n$/, "").split(/\r?\n/).length;
+        if (count > MAX_LUA_LINES) {
+            violations.push(`${file} has ${count} lines (max ${MAX_LUA_LINES})`);
         }
     }
     assert.deepEqual(violations, [], `Files exceeding ${MAX_LUA_LINES} lines:\n${violations.join("\n")}`);

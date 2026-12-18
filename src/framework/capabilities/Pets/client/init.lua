@@ -1,6 +1,8 @@
 --!strict
 -- Pets (client): renders the PETS tab in Ui for buying and equipping companions.
 
+local ViewModel = require(script.ViewModel)
+
 local Pets = { Id = "Pets", Depends = { "Ui" } }
 local DEFINITION = { Folder = "Pets", Events = { "State" }, Functions = { "Buy", "Equip" } }
 
@@ -14,57 +16,12 @@ function Pets.Init(ctx: any): any
     local state: any = nil
     local feedback: any = nil
 
-    local function rows(): { any }
-        local list: { any } = {}
-        local coins = state.Coins or 0
-        local byId: { [string]: any } = {}
-        for _, pet in ipairs(state.Pets or {}) do
-            byId[pet.Id] = pet
-            local value: string
-            local action: string
-            local enabled: boolean
-            if pet.Equipped then
-                value = "EQUIPPED"
-                action = "none"
-                enabled = false
-            elseif pet.Owned then
-                value = "OWNED · EQUIP"
-                action = "claim"
-                enabled = true
-            else
-                value = `{pet.Price} coins`
-                action = "buy"
-                enabled = coins >= pet.Price
-            end
-            table.insert(list, {
-                Id = pet.Id,
-                Label = pet.Name,
-                Value = value,
-                Action = action,
-                Enabled = enabled,
-            })
-        end
-        return list
-    end
-
-    local function petById(id: string): any
-        if not state then
-            return nil
-        end
-        for _, pet in ipairs(state.Pets or {}) do
-            if pet.Id == id then
-                return pet
-            end
-        end
-        return nil
-    end
-
     local function render()
         if not state then
             return
         end
-        ui.render("pets", "PETS", rows(), function(id: string)
-            local pet = petById(id)
+        ui.render("pets", "PETS", ViewModel.buildRows(state), function(id: string)
+            local pet = ViewModel.findPet(state, id)
             if not pet then
                 return
             end
