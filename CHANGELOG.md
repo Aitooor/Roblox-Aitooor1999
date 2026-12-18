@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Quests/server/init.lua` (3 modules), `Persistence/shared/Schema.lua` (5 modules including `init.lua`), `AssetKit/server/init.lua` (3 modules), `Inventory/client/init.lua` (2 modules), and `AutoAttack/shared/Targeting.lua` (3 modules including `init.lua`).
+
+### Added
+
+- Guard 7 now covers `Quests/server`, `Persistence/shared`, `AssetKit/server`, `Inventory/client`, and `AutoAttack/shared`.
+
 ## [2.27.0] - 2026-12-18
 
 ### Changed

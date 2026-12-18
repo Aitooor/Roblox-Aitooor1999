@@ -320,6 +320,11 @@ const SOLID_CAPABILITY_DIRS = [
     "Lobby/shared",
     "VipChat/shared",
     "Settings/client",
+    "Quests/server",
+    "Persistence/shared",
+    "AssetKit/server",
+    "Inventory/client",
+    "AutoAttack/shared",
 ];
 const MAX_LUA_LINES = 100;
 

@@ -1,6 +1,8 @@
 --!strict
 -- Pure targeting and spread math for AutoAttack: no Roblox APIs, unit-tested.
 
+local Settings = require("./Settings")
+
 local Targeting = {}
 
 export type Point = {
@@ -16,60 +18,9 @@ export type Target = {
     Z: number,
 }
 
-export type Settings = {
-    BaseDamage: number,
-    DamagePerLevel: number,
-    FireIntervalSeconds: number,
-    SpeedPerLevel: number,
-    MinIntervalSeconds: number,
-    Range: number,
-    ProjectileSpeed: number,
-    StandStillRequired: boolean,
-}
+export type Settings = Settings.Settings
 
-local DEFAULTS: Settings = {
-    BaseDamage = 20,
-    DamagePerLevel = 8,
-    FireIntervalSeconds = 0.65,
-    SpeedPerLevel = 0.04,
-    MinIntervalSeconds = 0.18,
-    Range = 65,
-    ProjectileSpeed = 85,
-    StandStillRequired = true,
-}
-
-local function positiveNumber(value: any, fallback: number): number
-    if type(value) == "number" and value > 0 then
-        return value
-    end
-    return fallback
-end
-
-local function nonNegativeNumber(value: any, fallback: number): number
-    if type(value) == "number" and value >= 0 then
-        return value
-    end
-    return fallback
-end
-
-function Targeting.resolve(config: any): Settings
-    local raw = if type(config) == "table" then config.AutoAttack else nil
-    if type(raw) ~= "table" then
-        return table.clone(DEFAULTS)
-    end
-    return {
-        BaseDamage = positiveNumber(raw.BaseDamage, DEFAULTS.BaseDamage),
-        DamagePerLevel = nonNegativeNumber(raw.DamagePerLevel, DEFAULTS.DamagePerLevel),
-        FireIntervalSeconds = positiveNumber(raw.FireIntervalSeconds, DEFAULTS.FireIntervalSeconds),
-        SpeedPerLevel = nonNegativeNumber(raw.SpeedPerLevel, DEFAULTS.SpeedPerLevel),
-        MinIntervalSeconds = positiveNumber(raw.MinIntervalSeconds, DEFAULTS.MinIntervalSeconds),
-        Range = positiveNumber(raw.Range, DEFAULTS.Range),
-        ProjectileSpeed = positiveNumber(raw.ProjectileSpeed, DEFAULTS.ProjectileSpeed),
-        StandStillRequired = if type(raw.StandStillRequired) == "boolean"
-            then raw.StandStillRequired
-            else DEFAULTS.StandStillRequired,
-    }
-end
+Targeting.resolve = Settings.resolve
 
 function Targeting.pickNearest(origin: Point, targets: { Target }, maxRange: number): Target?
     if type(maxRange) ~= "number" or maxRange <= 0 then
