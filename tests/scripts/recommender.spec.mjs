@@ -110,3 +110,33 @@ test("recommends sandbox-rp for Brookhaven, Adopt Me, roleplay, housing, garden,
         assert.equal(rec.theme, "candy-pop", `idea: ${idea}`);
     }
 });
+
+test("recommends dopamine capabilities for dopamina and cofres prompts", () => {
+    const dopamineRec = recommendBlueprint("Juego con mucha dopamina");
+    assertValidShape(dopamineRec);
+    for (const cap of ["Combo", "FloatingText", "TreasureChest", "ScreenJuice"]) {
+        assert.ok(dopamineRec.extraCapabilities.includes(cap), `expected ${cap} for dopamina`);
+    }
+
+    const chestRec = recommendBlueprint("Aventura de cofres secretos");
+    assertValidShape(chestRec);
+    assert.ok(chestRec.extraCapabilities.includes("TreasureChest"));
+});
+
+test("recommends RobuxStore for micropagos por robux and enriches roguelike-arena and simulator", () => {
+    const robuxRec = recommendBlueprint("Juego con micropagos por robux");
+    assertValidShape(robuxRec);
+    assert.ok(robuxRec.extraCapabilities.includes("RobuxStore"));
+
+    const rogueRec = recommendBlueprint("Mazmorra roguelike con oleadas");
+    assert.equal(rogueRec.preset, "roguelike-arena");
+    for (const cap of ["Combo", "FloatingText", "StatusEffects"]) {
+        assert.ok(rogueRec.extraCapabilities.includes(cap), `expected ${cap} in roguelike-arena`);
+    }
+
+    const simRec = recommendBlueprint("Simulador de mascotas");
+    assert.equal(simRec.preset, "simulator");
+    for (const cap of ["TreasureChest", "RobuxStore"]) {
+        assert.ok(simRec.extraCapabilities.includes(cap), `expected ${cap} in simulator`);
+    }
+});

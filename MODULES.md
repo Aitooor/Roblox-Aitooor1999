@@ -78,11 +78,13 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Reward` | One-off rewards per milestone | shared, server | `Progress`, `Economy` | seed |
 | `capabilities/RobuxStore` | Plug-and-play Robux microtransactions (bundles, passes, starter packs, boosts) with `MarketplaceService` | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/RunLoop` | Server-authoritative run-end detection and restart modal | shared, server, client | `Ui` | seed |
+| `capabilities/ScreenJuice` | Screen flash/vignette, camera FOV punch, and combo audio pitch math | shared, server, client | — | seed |
 | `capabilities/SeasonPass` | XP-based progression pass with persisted tier claims and coin rewards | shared, server, client | `Persistence`, `Economy`, `Progress`, `Ui` | seed |
 | `capabilities/Settings` | Persisted player preferences (Music, SFX, LowGraphics, CameraMode) with SETTINGS tab | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server, client | `Economy`, `Persistence` | seed |
 | `capabilities/SkillDraft` | Server-authoritative 3-card roguelike skill draft between waves | shared, server, client | `Ui` | seed |
 | `capabilities/SpinWheel` | Weighted prize spin wheel with server-enforced cooldown and coin rewards | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
+| `capabilities/StatusEffects` | Timed buffs & debuffs (`speed`, `frenzy`, `shield`, `luck`, `burn`, `freeze`, `poison`) with HUD pills | shared, server, client | — | seed |
 | `capabilities/Timers` | A server-side clock that fires `expired` once, for rounds and cooldowns | shared, server | — | seed |
 | `capabilities/TowerDefense` | Pathing wave arena with tower placement pads, auto-targeting towers, and coin rewards | shared, server, client | `Economy`, `Progress`, `Ui` | seed |
 | `capabilities/Trading` | Server-authoritative 2-player atomic coin trading with offer/confirm state machine | shared, server, client | `Economy`, `Ui` | seed |

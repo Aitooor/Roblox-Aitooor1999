@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-18
+
+### Added
+
+- **StatusEffects** capability (67th): timed buffs & debuffs (`speed`, `frenzy`, `shield`, `luck`, `burn`, `freeze`, `poison`) with stacking, DoT ticks, stat multipliers, and HUD pills.
+- **ScreenJuice** capability (68th): non-blocking `TweenService` screen flash/vignette, camera FOV punch, and escalating `comboPitch` math.
+- **Dopamine & Robux Recommender** (`mcp/lib/recommender.mjs`): recommends `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, and `ScreenJuice` from Spanish & English prompts.
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `src/framework/core/Capability.lua` (5 modules).
+- **100% Framework Guard 7**: upgraded `tests/scripts/api-contract.spec.mjs` to enforce `<= 100` lines across **every `.lua` file in `src/framework/`** (`core/`, `platform/`, and all 68 capabilities).
+
 ## [3.0.0] - 2026-12-18
 
 ### Added

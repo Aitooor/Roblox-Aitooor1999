@@ -252,9 +252,9 @@ test("server/init.lua and client/init.lua must not use require('./...) (must use
 
 const MAX_LUA_LINES = 100;
 
-test("Guard 7: every capability .lua file must be <= 100 lines", () => {
-    const luaFiles = collectAllLuaFiles(CAPABILITIES_DIR);
-    assert.ok(luaFiles.length > 0, "expected at least one capability .lua file");
+test("Guard 7: every src/framework .lua file must be <= 100 lines", () => {
+    const luaFiles = collectAllLuaFiles("src/framework");
+    assert.ok(luaFiles.length > 0, "expected at least one framework .lua file");
 
     const violations = [];
     for (const file of luaFiles) {
