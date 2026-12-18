@@ -1,53 +1,143 @@
-# Roblox — game code
+# Roblox GameFramework
 
-Game code for a Roblox experience, written in **Luau** and versioned in git.
-**Rojo** syncs this repository with Roblox Studio, **Wally** manages packages, and
-**Selene** / **StyLua** / **Luau LSP** keep it clean and type-checked.
+Modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
-> Agent instructions and project memory live in this repository: [`AGENTS.md`](AGENTS.md)
-> and [`docs/`](docs/). No external agent-memory system or config repo is required.
-> Remote: `https://github.com/Aitooor/Roblox` (private).
-> New game: [`docs/guides/how-to-create-a-game.md`](docs/guides/how-to-create-a-game.md) ·
-> Publish: [`docs/guides/how-to-publish.md`](docs/guides/how-to-publish.md).
+- **62 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities)
+- **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
+- **12 playable games** under [`src/games/`](src/games)
+- **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)
+- **Zero-dependency MCP server** ([`mcp/`](mcp)) and **Telegram bot** ([`bot/`](bot))
 
-## Layout
+> **Quick links:** [`AGENTS.md`](AGENTS.md) · [`MODULES.md`](MODULES.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) · [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md)
 
+---
+
+## Architecture & Repository Layout
+
+```text
+.
+├── src/
+│   ├── framework/
+│   │   ├── core/          # Pure kernel (bus, remotes, state, scheduler)
+│   │   ├── platform/      # Roblox engine bindings
+│   │   └── capabilities/  # 62 plug-and-play capabilities (shared / server / client)
+│   ├── games/             # 12 games: thin manifest + server/client hosts (no duplicated logic)
+│   ├── ui/                # Client UI primitives and theme helpers
+│   └── test/              # Pure-Luau testkit and doubles (never mapped into games)
+├── projects/              # One Rojo project file per game (<game>.project.json)
+├── mcp/                   # Zero-dep Node MCP server (roblox-gamefactory, 14 tools)
+├── bot/                   # Zero-dep Node Telegram bot (per-topic tasks -> worktree / verify / PR)
+├── scripts/               # CLI automation: new-game.sh, verify.sh, ship.sh, publish.mjs, storefront.mjs, inspect-kit.mjs
+├── tests/                 # Pure Luau specs, shell composition specs, and Node API/SOLID contract guards
+└── docs/                  # Conventions, AI playbook, Studio MCP guide, game & publish guides
 ```
-src/
-├── framework/  -> framework: core (pure kernel), platform (Roblox bindings), capabilities
-├── games/      -> the games: orb-rush (a manifest + two hosts; no reusable logic)
-├── ui/         -> client UI libraries
-├── test/       -> test doubles (assert harness; not mapped into a game)
-projects/       -> one Rojo project per game
-```
 
-## Toolchain
+### Core Principles
 
-Versions are pinned in `rokit.toml`. Install them with [Rokit](https://github.com/rojo-rbx/rokit):
+1. **Server owns the truth**: clients only render state and send intents/requests.
+2. **Data-driven game manifests**: each game declares its capabilities, theme, presets, and data tables without duplicating framework code.
+3. **SOLID `<= 100` lines/file**: large modules are split into focused single-responsibility files and locked by Guard 7 in [`tests/scripts/api-contract.spec.mjs`](tests/scripts/api-contract.spec.mjs).
+4. **Strict Luau everywhere**: `--!strict`, Selene clean, StyLua formatted.
+
+---
+
+## Quick Start & Toolchain
+
+Tool versions are pinned in [`rokit.toml`](rokit.toml) and packages in [`wally.toml`](wally.toml):
 
 ```bash
 rokit install
 wally install
 ```
 
-## Everyday commands
+On Windows (Git Bash), ensure Rokit and Luau binaries are on `PATH`:
 
 ```bash
-rojo serve projects/orb-rush.project.json                          # dev: connect Roblox Studio
-rojo build projects/orb-rush.project.json -o build/orb-rush.rbxlx  # build the place
-
-./scripts/verify.sh                                                # stylua + selene + rojo + tests
-luau tests/core/Util.spec.luau                                     # one pure-logic test
+export PATH="$HOME/.rokit/bin:$LOCALAPPDATA/luau/bin:$PATH"
 ```
 
-## Conventions
+### Everyday Commands
 
-- `--!strict` in every module; annotate public APIs.
-- 4-space indent, double quotes, no semicolons (enforced by StyLua).
-- Server owns the truth; the client only requests actions (see [`AGENTS.md`](AGENTS.md)).
-- English for code, comments and commits (Conventional Commits).
+```bash
+./scripts/verify.sh                                                   # Full gate: StyLua + Selene + Rojo (12 games) + Luau + Node/Shell specs
+./scripts/new-game.sh <slug> --preset <preset>                        # Scaffold a new game from a genre preset
+rojo serve projects/orb-rush.project.json                             # Live-sync a game into Roblox Studio
+rojo build projects/orb-rush.project.json -o build/orb-rush.rbxlx     # Build a .rbxlx place file
+luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a single pure-Luau capability spec
+```
 
-## Generated files (not committed)
+---
 
-`build/`, `Packages/`, `ServerPackages/`, `DevPackages/`, `sourcemap.json`,
-`globalTypes.d.luau` and any exported `*.rbxl` / `*.rbxlx`.
+## Genre Presets (12)
+
+| Preset | Target Genre / Loop |
+| :--- | :--- |
+| `simulator` | Pet/tool progression, currency multipliers, rebirths, zones & shop |
+| `endless-collectathon` | Continuous orb/coin spawning, magnets, boosts & leaderboards |
+| `timed-rounds` | Lobby queue, countdown rounds, scoring & podium/summary |
+| `roguelike-arena` | Wave combat, auto-attack/abilities, skill drafts & boss bars |
+| `tycoon` | Plot claiming, droppers, conveyors, upgraders & blueprints |
+| `obby` | Checkpoints, stage progression, hazards, skips & cosmetics |
+| `pvp-arena` | Matchmaking, combat hitboxes, loadouts, kill feed & rankings |
+| `tower-defense` | Path waves, turret placement/upgrades, base HP & wave rewards |
+| `survival-horror` | Day/night cycle, stamina/resource meters, enemies & safe zones |
+| `party-minigames` | Rotating minigame rounds, lobby intermission & winner podium |
+| `sandbox-rp` | Plots/housing, emotes, NPCs, dialogue, vehicles/mounts & weather |
+| `minimal` | Bare kernel + HUD/feedback starter for custom architectures |
+
+---
+
+## Included Games (12)
+
+| Game | Project | Game | Project |
+| :--- | :--- | :--- | :--- |
+| `archer-arena` | [`projects/archer-arena.project.json`](projects/archer-arena.project.json) | `neon-obby` | [`projects/neon-obby.project.json`](projects/neon-obby.project.json) |
+| `blade-clash` | [`projects/blade-clash.project.json`](projects/blade-clash.project.json) | `nightfall-survival` | [`projects/nightfall-survival.project.json`](projects/nightfall-survival.project.json) |
+| `coin-rush` | [`projects/coin-rush.project.json`](projects/coin-rush.project.json) | `orb-rush` | [`projects/orb-rush.project.json`](projects/orb-rush.project.json) |
+| `collect-an-orb` | [`projects/collect-an-orb.project.json`](projects/collect-an-orb.project.json) | `party-royale` | [`projects/party-royale.project.json`](projects/party-royale.project.json) |
+| `cyber-defense` | [`projects/cyber-defense.project.json`](projects/cyber-defense.project.json) | `sky-tycoon` | [`projects/sky-tycoon.project.json`](projects/sky-tycoon.project.json) |
+| `lumen` | [`projects/lumen.project.json`](projects/lumen.project.json) | `sunset-haven` | [`projects/sunset-haven.project.json`](projects/sunset-haven.project.json) |
+
+---
+
+## AI & Automation Tooling
+
+- **GameFactory MCP ([`mcp/server.mjs`](mcp/server.mjs))**: Zero-dependency Node MCP server exposing **14 tools** — including `recommend_blueprint`, capability/preset inspection, and game scaffolding — so any AI assistant can assemble valid games deterministically.
+- **Roblox Studio MCP**: Workflow for opening built `.rbxlx` places, running playtests, inspecting runtime errors, and capturing screenshots. See [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md).
+- **Telegram Bot ([`bot/`](bot))**: Zero-dependency Node bot mapping one forum topic to one task (`/start`, `/task`, `/idea`, `/verify`, `/pr`, `/cancel`, `/status`, `/help`) with isolated git worktrees, `./scripts/verify.sh` execution, and `gh pr create`.
+
+---
+
+## Quality Gate & Conventions
+
+`./scripts/verify.sh` must exit `0` (`VERIFY OK`) before every commit. It runs:
+
+1. `stylua --check .` (4-space indent, double quotes, LF line endings)
+2. `selene src/` (0 errors, 0 warnings)
+3. `rojo sourcemap` + `rojo build` for all **12 games**
+4. `luau-analyze` on pure trees + all pure-Luau specs in `tests/`
+5. Shell composition specs + Node contract specs in `tests/scripts/`, including **7 permanent guards** in [`tests/scripts/api-contract.spec.mjs`](tests/scripts/api-contract.spec.mjs)
+
+### Critical Require Rules
+
+- **`shared/` modules**: always use `require("./Submodule")` for siblings (never `script.Parent`, because `luau-analyze` and headless `luau` tests have no `script`).
+- **`server/init.lua` and `client/init.lua`**: always use `require(script.<Submodule>)` (enforced by Guard 6).
+- **Helper modules inside `server/` or `client/`**: always use `require(script.Parent.<Other>)`.
+
+### Generated & Ignored Files (Never Committed)
+
+`build/`, `Packages/`, `ServerPackages/`, `DevPackages/`, `sourcemap.json`, `.local/`, `globalTypes.d.luau`, `*.rbxl`, `*.rbxlx`.
+
+---
+
+## Documentation Index
+
+- [`AGENTS.md`](AGENTS.md) — Agent & contributor entry point and core rules
+- [`MODULES.md`](MODULES.md) — Capability catalog and module reference
+- [`CHANGELOG.md`](CHANGELOG.md) — Release history (semantic versioning)
+- [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — Coding style, `--!strict`, and commit conventions
+- [`docs/COLLABORATION.md`](docs/COLLABORATION.md) — Multi-agent / branch workflow
+- [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) — Step-by-step recipe for AI-assisted game creation
+- [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md) — Playtesting and visual verification with Roblox Studio MCP
+- [`docs/guides/how-to-create-a-game.md`](docs/guides/how-to-create-a-game.md) — Creating a new game from scratch or preset
+- [`docs/guides/how-to-publish.md`](docs/guides/how-to-publish.md) — Publishing places and storefront metadata
