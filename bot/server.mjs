@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle } from "./lib/dispatch.mjs";
 import { api } from "./lib/telegram.mjs";
-import { allow, fresh } from "./lib/throttle.mjs";
+import { allow, fresh, maxAge, permitted } from "./lib/throttle.mjs";
 import * as Tasks from "./lib/tasks.mjs";
 import * as Topics from "./lib/topics.mjs";
 
@@ -23,14 +23,6 @@ if (!token || !chatId) {
     process.exit(2);
 }
 const telegram = api(token);
-
-function permitted(message) {
-    const id = String(message.chat.id);
-    if (id === String(chatId)) {
-        return true;
-    }
-    return message.chat.type === "private" && ownerId !== undefined && id === String(ownerId);
-}
 
 function readJson(file, fallback) {
     try {
@@ -51,9 +43,11 @@ let offset = readJson(offsetFile, 0);
 const lastReply = {};
 
 function note(effect) {
-    if (effect) {
-        console.log(`[${effect.type}] ${effect.task.branch}`);
+    if (!effect) {
+        return;
     }
+    const label = effect.task ? effect.task.branch : effect.idea ? effect.idea.text : "";
+    console.log(`[${effect.type}] ${label}`);
 }
 
 async function loop() {
@@ -66,26 +60,29 @@ async function loop() {
             if (!message) {
                 continue;
             }
-            if (!permitted(message)) {
+            if (!permitted(message, chatId, ownerId)) {
                 console.log(`ignoring chat ${message.chat.id} (${message.chat.title ?? "private"})`);
                 continue;
             }
             const now = Date.now();
-            const maxAge = message.chat.type === "private" ? Infinity : 180;
-            if (!fresh(message, now / 1000, maxAge)) {
+            if (!fresh(message, now / 1000, maxAge(message))) {
                 continue;
             }
-            const result = handle(board, registry, message, now);
-            if (!result) {
-                continue;
+            try {
+                const result = handle(board, registry, message, now);
+                if (!result) {
+                    continue;
+                }
+                save(boardFile, board);
+                save(topicsFile, registry);
+                note(result.effect);
+                if (!allow(lastReply, String(message.message_thread_id ?? 0), now)) {
+                    continue;
+                }
+                await telegram.say(chatId, result.text, message.message_thread_id);
+            } catch (error) {
+                console.error(`update ${update.update_id} failed: ${error.message}`);
             }
-            save(boardFile, board);
-            save(topicsFile, registry);
-            note(result.effect);
-            if (!allow(lastReply, String(message.message_thread_id ?? 0), now)) {
-                continue;
-            }
-            await telegram.say(chatId, result.text, message.message_thread_id);
         }
     }
 }

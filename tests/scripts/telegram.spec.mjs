@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { parse } from "../../bot/lib/commands.mjs";
 import { handle } from "../../bot/lib/dispatch.mjs";
 import { api } from "../../bot/lib/telegram.mjs";
-import { allow, fresh } from "../../bot/lib/throttle.mjs";
+import { allow, fresh, maxAge, permitted } from "../../bot/lib/throttle.mjs";
 import * as Tasks from "../../bot/lib/tasks.mjs";
 import * as Topics from "../../bot/lib/topics.mjs";
 
@@ -77,6 +77,9 @@ test("the bot paces replies per topic and drops the stale backlog", () => {
     assert.equal(allow(state, "3", 2500), true);
     assert.equal(fresh({ date: 100 }, 110), true);
     assert.equal(fresh({ date: 100 }, 500), false, "an old queued message is not answered");
+    assert.equal(permitted({ chat: { id: 7, type: "private" } }, "-100", "7"), true);
+    assert.equal(permitted({ chat: { id: 8, type: "private" } }, "-100", "7"), false);
+    assert.equal(maxAge({ chat: { type: "private" } }), Infinity);
 });
 
 test("the Telegram client never leaks the token in an error", async () => {
