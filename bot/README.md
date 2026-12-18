@@ -5,9 +5,12 @@ work on this repo: **one topic = one task**. Zero npm dependencies, Node 20+.
 
 ## Run
 
+The home of the bot is the private group **Roblox** (`-1005744084268`), with the topics
+`Todos`, `Crear`, `Pensar Ideas` and `General`, and the bot is **@roblox_aido_aitor_bot**.
+
 ```powershell
 $env:TELEGRAM_BOT_TOKEN = "..."   # from Bitwarden, never from the repo
-$env:TELEGRAM_CHAT_ID = "-100..." # the group id
+$env:TELEGRAM_CHAT_ID = "-1005744084268"
 node bot/server.mjs
 ```
 
