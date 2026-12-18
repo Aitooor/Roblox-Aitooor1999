@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Enemies/shared/Waves.lua` (5 modules including `init.lua`), `Gacha/shared/Odds.lua` (5 modules including `init.lua`), `Npc/server/init.lua` (3 modules), and `Ui/shared/` (`Theme.lua` + `Menu.lua`, 5 modules).
+
+### Added
+
+- Guard 7 now covers `Enemies/shared`, `Gacha/shared`, `Npc/server`, and `Ui/shared`.
+
 ## [2.16.0] - 2026-12-18
 
 ### Changed

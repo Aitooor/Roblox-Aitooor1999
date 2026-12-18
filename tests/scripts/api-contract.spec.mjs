@@ -276,6 +276,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Vfx/client",
     "Crafting/shared",
     "Pets/shared",
+    "Enemies/shared",
+    "Gacha/shared",
+    "Npc/server",
+    "Ui/shared",
 ];
 const MAX_LUA_LINES = 100;
 
