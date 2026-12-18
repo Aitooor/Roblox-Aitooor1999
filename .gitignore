@@ -12,3 +12,5 @@ globalTypes.d.luau
 
 *.rbxl
 *.rbxlx
+
+.local/
