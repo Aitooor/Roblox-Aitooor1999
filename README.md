@@ -4,8 +4,8 @@ Game code for a Roblox experience, written in **Luau** and versioned in git.
 **Rojo** syncs this repository with Roblox Studio, **Wally** manages packages, and
 **Selene** / **StyLua** / **Luau LSP** keep it clean and type-checked.
 
-> Configuration, rules and memory for this project live in the opencode config:
-> `/Applications/Aitor/OpenCode/Roblox/`.
+> Agent instructions and project memory live in this repository: [`AGENTS.md`](AGENTS.md)
+> and [`docs/`](docs/). No external agent-memory system or config repo is required.
 > Remote: `https://github.com/Aitooor/Roblox` (private).
 > New game: [`docs/guides/how-to-create-a-game.md`](docs/guides/how-to-create-a-game.md) ·
 > Publish: [`docs/guides/how-to-publish.md`](docs/guides/how-to-publish.md).
@@ -44,7 +44,7 @@ luau tests/core/Util.spec.luau                                     # one pure-lo
 
 - `--!strict` in every module; annotate public APIs.
 - 4-space indent, double quotes, no semicolons (enforced by StyLua).
-- Server owns the truth; the client only requests actions (see the opencode rules).
+- Server owns the truth; the client only requests actions (see [`AGENTS.md`](AGENTS.md)).
 - English for code, comments and commits (Conventional Commits).
 
 ## Generated files (not committed)
