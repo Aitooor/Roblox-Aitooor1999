@@ -258,6 +258,7 @@ const SOLID_CAPABILITY_DIRS = [
     "Pets/server",
     "Inventory/shared",
     "Obby/shared",
+    "Tycoon/shared",
 ];
 const MAX_LUA_LINES = 100;
 
