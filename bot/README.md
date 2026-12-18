@@ -46,7 +46,8 @@ and `/role` work everywhere. One topic = one task, so parallel topics do not col
 
 ## What v0 does and does not do
 
-It parses commands, tracks one task per topic and persists the board. The `start`, `verify`
-and `pr` effects are only logged: wiring them to worktrees, the verify gate and `gh pr create`
-is the next step (see `docs/COLLABORATION.md`). The core is pure and tested in
-`tests/scripts/telegram.spec.mjs`.
+It parses commands, tracks one task per topic and persists the board. Replies are paced per
+topic (1.2 s) and messages older than 3 minutes are dropped, so a restart or a burst never
+floods the group. The `start`, `verify` and `pr` effects are only logged: wiring them to
+worktrees, the verify gate and `gh pr create` is the next step (see `docs/COLLABORATION.md`).
+The core is pure and tested in `tests/scripts/telegram.spec.mjs`.

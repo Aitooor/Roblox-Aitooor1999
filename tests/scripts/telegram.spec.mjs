@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { parse } from "../../bot/lib/commands.mjs";
 import { handle } from "../../bot/lib/dispatch.mjs";
 import { api } from "../../bot/lib/telegram.mjs";
+import { allow, fresh } from "../../bot/lib/throttle.mjs";
 import * as Tasks from "../../bot/lib/tasks.mjs";
 import * as Topics from "../../bot/lib/topics.mjs";
 
@@ -12,9 +13,7 @@ test("parses only known commands, with or without args", () => {
     assert.deepEqual(parse("/status"), { name: "status", args: "" });
     assert.deepEqual(parse("/help@LumenBot"), { name: "help", args: "" });
     assert.deepEqual(parse("/start"), { name: "start", args: "" });
-    assert.equal(parse("hello"), null);
-    assert.equal(parse("/unknown"), null);
-    assert.equal(parse(undefined), null);
+    for (const bad of ["hello", "/unknown", undefined]) assert.equal(parse(bad), null);
 });
 
 test("slug makes safe branch names from Spanish titles", () => {
@@ -72,6 +71,16 @@ test("each topic has its own role", () => {
     assert.equal(board.ideas[0].text, "flying pets");
     assert.equal(Topics.roleOf(registry, 3), "chat", "another topic keeps its own role");
     assert.match(handle(board, registry, message("/role nope"), 4).text, /unknown role/);
+});
+
+test("the bot paces replies per topic and drops the stale backlog", () => {
+    const state = {};
+    assert.equal(allow(state, "3", 1000), true);
+    assert.equal(allow(state, "3", 1200), false, "the same topic waits its turn");
+    assert.equal(allow(state, "4", 1200), true, "another topic is independent");
+    assert.equal(allow(state, "3", 2500), true);
+    assert.equal(fresh({ date: 100 }, 110), true);
+    assert.equal(fresh({ date: 100 }, 500), false, "an old queued message is not answered");
 });
 
 test("the Telegram client never leaks the token in an error", async () => {

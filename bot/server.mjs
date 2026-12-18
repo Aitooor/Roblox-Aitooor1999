@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle } from "./lib/dispatch.mjs";
 import { api } from "./lib/telegram.mjs";
+import { allow, fresh } from "./lib/throttle.mjs";
 import * as Tasks from "./lib/tasks.mjs";
 import * as Topics from "./lib/topics.mjs";
 
@@ -38,6 +39,7 @@ function save(file, value) {
 let board = readJson(boardFile, Tasks.blank());
 let registry = readJson(topicsFile, Topics.blank());
 let offset = readJson(offsetFile, 0);
+const lastReply = {};
 
 function note(effect) {
     if (effect) {
@@ -59,13 +61,20 @@ async function loop() {
                 console.log(`ignoring chat ${message.chat.id} (${message.chat.title ?? "private"})`);
                 continue;
             }
-            const result = handle(board, registry, message, Date.now());
+            const now = Date.now();
+            if (!fresh(message, now / 1000)) {
+                continue;
+            }
+            const result = handle(board, registry, message, now);
             if (!result) {
                 continue;
             }
             save(boardFile, board);
             save(topicsFile, registry);
             note(result.effect);
+            if (!allow(lastReply, String(message.message_thread_id ?? 0), now)) {
+                continue;
+            }
             await telegram.say(chatId, result.text, message.message_thread_id);
         }
     }
