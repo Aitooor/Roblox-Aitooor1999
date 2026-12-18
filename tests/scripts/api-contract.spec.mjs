@@ -257,6 +257,7 @@ const SOLID_CAPABILITY_DIRS = [
     "Feedback/client", "TowerDefense/server", "Collectables/server", "ActionCamera/client",
     "Pets/server",
     "Inventory/shared",
+    "Obby/shared",
 ];
 const MAX_LUA_LINES = 100;
 
