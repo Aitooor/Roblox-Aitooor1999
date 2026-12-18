@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.6.0] - 2026-12-18
+
+### Added
+
+- **80 Plug-and-Play Capabilities Milestone** (all `<= 100` lines/file under Global Guard 7):
+  - **GlobalAnnounce** (77th): queued server-wide animated celebration ribbon (`info`, `epic`, `legendary`, `mythic`, `secret`, `robux`).
+  - **Bounties** (78th): escalating Wanted bounty & streak claim system with Top Wanted `BOUNTY` tab.
+  - **Fishing** (79th): timing-bar fishing minigame (`perfect` / `good` / `miss`), weight & 2.5x shiny multipliers, and optional `LuckMeter` bias.
+  - **GiftShop** (80th): social Robux gifting to other players in the server with `MarketplaceService` and `GIFT` UI tab.
+
 ## [3.5.0] - 2026-12-18
 
 ### Added

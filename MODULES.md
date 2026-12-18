@@ -40,6 +40,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/AutoAttack` | Server-authoritative auto-archer firing at the nearest enemy | shared, server | `Enemies` | seed |
 | `capabilities/Boosts` | Timed server-authoritative multipliers (Coin/XP/Speed) with active countdowns | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/BossBar` | Top-center Boss HP bar synced from active boss enemies | shared, server, client | — | seed |
+| `capabilities/Bounties` | Wanted bounty & kill-streak claim system with Top Wanted `BOUNTY` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/Checkpoints` | Server-authoritative checkpoint progression and respawn pads | shared, server, client | — | seed |
 | `capabilities/Clans` | Persistent player clans/guilds with membership, roles, and shared clan stats | shared, server, client | — | seed |
 | `capabilities/Codes` | Redeemable promo codes with case-insensitive lookup and single-use persistence | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
@@ -56,9 +57,12 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Enemies` | Server-authoritative wave spawner and enemy chase loop | shared, server | — | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
+| `capabilities/Fishing` | Timing-bar fishing minigame with weights, shiny 2.5x multiplier, and `LuckMeter` integration | shared, server, client | `Economy` | seed |
 | `capabilities/FlashSale` | Server-wide timed FOMO flash deals with limited stock, countdown banner, and 1-click buy | shared, server, client | `Economy` | seed |
 | `capabilities/FloatingText` | 3D world-space animated popups (`normal`, `crit`, `coin`, `xp`, `heal`, `fever`, `lucky`) | shared, server, client | — | seed |
 | `capabilities/Gacha` | Coin-only weighted item rolls with visible odds and pity counter | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
+| `capabilities/GiftShop` | Social Robux gifting to other server players with `MarketplaceService` and `GIFT` tab | shared, server, client | `Economy`, `Ui` | seed |
+| `capabilities/GlobalAnnounce` | Server-wide queued announcement ribbon for Mythic/Secret drops and Robux celebrations | shared, server, client | — | seed |
 | `capabilities/GroupRewards` | Roblox Group Chest with cooldown + community Like-Goal milestone rewards and `GROUP` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
 | `capabilities/Inventory` | Persisted equipment bag (Weapon/Armor/Accessory) with equip/unequip and stat totals | shared, server, client | `Persistence`, `Ui` | seed |
