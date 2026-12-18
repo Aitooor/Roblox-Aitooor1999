@@ -91,6 +91,11 @@ export const PRESETS = {
             "SpinWheel",
             "Boosts",
             "Mounts",
+            "Combo",
+            "FloatingText",
+            "TreasureChest",
+            "RobuxStore",
+            "ScreenJuice",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -148,6 +153,11 @@ export const PRESETS = {
                 SpinWheel: {},
                 Boosts: {},
                 Mounts: {},
+                Combo: {},
+                FloatingText: {},
+                TreasureChest: {},
+                RobuxStore: {},
+                ScreenJuice: {},
                 Leaderboard: { Counter: "rebirth_count", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
                     Title: title,
@@ -452,6 +462,11 @@ export const PRESETS = {
             "Clans",
             "LootTable",
             "Weather",
+            "Combo",
+            "FloatingText",
+            "StatusEffects",
+            "ScreenJuice",
+            "RobuxStore",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -564,6 +579,11 @@ export const PRESETS = {
                 Clans: {},
                 LootTable: {},
                 Weather: {},
+                Combo: {},
+                FloatingText: {},
+                StatusEffects: {},
+                ScreenJuice: {},
+                RobuxStore: {},
                 Npc: {
                     Npcs: [
                         {
@@ -754,6 +774,9 @@ export const PRESETS = {
             "Audio",
             "Settings",
             "Achievements",
+            "Combo",
+            "ScreenJuice",
+            "RobuxStore",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -796,6 +819,9 @@ export const PRESETS = {
                     ],
                 },
                 Monetization: { Passes: [], Products: [] },
+                Combo: {},
+                ScreenJuice: {},
+                RobuxStore: {},
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {
                     Title: title,
@@ -868,6 +894,11 @@ export const PRESETS = {
             "Clans",
             "LootTable",
             "Weather",
+            "Combo",
+            "FloatingText",
+            "StatusEffects",
+            "ScreenJuice",
+            "RobuxStore",
         ],
         defaultConfig({ name, title, accent, helpLines }) {
             return {
@@ -928,6 +959,11 @@ export const PRESETS = {
                 Clans: {},
                 LootTable: {},
                 Weather: {},
+                Combo: {},
+                FloatingText: {},
+                StatusEffects: {},
+                ScreenJuice: {},
+                RobuxStore: {},
                 Monetization: { Passes: [], Products: [] },
                 Leaderboard: { Counter: "coins", PublishSeconds: 30, TopCount: 10 },
                 Feedback: {

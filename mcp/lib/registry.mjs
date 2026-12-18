@@ -3,42 +3,9 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { parseDepends, parseDescription, parsePriority } from "./registry-parse.mjs";
 
-function parseDepends(source) {
-    const match = source.match(/Depends\s*=\s*\{([^}]*)\}/);
-    if (!match) {
-        return [];
-    }
-    return [...match[1].matchAll(/"([A-Za-z0-9_]+)"/g)].map((m) => m[1]);
-}
-
-function parsePriority(source) {
-    const match = source.match(/Priority\s*=\s*(-?\d+)/);
-    return match ? Number(match[1]) : 0;
-}
-
-function parseDescription(source) {
-    const lines = source.split(/\r?\n/);
-    const comments = [];
-    for (const line of lines) {
-        if (line.startsWith("--!strict")) {
-            continue;
-        }
-        if (line.startsWith("--")) {
-            const text = line.replace(/^--\s?/, "").trim();
-            if (text) {
-                comments.push(text);
-            }
-        } else if (line.trim() === "") {
-            if (comments.length > 0) {
-                break;
-            }
-        } else {
-            break;
-        }
-    }
-    return comments.join(" ");
-}
+export { listGames } from "./registry-games.mjs";
 
 export function listCapabilities(repoRoot) {
     const baseDir = path.join(repoRoot, "src", "framework", "capabilities");
@@ -125,36 +92,4 @@ export function resolveDependencies(repoRoot, requestedIds) {
     }
 
     return ordered;
-}
-
-export function listGames(repoRoot) {
-    const gamesDir = path.join(repoRoot, "src", "games");
-    if (!existsSync(gamesDir)) {
-        return [];
-    }
-
-    return readdirSync(gamesDir, { withFileTypes: true })
-        .filter((d) => d.isDirectory())
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((entry) => {
-            const slug = entry.name;
-            const manifestPath = path.join(gamesDir, slug, "shared", "Game.lua");
-            if (!existsSync(manifestPath)) {
-                return null;
-            }
-            const source = readFileSync(manifestPath, "utf8");
-            const nameMatch = source.match(/Name\s*=\s*"([^"]+)"/);
-            const capsBlock = source.match(/Capabilities\s*=\s*\{([\s\S]*?)\n\s*\}/);
-            const capabilities = capsBlock
-                ? [...capsBlock[1].matchAll(/"([A-Za-z0-9_]+)"/g)].map((m) => m[1])
-                : [];
-            return {
-                slug,
-                name: nameMatch ? nameMatch[1] : slug,
-                capabilities,
-                hasProject: existsSync(path.join(repoRoot, "projects", `${slug}.project.json`)),
-                hasPublish: existsSync(path.join(repoRoot, "projects", `${slug}.publish.json`)),
-            };
-        })
-        .filter(Boolean);
 }

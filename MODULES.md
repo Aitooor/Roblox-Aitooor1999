@@ -36,6 +36,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/AssetKit` | Curated and external 3D asset kit registry for zero-placeholder worlds | shared, server | — | seed |
 | `capabilities/Attributes` | Server-authoritative RPG attribute allocation, XP curves, and derived combat/vital stats | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
+| `capabilities/Auras` | Collectible glowing 3D RNG auras (`common`..`secret`) with coin/luck multipliers and `AURAS` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/AutoAttack` | Server-authoritative auto-archer firing at the nearest enemy | shared, server | `Enemies` | seed |
 | `capabilities/Boosts` | Timed server-authoritative multipliers (Coin/XP/Speed) with active countdowns | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/BossBar` | Top-center Boss HP bar synced from active boss enemies | shared, server, client | — | seed |
@@ -54,6 +55,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Enemies` | Server-authoritative wave spawner and enemy chase loop | shared, server | — | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
+| `capabilities/FlashSale` | Server-wide timed FOMO flash deals with limited stock, countdown banner, and 1-click buy | shared, server, client | `Economy` | seed |
 | `capabilities/FloatingText` | 3D world-space animated popups (`normal`, `crit`, `coin`, `xp`, `heal`, `fever`, `lucky`) | shared, server, client | — | seed |
 | `capabilities/Gacha` | Coin-only weighted item rolls with visible odds and pity counter | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |

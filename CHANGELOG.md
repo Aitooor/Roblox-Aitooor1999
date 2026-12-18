@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-12-18
+
+### Added
+
+- **Auras** capability (69th): collectible RNG glowing 3D character auras (`common`..`secret`, `1 in 2`..`1 in 10,000`) with coin & luck multipliers, neon ring + particle FX, and `AURAS` UI tab.
+- **FlashSale** capability (70th): rotating server-wide FOMO flash deals with live stock counter, countdown banner, duplicate-buy guard, and 1-click purchase.
+- **Dopamine & Robux Preset Wiring** (`mcp/lib/presets.mjs`): flagship presets (`roguelike-arena`, `simulator`, `pvp-arena`, `obby`) now compose `Combo`, `FloatingText`, `TreasureChest`, `StatusEffects`, `ScreenJuice`, and `RobuxStore` out of the box.
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `mcp/lib/registry.mjs` (3 modules) and `mcp/lib/runner.mjs` (2 modules).
+
 ## [3.1.0] - 2026-12-18
 
 ### Added
