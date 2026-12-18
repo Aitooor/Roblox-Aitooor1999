@@ -41,4 +41,10 @@ export const EXTRA_HINTS = [
     { cap: "CollectionBook", terms: ["index", "pokedex", "coleccion", "collection", "catalogo", "descubrir", "book"] },
     { cap: "OfflineEarnings", terms: ["idle", "offline", "afk", "tycoon", "simulator", "pasivo", "passive"] },
     { cap: "Party", terms: ["party", "squad", "coop", "co-op", "cooperativo", "amigos", "friends", "grupo"] },
+    { cap: "GlobalAnnounce", terms: ["announce", "anuncio", "mythic", "secret", "global banner"] },
+    { cap: "Bounties", terms: ["bounty", "bounties", "wanted", "recompensa", "blox fruits"] },
+    { cap: "Fishing", terms: ["fishing", "pesca", "pescar", "fisch", "pez", "peces"] },
+    { cap: "GiftShop", terms: ["gift", "gifting", "regalo", "regalar", "regalos"] },
+    { cap: "Enchants", terms: ["enchant", "enchants", "encantamiento", "encantar", "reroll"] },
+    { cap: "DungeonRuns", terms: ["dungeon", "raid", "mazmorra", "dificultad", "nightmare", "archero"] },
 ];

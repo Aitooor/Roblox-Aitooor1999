@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.7.0] - 2026-12-18
+
+### Added
+
+- **Enchants** capability (81st): rerollable enchantment slots (`Sharpness`, `Fortune`, `Swiftness`, `CritMaster`, `Vampiric`, `Midas`, `Overlord`, tiers `I`..`V`) with slot lock protection, scaling reroll cost, and `ENCHANT` UI tab.
+- **DungeonRuns** capability (82nd): keyed dungeon/raid difficulty selector (`Normal`, `Hard`, `Nightmare`, `Hell`) with clear prerequisites, HP/reward scaling, best clear times, and `DUNGEON` UI tab.
+- **Guard 8 (Node SOLID)**: `tests/scripts/api-contract.spec.mjs` now enforces `<= 100` lines/file across every non-data `.mjs` file in `mcp/` and `bot/`.
+- **Recommender v3.7** (`mcp/lib/recommender-data.mjs`): added `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, and `DungeonRuns` hints.
+
 ## [3.6.0] - 2026-12-18
 
 ### Added

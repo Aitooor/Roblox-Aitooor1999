@@ -166,3 +166,17 @@ test("recommends SkillTree, GroupRewards, CollectionBook, and OfflineEarnings fr
         assert.ok(recommendBlueprint(idea).extraCapabilities.includes(cap), `expected ${cap} for ${idea}`);
     }
 });
+
+test("recommends GlobalAnnounce, Bounties, Fishing, GiftShop, Enchants, and DungeonRuns from their hints", () => {
+    const cases = [
+        ["Global banner con anuncio mythic", "GlobalAnnounce"],
+        ["Sistema de bounty y recompensa", "Bounties"],
+        ["Juego de pesca de peces", "Fishing"],
+        ["Tienda para regalar regalos", "GiftShop"],
+        ["Sistema de enchants y reroll", "Enchants"],
+        ["Dungeon raid dificultad nightmare", "DungeonRuns"],
+    ];
+    for (const [idea, cap] of cases) {
+        assert.ok(recommendBlueprint(idea).extraCapabilities.includes(cap), `expected ${cap} for ${idea}`);
+    }
+});

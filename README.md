@@ -2,7 +2,7 @@
 
 Modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
-- **80 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`)
+- **82 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`)
 - **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
 - **12 playable games** under [`src/games/`](src/games)
 - **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)
@@ -20,7 +20,7 @@ Modular, server-authoritative, plug-and-play **Luau** framework for Roblox exper
 │   ├── framework/
 │   │   ├── core/          # Pure kernel (bus, remotes, state, scheduler)
 │   │   ├── platform/      # Roblox engine bindings
-│   │   └── capabilities/  # 80 plug-and-play capabilities (shared / server / client)
+│   │   └── capabilities/  # 82 plug-and-play capabilities (shared / server / client)
 │   ├── games/             # 12 games: thin manifest + server/client hosts (no duplicated logic)
 │   ├── ui/                # Client UI primitives and theme helpers
 │   └── test/              # Pure-Luau testkit and doubles (never mapped into games)
@@ -116,7 +116,7 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 2. `selene src/` (0 errors, 0 warnings)
 3. `rojo sourcemap` + `rojo build` for all **12 games**
 4. `luau-analyze` on pure trees + all pure-Luau specs in `tests/`
-5. Shell composition specs + Node contract specs in `tests/scripts/`, including **7 permanent guards** in [`tests/scripts/api-contract.spec.mjs`](tests/scripts/api-contract.spec.mjs)
+5. Shell composition specs + Node contract specs in `tests/scripts/`, including **8 permanent guards** in [`tests/scripts/api-contract.spec.mjs`](tests/scripts/api-contract.spec.mjs) (`<= 100` lines/file enforced globally across both `src/framework/` and `mcp/`/`bot/`)
 
 ### Critical Require Rules
 

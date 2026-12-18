@@ -183,17 +183,20 @@ test("every capability init.lua declares Id matching its capability folder name"
     assert.deepEqual(violations, [], `Missing or mismatched capability Id:\n${violations.join("\n")}`);
 });
 
-function collectAllLuaFiles(dir) {
+function collectFiles(dir, ext) {
     if (!existsSync(dir)) {
         return [];
     }
     const files = [];
     const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
+        if (entry.isDirectory() && entry.name === "node_modules") {
+            continue;
+        }
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-            files.push(...collectAllLuaFiles(fullPath));
-        } else if (entry.isFile() && entry.name.endsWith(".lua")) {
+            files.push(...collectFiles(fullPath, ext));
+        } else if (entry.isFile() && entry.name.endsWith(ext)) {
             files.push(fullPath.replace(/\\/g, "/"));
         }
     }
@@ -201,7 +204,7 @@ function collectAllLuaFiles(dir) {
 }
 
 test("no capability .lua file calls Theme.resolve( (must use Theme.normalise()", () => {
-    const luaFiles = collectAllLuaFiles(CAPABILITIES_DIR);
+    const luaFiles = collectFiles(CAPABILITIES_DIR, ".lua");
     assert.ok(luaFiles.length > 0, "expected at least one capability .lua file");
 
     const violations = [];
@@ -250,18 +253,31 @@ test("server/init.lua and client/init.lua must not use require('./...) (must use
     assert.deepEqual(violations, [], `Forbidden relative string require( calls found:\n${violations.join("\n")}`);
 });
 
-const MAX_LUA_LINES = 100;
+const MAX_LINES = 100;
+const NODE_DATA_FILE_RE = /^(presets-.*|themes)\.mjs$/;
 
-test("Guard 7: every src/framework .lua file must be <= 100 lines", () => {
-    const luaFiles = collectAllLuaFiles("src/framework");
-    assert.ok(luaFiles.length > 0, "expected at least one framework .lua file");
-
+function assertMaxLines(files, maxLines = MAX_LINES) {
     const violations = [];
-    for (const file of luaFiles) {
+    for (const file of files) {
         const count = readFileSync(file, "utf8").replace(/\r?\n$/, "").split(/\r?\n/).length;
-        if (count > MAX_LUA_LINES) {
-            violations.push(`${file} has ${count} lines (max ${MAX_LUA_LINES})`);
+        if (count > maxLines) {
+            violations.push(`${file} has ${count} lines (max ${maxLines})`);
         }
     }
-    assert.deepEqual(violations, [], `Files exceeding ${MAX_LUA_LINES} lines:\n${violations.join("\n")}`);
+    assert.deepEqual(violations, [], `Files exceeding ${maxLines} lines:\n${violations.join("\n")}`);
+}
+
+test("Guard 7: every src/framework .lua file must be <= 100 lines", () => {
+    const luaFiles = collectFiles("src/framework", ".lua");
+    assert.ok(luaFiles.length > 0, "expected at least one framework .lua file");
+    assertMaxLines(luaFiles);
+});
+
+test("Guard 8: every non-data .mjs file in mcp/ and bot/ must be <= 100 lines", () => {
+    const mjsFiles = [
+        ...collectFiles("mcp", ".mjs").filter((file) => !NODE_DATA_FILE_RE.test(path.posix.basename(file))),
+        ...collectFiles("bot", ".mjs"),
+    ];
+    assert.ok(mjsFiles.length > 0, "expected at least one .mjs file in mcp/ or bot/");
+    assertMaxLines(mjsFiles);
 });

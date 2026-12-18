@@ -52,8 +52,10 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server, client | `Persistence`, `Economy` | seed |
 | `capabilities/DayEvents` | Rotating server-wide timed events with announcement toasts | shared, server, client | — | seed |
 | `capabilities/Dialogue` | Server-authoritative branching NPC dialogue tree with STORY tab | shared, server, client | `Ui` | seed |
+| `capabilities/DungeonRuns` | Keyed raid/dungeon difficulty selector (`Normal`..`Hell`) with prerequisites, stat scaling, and `DUNGEON` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/Economy` | Coin balance through the pure ledger, with the pass multiplier applied to grants | shared, server | `Persistence` | seed |
 | `capabilities/Emotes` | Unlockable/equipable character emotes with procedural animation flourishes | shared, server, client | `Economy`, `Ui` | seed |
+| `capabilities/Enchants` | Rerollable slot enchantments (`I`..`V`) with lock protection, stat totals, and `ENCHANT` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/Enemies` | Server-authoritative wave spawner and enemy chase loop | shared, server | — | seed |
 | `capabilities/Environment` | Lighting, atmosphere, post FX and the day/night cycle | shared, server | — | seed |
 | `capabilities/Feedback` | HUD panel + toast stack (client-only; no server part) | shared, client | `core/Util` | seed |
