@@ -1,0 +1,52 @@
+{
+  "name": "Lumen",
+  "tree": {
+    "$className": "DataModel",
+
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": { "$path": "../src/framework/core" },
+        "Platform": { "$path": "../src/framework/platform/shared" },
+        "Capability": {
+          "$className": "Folder"
+        }
+      },
+      "Games": { "$className": "Folder", "Lumen": { "$path": "../src/games/lumen/shared" } }
+    },
+
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": { "$path": "../src/framework/platform/server" },
+        "Capability": {
+          "$className": "Folder"
+        }
+      },
+      "Games": { "$className": "Folder", "Lumen": { "$path": "../src/games/lumen/server" } }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": { "$path": "../src/framework/platform/client" },
+          "Capability": {
+            "$className": "Folder"
+          }
+        },
+        "Games": { "$className": "Folder", "Lumen": { "$path": "../src/games/lumen/client" } }
+      }
+    }
+  }
+}
