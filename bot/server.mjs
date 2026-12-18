@@ -17,11 +17,20 @@ const topicsFile = join(dataDir, "topics.json");
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const chatId = process.env.TELEGRAM_CHAT_ID;
+const ownerId = process.env.TELEGRAM_OWNER_ID;
 if (!token || !chatId) {
     console.error("set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID");
     process.exit(2);
 }
 const telegram = api(token);
+
+function permitted(message) {
+    const id = String(message.chat.id);
+    if (id === String(chatId)) {
+        return true;
+    }
+    return message.chat.type === "private" && ownerId !== undefined && id === String(ownerId);
+}
 
 function readJson(file, fallback) {
     try {
@@ -57,12 +66,13 @@ async function loop() {
             if (!message) {
                 continue;
             }
-            if (String(message.chat.id) !== String(chatId)) {
+            if (!permitted(message)) {
                 console.log(`ignoring chat ${message.chat.id} (${message.chat.title ?? "private"})`);
                 continue;
             }
             const now = Date.now();
-            if (!fresh(message, now / 1000)) {
+            const maxAge = message.chat.type === "private" ? Infinity : 180;
+            if (!fresh(message, now / 1000, maxAge)) {
                 continue;
             }
             const result = handle(board, registry, message, now);

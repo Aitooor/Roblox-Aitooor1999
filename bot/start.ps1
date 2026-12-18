@@ -13,4 +13,7 @@ if (-not $env:TELEGRAM_BOT_TOKEN) {
 if (-not $env:TELEGRAM_CHAT_ID) {
     $env:TELEGRAM_CHAT_ID = "-1005744084268"
 }
+if (-not $env:TELEGRAM_OWNER_ID) {
+    $env:TELEGRAM_OWNER_ID = "1604111582"
+}
 node (Join-Path $PSScriptRoot "server.mjs")

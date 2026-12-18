@@ -14,6 +14,9 @@ $env:TELEGRAM_CHAT_ID = "-1005744084268"
 node bot/server.mjs
 ```
 
+`TELEGRAM_OWNER_ID` (default in `start.ps1`) also lets the owner use the bot in private chat;
+everything else is ignored.
+
 Or, on Windows, `bot/start.ps1` does the same after you set `TELEGRAM_BOT_TOKEN` in your shell.
 
 The token is read from the environment only. If it was ever pasted into a chat or a file,
