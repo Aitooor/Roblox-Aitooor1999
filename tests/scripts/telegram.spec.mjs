@@ -1,8 +1,10 @@
 // Run headless: node --test tests/scripts/telegram.spec.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { join } from "node:path";
 import { parse } from "../../bot/lib/commands.mjs";
 import { handle } from "../../bot/lib/dispatch.mjs";
+import { executeEffect } from "../../bot/lib/effects.mjs";
 import { api } from "../../bot/lib/telegram.mjs";
 import { allow, fresh, maxAge, permitted } from "../../bot/lib/throttle.mjs";
 import * as Tasks from "../../bot/lib/tasks.mjs";
@@ -95,4 +97,44 @@ test("the Telegram client never leaks the token in an error", async () => {
     );
     assert.match(seen[0], /getUpdates/);
     assert.throws(() => api(undefined), /TELEGRAM_BOT_TOKEN/);
+});
+
+test("executeEffect runs start, verify, pr, and handles errors safely", async () => {
+    const repo = join("E:", "fake-repo");
+    const task = { branch: "task/pet-system", title: "Pet system" };
+    const calls = [];
+    const okRun = async (cmd, args, opts) => {
+        calls.push({ cmd, args, opts });
+        if (cmd === "gh") return { stdout: "https://github.com/org/repo/pull/42\n", stderr: "" };
+        return { stdout: "", stderr: "" };
+    };
+
+    const startMsg = await executeEffect({ type: "start", task }, { repo, run: okRun });
+    assert.match(startMsg, /Worktree listo/);
+    assert.equal(calls[0].cmd, "git");
+    assert.deepEqual(calls[0].args, ["worktree", "add", "-B", "task/pet-system", join(repo, ".local", "worktrees", "pet-system"), "main"]);
+    assert.deepEqual(calls[0].opts, { cwd: repo });
+
+    const verifyMsg = await executeEffect({ type: "verify", task }, { repo, run: okRun });
+    assert.equal(verifyMsg, "VERIFY OK");
+    assert.match(calls[1].cmd, /bash(\.exe)?$/);
+    assert.equal(calls[1].args[0], "-lc");
+    assert.match(calls[1].args[1], /\.\/scripts\/verify\.sh/);
+
+    const prMsg = await executeEffect({ type: "pr", task }, { repo, run: okRun });
+    assert.equal(prMsg, "https://github.com/org/repo/pull/42");
+    assert.deepEqual(calls[2].args, ["push", "-u", "origin", "task/pet-system"]);
+    assert.deepEqual(calls[3].args, ["pr", "create", "--fill", "--head", "task/pet-system"]);
+
+    assert.equal(await executeEffect(null, { repo, run: okRun }), null);
+    assert.equal(await executeEffect({ type: "think" }, { repo, run: okRun }), null);
+
+    const failRun = async () => {
+        const err = new Error("failed");
+        err.stderr = "fatal: auth failed for https://user:ghp_SuperSecretToken123@github.com";
+        throw err;
+    };
+    const errMsg = await executeEffect({ type: "verify", task }, { repo, run: failRun });
+    assert.match(errMsg, /^VERIFY FAILED:/);
+    assert.equal(errMsg.includes("ghp_SuperSecretToken123"), false);
 });

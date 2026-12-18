@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring of the remaining queued legacy modules into `<= 100`-line submodules: `Abilities/client` (7 files), `Gacha/client` (5 files), and `Tycoon/server` (5 files).
+
+### Added
+
+- Guard 7 now covers `Abilities/client`, `Gacha/client`, and `Tycoon/server`.
+- Telegram bot effect runner (`bot/lib/effects.mjs` + `bot/server.mjs`) executing `start` (worktree), `verify` (`./scripts/verify.sh`), and `pr` (`git push` + `gh pr create`) with unit tests in `tests/scripts/telegram.spec.mjs`.
+
 ## [2.12.0] - 2026-12-18
 
 ### Added

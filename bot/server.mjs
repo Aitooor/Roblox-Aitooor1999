@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle } from "./lib/dispatch.mjs";
+import { executeEffect } from "./lib/effects.mjs";
 import { api } from "./lib/telegram.mjs";
 import { allow, fresh, maxAge, permitted } from "./lib/throttle.mjs";
 import * as Tasks from "./lib/tasks.mjs";
@@ -43,11 +44,16 @@ let offset = readJson(offsetFile, 0);
 const lastReply = {};
 
 function note(effect) {
-    if (!effect) {
-        return;
-    }
+    if (!effect) return;
     const label = effect.task ? effect.task.branch : effect.idea ? effect.idea.text : "";
     console.log(`[${effect.type}] ${label}`);
+}
+
+function runEffect(effect, threadId) {
+    if (!effect || !["start", "verify", "pr"].includes(effect.type)) return;
+    executeEffect(effect, { repo })
+        .then((reply) => reply && telegram.say(chatId, reply, threadId))
+        .catch((err) => console.error(`effect ${effect.type} failed: ${err.message}`));
 }
 
 async function loop() {
@@ -80,6 +86,7 @@ async function loop() {
                     continue;
                 }
                 await telegram.say(chatId, result.text, message.message_thread_id);
+                runEffect(result.effect, message.message_thread_id);
             } catch (error) {
                 console.error(`update ${update.update_id} failed: ${error.message}`);
             }

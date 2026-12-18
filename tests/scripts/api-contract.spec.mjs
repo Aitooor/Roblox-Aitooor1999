@@ -261,6 +261,9 @@ const SOLID_CAPABILITY_DIRS = [
     "Tycoon/shared",
     "SkillDraft/client",
     "Attributes",
+    "Abilities/client",
+    "Gacha/client",
+    "Tycoon/server",
 ];
 const MAX_LUA_LINES = 100;
 
