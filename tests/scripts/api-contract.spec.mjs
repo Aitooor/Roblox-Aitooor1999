@@ -304,6 +304,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Npc/shared",
     "Monetization/server",
     "Audio/shared",
+    "Monetization/shared",
+    "Codes/shared",
+    "Abilities/server",
+    "RunLoop/server",
 ];
 const MAX_LUA_LINES = 100;
 
