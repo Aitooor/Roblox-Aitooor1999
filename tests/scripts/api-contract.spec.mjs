@@ -312,6 +312,10 @@ const SOLID_CAPABILITY_DIRS = [
     "DayEvents/shared",
     "SeasonPass/server",
     "Collectables/shared",
+    "Combat/shared",
+    "Trading/client",
+    "PlaytimeRewards/shared",
+    "Achievements/server",
 ];
 const MAX_LUA_LINES = 100;
 
