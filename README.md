@@ -2,7 +2,7 @@
 
 Modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
-- **82 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`)
+- **84 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`, `Mastery`, `AutoSell`)
 - **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
 - **12 playable games** under [`src/games/`](src/games)
 - **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)
@@ -20,7 +20,7 @@ Modular, server-authoritative, plug-and-play **Luau** framework for Roblox exper
 │   ├── framework/
 │   │   ├── core/          # Pure kernel (bus, remotes, state, scheduler)
 │   │   ├── platform/      # Roblox engine bindings
-│   │   └── capabilities/  # 82 plug-and-play capabilities (shared / server / client)
+│   │   └── capabilities/  # 84 plug-and-play capabilities (shared / server / client)
 │   ├── games/             # 12 games: thin manifest + server/client hosts (no duplicated logic)
 │   ├── ui/                # Client UI primitives and theme helpers
 │   └── test/              # Pure-Luau testkit and doubles (never mapped into games)

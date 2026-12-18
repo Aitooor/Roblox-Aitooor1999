@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.8.0] - 2026-12-18
+
+### Added
+- **Mastery** (`src/framework/capabilities/Mastery/`): per-player skill and weapon mastery tracks (`LevelMath`, `Levels`, `MasteryRows`) with exponential XP curves, multi-level-up carry-over, milestone unlocks, persistence sync, and `MASTERY` UI tab (83rd capability).
+- **AutoSell** (`src/framework/capabilities/AutoSell/`): per-player loot auto-sell filter (`FilterTypes`, `Filter`, `FilterRows`) with rarity toggles, `KeepLocked` protection, optional `Economy` payouts, persistence sync, and `AUTO-SELL` UI tab (84th capability).
+- Headless Luau unit tests in `tests/capabilities/MasterySpec.spec.luau` and `tests/capabilities/AutoSellSpec.spec.luau`.
+
 ## [3.7.0] - 2026-12-18
 
 ### Added

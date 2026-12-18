@@ -38,6 +38,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
 | `capabilities/Auras` | Collectible glowing 3D RNG auras (`common`..`secret`) with coin/luck multipliers and `AURAS` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/AutoAttack` | Server-authoritative auto-archer firing at the nearest enemy | shared, server | `Enemies` | seed |
+| `capabilities/AutoSell` | Per-player rarity auto-sell filter with lock protection, optional `Economy` payouts, and `AUTO-SELL` tab | shared, server, client | `Ui` | seed |
 | `capabilities/Boosts` | Timed server-authoritative multipliers (Coin/XP/Speed) with active countdowns | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/BossBar` | Top-center Boss HP bar synced from active boss enemies | shared, server, client | — | seed |
 | `capabilities/Bounties` | Wanted bounty & kill-streak claim system with Top Wanted `BOUNTY` tab | shared, server, client | `Economy`, `Ui` | seed |
@@ -73,6 +74,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/LootTable` | Weighted deterministic loot tables with rarity tiers and drop rolls | shared, server | — | seed |
 | `capabilities/LuckMeter` | Personal + global Server Luck Surge (`x2`/`x3`/`x5`) multiplier & pulsing HUD pill | shared, server, client | — | seed |
 | `capabilities/Matchmaking` | Server-authoritative queue and skill/party matchmaker for PvP and arena modes | shared, server, client | — | seed |
+| `capabilities/Mastery` | Per-player skill and weapon mastery tracks with XP curves, milestone unlocks, and `MASTERY` tab | shared, server, client | `Ui` | seed |
 | `capabilities/Minigames` | Rotating party minigame queue, round lifecycle, and winner coin rewards | shared, server, client | — | seed |
 | `capabilities/Monetization` | Robux: passes and products, each receipt paid exactly once; a pass can grant a passive effect | shared, server | `Persistence`, `Economy` | seed |
 | `capabilities/Mounts` | Unlockable/equipable rideable mounts with speed bonuses | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
