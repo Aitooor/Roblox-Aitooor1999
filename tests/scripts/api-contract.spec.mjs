@@ -292,6 +292,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Vfx/shared",
     "Crafting/server",
     "RunLoop/client",
+    "VipChat/server",
+    "Shop/server",
+    "Trading/shared",
+    "Gacha/server",
 ];
 const MAX_LUA_LINES = 100;
 

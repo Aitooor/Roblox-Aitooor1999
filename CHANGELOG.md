@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `VipChat/server/init.lua` (3 modules), `Shop/server/init.lua` (3 modules), `Trading/shared/Session.lua` (6 modules including `init.lua`), and `Gacha/server/init.lua` (3 modules).
+
+### Added
+
+- Guard 7 now covers `VipChat/server`, `Shop/server`, `Trading/shared`, and `Gacha/server`.
+
 ## [2.20.0] - 2026-12-18
 
 ### Changed

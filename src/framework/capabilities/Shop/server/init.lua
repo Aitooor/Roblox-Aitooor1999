@@ -10,8 +10,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Offers = require(ReplicatedStorage.Framework.Capability.Shop.Offers)
-local Checkout = require(ReplicatedStorage.Framework.Capability.Shop.Checkout)
 local Signal = require(ReplicatedStorage.Framework.Core.Signal)
+local StateSync = require(script.StateSync)
+local Purchase = require(script.Purchase)
 
 local Shop = { Id = "Shop" }
 local DEFINITION = { Folder = "Shop", Events = { "State" }, Functions = { "Buy" } }
@@ -26,95 +27,26 @@ function Shop.Init(ctx: any): any
     local stateEvent = remotes.State :: RemoteEvent
     local buyFunction = remotes.Buy :: RemoteFunction
 
-    -- Deterministic order, so the rows in the screen never shuffle between pushes.
-    local ids: { string } = {}
-    for id in pairs(catalog) do
-        table.insert(ids, id)
-    end
-    table.sort(ids)
-
     local function levelOf(player: Player, offer: Offers.Offer): number
         return persistence.get(player).stats[Offers.levelKey(offer)] or 0
     end
 
-    local function snapshot(player: Player): (string, { [string]: any })
-        local rows: { any } = {}
-        local signature: { string } = {}
-        for _, id in ipairs(ids) do
-            local offer = catalog[id]
-            local level = levelOf(player, offer)
-            local nextLevel = Offers.next(offer, level)
-            -- A maxed offer carries no cost, which is how the row knows to say MAX.
-            local cost = if nextLevel == nil then nil else nextLevel.cost
-            table.insert(rows, {
-                Id = offer.Id,
-                Name = offer.Name,
-                Level = level,
-                MaxLevel = offer.MaxLevel,
-                Cost = cost,
-            })
-            table.insert(signature, `{id}={level}`)
-        end
-        local coins = economy.get(player)
-        table.insert(signature, `coins={coins}`)
-        return table.concat(signature, ","), { Offers = rows, Coins = coins }
-    end
+    local push = StateSync.create({
+        catalog = catalog,
+        persistence = persistence,
+        economy = economy,
+        stateEvent = stateEvent,
+        levelOf = levelOf,
+    })
 
-    local sent: { [Player]: string } = {}
-    local watched: { [Player]: { any } } = {}
-
-    local function push(player: Player)
-        local signature, payload = snapshot(player)
-        if sent[player] == signature then
-            return
-        end
-        sent[player] = signature
-        stateEvent:FireClient(player, payload)
-    end
-
-    -- Nothing is pushed until the profile is loaded, so the screen never shows a
-    -- zero that is about to change.
-    persistence.loaded:connect(function(player: Player)
-        push(player)
-        watched[player] = {
-            economy.changed:connect(function(changed: Player)
-                if changed == player then
-                    push(player)
-                end
-            end),
-        }
-    end)
-
-    Players.PlayerRemoving:Connect(function(player: Player)
-        sent[player] = nil
-        local connections = watched[player]
-        if connections then
-            for _, connection in ipairs(connections) do
-                connection:Disconnect()
-            end
-            watched[player] = nil
-        end
-    end)
-
-    local function purchase(player: Player, id: string): (boolean, string?)
-        local offer = catalog[id]
-        if not offer then
-            return false, "unknown offer"
-        end
-
-        local decision = Checkout.decide(offer, levelOf(player, offer), economy.get(player), Offers.next)
-        if not decision.ok then
-            return false, decision.reason
-        end
-
-        -- Server order: take the coins first, then record the level, so a
-        -- failure on the second step can never hand out a free upgrade.
-        economy.add(player, -decision.cost, `shop_{offer.Id}`)
-        persistence.setCounter(player, Offers.levelKey(offer), decision.nextLevel)
-        purchased:fire(player, offer.Id, decision.nextLevel)
-        push(player)
-        return true, nil
-    end
+    local purchase = Purchase.create({
+        catalog = catalog,
+        persistence = persistence,
+        economy = economy,
+        purchased = purchased,
+        push = push,
+        levelOf = levelOf,
+    })
 
     -- The client can send anything at all, so the id is checked here and the verdict is the
     -- return value: a refusal reaches the player as a message instead of silence.
