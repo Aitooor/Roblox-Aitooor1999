@@ -272,6 +272,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Tutorial/client",
     "AutoAttack/server",
     "Persistence/server",
+    "Settings/shared",
+    "Vfx/client",
+    "Crafting/shared",
+    "Pets/shared",
 ];
 const MAX_LUA_LINES = 100;
 
