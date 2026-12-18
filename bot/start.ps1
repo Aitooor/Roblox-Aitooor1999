@@ -1,8 +1,13 @@
 # Starts the Telegram bot with the token from the environment (never from a file).
-# Set it once in your own terminal: setx TELEGRAM_BOT_TOKEN "..."  (then reopen it),
-# or export it in the shell. The private Roblox group id is the default.
+# -Clipboard reads it from the clipboard instead, so it never touches the repo or a log.
+# Set it once in your own terminal: setx TELEGRAM_BOT_TOKEN "..."  (then reopen it).
+param([switch]$Clipboard)
+
+if (-not $env:TELEGRAM_BOT_TOKEN -and $Clipboard) {
+    $env:TELEGRAM_BOT_TOKEN = (Get-Clipboard -Raw).Trim()
+}
 if (-not $env:TELEGRAM_BOT_TOKEN) {
-    Write-Error "Set TELEGRAM_BOT_TOKEN first (from Bitwarden), then run this again."
+    Write-Error "Set TELEGRAM_BOT_TOKEN first (from Bitwarden) or copy it and pass -Clipboard."
     exit 2
 }
 if (-not $env:TELEGRAM_CHAT_ID) {

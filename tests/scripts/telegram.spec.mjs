@@ -11,6 +11,7 @@ test("parses only known commands, with or without args", () => {
     assert.deepEqual(parse("/task build the pet system"), { name: "task", args: "build the pet system" });
     assert.deepEqual(parse("/status"), { name: "status", args: "" });
     assert.deepEqual(parse("/help@LumenBot"), { name: "help", args: "" });
+    assert.deepEqual(parse("/start"), { name: "start", args: "" });
     assert.equal(parse("hello"), null);
     assert.equal(parse("/unknown"), null);
     assert.equal(parse(undefined), null);
@@ -40,6 +41,7 @@ test("dispatch turns messages into replies and effects", () => {
     const registry = Topics.blank();
 
     assert.match(handle(board, registry, message("/task nope"), 1).text, /not available in a chat topic/);
+    assert.match(handle(board, registry, message("/start"), 1).text, /Roblox bot ready/);
     assert.match(handle(board, registry, message("/role builder"), 2).text, /now a builder/);
     assert.equal(Topics.roleOf(registry, 3), "builder");
 

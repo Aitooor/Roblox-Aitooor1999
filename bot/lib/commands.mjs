@@ -1,5 +1,5 @@
 // The tiny command language of the bot: "/name args" in any topic.
-const NAMES = ["task", "status", "verify", "pr", "cancel", "idea", "role", "help"];
+const NAMES = ["start", "task", "status", "verify", "pr", "cancel", "idea", "role", "help"];
 
 const ALLOWED = {
     chat: ["status"],
@@ -10,6 +10,7 @@ const ALLOWED = {
 
 export const HELP = [
     "Each topic has a role (/role chat|builder|brainstorm|observer):",
+    "/start         welcome and this list",
     "/task <title>  open a task (builder)",
     "/verify        run the verify gate (builder)",
     "/pr            open a pull request (builder)",
@@ -21,7 +22,7 @@ export const HELP = [
 ].join("\n");
 
 export function allowed(role, name) {
-    if (name === "help" || name === "role") {
+    if (name === "help" || name === "role" || name === "start") {
         return true;
     }
     return (ALLOWED[role] || ALLOWED.chat).includes(name);

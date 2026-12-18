@@ -31,6 +31,8 @@ export function handle(board, registry, message, now = 0) {
     }
 
     switch (parsed.name) {
+        case "start":
+            return reply(`Roblox bot ready · this topic is a ${role} topic\n\n${HELP}`);
         case "help":
             return reply(HELP);
         case "task": {
