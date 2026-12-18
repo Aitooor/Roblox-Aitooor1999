@@ -1,18 +1,34 @@
 // One Telegram message in, one reply out. The dispatcher never runs git or an agent:
 // it returns an effect the server executes, so this stays pure and testable.
-import { HELP, parse } from "./commands.mjs";
+import { allowed, HELP, parse } from "./commands.mjs";
 import * as Tasks from "./tasks.mjs";
+import * as Topics from "./topics.mjs";
 
 // The effects the server knows how to run. Keeping them here documents the seam.
-export const EFFECTS = ["start", "verify", "pr"];
+export const EFFECTS = ["start", "verify", "pr", "think"];
 
-export function handle(board, message, now = 0) {
+export function handle(board, registry, message, now = 0) {
     const parsed = parse(message.text);
     if (!parsed) {
         return null;
     }
     const topic = String(message.message_thread_id ?? 0);
+    const role = Topics.roleOf(registry, topic);
     const reply = (text, effect) => ({ text, effect });
+
+    if (parsed.name === "role") {
+        if (!parsed.args) {
+            return reply(`role: ${role} · options: ${Topics.ROLES.join(", ")}`);
+        }
+        const assigned = Topics.assign(registry, topic, parsed.args);
+        if (!assigned) {
+            return reply(`unknown role · options: ${Topics.ROLES.join(", ")}`);
+        }
+        return reply(`this topic is now a ${assigned} topic`);
+    }
+    if (!allowed(role, parsed.name)) {
+        return reply(`/${parsed.name} is not available in a ${role} topic`);
+    }
 
     switch (parsed.name) {
         case "help":
@@ -26,6 +42,13 @@ export function handle(board, message, now = 0) {
                 return reply(`this topic already has a task: ${Tasks.summary(Tasks.get(board, topic))}`);
             }
             return reply(`opened · ${Tasks.summary(task)}`, { type: "start", task });
+        }
+        case "idea": {
+            if (!parsed.args) {
+                return reply("usage: /idea <text>");
+            }
+            const idea = Tasks.addIdea(board, topic, parsed.args, now);
+            return reply(`idea saved · ${idea.text}`, { type: "think", idea });
         }
         case "status": {
             const task = Tasks.get(board, topic);

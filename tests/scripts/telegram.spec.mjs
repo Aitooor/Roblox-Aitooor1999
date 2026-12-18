@@ -5,6 +5,7 @@ import { parse } from "../../bot/lib/commands.mjs";
 import { handle } from "../../bot/lib/dispatch.mjs";
 import { api } from "../../bot/lib/telegram.mjs";
 import * as Tasks from "../../bot/lib/tasks.mjs";
+import * as Topics from "../../bot/lib/topics.mjs";
 
 test("parses only known commands, with or without args", () => {
     assert.deepEqual(parse("/task build the pet system"), { name: "task", args: "build the pet system" });
@@ -32,24 +33,43 @@ test("a topic holds one active task at a time", () => {
     assert.throws(() => Tasks.patch(board, 7, { state: "nope" }), /unknown state/);
 });
 
+const message = (text, thread = 3) => ({ text, message_thread_id: thread });
+
 test("dispatch turns messages into replies and effects", () => {
     const board = Tasks.blank();
-    const message = (text, thread = 3) => ({ text, message_thread_id: thread });
+    const registry = Topics.blank();
 
-    const opened = handle(board, message("/task Lumen stats"), 10);
+    assert.match(handle(board, registry, message("/task nope"), 1).text, /not available in a chat topic/);
+    assert.match(handle(board, registry, message("/role builder"), 2).text, /now a builder/);
+    assert.equal(Topics.roleOf(registry, 3), "builder");
+
+    const opened = handle(board, registry, message("/task Lumen stats"), 10);
     assert.match(opened.text, /opened/);
     assert.equal(opened.effect.type, "start");
-    assert.match(handle(board, message("/task second"), 11).text, /already has a task/);
+    assert.match(handle(board, registry, message("/task second"), 11).text, /already has a task/);
 
-    assert.match(handle(board, message("/verify"), 12).text, /verifying/);
-    assert.match(handle(board, message("/pr"), 13).text, /verify it first/);
+    assert.match(handle(board, registry, message("/verify"), 12).text, /verifying/);
+    assert.match(handle(board, registry, message("/pr"), 13).text, /verify it first/);
 
     Tasks.patch(board, 3, { state: "verified" }, 14);
-    assert.equal(handle(board, message("/pr"), 15).effect.type, "pr");
-    assert.match(handle(board, message("/cancel"), 16).text, /cancelled/);
-    assert.match(handle(board, message("/status"), 17).text, /CANCELLED/);
-    assert.equal(handle(board, message("/help"), 18).text.split("\n")[0], "Commands (one topic = one task):");
-    assert.equal(handle(board, message("random chat"), 19), null);
+    assert.equal(handle(board, registry, message("/pr"), 15).effect.type, "pr");
+    assert.match(handle(board, registry, message("/cancel"), 16).text, /cancelled/);
+    assert.match(handle(board, registry, message("/status"), 17).text, /CANCELLED/);
+    assert.equal(handle(board, registry, message("/help"), 18).text.split("\n")[0].startsWith("Each topic"), true);
+    assert.equal(handle(board, registry, message("random chat"), 19), null);
+});
+
+test("each topic has its own role", () => {
+    const board = Tasks.blank();
+    const registry = Topics.blank();
+
+    assert.match(handle(board, registry, message("/idea flying pets", 9), 1).text, /not available in a chat topic/);
+    assert.match(handle(board, registry, message("/role brainstorm", 9), 2).text, /now a brainstorm/);
+    const idea = handle(board, registry, message("/idea flying pets", 9), 3);
+    assert.equal(idea.effect.type, "think");
+    assert.equal(board.ideas[0].text, "flying pets");
+    assert.equal(Topics.roleOf(registry, 3), "chat", "another topic keeps its own role");
+    assert.match(handle(board, registry, message("/role nope"), 4).text, /unknown role/);
 });
 
 test("the Telegram client never leaks the token in an error", async () => {

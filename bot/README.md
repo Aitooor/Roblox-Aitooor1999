@@ -27,18 +27,22 @@ revoke it with @BotFather (`/revoke`) and use the new one.
    ignores an unknown chat; put that id in `TELEGRAM_CHAT_ID`.
 4. Run it again: it now answers only that group.
 
-The board is saved in `.local/telegram/board.json` (gitignored), so a restart keeps the tasks.
+The board, the topic roles and the polling offset are saved in
+`.local/telegram/{board,topics,offset}.json` (gitignored), so a restart keeps them.
 
-## Commands
+## Roles per topic
 
-| Command | What it does |
-|---|---|
-| `/task <title>` | Opens a task in this topic (branch `task/<slug>`); one active task per topic |
-| `/status` | This topic's task, or the whole board if there is none |
-| `/verify` | Marks the task as verifying and emits a `verify` effect |
-| `/pr` | Emits a `pr` effect once the task is verified |
-| `/cancel` | Cancels this topic's task |
-| `/help` | The command list |
+Each topic has a role, and the same bot behaves differently in each one:
+
+| Topic example | Role | Commands |
+|---|---|---|
+| `Crear` | `builder` | `/task`, `/verify`, `/pr`, `/cancel`, `/status` |
+| `Pensar Ideas` | `brainstorm` | `/idea`, `/status` |
+| `Logs` | `observer` | `/status` |
+| `General` | `chat` | `/status` |
+
+A new topic starts as `chat`. Change it with `/role chat|builder|brainstorm|observer`; `/help`
+and `/role` work everywhere. One topic = one task, so parallel topics do not collide.
 
 ## What v0 does and does not do
 

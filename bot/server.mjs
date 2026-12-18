@@ -6,11 +6,13 @@ import { fileURLToPath } from "node:url";
 import { handle } from "./lib/dispatch.mjs";
 import { api } from "./lib/telegram.mjs";
 import * as Tasks from "./lib/tasks.mjs";
+import * as Topics from "./lib/topics.mjs";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const dataDir = join(repo, ".local", "telegram");
 const boardFile = join(dataDir, "board.json");
 const offsetFile = join(dataDir, "offset.json");
+const topicsFile = join(dataDir, "topics.json");
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -34,6 +36,7 @@ function save(file, value) {
 }
 
 let board = readJson(boardFile, Tasks.blank());
+let registry = readJson(topicsFile, Topics.blank());
 let offset = readJson(offsetFile, 0);
 
 function note(effect) {
@@ -56,11 +59,12 @@ async function loop() {
                 console.log(`ignoring chat ${message.chat.id} (${message.chat.title ?? "private"})`);
                 continue;
             }
-            const result = handle(board, message, Date.now());
+            const result = handle(board, registry, message, Date.now());
             if (!result) {
                 continue;
             }
             save(boardFile, board);
+            save(topicsFile, registry);
             note(result.effect);
             await telegram.say(chatId, result.text, message.message_thread_id);
         }

@@ -1,15 +1,31 @@
 // The tiny command language of the bot: "/name args" in any topic.
-const NAMES = ["task", "status", "verify", "pr", "cancel", "help"];
+const NAMES = ["task", "status", "verify", "pr", "cancel", "idea", "role", "help"];
+
+const ALLOWED = {
+    chat: ["status"],
+    builder: ["task", "status", "verify", "pr", "cancel"],
+    brainstorm: ["idea", "status"],
+    observer: ["status"],
+};
 
 export const HELP = [
-    "Commands (one topic = one task):",
-    "/task <title>  open a task in this topic",
+    "Each topic has a role (/role chat|builder|brainstorm|observer):",
+    "/task <title>  open a task (builder)",
+    "/verify        run the verify gate (builder)",
+    "/pr            open a pull request (builder)",
+    "/cancel        cancel this topic's task (builder)",
+    "/idea <text>   save an idea (brainstorm)",
     "/status        this topic's task, or the board",
-    "/verify        run the verify gate for this task",
-    "/pr            open a pull request for a verified task",
-    "/cancel        cancel this topic's task",
+    "/role <name>   change what this topic is for",
     "/help          this list",
 ].join("\n");
+
+export function allowed(role, name) {
+    if (name === "help" || name === "role") {
+        return true;
+    }
+    return (ALLOWED[role] || ALLOWED.chat).includes(name);
+}
 
 export function parse(text) {
     if (typeof text !== "string") {

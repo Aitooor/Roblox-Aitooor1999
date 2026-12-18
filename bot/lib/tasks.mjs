@@ -2,7 +2,14 @@
 const STATES = ["open", "working", "verified", "pr", "done", "cancelled"];
 
 export function blank() {
-    return { tasks: {} };
+    return { tasks: {}, ideas: [] };
+}
+
+export function addIdea(board, topicId, text, at = 0) {
+    board.ideas = board.ideas || [];
+    const idea = { topic: String(topicId), text, at };
+    board.ideas.push(idea);
+    return idea;
 }
 
 export function slug(title) {
