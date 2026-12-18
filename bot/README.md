@@ -14,6 +14,8 @@ $env:TELEGRAM_CHAT_ID = "-1005744084268"
 node bot/server.mjs
 ```
 
+Or, on Windows, `bot/start.ps1` does the same after you set `TELEGRAM_BOT_TOKEN` in your shell.
+
 The token is read from the environment only. If it was ever pasted into a chat or a file,
 revoke it with @BotFather (`/revoke`) and use the new one.
 
