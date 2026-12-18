@@ -268,6 +268,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Worldgen/shared",
     "Inventory/server",
     "Trading/server",
+    "Obby/server",
+    "Tutorial/client",
+    "AutoAttack/server",
+    "Persistence/server",
 ];
 const MAX_LUA_LINES = 100;
 
