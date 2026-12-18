@@ -264,6 +264,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Abilities/client",
     "Gacha/client",
     "Tycoon/server",
+    "ActionCamera/shared",
+    "Worldgen/shared",
+    "Inventory/server",
+    "Trading/server",
 ];
 const MAX_LUA_LINES = 100;
 

@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `ActionCamera/shared/CameraSpec.lua` (5 modules), `Worldgen/shared/Layout.lua` (6 modules), `Inventory/server/init.lua` (5 modules), and `Trading/server/init.lua` (5 modules).
+
+### Added
+
+- Guard 7 now covers `ActionCamera/shared`, `Worldgen/shared`, `Inventory/server`, and `Trading/server`.
+
 ## [2.13.0] - 2026-12-18
 
 ### Changed
