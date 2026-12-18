@@ -34,6 +34,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/ActionCamera` | Multi-view action camera (7 modes + V/CAM toggle) and ground aim ring | shared, client | — | seed |
 | `capabilities/Analytics` | Reports the funnel and the economy by itself, from whatever is composed | shared, server | — | seed |
 | `capabilities/AssetKit` | Curated and external 3D asset kit registry for zero-placeholder worlds | shared, server | — | seed |
+| `capabilities/Attributes` | Server-authoritative RPG attribute allocation, XP curves, and derived combat/vital stats | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Audio` | An ambient loop and hooked SFX, from the free catalogue (never uploaded) | shared, server, client | — | seed |
 | `capabilities/AutoAttack` | Server-authoritative auto-archer firing at the nearest enemy | shared, server | `Enemies` | seed |
 | `capabilities/Boosts` | Timed server-authoritative multipliers (Coin/XP/Speed) with active countdowns | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |

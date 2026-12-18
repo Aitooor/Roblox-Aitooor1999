@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.0] - 2026-12-18
+
+### Added
+
+- Abstract `Attributes` capability (`shared/Types.lua`, `shared/Points.lua`, `shared/Derive.lua`, `server/Store.lua`, `server/init.lua`, `client/init.lua`), all <= 100 lines and covered by Guard 7.
+- Lumen 0.8.4 data modules (`src/games/lumen/data/Stats.lua`, `Cards.lua`, `Items.lua`) and exact parity specs (`AttributesPoints.spec.luau`, `AttributesDerive.spec.luau`).
+
 ## [2.11.0] - 2026-12-18
 
 ### Changed
