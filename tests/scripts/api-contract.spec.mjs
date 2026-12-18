@@ -296,6 +296,10 @@ const SOLID_CAPABILITY_DIRS = [
     "Shop/server",
     "Trading/shared",
     "Gacha/server",
+    "Tutorial/shared",
+    "BossBar/client",
+    "Zones/shared",
+    "Shop/shared",
 ];
 const MAX_LUA_LINES = 100;
 

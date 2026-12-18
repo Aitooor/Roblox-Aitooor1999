@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.0] - 2026-12-18
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `Tutorial/shared/Steps.lua` (6 modules including `init.lua`), `BossBar/client/init.lua` (3 modules), `Zones/shared/Gates.lua` (5 modules including `init.lua`), and `Shop/shared/Offers.lua` (7 modules including `Checkout.lua` and `init.lua`).
+
+### Added
+
+- Guard 7 now covers `Tutorial/shared`, `BossBar/client`, `Zones/shared`, and `Shop/shared`.
+
 ## [2.21.0] - 2026-12-18
 
 ### Changed
