@@ -13,7 +13,8 @@ export function handle(board, registry, message, now = 0) {
         return null;
     }
     const topic = String(message.message_thread_id ?? 0);
-    const role = Topics.roleOf(registry, topic);
+    let role = Topics.roleOf(registry, topic);
+    const explicit = Topics.has(registry, topic);
     const reply = (text, effect) => ({ text, effect });
 
     if (parsed.name === "role") {
@@ -24,10 +25,16 @@ export function handle(board, registry, message, now = 0) {
         if (!assigned) {
             return reply(`unknown role · options: ${Topics.ROLES.join(", ")}`);
         }
-        return reply(`this topic is now a ${assigned} topic`);
+        return reply(`this topic is now ${assigned}`);
     }
     if (!allowed(role, parsed.name)) {
-        return reply(`/${parsed.name} is not available in a ${role} topic`);
+        const hinted = Topics.suggest(parsed.name);
+        if (!explicit && hinted) {
+            role = Topics.assign(registry, topic, hinted);
+        } else {
+            const hint = hinted ? ` · use /role ${hinted} here` : "";
+            return reply(`/${parsed.name} is not available in a ${role} topic${hint}`);
+        }
     }
 
     switch (parsed.name) {

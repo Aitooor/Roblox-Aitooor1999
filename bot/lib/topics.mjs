@@ -18,3 +18,18 @@ export function assign(registry, threadId, role) {
     registry.topics[String(threadId)] = { role: wanted };
     return wanted;
 }
+
+export function has(registry, threadId) {
+    return registry.topics[String(threadId)] !== undefined;
+}
+
+// The first command in an unassigned topic decides what the topic is for.
+export function suggest(command) {
+    if (command === "idea") {
+        return "brainstorm";
+    }
+    if (["task", "verify", "pr", "cancel"].includes(command)) {
+        return "builder";
+    }
+    return null;
+}

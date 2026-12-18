@@ -45,7 +45,9 @@ Each topic has a role, and the same bot behaves differently in each one:
 | `General` | `chat` | `/status` |
 
 A new topic starts as `chat`. Change it with `/role chat|builder|brainstorm|observer`; `/help`
-and `/role` work everywhere. One topic = one task, so parallel topics do not collide.
+and `/role` work everywhere. An unassigned topic also learns from its first command (`/idea`
+makes it `brainstorm`, `/task` makes it `builder`), so the usual setup is zero. One topic =
+one task, so parallel topics do not collide.
 
 ## What v0 does and does not do
 

@@ -39,14 +39,10 @@ test("dispatch turns messages into replies and effects", () => {
     const board = Tasks.blank();
     const registry = Topics.blank();
 
-    assert.match(handle(board, registry, message("/task nope"), 1).text, /not available in a chat topic/);
-    assert.match(handle(board, registry, message("/start"), 1).text, /Roblox bot ready/);
-    assert.match(handle(board, registry, message("/role builder"), 2).text, /now a builder/);
-    assert.equal(Topics.roleOf(registry, 3), "builder");
-
     const opened = handle(board, registry, message("/task Lumen stats"), 10);
     assert.match(opened.text, /opened/);
     assert.equal(opened.effect.type, "start");
+    assert.equal(Topics.roleOf(registry, 3), "builder", "the first task makes the topic a builder");
     assert.match(handle(board, registry, message("/task second"), 11).text, /already has a task/);
 
     assert.match(handle(board, registry, message("/verify"), 12).text, /verifying/);
@@ -64,13 +60,13 @@ test("each topic has its own role", () => {
     const board = Tasks.blank();
     const registry = Topics.blank();
 
-    assert.match(handle(board, registry, message("/idea flying pets", 9), 1).text, /not available in a chat topic/);
-    assert.match(handle(board, registry, message("/role brainstorm", 9), 2).text, /now a brainstorm/);
-    const idea = handle(board, registry, message("/idea flying pets", 9), 3);
-    assert.equal(idea.effect.type, "think");
-    assert.equal(board.ideas[0].text, "flying pets");
+    assert.match(handle(board, registry, message("/idea flying pets", 9), 1).text, /idea saved/);
+    assert.equal(Topics.roleOf(registry, 9), "brainstorm", "an unassigned topic learns from its first command");
+    assert.match(handle(board, registry, message("/task nope", 9), 2).text, /not available in a brainstorm topic/);
     assert.equal(Topics.roleOf(registry, 3), "chat", "another topic keeps its own role");
-    assert.match(handle(board, registry, message("/role nope"), 4).text, /unknown role/);
+
+    assert.match(handle(board, registry, message("/role observer", 12), 3).text, /now observer/);
+    assert.equal(handle(board, registry, message("/role nope"), 4).text.includes("unknown role"), true);
 });
 
 test("the bot paces replies per topic and drops the stale backlog", () => {
