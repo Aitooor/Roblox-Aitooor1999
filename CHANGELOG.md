@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.4.0] - 2026-12-18
+
+### Added
+
+- **SkillTree** capability (73rd): branching talent & upgrade tree with prerequisite rank gating, exponential rank cost scaling, stat bonus totals, partial respec refunds, and `TALENTS` UI tab.
+- **GroupRewards** capability (74th): Roblox Group Chest (`IsInGroup` with dev-safe `GroupId == 0` fallback) + community Like-Goal milestone rewards and `GROUP` UI tab.
+
+### Changed
+
+- SOLID refactoring (`<= 100` lines/file) of `mcp/lib/generator.mjs` (11 modules) and `mcp/server.mjs` (10 modules including tool schemas & executor).
+
 ## [3.3.0] - 2026-12-18
 
 ### Added

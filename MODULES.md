@@ -58,6 +58,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/FlashSale` | Server-wide timed FOMO flash deals with limited stock, countdown banner, and 1-click buy | shared, server, client | `Economy` | seed |
 | `capabilities/FloatingText` | 3D world-space animated popups (`normal`, `crit`, `coin`, `xp`, `heal`, `fever`, `lucky`) | shared, server, client | — | seed |
 | `capabilities/Gacha` | Coin-only weighted item rolls with visible odds and pity counter | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
+| `capabilities/GroupRewards` | Roblox Group Chest with cooldown + community Like-Goal milestone rewards and `GROUP` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/Hud` | Pushes the configured stats to the player's panel | shared, server, client | `Persistence`, `Economy`, `Progress`, `Feedback` | seed |
 | `capabilities/Inventory` | Persisted equipment bag (Weapon/Armor/Accessory) with equip/unequip and stat totals | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Leaderboard` | Persistent ranking on an OrderedDataStore, with a player's place | shared, server, client | `Persistence`, `Economy` | seed |
@@ -87,6 +88,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Settings` | Persisted player preferences (Music, SFX, LowGraphics, CameraMode) with SETTINGS tab | shared, server, client | `Persistence`, `Ui` | seed |
 | `capabilities/Shop` | Coin sink: level-based upgrades, purchased on the server | shared, server, client | `Economy`, `Persistence` | seed |
 | `capabilities/SkillDraft` | Server-authoritative 3-card roguelike skill draft between waves | shared, server, client | `Ui` | seed |
+| `capabilities/SkillTree` | Branching talent & upgrade tree with prerequisites, scaling rank costs, respec, and `TALENTS` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/SpinWheel` | Weighted prize spin wheel with server-enforced cooldown and coin rewards | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/StatusEffects` | Timed buffs & debuffs (`speed`, `frenzy`, `shield`, `luck`, `burn`, `freeze`, `poison`) with HUD pills | shared, server, client | — | seed |
 | `capabilities/Timers` | A server-side clock that fires `expired` once, for rounds and cooldowns | shared, server | — | seed |
