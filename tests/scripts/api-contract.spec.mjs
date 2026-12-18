@@ -256,6 +256,7 @@ const SOLID_CAPABILITY_DIRS = [
     "Worldgen/server", "Ui/client", "Enemies/server",
     "Feedback/client", "TowerDefense/server", "Collectables/server", "ActionCamera/client",
     "Pets/server",
+    "Inventory/shared",
 ];
 const MAX_LUA_LINES = 100;
 
