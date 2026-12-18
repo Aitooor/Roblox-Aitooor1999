@@ -4,7 +4,10 @@
 param([switch]$Clipboard)
 
 if (-not $env:TELEGRAM_BOT_TOKEN -and $Clipboard) {
-    $env:TELEGRAM_BOT_TOKEN = (Get-Clipboard -Raw).Trim()
+    $copied = Get-Clipboard -Raw
+    if ($copied) {
+        $env:TELEGRAM_BOT_TOKEN = $copied.Trim()
+    }
 }
 if (-not $env:TELEGRAM_BOT_TOKEN) {
     Write-Error "Set TELEGRAM_BOT_TOKEN first (from Bitwarden) or copy it and pass -Clipboard."
