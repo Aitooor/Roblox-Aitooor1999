@@ -46,6 +46,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Combat` | Server-authoritative melee hitbox, swing cooldowns, knockback, and optional PvP | shared, server, client | — | seed |
 | `capabilities/Combo` | Dopamine streak counter, escalating tiers (`x1`..`x5.0 FEVER MODE!`), and animated Fever HUD | shared, server, client | — | seed |
 | `capabilities/Collectables` | Pickups placed on the generated world (or a fixed ring), server-validated | shared, server | `Economy`, `Progress`, `Worldgen` | seed |
+| `capabilities/CollectionBook` | Completionist Index tracking discovered items, completion %, milestone rewards, and `INDEX` tab | shared, server, client | `Economy`, `Ui` | seed |
 | `capabilities/Crafting` | Coin-sink crafting recipes with optional counter gates and `Inventory` or coin rewards | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/DailyRewards` | A daily streak with a growing reward, claimed once a day | shared, server, client | `Persistence`, `Economy` | seed |
 | `capabilities/DayEvents` | Rotating server-wide timed events with announcement toasts | shared, server, client | — | seed |
@@ -72,6 +73,7 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Npc` | Stylized anchored NPC rigs with floating nameplates, ProximityPrompt, and UI tab routing | shared, server, client | `Ui` | seed |
 | `capabilities/Party` | Co-op squads (up to 4 players) with escalating Friend Coin/XP Bonus and `PARTY` tab | shared, server, client | `Ui` | seed |
 | `capabilities/Obby` | Deterministic obstacle course with checkpoints, killbricks, jump pads, and stage rewards | shared, server | `Persistence`, `Economy` | seed |
+| `capabilities/OfflineEarnings` | Idle/Tycoon "Welcome Back!" offline payout calculator, VIP multiplier, and 1-click claim modal | shared, server, client | `Economy` | seed |
 | `capabilities/Persistence` | Player profiles: schema + migration, automatic backend (DataStore, in-memory fallback) | shared, server | — | seed |
 | `capabilities/Pets` | Hatchable/equipable follower pets with passive stat bonuses | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |
 | `capabilities/PlaytimeRewards` | Session playtime milestone gifts with persisted claim state and coin rewards | shared, server, client | `Persistence`, `Economy`, `Ui` | seed |

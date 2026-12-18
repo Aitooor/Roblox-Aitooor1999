@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.5.0] - 2026-12-18
+
+### Added
+
+- **CollectionBook** capability (75th): completionist Index with discovery deduplication, completion percentage, milestone rewards, and `INDEX` UI tab.
+- **OfflineEarnings** capability (76th): idle/tycoon "Welcome Back!" payout calculator with min/max time clamping, VIP multiplier, and 1-click claim modal.
+- **Recommender** (`mcp/lib/recommender.mjs` + `recommender-data.mjs`, `<= 100` lines each): added `SkillTree`, `GroupRewards`, `CollectionBook`, and `OfflineEarnings` hints.
+
+### Changed
+
+- Modularized `mcp/lib/presets.mjs` (1,520 lines) into `themes.mjs`, `presets-casual.mjs`, `presets-progression.mjs`, `presets-competitive.mjs`, `presets-social.mjs`, and a 30-line `presets.mjs` facade.
+
 ## [3.4.0] - 2026-12-18
 
 ### Added

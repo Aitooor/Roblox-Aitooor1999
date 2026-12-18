@@ -154,3 +154,15 @@ test("recommends Auras, LuckMeter, FlashSale, and Party for RNG, auras, suerte, 
         assert.ok(saleCoopRec.extraCapabilities.includes(cap), `expected ${cap} for oferta/coop`);
     }
 });
+
+test("recommends SkillTree, GroupRewards, CollectionBook, and OfflineEarnings from their hints", () => {
+    const cases = [
+        ["Juego con arbol de habilidades", "SkillTree"],
+        ["Recompensas por unirse al grupo y dar likes", "GroupRewards"],
+        ["Pokedex con coleccion de criaturas", "CollectionBook"],
+        ["Idle game con ganancias offline", "OfflineEarnings"],
+    ];
+    for (const [idea, cap] of cases) {
+        assert.ok(recommendBlueprint(idea).extraCapabilities.includes(cap), `expected ${cap} for ${idea}`);
+    }
+});
