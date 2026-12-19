@@ -16,7 +16,10 @@ jobs:
           node-version: "20"
 
       - name: Install Rokit toolchain
-        uses: rokit-org/setup-rokit@v1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+          "$HOME/.rokit/bin/rokit" install --no-trust-check
 
       - name: Install Luau CLI
         run: |

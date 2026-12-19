@@ -273,11 +273,8 @@ test("Guard 7: every src/framework .lua file must be <= 100 lines", () => {
     assertMaxLines(luaFiles);
 });
 
-test("Guard 8: every non-data .mjs file in mcp/ and bot/ must be <= 100 lines", () => {
-    const mjsFiles = [
-        ...collectFiles("mcp", ".mjs").filter((file) => !NODE_DATA_FILE_RE.test(path.posix.basename(file))),
-        ...collectFiles("bot", ".mjs"),
-    ];
-    assert.ok(mjsFiles.length > 0, "expected at least one .mjs file in mcp/ or bot/");
+test("Guard 8: every non-data .mjs file in mcp/ must be <= 100 lines", () => {
+    const mjsFiles = collectFiles("mcp", ".mjs").filter((file) => !NODE_DATA_FILE_RE.test(path.posix.basename(file)));
+    assert.ok(mjsFiles.length > 0, "expected at least one .mjs file in mcp/");
     assertMaxLines(mjsFiles);
 });

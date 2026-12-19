@@ -2,7 +2,7 @@ use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
 use crate::auth::tokens::{generate_token, hash_token};
-use crate::domain::models::{AuthIdentity, HubError, Role, TokenRecord};
+use crate::domain::models::{AuditRecord, AuthIdentity, HubError, Role, TokenRecord};
 use crate::store::pg::map_sqlx_err;
 
 pub async fn create_token(
@@ -90,4 +90,30 @@ pub async fn audit(
     .await
     .map_err(map_sqlx_err)?;
     Ok(())
+}
+
+pub async fn list_audit(pool: &PgPool, limit: i64) -> Result<Vec<AuditRecord>, HubError> {
+    let cap = limit.clamp(1, 200);
+    let rows = sqlx::query(
+        "SELECT id, actor, client_ai, action, target, created_at
+         FROM audit_log
+         ORDER BY id DESC
+         LIMIT $1",
+    )
+    .bind(cap)
+    .fetch_all(pool)
+    .await
+    .map_err(map_sqlx_err)?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| AuditRecord {
+            id: row.get("id"),
+            actor: row.get("actor"),
+            client_ai: row.get("client_ai"),
+            action: row.get("action"),
+            target: row.get("target"),
+            created_at: row.get("created_at"),
+        })
+        .collect())
 }

@@ -22,9 +22,9 @@ use crate::api::scrub::scrub_secrets;
 use crate::api::state::AppState;
 use crate::api::webhook;
 use crate::domain::models::{
-    Claim, Handoff, HubError, IdeaVote, Message, MessageKind, NewClaim, NewHandoff, NewMessage,
-    NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, ProviderProfile,
-    ProviderStatus, Task, TaskStatus,
+    AuditRecord, Claim, Handoff, HubError, IdeaVote, Message, MessageKind, NewClaim, NewHandoff,
+    NewMessage, NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask,
+    ProviderProfile, ProviderStatus, SearchResult, Task, TaskStatus,
 };
 use crate::events::HubEvent;
 
@@ -52,6 +52,8 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/handoffs", post(save_handoff))
         .route("/v1/providers", get(list_providers).post(upsert_provider))
         .route("/v1/providers/{id}", patch(patch_provider))
+        .route("/v1/audit", get(list_audit))
+        .route("/v1/search", get(search_hub))
         .route("/webhooks/github", post(webhook::github_webhook))
         .layer(DefaultBodyLimit::max(max_body))
         .with_state(state)
@@ -221,6 +223,7 @@ struct PresenceBody {
     x: f32,
     y: f32,
     active: Option<bool>,
+    editing: Option<String>,
 }
 
 async fn post_presence(
@@ -269,6 +272,20 @@ async fn post_presence(
         0.0
     };
 
+    let editing = req.editing.and_then(|e| {
+        let s: String = e
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ':' | ' '))
+            .take(40)
+            .collect();
+        let trimmed = s.trim().to_string();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed)
+        }
+    });
+
     let _ = state.events.send(HubEvent::Presence {
         actor: identity.actor,
         client_id,
@@ -276,9 +293,42 @@ async fn post_presence(
         x,
         y,
         active: req.active.unwrap_or(true),
+        editing,
     });
 
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+struct AuditQuery {
+    limit: Option<i64>,
+}
+
+async fn list_audit(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<AuditQuery>,
+) -> Result<Json<Vec<AuditRecord>>, ApiError> {
+    let limit = query.limit.unwrap_or(60).clamp(1, 200);
+    Ok(Json(state.store.list_audit(limit).await?))
+}
+
+#[derive(Deserialize)]
+struct SearchQuery {
+    project: Option<String>,
+    q: Option<String>,
+    limit: Option<i64>,
+}
+
+async fn search_hub(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<SearchQuery>,
+) -> Result<Json<SearchResult>, ApiError> {
+    let project = resolve_project(query.project.as_deref(), &state);
+    let q = query.q.as_deref().unwrap_or("");
+    let limit = query.limit.unwrap_or(20).clamp(1, 50);
+    Ok(Json(state.store.search(project, q, limit).await?))
 }
 
 async fn get_overview(

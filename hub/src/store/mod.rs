@@ -5,9 +5,9 @@ use async_trait::async_trait;
 use uuid::Uuid;
 
 use crate::domain::models::{
-    AuthIdentity, Claim, Handoff, HubError, IdeaVote, Message, NewClaim, NewHandoff, NewMessage,
-    NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
-    ProviderProfile, Role, Task, TaskStatus, TokenRecord,
+    AuditRecord, AuthIdentity, Claim, Handoff, HubError, IdeaVote, Message, NewClaim, NewHandoff,
+    NewMessage, NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
+    ProviderProfile, Role, SearchResult, Task, TaskStatus, TokenRecord,
 };
 
 #[async_trait]
@@ -73,6 +73,13 @@ pub trait HubStore: Send + Sync {
         action: &str,
         target: &str,
     ) -> Result<(), HubError>;
+    async fn list_audit(&self, limit: i64) -> Result<Vec<AuditRecord>, HubError>;
+    async fn search(
+        &self,
+        project_slug: &str,
+        query: &str,
+        limit: i64,
+    ) -> Result<SearchResult, HubError>;
 
     async fn toggle_idea_vote(
         &self,

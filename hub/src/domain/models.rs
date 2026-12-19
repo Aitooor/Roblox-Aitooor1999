@@ -214,6 +214,22 @@ pub struct TokenRecord {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuditRecord {
+    pub id: i64,
+    pub actor: String,
+    pub client_ai: String,
+    pub action: String,
+    pub target: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchResult {
+    pub tasks: Vec<Task>,
+    pub messages: Vec<Message>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IdeaVote {
     pub message_seq: i64,
     pub voter: String,

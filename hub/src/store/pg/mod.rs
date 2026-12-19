@@ -11,9 +11,9 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::domain::models::{
-    AuthIdentity, Claim, Handoff, HubError, IdeaVote, Message, NewClaim, NewHandoff, NewMessage,
-    NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
-    ProviderProfile, Role, Task, TaskStatus, TokenRecord,
+    AuditRecord, AuthIdentity, Claim, Handoff, HubError, IdeaVote, Message, NewClaim, NewHandoff,
+    NewMessage, NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
+    ProviderProfile, Role, SearchResult, Task, TaskStatus, TokenRecord,
 };
 use crate::events::HubEvent;
 use crate::store::HubStore;
@@ -221,6 +221,19 @@ impl HubStore for PgStore {
         target: &str,
     ) -> Result<(), HubError> {
         auth::audit(&self.pool, actor, client_ai, action, target).await
+    }
+
+    async fn list_audit(&self, limit: i64) -> Result<Vec<AuditRecord>, HubError> {
+        auth::list_audit(&self.pool, limit).await
+    }
+
+    async fn search(
+        &self,
+        project_slug: &str,
+        query: &str,
+        limit: i64,
+    ) -> Result<SearchResult, HubError> {
+        board::search(&self.pool, project_slug, query, limit).await
     }
 
     async fn toggle_idea_vote(

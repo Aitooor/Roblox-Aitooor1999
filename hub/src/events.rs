@@ -22,6 +22,7 @@ pub enum HubEvent {
         x: f32,
         y: f32,
         active: bool,
+        editing: Option<String>,
     },
 }
 

@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.3] - 2026-12-19
+
+### Added
+- **Hub Audit & FTS search** (`hub/migrations/0002_fts.sql`, `hub/src/api/routes.rs`, `hub/src/store/`): PostgreSQL `tsvector` GIN full-text search (`GET /v1/search?q=`) and read-only audit log (`GET /v1/audit`).
+- **Web UI upgrades** (`hub/src/ui/index.html`): inline edit & inline delete confirmation (no `prompt()`/`confirm()`), task owner filter chips + quick `Start`/`Done` buttons, new `/ui/logs` subpage (English paths + `EN`/`ES`/`AR` i18n), and live presence `editing` indicator (`✎`).
+- **Strict repo scoping** (`hub/src/mcp/protocol.rs`): MCP `initialize` instructions explicitly scope the Hub strictly to `Aitooor/Roblox`.
+
+### Changed
+- **Fixed manual CI** (`.github/workflows/verify.yml`): replaced missing `rokit-org/setup-rokit@v1` with official Rokit installer script (kept `workflow_dispatch:` only so zero automatic minutes are consumed).
+- **Removed legacy Node bot** (`bot/`, `tests/scripts/telegram.spec.mjs`): fully replaced by the live Rust Telegram worker in `hub/src/telegram/`. Updated Guard 8 in `tests/scripts/api-contract.spec.mjs` and `README.md`.
+
 ## [3.9.2] - 2026-12-19
 
 ### Added

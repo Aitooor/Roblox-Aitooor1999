@@ -6,7 +6,7 @@ Modular, server-authoritative, plug-and-play **Luau** framework for Roblox exper
 - **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
 - **12 playable games** under [`src/games/`](src/games)
 - **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)
-- **Zero-dependency MCP server** ([`mcp/`](mcp)), **AldoAitor Swarm Hub** ([`hub/`](hub) — Rust + PostgreSQL + Remote MCP + REST + Web UI `/ui` + redesigned Telegram bot) and legacy **Telegram bot** ([`bot/`](bot))
+- **Zero-dependency MCP server** ([`mcp/`](mcp)) and **AldoAitor Swarm Hub** ([`hub/`](hub) — Rust + PostgreSQL + Remote MCP + REST + Web UI `/ui` + Telegram bot)
 
 > **Quick links:** [`docs/SETUP-COMPLETO.md`](docs/SETUP-COMPLETO.md) (**guía paso a paso para Aldo y cualquier IA**) · [`AGENTS.md`](AGENTS.md) · [`MODULES.md`](MODULES.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) · [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md) · [`hub/docs/SETUP-N100.md`](hub/docs/SETUP-N100.md)
 
@@ -27,7 +27,6 @@ Modular, server-authoritative, plug-and-play **Luau** framework for Roblox exper
 ├── projects/              # One Rojo project file per game (<game>.project.json)
 ├── mcp/                   # Zero-dep Node MCP server (roblox-gamefactory, 14 tools)
 ├── hub/                   # AldoAitor Swarm Hub (Rust + Postgres 17 + Remote MCP + REST + Web UI /ui + Telegram bot)
-├── bot/                   # Legacy zero-dep Node Telegram bot (kept until N100 cutover)
 ├── scripts/               # CLI automation: new-game.sh, verify.sh, ship.sh, publish.mjs, storefront.mjs, inspect-kit.mjs
 ├── tests/                 # Pure Luau specs, shell composition specs, and Node API/SOLID contract guards
 └── docs/                  # Conventions, AI playbook, Studio MCP guide, game & publish guides

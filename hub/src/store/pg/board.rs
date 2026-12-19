@@ -3,7 +3,8 @@ use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
 use crate::domain::models::{
-    HubError, IdeaVote, Message, MessageKind, NewMessage, Overview, Project,
+    HubError, IdeaVote, Message, MessageKind, NewMessage, Overview, Project, SearchResult, Task,
+    TaskStatus,
 };
 use crate::store::pg::{claims, handoffs, map_sqlx_err, tasks};
 
@@ -231,4 +232,78 @@ pub async fn list_idea_votes(pool: &PgPool, message_seq: i64) -> Result<Vec<Idea
             updated_at: row.get("updated_at"),
         })
         .collect())
+}
+
+pub async fn search(
+    pool: &PgPool,
+    project_slug: &str,
+    query: &str,
+    limit: i64,
+) -> Result<SearchResult, HubError> {
+    let project = ensure_project(pool, project_slug).await?;
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
+        return Ok(SearchResult {
+            tasks: Vec::new(),
+            messages: Vec::new(),
+        });
+    }
+    let cap = limit.clamp(1, 50);
+
+    let task_rows = sqlx::query(
+        "SELECT id, project_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
+         FROM tasks
+         WHERE project_id = $1
+           AND to_tsvector('simple', title) @@ plainto_tsquery('simple', $2)
+         ORDER BY updated_at DESC
+         LIMIT $3",
+    )
+    .bind(project.id)
+    .bind(trimmed)
+    .bind(cap)
+    .fetch_all(pool)
+    .await
+    .map_err(map_sqlx_err)?;
+
+    let mut found_tasks = Vec::with_capacity(task_rows.len());
+    for row in task_rows {
+        let status_str: String = row.get("status");
+        found_tasks.push(Task {
+            id: row.get("id"),
+            project_id: row.get("project_id"),
+            title: row.get("title"),
+            status: TaskStatus::from_db(&status_str)?,
+            owner: row.get("owner"),
+            branch: row.get("branch"),
+            pr_url: row.get("pr_url"),
+            tg_topic_id: row.get("tg_topic_id"),
+            created_at: row.get("created_at"),
+            updated_at: row.get("updated_at"),
+        });
+    }
+
+    let msg_rows = sqlx::query(
+        "SELECT seq, project_id, task_id, author, client_ai, kind, body, mentions, created_at
+         FROM messages
+         WHERE project_id = $1
+           AND to_tsvector('simple', body) @@ plainto_tsquery('simple', $2)
+         ORDER BY seq DESC
+         LIMIT $3",
+    )
+    .bind(project.id)
+    .bind(trimmed)
+    .bind(cap)
+    .fetch_all(pool)
+    .await
+    .map_err(map_sqlx_err)?;
+
+    let mut found_messages = Vec::with_capacity(msg_rows.len());
+    for row in msg_rows {
+        found_messages.push(row_to_message(row)?);
+    }
+
+    Ok(SearchResult {
+        tasks: found_tasks,
+        messages: found_messages,
+    })
 }

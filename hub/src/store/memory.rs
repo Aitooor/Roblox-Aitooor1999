@@ -7,9 +7,9 @@ use uuid::Uuid;
 
 use crate::auth::tokens::{can_release_claim, generate_token, hash_token};
 use crate::domain::models::{
-    AuthIdentity, Claim, Handoff, HubError, IdeaVote, Message, NewClaim, NewHandoff, NewMessage,
-    NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
-    ProviderProfile, ProviderStatus, Role, Task, TaskStatus, TokenRecord,
+    AuditRecord, AuthIdentity, Claim, Handoff, HubError, IdeaVote, Message, NewClaim, NewHandoff,
+    NewMessage, NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
+    ProviderProfile, ProviderStatus, Role, SearchResult, Task, TaskStatus, TokenRecord,
 };
 use crate::domain::paths::{normalize_path, paths_overlap};
 use crate::store::HubStore;
@@ -22,10 +22,12 @@ struct StoredToken {
 
 #[derive(Debug, Clone)]
 struct AuditEntry {
-    _actor: String,
-    _client_ai: String,
-    _action: String,
-    _target: String,
+    id: i64,
+    actor: String,
+    client_ai: String,
+    action: String,
+    target: String,
+    created_at: chrono::DateTime<Utc>,
 }
 
 #[derive(Debug, Default)]
@@ -553,13 +555,69 @@ impl HubStore for MemoryStore {
         target: &str,
     ) -> Result<(), HubError> {
         let mut state = self.state.write().await;
+        let id = (state.audits.len() as i64) + 1;
         state.audits.push(AuditEntry {
-            _actor: actor.to_string(),
-            _client_ai: client_ai.to_string(),
-            _action: action.to_string(),
-            _target: target.to_string(),
+            id,
+            actor: actor.to_string(),
+            client_ai: client_ai.to_string(),
+            action: action.to_string(),
+            target: target.to_string(),
+            created_at: Utc::now(),
         });
         Ok(())
+    }
+
+    async fn list_audit(&self, limit: i64) -> Result<Vec<AuditRecord>, HubError> {
+        let state = self.state.read().await;
+        let cap = limit.clamp(1, 200) as usize;
+        Ok(state
+            .audits
+            .iter()
+            .rev()
+            .take(cap)
+            .map(|a| AuditRecord {
+                id: a.id,
+                actor: a.actor.clone(),
+                client_ai: a.client_ai.clone(),
+                action: a.action.clone(),
+                target: a.target.clone(),
+                created_at: a.created_at,
+            })
+            .collect())
+    }
+
+    async fn search(
+        &self,
+        project_slug: &str,
+        query: &str,
+        limit: i64,
+    ) -> Result<SearchResult, HubError> {
+        let q = query.trim().to_ascii_lowercase();
+        if q.is_empty() {
+            return Ok(SearchResult {
+                tasks: Vec::new(),
+                messages: Vec::new(),
+            });
+        }
+        let mut state = self.state.write().await;
+        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let cap = limit.clamp(1, 50) as usize;
+        let tasks = state
+            .tasks
+            .iter()
+            .filter(|t| t.project_id == project.id && t.title.to_ascii_lowercase().contains(&q))
+            .take(cap)
+            .cloned()
+            .collect();
+        let messages = state
+            .messages
+            .iter()
+            .rev()
+            .filter(|m| m.project_id == project.id && m.body.to_ascii_lowercase().contains(&q))
+            .take(cap)
+            .cloned()
+            .collect();
+        Ok(SearchResult { tasks, messages })
     }
 
     async fn toggle_idea_vote(
