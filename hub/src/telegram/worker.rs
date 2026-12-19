@@ -364,6 +364,7 @@ pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
                 track_alert_task_id: handoff.task_id,
             });
         }
+        HubEvent::Presence { .. } => {}
     }
 
     out

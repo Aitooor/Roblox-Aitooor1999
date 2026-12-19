@@ -111,6 +111,15 @@
 
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; background: var(--fg); color: var(--bg); padding: 6px 13px; border-radius: 99px; font-size: 12px; font-weight: 500; z-index: 40; }
 
+  /* Live presence & cursors */
+  .peers { display: inline-flex; align-items: center; gap: 4px; }
+  .peer-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--fg); background: var(--sub); border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px 2px 5px; white-space: nowrap; }
+  .peer-dot { width: 6px; height: 6px; border-radius: 50%; }
+  #cursors { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+  .cursor { position: fixed; left: 0; top: 0; pointer-events: none; transition: transform 130ms linear, opacity 200ms ease; will-change: transform; }
+  .cursor svg { display: block; width: 16px; height: 16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+  .cursor-tag { position: absolute; left: 13px; top: 13px; font-size: 10.5px; font-weight: 600; color: #0a0a0b; padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
+
   @media (max-width: 780px) {
     .hdr { height: auto; padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
     .hdr-right { margin-left: 0; width: 100%; }
@@ -151,6 +160,7 @@
         <a class="tab" href="/ui/handoff" data-tab="handoff"></a>
       </nav>
       <div class="hdr-right">
+        <div id="peers" class="peers"></div>
         <input id="search" class="search" type="search" />
         <select id="lang" class="lang" aria-label="Language">
           <option value="en">EN</option>
@@ -165,6 +175,7 @@
   <div class="wrap"><main id="content"></main></div>
 </div>
 
+<div id="cursors"></div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -266,6 +277,10 @@
     "/ui/relevo": "handoff"
   };
 
+  const CLIENT_ID = Math.random().toString(36).slice(2, 10);
+  const PEER_COLORS = { aitor: "#58a6ff", aldo: "#3fb950" };
+  const peerColor = actor => PEER_COLORS[(actor || "").toLowerCase()] || "#d29922";
+
   const savedLang = localStorage.getItem("hub_lang");
   const S = {
     lang: I18N[savedLang] ? savedLang : "en",
@@ -278,8 +293,12 @@
     messages: [],
     votes: {},
     providers: [],
+    peers: {},
+    lastPos: { x: 0.5, y: 0.5 },
     sse: null,
-    timer: null
+    timer: null,
+    hbTimer: null,
+    gcTimer: null
   };
 
   const t = () => I18N[S.lang] || I18N.en;
@@ -314,6 +333,8 @@
     if (location.pathname !== target) {
       history[replace ? "replaceState" : "pushState"]({ tab: S.tab }, "", target);
     }
+    sendPresence(true);
+    renderPeers();
     render();
   }
 
@@ -368,23 +389,118 @@
   }
 
   function logout() {
+    sendPresence(false);
     S.token = "";
+    S.peers = {};
+    renderPeers();
     localStorage.removeItem("hub_token");
     if (S.sse) { S.sse.close(); S.sse = null; }
+    clearInterval(S.hbTimer);
+    clearInterval(S.gcTimer);
     $("app").classList.add("hidden");
     $("auth").classList.remove("hidden");
+  }
+
+  let lastSent = 0;
+  function sendPresence(active = true) {
+    if (!S.token) return;
+    fetch("/v1/presence", {
+      method: "POST",
+      keepalive: !active,
+      headers: {
+        "Authorization": "Bearer " + S.token,
+        "Content-Type": "application/json",
+        "X-Hub-Client": "web-ui"
+      },
+      body: JSON.stringify({
+        client_id: CLIENT_ID,
+        tab: S.tab,
+        x: S.lastPos.x,
+        y: S.lastPos.y,
+        active
+      })
+    }).catch(() => {});
+  }
+
+  function renderPeers() {
+    const now = Date.now();
+    const list = Object.values(S.peers).filter(p => now - p.ts < 8000);
+    const pillEl = $("peers");
+    if (pillEl) {
+      pillEl.innerHTML = list.map(p => {
+        const c = peerColor(p.actor);
+        const tabName = (t().nav && t().nav[p.tab]) || p.tab;
+        return `<span class="peer-pill" title="${esc(p.actor)} · ${esc(tabName)}"><span class="peer-dot" style="background:${c}"></span>${esc(p.actor)}</span>`;
+      }).join("");
+    }
+    const curEl = $("cursors");
+    if (!curEl) return;
+    const activeKeys = new Set();
+    for (const p of list) {
+      if (p.tab !== S.tab) continue;
+      const key = p.client_id;
+      activeKeys.add(key);
+      let node = curEl.querySelector(`[data-peer="${key}"]`);
+      const c = peerColor(p.actor);
+      if (!node) {
+        node = document.createElement("div");
+        node.className = "cursor";
+        node.dataset.peer = key;
+        node.innerHTML = `<svg viewBox="0 0 16 16" fill="${c}" stroke="#0a0a0b" stroke-width="1"><path d="M2 1.5l11 6.2-4.8 1.4-2.1 4.6z"/></svg><span class="cursor-tag" style="background:${c}">${esc(p.actor)}</span>`;
+        curEl.appendChild(node);
+      }
+      const px = Math.round(p.x * window.innerWidth);
+      const py = Math.round(p.y * window.innerHeight);
+      node.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+    }
+    curEl.querySelectorAll("[data-peer]").forEach(n => {
+      if (!activeKeys.has(n.dataset.peer)) n.remove();
+    });
+  }
+
+  function handlePresence(raw) {
+    try {
+      const ev = JSON.parse(raw);
+      const d = ev.data || ev;
+      if (!d || d.client_id === CLIENT_ID) return;
+      if (d.active === false) {
+        delete S.peers[d.client_id];
+      } else {
+        S.peers[d.client_id] = {
+          client_id: d.client_id,
+          actor: d.actor,
+          tab: d.tab,
+          x: Number(d.x) || 0,
+          y: Number(d.y) || 0,
+          ts: Date.now()
+        };
+      }
+      renderPeers();
+    } catch {}
   }
 
   function connectSse() {
     if (S.sse) S.sse.close();
     const es = new EventSource("/v1/events?token=" + encodeURIComponent(S.token));
     S.sse = es;
-    es.onopen = () => { $("sse-dot").className = "dot live"; $("sse-dot").title = t().live; };
-    es.onerror = () => { $("sse-dot").className = "dot warn"; $("sse-dot").title = t().reconnecting; };
-    es.onmessage = () => {
+    es.onopen = () => {
+      $("sse-dot").className = "dot live";
+      $("sse-dot").title = t().live;
+      sendPresence(true);
+    };
+    es.onerror = () => {
+      $("sse-dot").className = "dot warn";
+      $("sse-dot").title = t().reconnecting;
+    };
+    const onData = () => {
       clearTimeout(connectSse._t);
       connectSse._t = setTimeout(refresh, 180);
     };
+    ["message_posted", "task_changed", "claim_acquired", "claim_released", "handoff_saved"].forEach(name => {
+      es.addEventListener(name, onData);
+    });
+    es.addEventListener("presence", e => handlePresence(e.data));
+    es.onmessage = onData;
   }
 
   async function refresh() {
@@ -727,9 +843,35 @@
     $("app").classList.remove("hidden");
     await refresh();
     connectSse();
+    sendPresence(true);
     clearInterval(S.timer);
     S.timer = setInterval(() => { if (!document.hidden && S.token) refresh(); }, 30000);
+    clearInterval(S.hbTimer);
+    S.hbTimer = setInterval(() => { if (!document.hidden && S.token) sendPresence(true); }, 4000);
+    clearInterval(S.gcTimer);
+    S.gcTimer = setInterval(() => {
+      const now = Date.now();
+      let changed = false;
+      for (const [k, p] of Object.entries(S.peers)) {
+        if (now - p.ts >= 8000) { delete S.peers[k]; changed = true; }
+      }
+      if (changed) renderPeers();
+    }, 3000);
   }
+
+  document.addEventListener("mousemove", e => {
+    if (!S.token || document.hidden) return;
+    S.lastPos = {
+      x: Math.max(0, Math.min(1, e.clientX / Math.max(1, window.innerWidth))),
+      y: Math.max(0, Math.min(1, e.clientY / Math.max(1, window.innerHeight)))
+    };
+    const now = Date.now();
+    if (now - lastSent >= 120) {
+      lastSent = now;
+      sendPresence(true);
+    }
+  });
+  window.addEventListener("beforeunload", () => sendPresence(false));
 
   $("auth-form").onsubmit = async e => {
     e.preventDefault();

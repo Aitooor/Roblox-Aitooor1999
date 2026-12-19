@@ -10,8 +10,19 @@ pub enum HubEvent {
     MessagePosted(Message),
     TaskChanged(Task),
     ClaimAcquired(Claim),
-    ClaimReleased { id: Uuid, actor: String },
+    ClaimReleased {
+        id: Uuid,
+        actor: String,
+    },
     HandoffSaved(Handoff),
+    Presence {
+        actor: String,
+        client_id: String,
+        tab: String,
+        x: f32,
+        y: f32,
+        active: bool,
+    },
 }
 
 /// Create a broadcast channel for real-time hub mutation events.

@@ -35,6 +35,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/health", get(health))
         .route("/v1/openapi.json", get(openapi_spec))
         .route("/v1/events", get(sse_events))
+        .route("/v1/presence", post(post_presence))
         .route("/v1/overview", get(get_overview))
         .route("/v1/messages", get(list_messages).post(post_message))
         .route(
@@ -209,7 +210,75 @@ fn event_name(ev: &HubEvent) -> &'static str {
         HubEvent::ClaimAcquired(_) => "claim_acquired",
         HubEvent::ClaimReleased { .. } => "claim_released",
         HubEvent::HandoffSaved(_) => "handoff_saved",
+        HubEvent::Presence { .. } => "presence",
     }
+}
+
+#[derive(Deserialize)]
+struct PresenceBody {
+    client_id: String,
+    tab: String,
+    x: f32,
+    y: f32,
+    active: Option<bool>,
+}
+
+async fn post_presence(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(req): Json<PresenceBody>,
+) -> Result<StatusCode, Response> {
+    let raw_token = headers
+        .get(AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(extract_bearer_token)
+        .ok_or_else(|| error_response(HubError::unauthorized("missing bearer token")))?;
+
+    // Authenticate without consuming the general mutation rate limiter or writing to Postgres.
+    let identity = state
+        .store
+        .authenticate_token(raw_token.trim())
+        .await
+        .map_err(error_response)?;
+
+    let client_id: String = req
+        .client_id
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .take(24)
+        .collect();
+    if client_id.is_empty() {
+        return Err(error_response(HubError::bad_request("invalid client_id")));
+    }
+
+    let tab: String = req
+        .tab
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .take(24)
+        .collect();
+
+    let x = if req.x.is_finite() {
+        req.x.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let y = if req.y.is_finite() {
+        req.y.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+
+    let _ = state.events.send(HubEvent::Presence {
+        actor: identity.actor,
+        client_id,
+        tab,
+        x,
+        y,
+        active: req.active.unwrap_or(true),
+    });
+
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn get_overview(
