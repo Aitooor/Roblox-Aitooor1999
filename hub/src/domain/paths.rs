@@ -92,6 +92,7 @@ pub fn check_claim<'a>(
     norm: &str,
     input: &NewClaim,
 ) -> Result<(), HubError> {
+    authorize_path(&input.owner, norm)?;
     if norm.to_ascii_lowercase().starts_with(".hub/")
         && !input
             .task_id
@@ -139,4 +140,30 @@ pub fn check_reservation<'a>(
             "task reservation expired or held by another session",
         )),
     }
+}
+
+/// Game administration is shared. Only Aitor operates infrastructure.
+pub fn authorize_path(actor: &str, path: &str) -> Result<(), HubError> {
+    const INFRA: &[&str] = &[
+        "hub",
+        "bot",
+        ".git",
+        ".github",
+        ".local",
+        ".gitignore",
+        "AGENTS.md",
+        "docs/INFRASTRUCTURE.md",
+        "scripts/setup-hub.py",
+        "scripts/setup-hub.sh",
+        "scripts/setup-hub.ps1",
+        "scripts/git-sync.py",
+        "tests/scripts/git-sync.spec.mjs",
+        "tests/scripts/setup-hub.spec.mjs",
+    ];
+    if actor != "aitor" && INFRA.iter().any(|entry| paths_overlap(path, entry)) {
+        return Err(HubError::forbidden(
+            "Infrastructure is managed by Aitor only",
+        ));
+    }
+    Ok(())
 }

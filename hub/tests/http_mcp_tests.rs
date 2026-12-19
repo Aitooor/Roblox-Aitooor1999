@@ -32,12 +32,15 @@ async fn setup() -> TestHarness {
     harness(Arc::new(MemoryStore::new())).await
 }
 async fn harness(store: Arc<dyn HubStore>) -> TestHarness {
+    harness_role(store, Role::Member).await
+}
+async fn harness_role(store: Arc<dyn HubStore>, aldo_role: Role) -> TestHarness {
     let (_, aitor_token) = store
         .create_token("aitor", Role::Admin, "primary")
         .await
         .expect("aitor token");
     let (_, aldo_token) = store
-        .create_token("aldo", Role::Member, "chatgpt")
+        .create_token("aldo", aldo_role, "chatgpt")
         .await
         .expect("aldo token");
 
@@ -989,4 +992,73 @@ async fn authenticated_profile_and_updated_telegram_ideas() {
         .await
         .unwrap();
     assert_eq!(h.store.list_tasks("roblox", None).await.unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn game_admin_cannot_manage_infrastructure() {
+    let h = harness_role(Arc::new(MemoryStore::new()), Role::Admin).await;
+    let aldo = Some(h.aldo_token.as_str());
+    let aitor = Some(h.aitor_token.as_str());
+    let (_, me) = send_json(&h.app, "GET", "/v1/me", aldo, None).await;
+    assert_eq!(me["role"], "admin");
+    assert_eq!(me["infrastructure"], false);
+    for path in [
+        "Hub/src/main.rs",
+        "hub/src/telegram",
+        ".github",
+        "scripts/*",
+        "AGENTS.md",
+        "docs/INFRASTRUCTURE.md",
+        "*",
+    ] {
+        assert_eq!(
+            send_json(
+                &h.app,
+                "POST",
+                "/v1/claims",
+                aldo,
+                Some(json!({"path_pattern":path,"reason":"test"}))
+            )
+            .await
+            .0,
+            StatusCode::FORBIDDEN
+        );
+    }
+    let (_, lock) = send_json(
+        &h.app,
+        "POST",
+        "/v1/claims",
+        aitor,
+        Some(json!({"path_pattern":"hub","reason":"test"})),
+    )
+    .await;
+    let url = format!("/v1/claims/{}", lock["id"].as_str().unwrap());
+    assert_eq!(
+        send_json(&h.app, "DELETE", &url, aldo, None).await.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        send_json(
+            &h.app,
+            "POST",
+            "/v1/providers",
+            aldo,
+            Some(json!({"provider":"test","label":"test","env_key_name":"TEST_KEY"}))
+        )
+        .await
+        .0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        send_json(
+            &h.app,
+            "POST",
+            "/v1/claims",
+            aldo,
+            Some(json!({"path_pattern":"src/framework","reason":"game"}))
+        )
+        .await
+        .0,
+        StatusCode::CREATED
+    );
 }

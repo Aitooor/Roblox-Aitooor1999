@@ -1,5 +1,10 @@
 # Deploying Swarm Hub on Ubuntu Server (Intel N100)
 
+> **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
+> Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
+> access controls and sync tooling. Never bypass this rule, even with an admin role.
+> Split mixed tasks and leave protected changes to Aitor. Read [the policy](../../docs/INFRASTRUCTURE.md) first.
+
 This guide covers deploying `swarm-hub` on Aitor's Intel N100 mini PC (`ubuntu-24-04-casa-salon-1`) running Ubuntu Server, behind the existing Nginx + Cloudflare DNS script, with an ultra-low CPU/RAM/disk footprint.
 
 ## Architecture Overview

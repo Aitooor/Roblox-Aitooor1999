@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.10.1] - 2026-12-19
+
+- Keep both game co-owners as admins. Reserve infrastructure paths and provider changes for Aitor and pause automatic Git updates across protected paths.
+
+- Identify the workstation installer on the authenticated identity request so the production edge accepts it. Cover the outbound request headers in the setup regression test.
+
 ## [3.10.0] - 2026-12-19
 
 - Verify installer identity via `/v1/me`, bind Telegram votes to mapped numeric accounts, fetch current ideas by sequence and redact updates.
@@ -470,6 +476,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Zero-dependency MCP server `roblox-gamefactory`** (13 tools, 8 presets, 4 themes) alongside `docs/AI-PLAYBOOK.md`.
 - **GitHub Actions CI** (`.github/workflows/verify.yml`), preset build matrix test (`tests/scripts/presets-build.spec.mjs`),
   and **7 verified games**.
+
+## [3.10.1] - 2026-12-19
+
+- Keep both game co-owners as admins. Reserve infrastructure paths and provider changes for Aitor and pause automatic Git updates across protected paths.
+
+- Identify the workstation installer on the authenticated identity request so the production edge accepts it. Cover the outbound request headers in the setup regression test.
 
 ## [3.10.0] - 2026-12-19
 

@@ -1,5 +1,10 @@
 # Roblox GameFramework
 
+> **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
+> Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
+> access controls and sync tooling. Never bypass this rule, even with an admin role.
+> Split mixed tasks and leave protected changes to Aitor. Read [the policy](docs/INFRASTRUCTURE.md) first.
+
 Modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
 - **84 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`, `Mastery`, `AutoSell`)

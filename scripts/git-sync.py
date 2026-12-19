@@ -31,6 +31,14 @@ def validate(root):
             raise RuntimeError("Sync is restricted to Aitooor/Roblox.")
 
 
+def touches_infrastructure(path, base, tip):
+    protected = ("hub", "bot", ".github", ".gitignore", ".local", "AGENTS.md",
+                 "docs/INFRASTRUCTURE.md", "scripts/setup-hub.*", "scripts/git-sync.py",
+                 "tests/scripts/git-sync.spec.mjs", "tests/scripts/setup-hub.spec.mjs")
+    paths = [":(icase)" + item for item in protected]
+    return bool(git(path, "diff", "--no-renames", "--name-only", base, tip, "--", *paths))
+
+
 def sync(root):
     validate(root)
     git(root, "fetch", "--prune", "--no-tags", "--no-recurse-submodules", "origin",
@@ -59,6 +67,9 @@ def sync(root):
         if git(path, "symbolic-ref", "--short", "HEAD") != branch:
             continue
         base = git(path, "merge-base", local, remote, optional=True) if remote else ""
+        if remote and touches_infrastructure(path, local, remote):
+            print(f"{branch}: infrastructure changed, fetch only. Aitor review required.")
+            continue
         if remote and base == local:
             if (git(path, "rev-parse", "HEAD") != local or
                     git(path, "symbolic-ref", "--short", "HEAD") != branch or
@@ -122,7 +133,12 @@ def main():
         if args.share:
             if git(root, "status", "--porcelain"):
                 raise RuntimeError("Commit or set aside edits before sharing.")
-            publish(root, branch, git(root, "rev-parse", "HEAD"))
+            git(root, "fetch", "--no-tags", "origin", "main")
+            tip = git(root, "rev-parse", "HEAD")
+            base = git(root, "merge-base", "origin/main", tip)
+            if touches_infrastructure(root, base, tip):
+                raise RuntimeError("Infrastructure requires manual publication by Aitor.")
+            publish(root, branch, tip)
         git(root, "config", "--local", f"branch.{branch}.aura67Share", str(args.share).lower())
     if args.background:
         log = Path(__file__).with_suffix(".log")

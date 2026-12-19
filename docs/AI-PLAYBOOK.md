@@ -1,5 +1,10 @@
 # Roblox GameFactory — AI Playbook (1-Page Reference)
 
+> **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
+> Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
+> access controls and sync tooling. Never bypass this rule, even with an admin role.
+> Split mixed tasks and leave protected changes to Aitor. Read [the policy](INFRASTRUCTURE.md) first.
+
 Fast, deterministic reference for **any AI model** building or extending games with `roblox-gamefactory` MCP + `Roblox_Studio` MCP.
 
 ---

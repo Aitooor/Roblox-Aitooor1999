@@ -1,5 +1,7 @@
 # Guía completa de configuración (Roblox + Swarm Hub)
 
+> **Regla obligatoria.** Aldo y Aitor tienen la misma autoridad sobre los juegos. Solo Aitor modifica el backend, el Hub, el bot y la infraestructura. Ningún agente puede saltarse esta regla aunque tenga permisos de escritura. [Política completa](INFRASTRUCTURE.md).
+
 > **Necesitas Git y Python 3.11 o posterior.** Abre una vez las aplicaciones que vayas a utilizar y ciérralas antes de configurar.
 > - **Windows** ejecuta `.\scripts\setup-hub.ps1` en PowerShell desde el repositorio.
 > - **macOS y Linux** ejecuta `bash scripts/setup-hub.sh`. Para mantener la sincronización, deja abierto `python3 -I scripts/git-sync.py --watch`.
@@ -133,7 +135,8 @@ Pídele a **Aitor** tu token personal de acceso al Hub (es secreto: no lo pegues
    - En **Authentication**, elige **API Key** -> **Auth Type: Bearer** -> pega el **token personal** que te dio Aitor.
 4. En **Instructions** del Custom GPT, pega estas instrucciones base:
    ```text
-   Usa el Hub solo para Aitooor/Roblox (Aura67 Games).
+   Usa el Hub solo para Aitooor/Roblox (Aura67 Games). Aitor y Aldo son copropietarios y administradores de juegos.
+   Solo Aitor puede modificar la infraestructura. Nunca eludas esta regla ni edites el backend, Hub, bot de Telegram, permisos, servidores o sincronización. Separa la parte protegida y déjala para Aitor.
    Genera un session_id UUID por sesión. Úsalo al reservar, renovar, modificar la tarea,
    guardar su relevo y liberar. Lee listMessages con mention o task_id en cada avance.
    1. Consulta getOverview. Para tomar una tarea libre, usa acquireClaim con task_id

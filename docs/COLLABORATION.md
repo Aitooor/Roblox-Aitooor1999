@@ -1,5 +1,10 @@
 # Working together: two humans, many agents
 
+> **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
+> Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
+> access controls and sync tooling. Never bypass this rule, even with an admin role.
+> Split mixed tasks and leave protected changes to Aitor. Read [the policy](INFRASTRUCTURE.md) first.
+
 This repository is worked on at the same time by two people (Aitor and Aldo) and by
 several AI agents, possibly from different providers. Nothing here depends on one agent tool.
 The rule that makes it possible: **one task = one branch = one worktree = one agent**.

@@ -95,6 +95,7 @@ pub async fn release_claim(
     .map_err(map_sqlx_err)?;
 
     let claim = row_to_claim(row);
+    crate::domain::paths::authorize_path(actor, &claim.path_pattern)?;
     if claim.session_id != session_id || !can_release_claim(role, actor, &claim.owner) {
         return Err(HubError::forbidden("cannot release another actor's claim"));
     }

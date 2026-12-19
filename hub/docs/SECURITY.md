@@ -1,5 +1,10 @@
 # Swarm Hub Security Model
 
+> **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
+> Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
+> access controls and sync tooling. Never bypass this rule, even with an admin role.
+> Split mixed tasks and leave protected changes to Aitor. Read [the policy](../../docs/INFRASTRUCTURE.md) first.
+
 `swarm-hub` is a coordination service (tasks, file locks, handoffs, board messages, audit logs, and status notifications) strictly for the `Aitooor/Roblox` repository (`Aura67 Games`). It is designed with a minimal attack surface behind Cloudflare Edge and the existing Nginx reverse proxy on `casa-salon-1`.
 
 ---

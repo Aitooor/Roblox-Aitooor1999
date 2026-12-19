@@ -412,6 +412,7 @@ impl HubStore for MemoryStore {
             .iter()
             .position(|c| c.id == id)
             .ok_or_else(|| HubError::not_found("claim not found"))?;
+        crate::domain::paths::authorize_path(actor, &state.claims[pos].path_pattern)?;
         if state.claims[pos].session_id != session_id
             || !can_release_claim(role, actor, &state.claims[pos].owner)
         {

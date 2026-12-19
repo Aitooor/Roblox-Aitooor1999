@@ -140,7 +140,8 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 def verify_account(url, token):
     req = request.Request(url.removesuffix("/mcp") + "/v1/me",
-                          headers={"Authorization": "Bearer " + token, "X-Hub-Client": "setup"})
+                          headers={"Authorization": "Bearer " + token, "X-Hub-Client": "setup",
+                                   "User-Agent": "Aura67HubSetup/3.10"})
     try:
         with request.build_opener(NoRedirect).open(req, timeout=12) as res:
             data = json.load(res)

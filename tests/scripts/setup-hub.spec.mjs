@@ -32,7 +32,14 @@ import sys,runpy,tempfile,pathlib
 m=runpy.run_path(sys.argv.pop(1))
 g=m["main"].__globals__
 g["HERE"]=pathlib.Path.cwd()/"scripts"
-g["verify_account"]=lambda url, token: "aldo"
+import io,json
+class LocalIdentity:
+    def open(self,req,timeout):
+        assert req.full_url=="https://aldoaitor.casaarias.eu/v1/me"
+        assert req.get_header("User-agent","").startswith("Aura67HubSetup/")
+        assert req.get_header("Authorization","").startswith("Bearer ")
+        return io.BytesIO(json.dumps({"repo":"Aitooor/Roblox","actor":"aldo"}).encode())
+g["request"].build_opener=lambda *args: LocalIdentity()
 m["main"]()
 `, resolve("scripts/setup-hub.py"), "--no-sync"],
             { env, encoding: "utf8", cwd: home })

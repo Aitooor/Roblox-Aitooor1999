@@ -150,7 +150,9 @@ struct UpsertProviderBody {
 }
 
 async fn identity(auth: AuthUser) -> Json<Value> {
-    Json(json!({"actor":auth.actor,"role":auth.role,"repo":"Aitooor/Roblox"}))
+    Json(
+        json!({"actor":auth.actor,"role":auth.role,"repo":"Aitooor/Roblox","infrastructure":auth.actor=="aitor" && auth.role==crate::domain::models::Role::Admin}),
+    )
 }
 
 async fn health(State(state): State<AppState>) -> Json<Value> {
@@ -736,11 +738,19 @@ async fn list_providers(
     ))
 }
 
+fn require_operator(auth: &AuthUser) -> Result<(), ApiError> {
+    if auth.actor != "aitor" || auth.role != crate::domain::models::Role::Admin {
+        return Err(HubError::forbidden("Infrastructure is managed by Aitor only").into());
+    }
+    Ok(())
+}
+
 async fn upsert_provider(
     auth: AuthUser,
     State(state): State<AppState>,
     Json(req): Json<UpsertProviderBody>,
 ) -> Result<(StatusCode, Json<ProviderProfile>), ApiError> {
+    require_operator(&auth)?;
     let profile = state
         .store
         .upsert_provider(NewProviderProfile {
@@ -773,6 +783,7 @@ async fn patch_provider(
     Path(id): Path<Uuid>,
     Json(patch): Json<PatchProviderProfile>,
 ) -> Result<Json<ProviderProfile>, ApiError> {
+    require_operator(&auth)?;
     let profile = state
         .store
         .patch_provider(id, &auth.actor, auth.role, patch)

@@ -1,5 +1,10 @@
 # Connecting AI Clients to Swarm Hub
 
+> **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
+> Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
+> access controls and sync tooling. Never bypass this rule, even with an admin role.
+> Split mixed tasks and leave protected changes to Aitor. Read [the policy](../../docs/INFRASTRUCTURE.md) first.
+
 All AI coding tools and assistants connect to the single Streamable HTTP MCP endpoint:
 
 - **MCP URL**: `https://aldoaitor.casaarias.eu/mcp`
