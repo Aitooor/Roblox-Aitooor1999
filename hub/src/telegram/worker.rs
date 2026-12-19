@@ -98,6 +98,13 @@ pub async fn run(
                     break;
                 };
                 let summary = summarize_update(&update);
+                if let Some(ref msg) = update.message {
+                    info!(
+                        thread_id = ?msg.message_thread_id,
+                        topic = ?msg.forum_topic_created.as_ref().map(|t| t.name.as_str()),
+                        "telegram incoming message"
+                    );
+                }
                 match handler::handle_update(store.as_ref(), &mut state, &update, config.as_ref()).await {
                     Ok(actions) => {
                         let count = actions.len();
@@ -251,14 +258,17 @@ async fn execute_actions(
     }
 }
 
-fn log_action(logs_thread: Option<i64>, text: String) -> BotAction {
-    BotAction::SendMessage {
-        thread_id: logs_thread,
+fn push_log(out: &mut Vec<BotAction>, logs_thread: Option<i64>, text: String) {
+    let Some(tid) = logs_thread else {
+        return;
+    };
+    out.push(BotAction::SendMessage {
+        thread_id: Some(tid),
         text: truncate_line(&text, 300),
         reply_markup: None,
         reply_to_message_id: None,
         track_alert_task_id: None,
-    }
+    });
 }
 
 pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
@@ -269,14 +279,16 @@ pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
     match event {
         HubEvent::MessagePosted(msg) => {
             if msg.kind == MessageKind::Ci {
-                out.push(log_action(
+                push_log(
+                    &mut out,
                     logs_thread,
                     format!("🧪 CI #{}: {}", msg.seq, msg.body),
-                ));
+                );
                 return out;
             }
 
-            out.push(log_action(
+            push_log(
+                &mut out,
                 logs_thread,
                 format!(
                     "📝 [{}] #{} {} ({}): {}",
@@ -286,7 +298,7 @@ pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
                     msg.client_ai,
                     msg.body
                 ),
-            ));
+            );
 
             if msg.client_ai == "telegram" {
                 return out;
@@ -314,7 +326,7 @@ pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
             }
         }
         HubEvent::TaskChanged(task) => {
-            out.push(log_action(logs_thread, format::format_task_event(task)));
+            push_log(&mut out, logs_thread, format::format_task_event(task));
             if matches!(task.status, TaskStatus::Blocked | TaskStatus::Done) {
                 out.push(BotAction::SendMessage {
                     thread_id: general_thread,
@@ -326,25 +338,24 @@ pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
             }
         }
         HubEvent::ClaimAcquired(claim) => {
-            out.push(log_action(
-                logs_thread,
-                format::format_claim_acquired(claim),
-            ));
+            push_log(&mut out, logs_thread, format::format_claim_acquired(claim));
         }
         HubEvent::ClaimReleased { id, actor } => {
-            out.push(log_action(
+            push_log(
+                &mut out,
                 logs_thread,
                 format::format_claim_released(*id, actor),
-            ));
+            );
         }
         HubEvent::HandoffSaved(handoff) => {
-            out.push(log_action(
+            push_log(
+                &mut out,
                 logs_thread,
                 format!(
                     "🧠 [handoff] {} ({}): {}",
                     handoff.author, handoff.client_ai, handoff.summary
                 ),
-            ));
+            );
             out.push(BotAction::SendMessage {
                 thread_id: general_thread,
                 text: format::format_handoff_event(handoff),
@@ -441,5 +452,20 @@ mod tests {
             created_at: now,
         });
         assert!(has_logs_action(&map_hub_event(&state, &handoff), 4));
+
+        // Never leak Logs/CI messages into General when Logs topic ID is unknown
+        let empty_state = BotState::new();
+        let ci = HubEvent::MessagePosted(Message {
+            seq: 2,
+            project_id: pid,
+            task_id: None,
+            author: "github-ci".into(),
+            client_ai: "github".into(),
+            kind: MessageKind::Ci,
+            body: "workflow ok".into(),
+            mentions: vec![],
+            created_at: now,
+        });
+        assert!(map_hub_event(&empty_state, &ci).is_empty());
     }
 }
