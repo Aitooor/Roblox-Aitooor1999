@@ -72,7 +72,8 @@ Edit `hub/deploy/.env` and fill in:
 - `TELEGRAM_BOT_TOKEN` (the freshly rotated token from Step 2)
 - `TELEGRAM_CHAT_ID` (`-1005744084268`)
 - `TELEGRAM_OWNER_ID` with `aitor:<numeric-id>,aldo:<numeric-id>`. Without this list, incoming bot actions are disabled.
-- `TELEGRAM_TOPIC_GENERAL=1`, `TELEGRAM_TOPIC_IDEAS=2`, `TELEGRAM_TOPIC_CREAR=8`, `TELEGRAM_TOPIC_LOGS=10`
+- Leave `TELEGRAM_TOPIC_GENERAL=` empty so the bot omits `message_thread_id` for General. Setting it to 1 breaks delivery of handoffs and alerts.
+- Set `TELEGRAM_TOPIC_IDEAS=2`, `TELEGRAM_TOPIC_CREAR=8`, `TELEGRAM_TOPIC_LOGS=10`
 - `GITHUB_WEBHOOK_SECRET` (strong random HMAC secret for GitHub)
 
 Then run the Ubuntu installer:
