@@ -231,7 +231,9 @@ async fn execute_actions(
                     .edit_message_text(chat_id, message_id, &text, reply_markup.as_ref())
                     .await
                 {
-                    warn!(error = %err, "telegram editMessageText failed");
+                    if !err.contains("message is not modified") {
+                        warn!(error = %err, "telegram editMessageText failed");
+                    }
                 }
             }
             BotAction::AnswerCallbackQuery {
