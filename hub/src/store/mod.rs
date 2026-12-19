@@ -22,6 +22,8 @@ pub trait HubStore: Send + Sync {
         limit: i64,
     ) -> Result<Vec<Message>, HubError>;
     async fn post_message(&self, project_slug: &str, msg: NewMessage) -> Result<Message, HubError>;
+    async fn update_message_body(&self, seq: i64, body: &str) -> Result<Message, HubError>;
+    async fn delete_message(&self, seq: i64) -> Result<(), HubError>;
 
     async fn list_tasks(
         &self,
@@ -31,6 +33,7 @@ pub trait HubStore: Send + Sync {
     async fn get_task(&self, id: Uuid) -> Result<Task, HubError>;
     async fn create_task(&self, project_slug: &str, input: NewTask) -> Result<Task, HubError>;
     async fn patch_task(&self, id: Uuid, patch: PatchTask) -> Result<Task, HubError>;
+    async fn delete_task(&self, id: Uuid) -> Result<(), HubError>;
 
     async fn list_claims(&self, project_slug: &str) -> Result<Vec<Claim>, HubError>;
     async fn acquire_claim(&self, project_slug: &str, input: NewClaim) -> Result<Claim, HubError>;

@@ -230,7 +230,140 @@ pub fn format_panel_handoff(handoff: Option<&Handoff>) -> String {
 }
 
 pub fn format_panel_new_task_hint() -> String {
-    "➕ Nueva tarea\nEscribe directamente en el tema «Crear» el título de la tarea y se creará automáticamente con botones de asignación.".to_string()
+    "➕ Nueva tarea\nEscribe el título de la tarea en tu siguiente mensaje (o pulsa Cancelar)."
+        .to_string()
+}
+
+pub fn panel_cancel_keyboard(back_cb: &str) -> Value {
+    json!({
+        "inline_keyboard": [
+            [{ "text": "❌ Cancelar", "callback_data": back_cb }]
+        ]
+    })
+}
+
+pub fn panel_tasks_keyboard(tasks: &[Task]) -> Value {
+    let mut rows: Vec<Value> = tasks
+        .iter()
+        .filter(|t| t.status != TaskStatus::Done)
+        .take(8)
+        .map(|t| {
+            let icon = match t.status {
+                TaskStatus::Todo => "⏳",
+                TaskStatus::Doing => "▶️",
+                TaskStatus::Review => "👀",
+                TaskStatus::Blocked => "🚧",
+                TaskStatus::Done => "✅",
+            };
+            let label = format!("{icon} {}", truncate(&t.title, 28));
+            json!([{ "text": label, "callback_data": format!("pt:view:{}", t.id) }])
+        })
+        .collect();
+    rows.push(json!([
+        { "text": "➕ Nueva tarea", "callback_data": "panel:new_task" },
+        { "text": "⬅️ Menú", "callback_data": "panel:home" }
+    ]));
+    json!({ "inline_keyboard": rows })
+}
+
+pub fn panel_task_detail_keyboard(task_id: Uuid) -> Value {
+    json!({
+        "inline_keyboard": [
+            [
+                { "text": "👤 Aitor", "callback_data": format!("pt:assign:{task_id}:aitor") },
+                { "text": "👤 Aldo", "callback_data": format!("pt:assign:{task_id}:aldo") }
+            ],
+            [
+                { "text": "⏳ Todo", "callback_data": format!("pt:st:{task_id}:todo") },
+                { "text": "▶️ Doing", "callback_data": format!("pt:st:{task_id}:doing") },
+                { "text": "🚧 Bloq", "callback_data": format!("pt:st:{task_id}:blocked") },
+                { "text": "✅ Hecha", "callback_data": format!("pt:st:{task_id}:done") }
+            ],
+            [
+                { "text": "✏️ Renombrar", "callback_data": format!("pt:edit:{task_id}") },
+                { "text": "🗑 Eliminar", "callback_data": format!("pt:del:{task_id}") }
+            ],
+            [
+                { "text": "⬅️ Tareas", "callback_data": "panel:tasks" }
+            ]
+        ]
+    })
+}
+
+pub fn panel_ideas_keyboard(messages: &[Message]) -> Value {
+    let mut rows: Vec<Value> = messages
+        .iter()
+        .rev()
+        .filter(|m| m.kind == MessageKind::Idea)
+        .take(8)
+        .map(|m| {
+            let label = format!("💡 #{} {}", m.seq, truncate(&m.body, 26));
+            json!([{ "text": label, "callback_data": format!("pi:view:{}", m.seq) }])
+        })
+        .collect();
+    rows.push(json!([
+        { "text": "➕ Nueva idea", "callback_data": "panel:new_idea" },
+        { "text": "⬅️ Menú", "callback_data": "panel:home" }
+    ]));
+    json!({ "inline_keyboard": rows })
+}
+
+pub fn panel_idea_detail_keyboard(seq: i64) -> Value {
+    json!({
+        "inline_keyboard": [
+            [
+                { "text": "👍 Aitor", "callback_data": format!("pi:vote:{seq}:aitor") },
+                { "text": "👍 Aldo", "callback_data": format!("pi:vote:{seq}:aldo") }
+            ],
+            [
+                { "text": "✏️ Editar", "callback_data": format!("pi:edit:{seq}") },
+                { "text": "🚀 Pasar a Crear", "callback_data": format!("pi:prom:{seq}") }
+            ],
+            [
+                { "text": "🗑 Eliminar", "callback_data": format!("pi:del:{seq}") },
+                { "text": "⬅️ Ideas", "callback_data": "panel:ideas" }
+            ]
+        ]
+    })
+}
+
+pub fn panel_locks_keyboard(claims: &[Claim]) -> Value {
+    let mut rows: Vec<Value> = claims
+        .iter()
+        .take(8)
+        .map(|c| {
+            let label = format!("🔓 {} ({})", truncate(&c.path_pattern, 22), c.owner);
+            json!([{ "text": label, "callback_data": format!("pl:rel:{}", c.id) }])
+        })
+        .collect();
+    rows.push(json!([
+        { "text": "➕ Nuevo lock", "callback_data": "panel:new_lock" },
+        { "text": "⬅️ Menú", "callback_data": "panel:home" }
+    ]));
+    json!({ "inline_keyboard": rows })
+}
+
+pub fn panel_board_keyboard() -> Value {
+    json!({
+        "inline_keyboard": [
+            [
+                { "text": "➕ Nueva nota", "callback_data": "panel:new_note" },
+                { "text": "🔄 Refrescar", "callback_data": "panel:board" }
+            ],
+            [{ "text": "⬅️ Menú", "callback_data": "panel:home" }]
+        ]
+    })
+}
+
+pub fn panel_handoff_keyboard() -> Value {
+    json!({
+        "inline_keyboard": [
+            [
+                { "text": "🔄 Refrescar", "callback_data": "panel:handoff" },
+                { "text": "⬅️ Menú", "callback_data": "panel:home" }
+            ]
+        ]
+    })
 }
 
 pub fn format_ahora(tasks: &[Task], claims: &[Claim], messages: &[Message]) -> String {

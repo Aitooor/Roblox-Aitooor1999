@@ -1,1606 +1,731 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roblox Swarm Hub — Aldo &amp; Aitor</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --bg-card: #121826;
-      --bg-elev: #1a2234;
-      --bg-input: #0e1420;
-      --border: #253047;
-      --border-hi: #3b4d70;
-      --text: #e6edf7;
-      --text-muted: #93a4bf;
-      --text-dim: #64748b;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --purple: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.16);
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.14);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.15);
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      --font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AldoAitor — Roblox Swarm Hub</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --sidebar: #0d0d10;
+    --surface: #121216;
+    --surface-2: #18181d;
+    --border: #23232a;
+    --border-hi: #32323c;
+    --text: #ededf0;
+    --muted: #8b8b96;
+    --dim: #5e5e68;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59,130,246,.14);
+    --green: #22c55e;
+    --green-soft: rgba(34,197,94,.12);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245,158,11,.12);
+    --red: #ef4444;
+    --red-soft: rgba(239,68,68,.12);
+    --purple: #a855f7;
+    --purple-soft: rgba(168,85,247,.12);
+    --radius: 8px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font: 13.5px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
 
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top right, #131c31 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: var(--font);
-      min-height: 100vh;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
+  /* Auth */
+  .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; letter-spacing: -.01em; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 11px; }
+  .auth-card p { color: var(--muted); font-size: 12.5px; margin: 10px 0 18px; }
+  .auth-err { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 16px; }
 
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+  /* Inputs & Buttons */
+  .field { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none; transition: border-color .15s; }
+  .field:focus { border-color: var(--accent); }
+  textarea.field { resize: vertical; min-height: 70px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); transition: background .12s, border-color .12s; white-space: nowrap; }
+  .btn:hover { background: #1f1f26; border-color: var(--border-hi); }
+  .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn-primary:hover { background: #dcdce2; border-color: #dcdce2; }
+  .btn-danger { color: var(--red); border-color: rgba(239,68,68,.25); background: transparent; }
+  .btn-danger:hover { background: var(--red-soft); border-color: rgba(239,68,68,.45); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 5px 8px; }
+  .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 5px; }
+  .btn-active { background: var(--accent-soft); border-color: rgba(59,130,246,.45); color: #93c5fd; }
 
-    .hidden { display: none !important; }
+  /* App shell */
+  .shell { display: grid; grid-template-columns: 224px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--sidebar); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0; height: 100vh; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; width: 100%; }
+  .nav-item:hover { color: var(--text); background: var(--surface); }
+  .nav-item.active { color: var(--text); background: var(--surface-2); }
+  .nav-item .count { margin-left: auto; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .nav-item svg { width: 15px; height: 15px; opacity: .75; flex-shrink: 0; }
+  .nav-item.active svg { opacity: 1; }
+  .side-foot { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .status-line { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); padding: 0 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+  .dot.live { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,.16); }
+  .dot.warn { background: var(--amber); }
 
-    /* Auth Screen */
-    .auth-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--purple));
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      font-weight: 800;
-      color: #08101c;
-      flex-shrink: 0;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
+  /* Main */
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .topbar { height: 52px; border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; gap: 12px; background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .topbar h1 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .search { margin-left: auto; width: 240px; max-width: 45vw; }
+  .content { padding: 20px 22px 48px; max-width: 1280px; width: 100%; display: flex; flex-direction: column; gap: 16px; }
 
-    /* Form controls */
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    textarea { resize: vertical; min-height: 74px; }
+  /* Metrics strip */
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .metric-label { color: var(--muted); font-size: 11.5px; }
+  .metric-val { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .field { margin-bottom: 14px; }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 720px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+  /* Panels / lists */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .card-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card-head h2 { font-size: 13px; font-weight: 600; }
+  .card-body { padding: 14px 16px; }
+  .row-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row-form .grow { flex: 1; min-width: 180px; }
 
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 9px 14px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    button:hover { border-color: var(--border-hi); background: #212c42; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border-color: transparent;
-      color: #fff;
-    }
-    .btn-primary:hover { filter: brightness(1.08); border-color: transparent; }
-    .btn-success {
-      background: var(--green-soft);
-      border-color: rgba(34, 197, 94, 0.35);
-      color: #86efac;
-    }
-    .btn-danger {
-      background: var(--red-soft);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-    }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .list { display: flex; flex-direction: column; }
+  .item { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: rgba(255,255,255,.018); }
+  .item-main { flex: 1; min-width: 0; }
+  .item-title { font-weight: 500; word-break: break-word; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+  .item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
 
-    /* App Shell */
-    .app {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 16px 20px 40px;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding: 14px 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); background: var(--surface-2); }
+  .b-todo { color: #a1a1aa; }
+  .b-doing { color: #93c5fd; background: var(--accent-soft); border-color: rgba(59,130,246,.3); }
+  .b-review { color: #d8b4fe; background: var(--purple-soft); border-color: rgba(168,85,247,.3); }
+  .b-blocked { color: #fca5a5; background: var(--red-soft); border-color: rgba(239,68,68,.3); }
+  .b-done { color: #86efac; background: var(--green-soft); border-color: rgba(34,197,94,.3); }
+  .b-idea { color: #fcd34d; background: var(--amber-soft); border-color: rgba(245,158,11,.3); }
+  .b-both { color: #86efac; background: var(--green-soft); border-color: rgba(34,197,94,.35); }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.77rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text-muted);
-    }
-    .pill-user { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); background: var(--accent-soft); }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text-dim);
-    }
-    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-    .dot.err { background: var(--red); }
+  /* Kanban */
+  .kanban { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+  .col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 160px; }
+  .col-head { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .col-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .tcard { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .tcard:hover { border-color: var(--border-hi); }
+  .tcard-title { font-size: 12.5px; font-weight: 500; word-break: break-word; }
+  .tcard-foot { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
-    /* Metrics Bar */
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .metric {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-    }
-    .metric-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    .metric-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .tab-btn {
-      background: transparent;
-      border-color: transparent;
-      color: var(--text-muted);
-      padding: 8px 14px;
-    }
-    .tab-btn:hover { background: var(--bg-elev); color: var(--text); }
-    .tab-btn.active {
-      background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: var(--accent);
-    }
-
-    /* Cards & Lists */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      border: 1px solid transparent;
-    }
-    .b-note { background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.25); }
-    .b-idea { background: var(--purple-soft); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.3); }
-    .b-done { background: var(--green-soft); color: #86efac; border-color: rgba(34, 197, 94, 0.3); }
-    .b-blocked { background: var(--red-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
-    .b-decision { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
-    .b-ci { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.25); }
-    .b-ai { background: #1e293b; color: #94a3b8; border-color: #334155; text-transform: none; font-weight: 600; }
-
-    .feed-item {
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .feed-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .feed-seq { font-family: var(--mono); color: var(--text-dim); font-weight: 700; }
-    .feed-author { font-weight: 700; color: var(--text); }
-    .feed-body { white-space: pre-wrap; word-break: break-word; font-size: 0.92rem; }
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip {
-      font-size: 0.75rem;
-      font-family: var(--mono);
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    /* Kanban */
-    .kanban {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(220px, 1fr));
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-    @media (max-width: 1120px) {
-      .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .kanban { grid-template-columns: 1fr; }
-    }
-    .k-col {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      min-height: 220px;
-    }
-    .k-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-    .task-card {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px;
-      margin-bottom: 9px;
-    }
-    .task-title { font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; word-break: break-word; }
-    .task-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
-    .task-actions button { padding: 3px 7px; font-size: 0.71rem; }
-
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td {
-      text-align: left;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-    th { color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    code {
-      font-family: var(--mono);
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.82rem;
-    }
-
-    .pre-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 240px;
-      overflow-y: auto;
-    }
-
-    /* Toast */
-    .toast-box {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 360px;
-    }
-    .toast {
-      background: var(--bg-elev);
-      border: 1px solid var(--border-hi);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .toast.ok { border-color: rgba(34, 197, 94, 0.5); }
-    .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
-
-    .empty { color: var(--text-dim); font-size: 0.88rem; padding: 14px 4px; text-align: center; }
-    .muted { color: var(--text-muted); font-size: 0.83rem; }
-  </style>
+  .empty { padding: 26px 16px; text-align: center; color: var(--dim); font-size: 12.5px; }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  .pre { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; color: #d4d4d8; }
+  .toast { position: fixed; right: 18px; bottom: 18px; background: var(--surface-2); border: 1px solid var(--border-hi); color: var(--text); padding: 9px 14px; border-radius: 8px; font-size: 12.5px; z-index: 50; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+  .hidden { display: none !important; }
+  .table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .table th, .table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .table th { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .nav { flex-direction: row; flex-wrap: wrap; }
+    .nav-item { width: auto; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
 
-  <!-- AUTH SCREEN -->
-  <section id="auth-screen" class="auth-wrap">
-    <div class="auth-card">
-      <div class="brand">
-        <div class="brand-icon">R</div>
-        <div>
-          <h1>Roblox Swarm Hub</h1>
-          <p>Panel de control y tablero en vivo (Aldo &amp; Aitor)</p>
-        </div>
-      </div>
-
-      <form id="auth-form">
-        <div class="field">
-          <label for="auth-actor">Tu usuario</label>
-          <select id="auth-actor">
-            <option value="aitor">aitor</option>
-            <option value="aldo">aldo</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="auth-token">Token personal (Bearer)</label>
-          <div class="row" style="flex-wrap: nowrap;">
-            <input id="auth-token" type="password" placeholder="hub_..." autocomplete="off" required />
-            <button type="button" id="toggle-token-vis" title="Mostrar u ocultar token">👁</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="auth-project">Proyecto</label>
-          <input id="auth-project" type="text" value="roblox" placeholder="roblox" />
-        </div>
-        <button type="submit" class="btn-primary" style="width: 100%;">Conectar al Hub</button>
-      </form>
-      <p id="auth-error" class="muted" style="color: #fca5a5; margin-top: 12px;"></p>
-      <p class="muted" style="margin-top: 14px; font-size: 0.78rem;">
-        El token se guarda solo en <code>localStorage</code> de tu navegador y se envía en la cabecera <code>Authorization: Bearer</code> (y en <code>?token=</code> únicamente para el stream SSE).
-      </p>
+<div id="auth" class="auth-wrap">
+  <form class="auth-card" id="auth-form">
+    <div class="brand"><div class="brand-mark">AA</div><span>AldoAitor Hub</span></div>
+    <p>Panel de coordinación para <strong>Aitooor/Roblox</strong>. Introduce tu token personal (<span class="mono">hub_…</span>).</p>
+    <input id="auth-token" class="field mono" type="password" placeholder="hub_..." autocomplete="off" required />
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-primary" style="flex:1" type="submit">Entrar</button>
     </div>
-  </section>
+    <div id="auth-err" class="auth-err"></div>
+  </form>
+</div>
 
-  <!-- MAIN DASHBOARD -->
-  <main id="app-screen" class="app hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="brand-icon" style="width: 36px; height: 36px; font-size: 17px;">R</div>
-        <div>
-          <strong style="font-size: 1.05rem;">Roblox Swarm Hub</strong>
-          <div class="muted" id="project-subtitle">Proyecto: roblox</div>
-        </div>
+<div id="app" class="shell hidden">
+  <aside class="sidebar">
+    <div class="brand" style="padding:0 4px">
+      <div class="brand-mark">AA</div>
+      <div>
+        <div style="line-height:1.1">AldoAitor</div>
+        <div style="font-size:11px;color:var(--dim);font-weight:400">Aitooor/Roblox</div>
       </div>
-
-      <div class="topbar-right">
-        <span class="pill">
-          <span id="sse-dot" class="dot"></span>
-          <span id="sse-label">Conectando...</span>
-        </span>
-        <span class="pill pill-user" id="user-badge">👤 —</span>
-        <button type="button" id="btn-refresh" class="btn-sm">↻ Actualizar</button>
-        <button type="button" id="btn-logout" class="btn-sm btn-danger">Cerrar sesión</button>
-      </div>
-    </header>
-
-    <!-- METRICS BAR -->
-    <section class="metrics">
-      <div class="metric">
-        <div class="metric-label">Tareas activas</div>
-        <div class="metric-val" id="m-active-tasks">0</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Completadas</div>
-        <div class="metric-val" id="m-done-tasks" style="color: var(--green);">0</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Locks activos</div>
-        <div class="metric-val" id="m-locks" style="color: var(--amber);">0</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Ideas</div>
-        <div class="metric-val" id="m-ideas" style="color: #d8b4fe;">0</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Mensajes</div>
-        <div class="metric-val" id="m-messages" style="color: var(--accent);">0</div>
-      </div>
-    </section>
-
-    <!-- TABS -->
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="board">💬 Resumen / Board</button>
-      <button class="tab-btn" data-tab="tasks">📋 Tareas</button>
-      <button class="tab-btn" data-tab="ideas">💡 Ideas (Aitor &amp; Aldo)</button>
-      <button class="tab-btn" data-tab="locks">🔒 Locks</button>
-      <button class="tab-btn" data-tab="handoffs">🤝 Handoffs &amp; Proveedores</button>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Resumen
+      </button>
+      <button class="nav-item" data-tab="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tareas <span class="count" id="c-tasks">0</span>
+      </button>
+      <button class="nav-item" data-tab="ideas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2V17h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+        Ideas <span class="count" id="c-ideas">0</span>
+      </button>
+      <button class="nav-item" data-tab="board">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Board <span class="count" id="c-msgs">0</span>
+      </button>
+      <button class="nav-item" data-tab="locks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Locks <span class="count" id="c-locks">0</span>
+      </button>
+      <button class="nav-item" data-tab="handoffs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        Handoff
+      </button>
     </nav>
-
-    <!-- TAB 1: BOARD -->
-    <section id="tab-board" class="tab-panel">
-      <div class="card">
-        <div class="card-title">Publicar en el Board</div>
-        <form id="msg-form">
-          <div class="grid-2" style="margin-bottom: 10px;">
-            <div>
-              <label for="msg-kind">Tipo</label>
-              <select id="msg-kind">
-                <option value="note">note (Nota)</option>
-                <option value="idea">idea (Idea)</option>
-                <option value="done">done (Hecho)</option>
-                <option value="blocked">blocked (Bloqueado)</option>
-                <option value="decision">decision (Decisión)</option>
-              </select>
-            </div>
-            <div>
-              <label for="msg-mentions">Menciones (separadas por coma)</label>
-              <input id="msg-mentions" type="text" placeholder="aitor, aldo" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="msg-body">Mensaje</label>
-            <textarea id="msg-body" placeholder="Escribe una actualización, decisión o idea..." required></textarea>
-          </div>
-          <button type="submit" class="btn-primary">Enviar al Board</button>
-        </form>
+    <div class="side-foot">
+      <div class="status-line"><span class="dot" id="sse-dot"></span><span id="sse-text">Conectando…</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+        <span class="mono" style="color:var(--muted)" id="whoami">-</span>
+        <button class="btn-ghost btn-sm" id="logout-btn" type="button">Salir</button>
       </div>
+    </div>
+  </aside>
 
-      <div class="card">
-        <div class="card-title">
-          <span>Timeline del Swarm</span>
-          <div class="row" id="board-filters">
-            <button type="button" class="btn-sm tab-btn active" data-kind="all">Todas</button>
-            <button type="button" class="btn-sm tab-btn" data-kind="note">note</button>
-            <button type="button" class="btn-sm tab-btn" data-kind="idea">idea</button>
-            <button type="button" class="btn-sm tab-btn" data-kind="done">done</button>
-            <button type="button" class="btn-sm tab-btn" data-kind="blocked">blocked</button>
-            <button type="button" class="btn-sm tab-btn" data-kind="decision">decision</button>
-            <button type="button" class="btn-sm tab-btn" data-kind="ci">ci</button>
-          </div>
-        </div>
-        <div id="board-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: TASKS -->
-    <section id="tab-tasks" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-title">Nueva tarea</div>
-        <form id="task-form">
-          <div class="grid-3">
-            <div class="field">
-              <label for="task-title">Título</label>
-              <input id="task-title" type="text" placeholder="Ej. Sistema de inventario" required />
-            </div>
-            <div class="field">
-              <label for="task-status">Estado</label>
-              <select id="task-status">
-                <option value="todo">todo</option>
-                <option value="doing">doing</option>
-                <option value="review">review</option>
-                <option value="blocked">blocked</option>
-                <option value="done">done</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="task-owner">Responsable</label>
-              <input id="task-owner" type="text" placeholder="aitor / aldo (opcional)" />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="task-branch">Rama Git (opcional)</label>
-              <input id="task-branch" type="text" placeholder="feat/inventario" />
-            </div>
-            <div class="field">
-              <label for="task-pr">URL de PR (opcional)</label>
-              <input id="task-pr" type="url" placeholder="https://github.com/..." />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary">Crear tarea</button>
-        </form>
-      </div>
-
-      <div id="tasks-kanban" class="kanban"></div>
-    </section>
-
-    <!-- TAB 3: IDEAS -->
-    <section id="tab-ideas" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-title">Nueva idea rápida</div>
-        <form id="idea-form" class="row" style="align-items: flex-end;">
-          <div style="flex: 1; min-width: 240px;">
-            <label for="idea-body">Describe la idea para el juego</label>
-            <input id="idea-body" type="text" placeholder="Ej. Mascotas que recogen monedas automáticamente..." required />
-          </div>
-          <button type="submit" class="btn-primary">💡 Guardar idea</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Ideas propuestas (Votación Aitor &amp; Aldo)</div>
-        <div id="ideas-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: LOCKS -->
-    <section id="tab-locks" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-title">Adquirir Lock de ruta</div>
-        <form id="lock-form">
-          <div class="grid-3">
-            <div class="field">
-              <label for="lock-path">Patrón de ruta</label>
-              <input id="lock-path" type="text" placeholder="src/ServerScriptService/**" required />
-            </div>
-            <div class="field">
-              <label for="lock-reason">Motivo</label>
-              <input id="lock-reason" type="text" placeholder="Editando sistema de combate" />
-            </div>
-            <div class="field">
-              <label for="lock-ttl">TTL (segundos)</label>
-              <input id="lock-ttl" type="number" value="1800" min="60" max="86400" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary">🔒 Adquirir Lock</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Locks activos</div>
-        <div id="locks-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: HANDOFFS & PROVIDERS -->
-    <section id="tab-handoffs" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-title">
-          <span>Último Handoff (Relevo de IA)</span>
-          <button type="button" id="btn-copy-resume" class="btn-success">📋 Copiar prompt de relevo</button>
-        </div>
-        <div id="latest-handoff-box"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Guardar nuevo Handoff</div>
-        <form id="handoff-form">
-          <div class="grid-2">
-            <div class="field">
-              <label for="ho-branch">Rama</label>
-              <input id="ho-branch" type="text" placeholder="feat/tienda" />
-            </div>
-            <div class="field">
-              <label for="ho-worktree">Worktree / Directorio</label>
-              <input id="ho-worktree" type="text" placeholder="E:\Aitor\Roblox" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="ho-summary">Resumen de lo hecho</label>
-            <textarea id="ho-summary" required placeholder="Qué quedó implementado y verificado..."></textarea>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="ho-next">Siguientes pasos</label>
-              <textarea id="ho-next" required placeholder="Qué debe hacer la siguiente IA..."></textarea>
-            </div>
-            <div class="field">
-              <label for="ho-risks">Riesgos abiertos</label>
-              <textarea id="ho-risks" placeholder="Tests pendientes, edge cases..."></textarea>
-            </div>
-          </div>
-          <div class="field">
-            <label for="ho-files">Archivos tocados (separados por coma)</label>
-            <input id="ho-files" type="text" placeholder="src/ServerScriptService/Shop.luau, default.project.json" />
-          </div>
-          <div class="field">
-            <label for="ho-prompt">Prompt de relevo (opcional, si lo dejas vacío se genera al copiar)</label>
-            <textarea id="ho-prompt" placeholder="Continúa en la rama feat/tienda..."></textarea>
-          </div>
-          <button type="submit" class="btn-primary">💾 Guardar Handoff</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Perfiles de Proveedores IA (solo nombres de variables de entorno)</div>
-        <div class="table-wrap" style="margin-bottom: 16px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Dueño</th>
-                <th>Proveedor</th>
-                <th>Etiqueta</th>
-                <th>Env Key</th>
-                <th>Prioridad</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="providers-tbody"></tbody>
-          </table>
-        </div>
-
-        <form id="provider-form">
-          <div class="grid-3">
-            <div class="field">
-              <label for="prov-name">Proveedor</label>
-              <input id="prov-name" type="text" placeholder="anthropic / openai / gemini" required />
-            </div>
-            <div class="field">
-              <label for="prov-label">Etiqueta</label>
-              <input id="prov-label" type="text" placeholder="aitor-claude-pro" required />
-            </div>
-            <div class="field">
-              <label for="prov-env">Nombre variable de entorno (NUNCA el secreto)</label>
-              <input id="prov-env" type="text" placeholder="ANTHROPIC_API_KEY" required />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="prov-status">Estado</label>
-              <select id="prov-status">
-                <option value="active">active</option>
-                <option value="cooldown">cooldown</option>
-                <option value="disabled">disabled</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="prov-priority">Prioridad (menor = primero)</label>
-              <input id="prov-priority" type="number" value="10" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary">Guardar proveedor</button>
-        </form>
-      </div>
-    </section>
+  <main class="main">
+    <header class="topbar">
+      <h1 id="view-title">Resumen</h1>
+      <input id="search" class="field search" type="search" placeholder="Filtrar…  ( / )" />
+      <button class="btn btn-sm" id="refresh-btn" type="button">Actualizar</button>
+    </header>
+    <div class="content" id="content"></div>
   </main>
+</div>
 
-  <div id="toast-box" class="toast-box"></div>
+<div id="toast" class="toast hidden"></div>
 
-  <script>
-    (() => {
-      'use strict';
+<script>
+(() => {
+  const STATUSES = ["todo", "doing", "review", "blocked", "done"];
+  const STATUS_LABEL = { todo: "Pendiente", doing: "En curso", review: "Revisión", blocked: "Bloqueada", done: "Hecha" };
+  const KINDS = ["note", "idea", "decision", "done", "blocked", "ci"];
+  const S = {
+    token: localStorage.getItem("hub_token") || "",
+    tab: "overview",
+    taskMode: "kanban",
+    boardFilter: "all",
+    q: "",
+    overview: null,
+    messages: [],
+    votes: {},
+    providers: [],
+    sse: null,
+    timer: null
+  };
 
-      const STORAGE_TOKEN = 'hub_token';
-      const STORAGE_ACTOR = 'hub_actor';
-      const STORAGE_PROJECT = 'hub_project';
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = u => { try { const p = new URL(u); return p.protocol === "https:" || p.protocol === "http:" ? p.href : ""; } catch { return ""; } };
+  const ago = iso => {
+    const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 60) return s + "s";
+    if (s < 3600) return Math.floor(s / 60) + "m";
+    if (s < 86400) return Math.floor(s / 3600) + "h";
+    return Math.floor(s / 86400) + "d";
+  };
+  const ttlLeft = iso => {
+    const s = Math.floor((new Date(iso).getTime() - Date.now()) / 1000);
+    if (s <= 0) return "expirado";
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  };
+  const toast = msg => {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+  };
+  const matches = (...parts) => !S.q || parts.join(" ").toLowerCase().includes(S.q);
 
-      const state = {
-        token: localStorage.getItem(STORAGE_TOKEN) || '',
-        actor: localStorage.getItem(STORAGE_ACTOR) || 'aitor',
-        project: localStorage.getItem(STORAGE_PROJECT) || 'roblox',
-        tasks: [],
-        messages: [],
-        claims: [],
-        handoff: null,
-        providers: [],
-        votesBySeq: {},
-        boardFilter: 'all',
-        sse: null,
-        sseRetryTimer: null,
-        fallbackTimer: null,
-        countdownTimer: null
-      };
+  async function api(path, opts = {}) {
+    const headers = Object.assign({ "Authorization": "Bearer " + S.token, "X-Hub-Client": "web-ui" }, opts.headers || {});
+    if (opts.body && typeof opts.body !== "string") {
+      headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(opts.body);
+    }
+    const res = await fetch(path, Object.assign({}, opts, { headers }));
+    if (res.status === 401) { logout(); throw new Error("Token inválido o revocado"); }
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    return data;
+  }
 
-      const $ = (id) => document.getElementById(id);
+  function logout() {
+    S.token = "";
+    localStorage.removeItem("hub_token");
+    if (S.sse) { S.sse.close(); S.sse = null; }
+    $("app").classList.add("hidden");
+    $("auth").classList.remove("hidden");
+  }
 
-      function esc(val) {
-        return String(val ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
+  function connectSse() {
+    if (S.sse) S.sse.close();
+    const es = new EventSource("/v1/events?token=" + encodeURIComponent(S.token));
+    S.sse = es;
+    es.onopen = () => { $("sse-dot").className = "dot live"; $("sse-text").textContent = "En vivo"; };
+    es.onerror = () => { $("sse-dot").className = "dot warn"; $("sse-text").textContent = "Reconectando…"; };
+    es.onmessage = () => {
+      clearTimeout(connectSse._t);
+      connectSse._t = setTimeout(refresh, 180);
+    };
+  }
 
-      function safeUrl(url) {
-        if (!url) return '';
-        const trimmed = String(url).trim();
-        if (/^https?:\/\//i.test(trimmed)) return trimmed;
-        return '';
-      }
+  async function refresh() {
+    try {
+      const [ov, msgs, provs] = await Promise.all([
+        api("/v1/overview"),
+        api("/v1/messages?limit=120"),
+        api("/v1/providers")
+      ]);
+      S.overview = ov;
+      S.messages = Array.isArray(msgs) ? msgs : [];
+      S.providers = Array.isArray(provs) ? provs : [];
+      const ideas = S.messages.filter(m => m.kind === "idea");
+      await Promise.all(ideas.map(async m => {
+        try { S.votes[m.seq] = await api(`/v1/messages/${m.seq}/votes`); } catch { S.votes[m.seq] = []; }
+      }));
+      updateCounts();
+      render();
+    } catch (e) {
+      toast(e.message || "Error al actualizar");
+    }
+  }
 
-      function toast(msg, type = 'ok') {
-        const box = $('toast-box');
-        const el = document.createElement('div');
-        el.className = `toast ${type}`;
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(() => el.remove(), 3800);
-      }
+  function updateCounts() {
+    const tasks = S.overview?.tasks || [];
+    const active = tasks.filter(t => t.status !== "done").length;
+    const ideas = S.messages.filter(m => m.kind === "idea").length;
+    const locks = (S.overview?.active_claims || []).length;
+    $("c-tasks").textContent = active;
+    $("c-ideas").textContent = ideas;
+    $("c-msgs").textContent = S.messages.length;
+    $("c-locks").textContent = locks;
+  }
 
-      function fmtTime(iso) {
-        if (!iso) return '';
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return String(iso);
-        return d.toLocaleString('es-ES', {
-          month: '2-digit', day: '2-digit',
-          hour: '2-digit', minute: '2-digit'
-        });
-      }
+  function voteBadge(seq) {
+    const list = S.votes[seq] || [];
+    const a = list.some(v => v.vote > 0 && v.voter.toLowerCase() === "aitor");
+    const b = list.some(v => v.vote > 0 && v.voter.toLowerCase() === "aldo");
+    if (a && b) return `<span class="badge b-both">Aitor + Aldo</span>`;
+    if (a) return `<span class="badge b-idea">Solo Aitor</span>`;
+    if (b) return `<span class="badge b-idea">Solo Aldo</span>`;
+    return `<span class="badge">Sin votos</span>`;
+  }
 
-      function fmtCountdown(expiresIso) {
-        const ms = new Date(expiresIso).getTime() - Date.now();
-        if (Number.isNaN(ms) || ms <= 0) return 'Expirado';
-        const s = Math.floor(ms / 1000);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        const pad = (n) => String(n).padStart(2, '0');
-        return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
-      }
+  function renderOverview() {
+    const ov = S.overview;
+    const tasks = ov.tasks || [];
+    const active = tasks.filter(t => t.status !== "done");
+    const blocked = tasks.filter(t => t.status === "blocked");
+    const ideas = S.messages.filter(m => m.kind === "idea");
+    const locks = ov.active_claims || [];
+    const h = ov.latest_handoff;
 
-      async function api(path, opts = {}) {
-        const headers = new Headers(opts.headers || {});
-        headers.set('Authorization', `Bearer ${state.token}`);
-        headers.set('X-Hub-Client', 'web-ui');
-        if (opts.body && !headers.has('Content-Type')) {
-          headers.set('Content-Type', 'application/json');
-        }
-        const res = await fetch(path, { ...opts, headers });
-        if (res.status === 401) {
-          disconnectSse();
-          showAuth('Token inválido o revocado (401).');
-          throw new Error('Unauthorized');
-        }
-        const text = await res.text();
-        let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-        if (!res.ok) {
-          const msg = (data && data.error) ? data.error : `Error HTTP ${res.status}`;
-          throw new Error(msg);
-        }
-        return data;
-      }
-
-      function showAuth(errMsg = '') {
-        $('auth-screen').classList.remove('hidden');
-        $('app-screen').classList.add('hidden');
-        $('auth-error').textContent = errMsg;
-        $('auth-actor').value = state.actor || 'aitor';
-        $('auth-project').value = state.project || 'roblox';
-      }
-
-      function showApp() {
-        $('auth-screen').classList.add('hidden');
-        $('app-screen').classList.remove('hidden');
-        $('user-badge').textContent = `👤 ${state.actor}`;
-        $('project-subtitle').textContent = `Proyecto: ${state.project}`;
-      }
-
-      function setSseStatus(mode) {
-        const dot = $('sse-dot');
-        const lbl = $('sse-label');
-        dot.className = 'dot';
-        if (mode === 'live') {
-          dot.classList.add('live');
-          lbl.textContent = 'En vivo';
-        } else if (mode === 'reconnecting') {
-          dot.classList.add('warn');
-          lbl.textContent = 'Reconectando';
-        } else {
-          dot.classList.add('err');
-          lbl.textContent = 'Desconectado';
-        }
-      }
-
-      async function loadAll() {
-        const q = encodeURIComponent(state.project);
-        const [overview, msgs, tasks, claims, handoff, providers] = await Promise.all([
-          api(`/v1/overview?project=${q}`),
-          api(`/v1/messages?project=${q}&limit=100`).catch(() => null),
-          api(`/v1/tasks?project=${q}`).catch(() => null),
-          api(`/v1/claims?project=${q}`).catch(() => null),
-          api(`/v1/handoffs/latest?project=${q}`).catch(() => null),
-          api('/v1/providers').catch(() => [])
-        ]);
-
-        state.tasks = Array.isArray(tasks) ? tasks : (overview?.tasks || []);
-        state.messages = Array.isArray(msgs) ? msgs : (overview?.recent_messages || []);
-        state.claims = Array.isArray(claims) ? claims : (overview?.active_claims || []);
-        state.handoff = handoff !== undefined ? handoff : (overview?.latest_handoff || null);
-        state.providers = Array.isArray(providers) ? providers : [];
-
-        // Load votes for all idea messages
-        const ideas = state.messages.filter((m) => m.kind === 'idea');
-        await Promise.all(ideas.map(async (idea) => {
-          try {
-            const votes = await api(`/v1/messages/${idea.seq}/votes`);
-            state.votesBySeq[idea.seq] = Array.isArray(votes) ? votes : [];
-          } catch {
-            // ignore per-idea vote fetch failure
-          }
-        }));
-
-        renderAll();
-      }
-
-      function renderMetrics() {
-        const activeTasks = state.tasks.filter((t) => t.status !== 'done').length;
-        const doneTasks = state.tasks.filter((t) => t.status === 'done').length;
-        const now = Date.now();
-        const activeLocks = state.claims.filter((c) => new Date(c.expires_at).getTime() > now).length;
-        const ideasCount = state.messages.filter((m) => m.kind === 'idea').length;
-
-        $('m-active-tasks').textContent = String(activeTasks);
-        $('m-done-tasks').textContent = String(doneTasks);
-        $('m-locks').textContent = String(activeLocks);
-        $('m-ideas').textContent = String(ideasCount);
-        $('m-messages').textContent = String(state.messages.length);
-      }
-
-      function renderBoard() {
-        const box = $('board-list');
-        const list = state.messages
-          .filter((m) => state.boardFilter === 'all' || m.kind === state.boardFilter)
-          .slice()
-          .sort((a, b) => b.seq - a.seq);
-
-        if (!list.length) {
-          box.innerHTML = '<div class="empty">No hay mensajes en esta vista todavía.</div>';
-          return;
-        }
-
-        box.innerHTML = list.map((m) => {
-          const kind = esc(m.kind || 'note');
-          const mentions = (m.mentions || []).map((x) => `<span class="chip">@${esc(x)}</span>`).join('');
-          return `
-            <div class="feed-item">
-              <div class="feed-meta">
-                <span class="feed-seq">#${esc(m.seq)}</span>
-                <span class="feed-author">${esc(m.author)}</span>
-                <span class="badge b-ai">${esc(m.client_ai || 'api')}</span>
-                <span class="badge b-${kind}">${kind}</span>
-                <span>${esc(fmtTime(m.created_at))}</span>
-              </div>
-              <div class="feed-body">${esc(m.body)}</div>
-              ${mentions ? `<div class="chips">${mentions}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderTasks() {
-        const cols = [
-          { key: 'todo', label: 'Por hacer (todo)' },
-          { key: 'doing', label: 'En curso (doing)' },
-          { key: 'review', label: 'Revisión (review)' },
-          { key: 'blocked', label: 'Bloqueadas' },
-          { key: 'done', label: 'Hechas (done)' }
-        ];
-
-        const container = $('tasks-kanban');
-        container.innerHTML = cols.map((col) => {
-          const items = state.tasks.filter((t) => t.status === col.key);
-          const cards = items.length ? items.map((t) => {
-            const pr = safeUrl(t.pr_url);
-            const statuses = ['todo', 'doing', 'review', 'blocked', 'done']
-              .filter((s) => s !== t.status)
-              .map((s) => `<button type="button" data-task-id="${esc(t.id)}" data-new-status="${s}">${s}</button>`)
-              .join('');
-
-            return `
-              <div class="task-card">
-                <div class="task-title">${esc(t.title)}</div>
-                <div class="chips">
-                  ${t.owner ? `<span class="chip">👤 ${esc(t.owner)}</span>` : ''}
-                  ${t.branch ? `<span class="chip">🌿 ${esc(t.branch)}</span>` : ''}
-                  ${pr ? `<a class="chip" href="${esc(pr)}" target="_blank" rel="noopener noreferrer">🔗 PR</a>` : ''}
-                </div>
-                <div class="task-actions">${statuses}</div>
-              </div>
-            `;
-          }).join('') : '<div class="empty">Vacío</div>';
-
-          return `
-            <div class="k-col">
-              <div class="k-head">
-                <span>${esc(col.label)}</span>
-                <span class="chip">${items.length}</span>
-              </div>
-              ${cards}
-            </div>
-          `;
-        }).join('');
-      }
-
-      function voteBadge(seq) {
-        const votes = (state.votesBySeq[seq] || []).filter((v) => v.vote > 0);
-        const voters = new Set(votes.map((v) => String(v.voter || '').toLowerCase()));
-        const hasAitor = voters.has('aitor');
-        const hasAldo = voters.has('aldo');
-        if (hasAitor && hasAldo) return '<span class="badge b-done">🔥 ¡A los dos les gusta!</span>';
-        if (hasAitor) return '<span class="badge b-note">👍 Solo Aitor</span>';
-        if (hasAldo) return '<span class="badge b-idea">👍 Solo Aldo</span>';
-        if (votes.length > 0) return `<span class="badge b-note">👍 ${votes.length} voto(s)</span>`;
-        return '<span class="badge b-ci">Sin votos</span>';
-      }
-
-      function renderIdeas() {
-        const box = $('ideas-list');
-        const ideas = state.messages
-          .filter((m) => m.kind === 'idea')
-          .slice()
-          .sort((a, b) => b.seq - a.seq);
-
-        if (!ideas.length) {
-          box.innerHTML = '<div class="empty">Aún no hay ideas guardadas. ¡Propón la primera arriba!</div>';
-          return;
-        }
-
-        box.innerHTML = ideas.map((m) => `
-          <div class="feed-item">
-            <div class="feed-meta">
-              <span class="feed-seq">#${esc(m.seq)}</span>
-              <span class="feed-author">${esc(m.author)}</span>
-              <span>${esc(fmtTime(m.created_at))}</span>
-              ${voteBadge(m.seq)}
-            </div>
-            <div class="feed-body" style="margin-bottom: 10px;">${esc(m.body)}</div>
-            <div class="row">
-              <button type="button" class="btn-sm" data-vote-seq="${esc(m.seq)}">👍 Votar / Quitar voto</button>
-              <button type="button" class="btn-sm btn-success" data-idea-seq="${esc(m.seq)}">🚀 Pasar a tarea</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function renderLocks() {
-        const box = $('locks-list');
-        const now = Date.now();
-        const active = state.claims.filter((c) => new Date(c.expires_at).getTime() > now);
-
-        if (!active.length) {
-          box.innerHTML = '<div class="empty">No hay locks activos en este momento.</div>';
-          return;
-        }
-
-        box.innerHTML = active.map((c) => `
-          <div class="feed-item row" style="justify-content: space-between;">
-            <div>
-              <div class="feed-meta">
-                <code>${esc(c.path_pattern)}</code>
-                <span class="chip">👤 ${esc(c.owner)}</span>
-                <span class="chip lock-ttl" data-exp="${esc(c.expires_at)}">⏳ ${esc(fmtCountdown(c.expires_at))}</span>
-              </div>
-              <div class="muted">${esc(c.reason || 'Sin motivo especificado')}</div>
-            </div>
-            <button type="button" class="btn-sm btn-danger" data-release-id="${esc(c.id)}">🔓 Liberar</button>
-          </div>
-        `).join('');
-      }
-
-      function buildResumePrompt(h) {
-        if (!h) return '';
-        if (h.resume_prompt && h.resume_prompt.trim()) return h.resume_prompt.trim();
-        const files = (h.touched_files || []).join(', ');
-        return [
-          `Retoma el proyecto Roblox (${state.project}).`,
-          h.branch ? `Rama: ${h.branch}` : '',
-          h.worktree ? `Worktree: ${h.worktree}` : '',
-          `Resumen anterior (${h.author} / ${h.client_ai}): ${h.summary}`,
-          `Siguientes pasos: ${h.next_steps}`,
-          files ? `Archivos tocados: ${files}` : '',
-          h.open_risks ? `Riesgos abiertos: ${h.open_risks}` : ''
-        ].filter(Boolean).join('\n');
-      }
-
-      function renderHandoffAndProviders() {
-        const hBox = $('latest-handoff-box');
-        const h = state.handoff;
-        if (!h) {
-          hBox.innerHTML = '<div class="empty">Todavía no se ha guardado ningún handoff.</div>';
-        } else {
-          const files = (h.touched_files || []).map((f) => `<span class="chip">${esc(f)}</span>`).join('');
-          hBox.innerHTML = `
-            <div class="feed-meta" style="margin-bottom: 10px;">
-              <span class="feed-author">${esc(h.author)}</span>
-              <span class="badge b-ai">${esc(h.client_ai || 'api')}</span>
-              ${h.branch ? `<span class="chip">🌿 ${esc(h.branch)}</span>` : ''}
-              ${h.worktree ? `<span class="chip">📁 ${esc(h.worktree)}</span>` : ''}
-              <span>${esc(fmtTime(h.created_at))}</span>
-            </div>
-            <div class="grid-2" style="margin-bottom: 10px;">
-              <div>
-                <label>Resumen</label>
-                <div class="pre-box">${esc(h.summary)}</div>
-              </div>
-              <div>
-                <label>Siguientes pasos</label>
-                <div class="pre-box">${esc(h.next_steps)}</div>
-              </div>
-            </div>
-            ${h.open_risks ? `<div class="field"><label>Riesgos abiertos</label><div class="pre-box">${esc(h.open_risks)}</div></div>` : ''}
-            ${files ? `<div class="field"><label>Archivos tocados</label><div class="chips">${files}</div></div>` : ''}
-            <div class="field" style="margin-bottom: 0;">
-              <label>Prompt de relevo listo para copiar</label>
-              <div class="pre-box">${esc(buildResumePrompt(h))}</div>
-            </div>
-          `;
-        }
-
-        const tbody = $('providers-tbody');
-        if (!state.providers.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="empty">No hay perfiles de proveedores registrados.</td></tr>';
-        } else {
-          tbody.innerHTML = state.providers.map((p) => {
-            const stClass = p.status === 'active' ? 'b-done' : (p.status === 'cooldown' ? 'b-decision' : 'b-blocked');
-            return `
-              <tr>
-                <td><strong>${esc(p.owner)}</strong></td>
-                <td>${esc(p.provider)}</td>
-                <td>${esc(p.label)}</td>
-                <td><code>${esc(p.env_key_name)}</code></td>
-                <td>${esc(p.priority)}</td>
-                <td><span class="badge ${stClass}">${esc(p.status)}</span></td>
-                <td>
-                  <div class="row" style="gap: 4px;">
-                    <button type="button" class="btn-sm" data-prov-id="${esc(p.id)}" data-prov-status="active">active</button>
-                    <button type="button" class="btn-sm" data-prov-id="${esc(p.id)}" data-prov-status="cooldown">cooldown</button>
-                    <button type="button" class="btn-sm" data-prov-id="${esc(p.id)}" data-prov-status="disabled">disabled</button>
+    return `
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">Tareas activas</div><div class="metric-val">${active.length}</div></div>
+        <div class="metric"><div class="metric-label">Bloqueadas</div><div class="metric-val" style="color:${blocked.length ? "var(--red)" : "var(--text)"}">${blocked.length}</div></div>
+        <div class="metric"><div class="metric-label">Ideas guardadas</div><div class="metric-val">${ideas.length}</div></div>
+        <div class="metric"><div class="metric-label">Locks activos</div><div class="metric-val">${locks.length}</div></div>
+      </div>
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head"><h2>Actividad reciente</h2><button class="btn btn-sm" data-go="board">Ver todo</button></div>
+          <div class="list">
+            ${S.messages.slice(-8).reverse().map(m => `
+              <div class="item">
+                <div class="item-main">
+                  <div class="item-title">${esc(m.body)}</div>
+                  <div class="item-meta">
+                    <span class="badge">${esc(m.kind)}</span>
+                    <span class="mono">#${m.seq}</span>
+                    <span>${esc(m.author)} · ${esc(m.client_ai)}</span>
+                    <span>hace ${ago(m.created_at)}</span>
                   </div>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-      }
+                </div>
+              </div>`).join("") || `<div class="empty">Sin actividad todavía.</div>`}
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Último relevo (Handoff)</h2>${h ? `<button class="btn btn-sm" id="copy-resume">Copiar prompt</button>` : ""}</div>
+          <div class="card-body">
+            ${h ? `
+              <div style="font-size:12.5px;margin-bottom:10px">${esc(h.summary)}</div>
+              <div class="item-meta" style="margin-bottom:10px"><span>${esc(h.author)} · ${esc(h.client_ai)}</span>${h.branch ? `<span class="badge mono">${esc(h.branch)}</span>` : ""}</div>
+              <div class="pre">${esc(h.resume_prompt || h.next_steps || "")}</div>
+            ` : `<div class="empty">Aún no hay ningún handoff guardado.</div>`}
+          </div>
+        </section>
+      </div>`;
+  }
 
-      function renderAll() {
-        renderMetrics();
-        renderBoard();
-        renderTasks();
-        renderIdeas();
-        renderLocks();
-        renderHandoffAndProviders();
-      }
+  function renderTasks() {
+    const tasks = (S.overview?.tasks || []).filter(t => matches(t.title, t.owner, t.branch, t.status));
+    const head = `
+      <section class="card">
+        <div class="card-body">
+          <form id="new-task-form" class="row-form">
+            <input name="title" class="field grow" placeholder="Nueva tarea (ej. Sistema de pesca legendaria)" required />
+            <input name="branch" class="field mono" style="width:175px" placeholder="feat/rama (opcional)" />
+            <select name="owner" class="field" style="width:120px">
+              <option value="">Sin asignar</option><option value="aitor">aitor</option><option value="aldo">aldo</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Agregar</button>
+            <button class="btn btn-sm" type="button" id="toggle-task-mode">${S.taskMode === "kanban" ? "Vista lista" : "Vista kanban"}</button>
+          </form>
+        </div>
+      </section>`;
 
-      function upsertById(arr, item) {
-        const idx = arr.findIndex((x) => x.id === item.id);
-        if (idx >= 0) arr[idx] = item;
-        else arr.unshift(item);
-      }
+    if (S.taskMode === "list") {
+      return head + `<section class="card"><div class="list">` + (tasks.map(t => `
+        <div class="item">
+          <div class="item-main">
+            <div class="item-title">${esc(t.title)}</div>
+            <div class="item-meta">
+              <span class="badge b-${esc(t.status)}">${esc(STATUS_LABEL[t.status] || t.status)}</span>
+              ${t.branch ? `<span class="mono">${esc(t.branch)}</span>` : ""}
+              ${t.pr_url && safeUrl(t.pr_url) ? `<a href="${esc(safeUrl(t.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}
+              <span>hace ${ago(t.updated_at)}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <select class="field" style="width:110px;padding:4px 6px;font-size:12px" data-task-owner="${esc(t.id)}">
+              <option value="" ${!t.owner ? "selected" : ""}>Libre</option>
+              <option value="aitor" ${t.owner === "aitor" ? "selected" : ""}>aitor</option>
+              <option value="aldo" ${t.owner === "aldo" ? "selected" : ""}>aldo</option>
+            </select>
+            <select class="field" style="width:115px;padding:4px 6px;font-size:12px" data-task-status="${esc(t.id)}">
+              ${STATUSES.map(st => `<option value="${st}" ${t.status === st ? "selected" : ""}>${STATUS_LABEL[st]}</option>`).join("")}
+            </select>
+            <button class="btn btn-sm" data-task-edit="${esc(t.id)}">Editar</button>
+            <button class="btn btn-sm btn-danger" data-task-del="${esc(t.id)}">Eliminar</button>
+          </div>
+        </div>`).join("") || `<div class="empty">No hay tareas que coincidan.</div>`) + `</div></section>`;
+    }
 
-      function handleHubEvent(raw) {
-        if (!raw) return;
-        let ev;
-        try { ev = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
-        const type = ev?.type;
-        const data = ev?.data;
-        if (!type || !data) return;
+    return head + `<div class="kanban">` + STATUSES.map(st => {
+      const col = tasks.filter(t => t.status === st);
+      return `<div class="col"><div class="col-head"><span>${STATUS_LABEL[st]}</span><span class="num">${col.length}</span></div><div class="col-body">
+        ${col.map(t => `
+          <div class="tcard">
+            <div class="tcard-title">${esc(t.title)}</div>
+            <div class="item-meta" style="margin-top:0">
+              ${t.owner ? `<span class="badge">${esc(t.owner)}</span>` : ""}
+              ${t.branch ? `<span class="mono" style="color:var(--dim)">${esc(t.branch)}</span>` : ""}
+              ${t.pr_url && safeUrl(t.pr_url) ? `<a href="${esc(safeUrl(t.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}
+            </div>
+            <div class="tcard-foot">
+              <select class="field" style="flex:1;min-width:80px;padding:3px 5px;font-size:11px" data-task-status="${esc(t.id)}">
+                ${STATUSES.map(s2 => `<option value="${s2}" ${t.status === s2 ? "selected" : ""}>${STATUS_LABEL[s2]}</option>`).join("")}
+              </select>
+              <button class="btn btn-ghost btn-sm" data-task-edit="${esc(t.id)}">Editar</button>
+              <button class="btn btn-ghost btn-sm" style="color:var(--red)" data-task-del="${esc(t.id)}">×</button>
+            </div>
+          </div>`).join("") || `<div class="empty" style="padding:14px 6px">—</div>`}
+      </div></div>`;
+    }).join("") + `</div>`;
+  }
 
-        if (type === 'message_posted') {
-          const idx = state.messages.findIndex((m) => m.seq === data.seq);
-          if (idx >= 0) state.messages[idx] = data;
-          else state.messages.push(data);
-          renderMetrics();
-          renderBoard();
-          if (data.kind === 'idea') renderIdeas();
-        } else if (type === 'task_changed') {
-          upsertById(state.tasks, data);
-          renderMetrics();
-          renderTasks();
-        } else if (type === 'claim_acquired') {
-          upsertById(state.claims, data);
-          renderMetrics();
-          renderLocks();
-        } else if (type === 'claim_released') {
-          state.claims = state.claims.filter((c) => c.id !== data.id);
-          renderMetrics();
-          renderLocks();
-        } else if (type === 'handoff_saved') {
-          state.handoff = data;
-          renderHandoffAndProviders();
-        }
-      }
+  function renderIdeas() {
+    const ideas = S.messages.filter(m => m.kind === "idea" && matches(m.body, m.author)).slice().reverse();
+    return `
+      <section class="card">
+        <div class="card-body">
+          <form id="new-idea-form" class="row-form">
+            <input name="body" class="field grow" placeholder="Escribe una idea nueva para Aitor y Aldo…" required />
+            <button class="btn btn-primary" type="submit">Agregar idea</button>
+          </form>
+        </div>
+      </section>
+      <section class="card"><div class="list">
+        ${ideas.map(m => `
+          <div class="item">
+            <div class="item-main">
+              <div class="item-title">${esc(m.body)}</div>
+              <div class="item-meta">
+                ${voteBadge(m.seq)}
+                <span class="mono">#${m.seq}</span>
+                <span>${esc(m.author)}</span>
+                <span>hace ${ago(m.created_at)}</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm" data-idea-vote="${m.seq}">Votar</button>
+              <button class="btn btn-sm" data-idea-promote="${m.seq}">Pasar a tarea</button>
+              <button class="btn btn-sm" data-msg-edit="${m.seq}">Editar</button>
+              <button class="btn btn-sm btn-danger" data-msg-del="${m.seq}">Eliminar</button>
+            </div>
+          </div>`).join("") || `<div class="empty">No hay ideas guardadas todavía.</div>`}
+      </div></section>`;
+  }
 
-      function disconnectSse() {
-        if (state.sse) {
-          state.sse.close();
-          state.sse = null;
-        }
-        if (state.sseRetryTimer) {
-          clearTimeout(state.sseRetryTimer);
-          state.sseRetryTimer = null;
-        }
-        if (state.fallbackTimer) {
-          clearInterval(state.fallbackTimer);
-          state.fallbackTimer = null;
-        }
-        setSseStatus('down');
-      }
+  function renderBoard() {
+    const msgs = S.messages.filter(m => (S.boardFilter === "all" || m.kind === S.boardFilter) && matches(m.body, m.author, m.client_ai, m.kind)).slice().reverse();
+    return `
+      <section class="card">
+        <div class="card-body">
+          <form id="new-msg-form" class="row-form">
+            <select name="kind" class="field" style="width:120px">${KINDS.map(k => `<option value="${k}">${k}</option>`).join("")}</select>
+            <input name="body" class="field grow" placeholder="Publicar en el Swarm Board…" required />
+            <button class="btn btn-primary" type="submit">Publicar</button>
+          </form>
+        </div>
+      </section>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${["all", ...KINDS].map(k => `<button class="btn btn-sm ${S.boardFilter === k ? "btn-active" : ""}" data-bfilter="${k}">${k === "all" ? "Todos" : k}</button>`).join("")}
+      </div>
+      <section class="card"><div class="list">
+        ${msgs.map(m => `
+          <div class="item">
+            <div class="item-main">
+              <div class="item-title">${esc(m.body)}</div>
+              <div class="item-meta">
+                <span class="badge">${esc(m.kind)}</span>
+                <span class="mono">#${m.seq}</span>
+                <span>${esc(m.author)} · ${esc(m.client_ai)}</span>
+                <span>hace ${ago(m.created_at)}</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm" data-msg-edit="${m.seq}">Editar</button>
+              <button class="btn btn-sm btn-danger" data-msg-del="${m.seq}">Eliminar</button>
+            </div>
+          </div>`).join("") || `<div class="empty">Sin mensajes para este filtro.</div>`}
+      </div></section>`;
+  }
 
-      function connectSse() {
-        disconnectSse();
-        if (!state.token) return;
-        setSseStatus('reconnecting');
+  function renderLocks() {
+    const claims = (S.overview?.active_claims || []).filter(c => matches(c.path_pattern, c.owner, c.reason));
+    return `
+      <section class="card">
+        <div class="card-body">
+          <form id="new-claim-form" class="row-form">
+            <input name="path" class="field mono grow" placeholder="Ruta (ej. CHANGELOG.md o src/games/lumen/)" required />
+            <input name="reason" class="field" style="width:200px" placeholder="Motivo" />
+            <select name="ttl" class="field" style="width:105px">
+              <option value="1800">30 min</option><option value="7200" selected>2 horas</option><option value="21600">6 horas</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Bloquear</button>
+          </form>
+        </div>
+      </section>
+      <section class="card"><div class="list">
+        ${claims.map(c => `
+          <div class="item">
+            <div class="item-main">
+              <div class="item-title mono">${esc(c.path_pattern)}</div>
+              <div class="item-meta">
+                <span class="badge">${esc(c.owner)}</span>
+                ${c.reason ? `<span>${esc(c.reason)}</span>` : ""}
+                <span>expira en ${ttlLeft(c.expires_at)}</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm btn-danger" data-claim-del="${esc(c.id)}">Liberar</button>
+            </div>
+          </div>`).join("") || `<div class="empty">No hay locks activos.</div>`}
+      </div></section>`;
+  }
 
-        const url = `/v1/events?token=${encodeURIComponent(state.token)}`;
-        const es = new EventSource(url);
-        state.sse = es;
+  function renderHandoffs() {
+    const h = S.overview?.latest_handoff;
+    return `
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head"><h2>Último Handoff</h2>${h ? `<button class="btn btn-sm btn-primary" id="copy-resume">Copiar prompt de relevo</button>` : ""}</div>
+          <div class="card-body">
+            ${h ? `
+              <div class="item-meta" style="margin:0 0 10px"><span>${esc(h.author)} · ${esc(h.client_ai)}</span>${h.branch ? `<span class="badge mono">${esc(h.branch)}</span>` : ""}<span>hace ${ago(h.created_at)}</span></div>
+              <p style="margin-bottom:10px">${esc(h.summary)}</p>
+              ${h.next_steps ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">Siguientes pasos</div><div class="pre" style="margin-bottom:10px">${esc(h.next_steps)}</div>` : ""}
+              ${h.resume_prompt ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">Prompt para retomar en otra IA</div><div class="pre">${esc(h.resume_prompt)}</div>` : ""}
+            ` : `<div class="empty">No hay ningún handoff guardado todavía.</div>`}
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Guardar nuevo Handoff</h2></div>
+          <div class="card-body">
+            <form id="new-handoff-form" style="display:flex;flex-direction:column;gap:8px">
+              <input name="branch" class="field mono" placeholder="Rama (ej. main)" />
+              <textarea name="summary" class="field" placeholder="Resumen de lo hecho…" required></textarea>
+              <textarea name="next_steps" class="field" placeholder="Siguientes pasos…"></textarea>
+              <textarea name="resume_prompt" class="field" placeholder="Prompt corto para retomar en otra IA…"></textarea>
+              <button class="btn btn-primary" type="submit">Guardar handoff</button>
+            </form>
+          </div>
+        </section>
+      </div>
+      <section class="card">
+        <div class="card-head"><h2>Proveedores configurados (solo nombres de env var)</h2></div>
+        ${S.providers.length ? `<table class="table"><thead><tr><th>Owner</th><th>Proveedor</th><th>Etiqueta</th><th>Env var</th><th>Estado</th></tr></thead><tbody>
+          ${S.providers.map(p => `<tr><td>${esc(p.owner)}</td><td>${esc(p.provider)}</td><td>${esc(p.label)}</td><td class="mono">${esc(p.env_key_name)}</td><td><span class="badge">${esc(p.status)}</span></td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty">Sin perfiles de proveedor registrados.</div>`}
+      </section>`;
+  }
 
-        es.onopen = () => {
-          setSseStatus('live');
-        };
-        es.onmessage = (e) => handleHubEvent(e.data);
-        ['message_posted', 'task_changed', 'claim_acquired', 'claim_released', 'handoff_saved'].forEach((evName) => {
-          es.addEventListener(evName, (e) => {
-            try {
-              const parsed = JSON.parse(e.data);
-              if (parsed && parsed.type) handleHubEvent(parsed);
-              else handleHubEvent({ type: evName, data: parsed });
-            } catch { /* ignore */ }
-          });
-        });
+  function render() {
+    if (!S.overview) return;
+    const titles = { overview: "Resumen", tasks: "Tareas", ideas: "Ideas", board: "Swarm Board", locks: "Locks", handoffs: "Handoff" };
+    $("view-title").textContent = titles[S.tab] || "Resumen";
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
+    const view = { overview: renderOverview, tasks: renderTasks, ideas: renderIdeas, board: renderBoard, locks: renderLocks, handoffs: renderHandoffs }[S.tab];
+    $("content").innerHTML = view ? view() : "";
+    bindDynamic();
+  }
 
-        es.onerror = () => {
-          setSseStatus('reconnecting');
-          es.close();
-          state.sse = null;
-          if (!state.sseRetryTimer) {
-            state.sseRetryTimer = setTimeout(() => {
-              state.sseRetryTimer = null;
-              connectSse();
-            }, 4000);
-          }
-        };
+  function bindDynamic() {
+    const cr = $("copy-resume");
+    if (cr && S.overview?.latest_handoff) {
+      cr.onclick = async () => {
+        const h = S.overview.latest_handoff;
+        await navigator.clipboard.writeText(h.resume_prompt || `${h.summary}\n\nNext: ${h.next_steps || ""}`);
+        toast("Prompt copiado");
+      };
+    }
+    const tm = $("toggle-task-mode");
+    if (tm) tm.onclick = () => { S.taskMode = S.taskMode === "kanban" ? "list" : "kanban"; render(); };
 
-        // Graceful fallback refresh every 30s
-        state.fallbackTimer = setInterval(() => {
-          loadAll().catch(() => {});
-        }, 30000);
-      }
+    document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { S.tab = el.dataset.go; render(); });
+    document.querySelectorAll("[data-bfilter]").forEach(el => el.onclick = () => { S.boardFilter = el.dataset.bfilter; render(); });
 
-      // Tabs
-      document.querySelectorAll('.tabs .tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          document.querySelectorAll('.tabs .tab-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
-          $(`tab-${target}`).classList.remove('hidden');
-        });
-      });
+    const ntf = $("new-task-form");
+    if (ntf) ntf.onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(ntf);
+      const body = { title: fd.get("title").trim() };
+      if (fd.get("branch").trim()) body.branch = fd.get("branch").trim();
+      if (fd.get("owner")) body.owner = fd.get("owner");
+      try { await api("/v1/tasks", { method: "POST", body }); toast("Tarea creada"); refresh(); } catch (err) { toast(err.message); }
+    };
+    const nif = $("new-idea-form");
+    if (nif) nif.onsubmit = async e => {
+      e.preventDefault();
+      const body = new FormData(nif).get("body").trim();
+      try { await api("/v1/messages", { method: "POST", body: { kind: "idea", body } }); toast("Idea guardada"); refresh(); } catch (err) { toast(err.message); }
+    };
+    const nmf = $("new-msg-form");
+    if (nmf) nmf.onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(nmf);
+      try { await api("/v1/messages", { method: "POST", body: { kind: fd.get("kind"), body: fd.get("body").trim() } }); toast("Publicado"); refresh(); } catch (err) { toast(err.message); }
+    };
+    const ncf = $("new-claim-form");
+    if (ncf) ncf.onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(ncf);
+      try { await api("/v1/claims", { method: "POST", body: { path_pattern: fd.get("path").trim(), reason: fd.get("reason").trim(), ttl_secs: Number(fd.get("ttl")) } }); toast("Lock creado"); refresh(); } catch (err) { toast(err.message); }
+    };
+    const nhf = $("new-handoff-form");
+    if (nhf) nhf.onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(nhf);
+      try {
+        await api("/v1/handoffs", { method: "POST", body: { branch: fd.get("branch").trim() || null, summary: fd.get("summary").trim(), next_steps: fd.get("next_steps").trim(), resume_prompt: fd.get("resume_prompt").trim() } });
+        toast("Handoff guardado"); refresh();
+      } catch (err) { toast(err.message); }
+    };
 
-      // Board filters
-      $('board-filters').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-kind]');
-        if (!btn) return;
-        state.boardFilter = btn.dataset.kind;
-        $('board-filters').querySelectorAll('button').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderBoard();
-      });
+    document.querySelectorAll("[data-task-status]").forEach(el => el.onchange = async () => {
+      try { await api(`/v1/tasks/${el.dataset.taskStatus}`, { method: "PATCH", body: { status: el.value } }); toast("Estado actualizado"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-task-owner]").forEach(el => el.onchange = async () => {
+      try { await api(`/v1/tasks/${el.dataset.taskOwner}`, { method: "PATCH", body: { owner: el.value || null } }); toast("Asignación actualizada"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-task-edit]").forEach(el => el.onclick = async () => {
+      const t = (S.overview?.tasks || []).find(x => x.id === el.dataset.taskEdit);
+      const next = prompt("Nuevo título de la tarea:", t ? t.title : "");
+      if (!next || !next.trim()) return;
+      try { await api(`/v1/tasks/${el.dataset.taskEdit}`, { method: "PATCH", body: { title: next.trim() } }); toast("Tarea actualizada"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-task-del]").forEach(el => el.onclick = async () => {
+      if (!confirm("¿Eliminar esta tarea?")) return;
+      try { await api(`/v1/tasks/${el.dataset.taskDel}`, { method: "DELETE" }); toast("Tarea eliminada"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-idea-vote]").forEach(el => el.onclick = async () => {
+      try { await api(`/v1/messages/${el.dataset.ideaVote}/vote`, { method: "POST" }); toast("Voto actualizado"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-idea-promote]").forEach(el => el.onclick = async () => {
+      const m = S.messages.find(x => String(x.seq) === el.dataset.ideaPromote);
+      if (!m) return;
+      try { await api("/v1/tasks", { method: "POST", body: { title: m.body } }); toast("Idea pasada a tarea"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-msg-edit]").forEach(el => el.onclick = async () => {
+      const m = S.messages.find(x => String(x.seq) === el.dataset.msgEdit);
+      const next = prompt("Editar texto:", m ? m.body : "");
+      if (!next || !next.trim()) return;
+      try { await api(`/v1/messages/${el.dataset.msgEdit}`, { method: "PATCH", body: { body: next.trim() } }); toast("Actualizado"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-msg-del]").forEach(el => el.onclick = async () => {
+      if (!confirm("¿Eliminar este mensaje?")) return;
+      try { await api(`/v1/messages/${el.dataset.msgDel}`, { method: "DELETE" }); toast("Eliminado"); refresh(); } catch (err) { toast(err.message); }
+    });
+    document.querySelectorAll("[data-claim-del]").forEach(el => el.onclick = async () => {
+      try { await api(`/v1/claims/${el.dataset.claimDel}`, { method: "DELETE" }); toast("Lock liberado"); refresh(); } catch (err) { toast(err.message); }
+    });
+  }
 
-      // Toggle token visibility
-      $('toggle-token-vis').addEventListener('click', () => {
-        const inp = $('auth-token');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-      });
+  async function boot() {
+    $("auth").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("whoami").textContent = "Conectado";
+    await refresh();
+    connectSse();
+    clearInterval(S.timer);
+    S.timer = setInterval(() => { if (!document.hidden && S.token) refresh(); }, 30000);
+  }
 
-      // Login
-      $('auth-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const token = $('auth-token').value.trim();
-        const actor = $('auth-actor').value;
-        const project = $('auth-project').value.trim() || 'roblox';
-        if (!token) return;
+  $("auth-form").onsubmit = async e => {
+    e.preventDefault();
+    const tok = $("auth-token").value.trim();
+    if (!tok) return;
+    S.token = tok;
+    $("auth-err").textContent = "";
+    try {
+      await api("/v1/overview");
+      localStorage.setItem("hub_token", tok);
+      $("auth-token").value = "";
+      boot();
+    } catch (err) {
+      S.token = "";
+      $("auth-err").textContent = err.message || "Token inválido";
+    }
+  };
+  $("logout-btn").onclick = logout;
+  $("refresh-btn").onclick = refresh;
+  $("search").oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
+  document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      $("search").focus();
+    }
+  });
 
-        state.token = token;
-        state.actor = actor;
-        state.project = project;
-        $('auth-error').textContent = 'Verificando token...';
-
-        try {
-          await loadAll();
-          localStorage.setItem(STORAGE_TOKEN, token);
-          localStorage.setItem(STORAGE_ACTOR, actor);
-          localStorage.setItem(STORAGE_PROJECT, project);
-          $('auth-error').textContent = '';
-          showApp();
-          connectSse();
-          toast('Conectado al Hub');
-        } catch (err) {
-          state.token = '';
-          $('auth-error').textContent = err.message || 'No se pudo conectar';
-        }
-      });
-
-      // Logout & Refresh
-      $('btn-logout').addEventListener('click', () => {
-        disconnectSse();
-        state.token = '';
-        localStorage.removeItem(STORAGE_TOKEN);
-        $('auth-token').value = '';
-        showAuth();
-      });
-
-      $('btn-refresh').addEventListener('click', () => {
-        loadAll().then(() => toast('Datos actualizados')).catch((err) => toast(err.message, 'err'));
-      });
-
-      // Post message
-      $('msg-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const kind = $('msg-kind').value;
-        const body = $('msg-body').value.trim();
-        const mentions = $('msg-mentions').value
-          .split(',')
-          .map((s) => s.trim().replace(/^@/, ''))
-          .filter(Boolean);
-        if (!body) return;
-
-        try {
-          const msg = await api(`/v1/messages?project=${encodeURIComponent(state.project)}`, {
-            method: 'POST',
-            body: JSON.stringify({ kind, body, mentions })
-          });
-          if (msg?.author) {
-            state.actor = msg.author;
-            localStorage.setItem(STORAGE_ACTOR, state.actor);
-            $('user-badge').textContent = `👤 ${state.actor}`;
-          }
-          $('msg-body').value = '';
-          $('msg-mentions').value = '';
-          handleHubEvent({ type: 'message_posted', data: msg });
-          toast('Mensaje publicado');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Create task
-      $('task-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const title = $('task-title').value.trim();
-        const status = $('task-status').value;
-        const owner = $('task-owner').value.trim() || null;
-        const branch = $('task-branch').value.trim() || null;
-        const pr_url = $('task-pr').value.trim() || null;
-        if (!title) return;
-
-        try {
-          const task = await api(`/v1/tasks?project=${encodeURIComponent(state.project)}`, {
-            method: 'POST',
-            body: JSON.stringify({ title, status, owner, branch, pr_url })
-          });
-          $('task-title').value = '';
-          $('task-branch').value = '';
-          $('task-pr').value = '';
-          handleHubEvent({ type: 'task_changed', data: task });
-          toast('Tarea creada');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Change task status
-      $('tasks-kanban').addEventListener('click', async (e) => {
-        const btn = e.target.closest('button[data-task-id]');
-        if (!btn) return;
-        const id = btn.dataset.taskId;
-        const status = btn.dataset.newStatus;
-        try {
-          const updated = await api(`/v1/tasks/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status })
-          });
-          handleHubEvent({ type: 'task_changed', data: updated });
-          toast(`Tarea movida a ${status}`);
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Quick idea
-      $('idea-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const body = $('idea-body').value.trim();
-        if (!body) return;
-        try {
-          const msg = await api(`/v1/messages?project=${encodeURIComponent(state.project)}`, {
-            method: 'POST',
-            body: JSON.stringify({ kind: 'idea', body, mentions: [] })
-          });
-          $('idea-body').value = '';
-          handleHubEvent({ type: 'message_posted', data: msg });
-          toast('Idea guardada');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Vote or promote idea
-      $('ideas-list').addEventListener('click', async (e) => {
-        const voteBtn = e.target.closest('button[data-vote-seq]');
-        if (voteBtn) {
-          const seq = voteBtn.dataset.voteSeq;
-          try {
-            const votes = await api(`/v1/messages/${seq}/vote`, { method: 'POST' });
-            state.votesBySeq[seq] = Array.isArray(votes) ? votes : [];
-            renderIdeas();
-            toast('Voto actualizado');
-          } catch (err) {
-            toast(err.message, 'err');
-          }
-          return;
-        }
-
-        const taskBtn = e.target.closest('button[data-idea-seq]');
-        if (taskBtn) {
-          const seq = Number(taskBtn.dataset.ideaSeq);
-          const idea = state.messages.find((m) => m.seq === seq);
-          if (!idea) return;
-          const title = idea.body.length > 120 ? `${idea.body.slice(0, 117)}...` : idea.body;
-          try {
-            const task = await api(`/v1/tasks?project=${encodeURIComponent(state.project)}`, {
-              method: 'POST',
-              body: JSON.stringify({ title, status: 'todo' })
-            });
-            handleHubEvent({ type: 'task_changed', data: task });
-            toast('Idea convertida en tarea (todo)');
-          } catch (err) {
-            toast(err.message, 'err');
-          }
-        }
-      });
-
-      // Acquire lock
-      $('lock-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const path_pattern = $('lock-path').value.trim();
-        const reason = $('lock-reason').value.trim();
-        const ttl_secs = Number($('lock-ttl').value) || 1800;
-        if (!path_pattern) return;
-        try {
-          const claim = await api(`/v1/claims?project=${encodeURIComponent(state.project)}`, {
-            method: 'POST',
-            body: JSON.stringify({ path_pattern, reason, ttl_secs })
-          });
-          $('lock-path').value = '';
-          $('lock-reason').value = '';
-          handleHubEvent({ type: 'claim_acquired', data: claim });
-          toast('Lock adquirido');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Release lock
-      $('locks-list').addEventListener('click', async (e) => {
-        const btn = e.target.closest('button[data-release-id]');
-        if (!btn) return;
-        const id = btn.dataset.releaseId;
-        try {
-          await api(`/v1/claims/${encodeURIComponent(id)}`, { method: 'DELETE' });
-          handleHubEvent({ type: 'claim_released', data: { id, actor: state.actor } });
-          toast('Lock liberado');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Copy resume prompt
-      $('btn-copy-resume').addEventListener('click', async () => {
-        const text = buildResumePrompt(state.handoff);
-        if (!text) {
-          toast('No hay handoff disponible para copiar', 'err');
-          return;
-        }
-        try {
-          await navigator.clipboard.writeText(text);
-          toast('¡Prompt de relevo copiado al portapapeles!');
-        } catch {
-          toast('No se pudo copiar automáticamente (permisos del navegador)', 'err');
-        }
-      });
-
-      // Save handoff
-      $('handoff-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const branch = $('ho-branch').value.trim() || null;
-        const worktree = $('ho-worktree').value.trim() || null;
-        const summary = $('ho-summary').value.trim();
-        const next_steps = $('ho-next').value.trim();
-        const open_risks = $('ho-risks').value.trim();
-        const resume_prompt = $('ho-prompt').value.trim();
-        const touched_files = $('ho-files').value
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
-
-        if (!summary || !next_steps) return;
-        try {
-          const ho = await api(`/v1/handoffs?project=${encodeURIComponent(state.project)}`, {
-            method: 'POST',
-            body: JSON.stringify({
-              branch,
-              worktree,
-              summary,
-              next_steps,
-              touched_files,
-              open_risks,
-              resume_prompt
-            })
-          });
-          $('ho-summary').value = '';
-          $('ho-next').value = '';
-          $('ho-risks').value = '';
-          $('ho-files').value = '';
-          $('ho-prompt').value = '';
-          handleHubEvent({ type: 'handoff_saved', data: ho });
-          toast('Handoff guardado');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Save provider profile
-      $('provider-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const provider = $('prov-name').value.trim();
-        const label = $('prov-label').value.trim();
-        const env_key_name = $('prov-env').value.trim();
-        const status = $('prov-status').value;
-        const priority = Number($('prov-priority').value) || 10;
-        if (!provider || !label || !env_key_name) return;
-
-        try {
-          await api('/v1/providers', {
-            method: 'POST',
-            body: JSON.stringify({ provider, label, env_key_name, status, priority })
-          });
-          $('prov-name').value = '';
-          $('prov-label').value = '';
-          $('prov-env').value = '';
-          state.providers = await api('/v1/providers');
-          renderHandoffAndProviders();
-          toast('Proveedor guardado');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Patch provider status
-      $('providers-tbody').addEventListener('click', async (e) => {
-        const btn = e.target.closest('button[data-prov-id]');
-        if (!btn) return;
-        const id = btn.dataset.provId;
-        const status = btn.dataset.provStatus;
-        try {
-          await api(`/v1/providers/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status })
-          });
-          state.providers = await api('/v1/providers');
-          renderHandoffAndProviders();
-          toast(`Proveedor marcado como ${status}`);
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-
-      // Live lock TTL countdown ticker
-      state.countdownTimer = setInterval(() => {
-        document.querySelectorAll('.lock-ttl[data-exp]').forEach((el) => {
-          el.textContent = `⏳ ${fmtCountdown(el.dataset.exp)}`;
-        });
-      }, 1000);
-
-      // Boot
-      if (state.token) {
-        loadAll()
-          .then(() => {
-            showApp();
-            connectSse();
-          })
-          .catch(() => {
-            showAuth();
-          });
-      } else {
-        showAuth();
-      }
-    })();
-  </script>
+  if (S.token) boot();
+})();
+</script>
 </body>
 </html>

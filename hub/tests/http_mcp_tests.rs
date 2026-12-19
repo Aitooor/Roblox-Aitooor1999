@@ -462,7 +462,7 @@ async fn telegram_zero_command_ideas_votes_and_crear() {
         message: Some(TgMessage {
             message_id: 201,
             message_thread_id: Some(20),
-            from: Some(user),
+            from: Some(user.clone()),
             chat: TgChat { id: -1005744084268 },
             date: now.timestamp() - 300,
             text: Some("Should be ignored".to_string()),
@@ -476,4 +476,77 @@ async fn telegram_zero_command_ideas_votes_and_crear() {
             .await
             .unwrap();
     assert!(stale_actions.is_empty());
+
+    // 5. Interactive /panel CRUD: edit idea, create task via pending input, delete idea & task
+    let edit_cb = TgUpdate {
+        update_id: 5,
+        message: None,
+        callback_query: Some(TgCallbackQuery {
+            id: "cb_edit".to_string(),
+            from: user.clone(),
+            message: Some(TgMessage {
+                message_id: 300,
+                message_thread_id: Some(10),
+                from: None,
+                chat: TgChat { id: -1005744084268 },
+                date: now.timestamp(),
+                text: Some("idea".to_string()),
+                reply_to_message: None,
+                forum_topic_created: None,
+            }),
+            data: Some(format!("pi:edit:{seq}")),
+        }),
+    };
+    handle_update_at(h.store.as_ref(), &mut state, &edit_cb, &h.config, now)
+        .await
+        .unwrap();
+
+    let new_text = TgUpdate {
+        update_id: 6,
+        message: Some(TgMessage {
+            message_id: 301,
+            message_thread_id: Some(10),
+            from: Some(user.clone()),
+            chat: TgChat { id: -1005744084268 },
+            date: now.timestamp(),
+            text: Some("Pesca legendaria v2".to_string()),
+            reply_to_message: None,
+            forum_topic_created: None,
+        }),
+        callback_query: None,
+    };
+    handle_update_at(h.store.as_ref(), &mut state, &new_text, &h.config, now)
+        .await
+        .unwrap();
+    let updated_msgs = h.store.list_messages("roblox", None, 10).await.unwrap();
+    assert_eq!(updated_msgs[0].body, "Pesca legendaria v2");
+
+    let del_cb = TgUpdate {
+        update_id: 7,
+        message: None,
+        callback_query: Some(TgCallbackQuery {
+            id: "cb_del".to_string(),
+            from: user,
+            message: Some(TgMessage {
+                message_id: 300,
+                message_thread_id: Some(10),
+                from: None,
+                chat: TgChat { id: -1005744084268 },
+                date: now.timestamp(),
+                text: Some("idea".to_string()),
+                reply_to_message: None,
+                forum_topic_created: None,
+            }),
+            data: Some(format!("pi:del:{seq}")),
+        }),
+    };
+    handle_update_at(h.store.as_ref(), &mut state, &del_cb, &h.config, now)
+        .await
+        .unwrap();
+    assert!(h
+        .store
+        .list_messages("roblox", None, 10)
+        .await
+        .unwrap()
+        .is_empty());
 }

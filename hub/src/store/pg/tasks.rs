@@ -117,6 +117,18 @@ pub async fn patch_task(pool: &PgPool, id: Uuid, patch: PatchTask) -> Result<Tas
     row_to_task(row)
 }
 
+pub async fn delete_task(pool: &PgPool, id: Uuid) -> Result<(), HubError> {
+    let res = sqlx::query("DELETE FROM tasks WHERE id = $1")
+        .bind(id)
+        .execute(pool)
+        .await
+        .map_err(map_sqlx_err)?;
+    if res.rows_affected() == 0 {
+        return Err(HubError::not_found("task not found"));
+    }
+    Ok(())
+}
+
 fn row_to_task(row: sqlx::postgres::PgRow) -> Result<Task, HubError> {
     let status_str: String = row.get("status");
     Ok(Task {

@@ -183,6 +183,31 @@ impl HubStore for MemoryStore {
         Ok(item)
     }
 
+    async fn update_message_body(&self, seq: i64, body: &str) -> Result<Message, HubError> {
+        if body.trim().is_empty() {
+            return Err(HubError::bad_request("message body cannot be empty"));
+        }
+        let mut state = self.state.write().await;
+        let msg = state
+            .messages
+            .iter_mut()
+            .find(|m| m.seq == seq)
+            .ok_or_else(|| HubError::not_found("message not found"))?;
+        msg.body = body.to_string();
+        Ok(msg.clone())
+    }
+
+    async fn delete_message(&self, seq: i64) -> Result<(), HubError> {
+        let mut state = self.state.write().await;
+        let before = state.messages.len();
+        state.messages.retain(|m| m.seq != seq);
+        if state.messages.len() == before {
+            return Err(HubError::not_found("message not found"));
+        }
+        state.idea_votes.retain(|v| v.message_seq != seq);
+        Ok(())
+    }
+
     async fn list_tasks(
         &self,
         project_slug: &str,
@@ -263,6 +288,16 @@ impl HubStore for MemoryStore {
         }
         task.updated_at = Utc::now();
         Ok(task.clone())
+    }
+
+    async fn delete_task(&self, id: Uuid) -> Result<(), HubError> {
+        let mut state = self.state.write().await;
+        let before = state.tasks.len();
+        state.tasks.retain(|t| t.id != id);
+        if state.tasks.len() == before {
+            return Err(HubError::not_found("task not found"));
+        }
+        Ok(())
     }
 
     async fn list_claims(&self, project_slug: &str) -> Result<Vec<Claim>, HubError> {

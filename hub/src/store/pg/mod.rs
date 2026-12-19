@@ -96,6 +96,14 @@ impl HubStore for PgStore {
         Ok(created)
     }
 
+    async fn update_message_body(&self, seq: i64, body: &str) -> Result<Message, HubError> {
+        board::update_message_body(&self.pool, seq, body).await
+    }
+
+    async fn delete_message(&self, seq: i64) -> Result<(), HubError> {
+        board::delete_message(&self.pool, seq).await
+    }
+
     async fn list_tasks(
         &self,
         project_slug: &str,
@@ -122,6 +130,10 @@ impl HubStore for PgStore {
             .notify_event(&HubEvent::TaskChanged(updated.clone()))
             .await;
         Ok(updated)
+    }
+
+    async fn delete_task(&self, id: Uuid) -> Result<(), HubError> {
+        tasks::delete_task(&self.pool, id).await
     }
 
     async fn list_claims(&self, project_slug: &str) -> Result<Vec<Claim>, HubError> {

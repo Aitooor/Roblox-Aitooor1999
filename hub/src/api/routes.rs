@@ -37,10 +37,14 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/events", get(sse_events))
         .route("/v1/overview", get(get_overview))
         .route("/v1/messages", get(list_messages).post(post_message))
+        .route(
+            "/v1/messages/{seq}",
+            patch(patch_message).delete(delete_message),
+        )
         .route("/v1/messages/{seq}/votes", get(list_idea_votes))
         .route("/v1/messages/{seq}/vote", post(toggle_idea_vote))
         .route("/v1/tasks", get(list_tasks).post(create_task))
-        .route("/v1/tasks/{id}", patch(patch_task))
+        .route("/v1/tasks/{id}", patch(patch_task).delete(delete_task))
         .route("/v1/claims", get(list_claims).post(acquire_claim))
         .route("/v1/claims/{id}", delete(release_claim))
         .route("/v1/handoffs/latest", get(latest_handoff))
@@ -377,6 +381,63 @@ async fn patch_task(
         )
         .await?;
     Ok(Json(task))
+}
+
+#[derive(Deserialize)]
+struct PatchMessageBody {
+    body: String,
+}
+
+async fn patch_message(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(seq): Path<i64>,
+    Json(req): Json<PatchMessageBody>,
+) -> Result<Json<Message>, ApiError> {
+    let clean = scrub_secrets(&req.body);
+    let msg = state.store.update_message_body(seq, &clean).await?;
+    let _ = state.events.send(HubEvent::MessagePosted(msg.clone()));
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "patch_message",
+            &seq.to_string(),
+        )
+        .await?;
+    Ok(Json(msg))
+}
+
+async fn delete_message(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(seq): Path<i64>,
+) -> Result<StatusCode, ApiError> {
+    state.store.delete_message(seq).await?;
+    state
+        .store
+        .audit(
+            &auth.actor,
+            &auth.client_ai,
+            "delete_message",
+            &seq.to_string(),
+        )
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn delete_task(
+    auth: AuthUser,
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    state.store.delete_task(id).await?;
+    state
+        .store
+        .audit(&auth.actor, &auth.client_ai, "delete_task", &id.to_string())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn list_claims(

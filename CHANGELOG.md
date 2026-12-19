@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.2] - 2026-12-19
+
+### Added
+- **Interactive Telegram `/panel` CRUD** (`hub/src/telegram/{format,handler}.rs`, `hub/src/store/`, `hub/src/api/routes.rs`): drill into tasks/ideas/locks/board, assign owners, change status, rename/edit text, promote ideas to tasks, acquire/release locks, create new tasks/ideas/notes, and delete items directly from inline buttons.
+- **Redesigned Web UI (`/ui`)** (`hub/src/ui/index.html`): clean dark-mode layout with sidebar navigation, search filter (`/`), live SSE status, Kanban + list toggle for tasks, full CRUD on tasks/ideas/board/locks, idea voting badges, handoff resume-prompt copy button, and provider profiles table.
+- **Plug-and-play setup scripts** (`scripts/setup-hub.ps1`, `scripts/setup-hub.sh`): auto-detects installed AI apps (Antigravity, VS Code, Cursor, Codex, OpenCode, Claude Code) on Windows/macOS/Linux, creates `.bak` backups, wires `https://aldoaitor.casaarias.eu/mcp`, and checks the Roblox toolchain.
+
 ## [3.9.1] - 2026-12-19
 
 ### Changed

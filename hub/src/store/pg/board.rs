@@ -153,6 +153,34 @@ fn row_to_message(row: sqlx::postgres::PgRow) -> Result<Message, HubError> {
     })
 }
 
+pub async fn update_message_body(pool: &PgPool, seq: i64, body: &str) -> Result<Message, HubError> {
+    if body.trim().is_empty() {
+        return Err(HubError::bad_request("message body cannot be empty"));
+    }
+    let row = sqlx::query(
+        "UPDATE messages SET body = $2 WHERE seq = $1
+         RETURNING seq, project_id, task_id, author, client_ai, kind, body, mentions, created_at",
+    )
+    .bind(seq)
+    .bind(body)
+    .fetch_one(pool)
+    .await
+    .map_err(map_sqlx_err)?;
+    row_to_message(row)
+}
+
+pub async fn delete_message(pool: &PgPool, seq: i64) -> Result<(), HubError> {
+    let res = sqlx::query("DELETE FROM messages WHERE seq = $1")
+        .bind(seq)
+        .execute(pool)
+        .await
+        .map_err(map_sqlx_err)?;
+    if res.rows_affected() == 0 {
+        return Err(HubError::not_found("message not found"));
+    }
+    Ok(())
+}
+
 pub async fn toggle_idea_vote(
     pool: &PgPool,
     message_seq: i64,

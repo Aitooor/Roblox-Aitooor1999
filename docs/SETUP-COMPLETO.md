@@ -1,5 +1,11 @@
 # Guía completa de configuración (Roblox + Swarm Hub)
 
+> **Plug and play en 1 comando (cualquier PC Windows o macOS):**
+> - **Windows (PowerShell):** `.\scripts\setup-hub.ps1`
+> - **macOS / Linux:** `bash scripts/setup-hub.sh`
+>
+> Detecta automáticamente todas las apps de IA que tengas instaladas (**Antigravity, VS Code, Cursor, Claude Code CLI, OpenCode, Codex**), crea copia `.bak` antes de editar, conecta `https://aldoaitor.casaarias.eu/mcp` con tu token personal y comprueba el toolchain de Roblox (`git`, `rokit`, `wally`, `stylua`, `selene`, `rojo`, `luau`).
+
 > **¿No sabes nada técnico? Empieza aquí.**
 > Abre ChatGPT (o cualquier IA que tenga acceso a esta carpeta) y dile exactamente esto:
 >
