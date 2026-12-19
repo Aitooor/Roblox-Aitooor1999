@@ -49,7 +49,7 @@
   .dot.warn { background: var(--warn); }
   nav { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
-  .tab { padding: 6px 9px; border-radius: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .tab { padding: 6px 9px; border-radius: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
   .tab:hover { color: var(--fg); }
   .tab.active { color: var(--fg); background: var(--sub); }
   .tab .cnt { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -139,12 +139,12 @@
     <div class="hdr">
       <div class="brand"><span class="dot" id="sse-dot" title="Conectando…"></span>AldoAitor</div>
       <nav id="nav">
-        <button class="tab active" data-tab="overview">Resumen</button>
-        <button class="tab" data-tab="tasks">Tareas <span class="cnt" id="c-tasks">0</span></button>
-        <button class="tab" data-tab="ideas">Ideas <span class="cnt" id="c-ideas">0</span></button>
-        <button class="tab" data-tab="board">Board <span class="cnt" id="c-msgs">0</span></button>
-        <button class="tab" data-tab="locks">Locks <span class="cnt" id="c-locks">0</span></button>
-        <button class="tab" data-tab="handoffs">Handoff</button>
+        <a class="tab active" href="/ui" data-tab="overview">Resumen</a>
+        <a class="tab" href="/ui/tareas" data-tab="tasks">Tareas <span class="cnt" id="c-tasks">0</span></a>
+        <a class="tab" href="/ui/ideas" data-tab="ideas">Ideas <span class="cnt" id="c-ideas">0</span></a>
+        <a class="tab" href="/ui/board" data-tab="board">Board <span class="cnt" id="c-msgs">0</span></a>
+        <a class="tab" href="/ui/en-uso" data-tab="locks">En uso <span class="cnt" id="c-locks">0</span></a>
+        <a class="tab" href="/ui/relevo" data-tab="handoffs">Relevo</a>
       </nav>
       <div class="hdr-right">
         <input id="search" class="search" type="search" placeholder="Filtrar  (/)" />
@@ -163,9 +163,20 @@
   const STATUSES = ["todo", "doing", "review", "blocked", "done"];
   const LABEL = { todo: "Pendiente", doing: "En curso", review: "Revisión", blocked: "Bloqueada", done: "Hecha" };
   const KINDS = ["note", "idea", "decision", "done", "blocked", "ci"];
+  const TAB_PATH = { overview: "/ui", tasks: "/ui/tareas", ideas: "/ui/ideas", board: "/ui/board", locks: "/ui/en-uso", handoffs: "/ui/relevo" };
+  const PATH_TAB = Object.fromEntries(Object.entries(TAB_PATH).map(([k, v]) => [v, k]));
+  const tabFromPath = () => PATH_TAB[(location.pathname.replace(/\/+$/, "") || "/ui")] || "overview";
+  const goTab = (tab, replace = false) => {
+    S.tab = TAB_PATH[tab] ? tab : "overview";
+    const target = TAB_PATH[S.tab];
+    if (location.pathname !== target) {
+      history[replace ? "replaceState" : "pushState"]({ tab: S.tab }, "", target);
+    }
+    render();
+  };
   const S = {
     token: localStorage.getItem("hub_token") || "",
-    tab: "overview",
+    tab: tabFromPath(),
     taskMode: "list",
     boardFilter: "all",
     q: "",
@@ -284,7 +295,7 @@
         <div><div class="stat-k">Activas</div><div class="stat-v">${active}</div></div>
         <div><div class="stat-k">Bloqueadas</div><div class="stat-v" style="color:${blocked ? "var(--err)" : "inherit"}">${blocked}</div></div>
         <div><div class="stat-k">Ideas</div><div class="stat-v">${ideas}</div></div>
-        <div><div class="stat-k">Locks</div><div class="stat-v">${locks}</div></div>
+        <div><div class="stat-k">En uso</div><div class="stat-v">${locks}</div></div>
       </div>
       <div class="cols-2">
         <section>
@@ -305,7 +316,7 @@
           </div>
         </section>
         <section>
-          <div class="section-head"><h2>Último handoff</h2>${h ? `<button class="btn btn-flat" id="copy-resume">Copiar prompt</button>` : ""}</div>
+          <div class="section-head"><h2>Último relevo</h2>${h ? `<button class="btn btn-flat" id="copy-resume">Copiar prompt</button>` : ""}</div>
           ${h ? `
             <p style="font-size:12.5px;margin-bottom:8px">${esc(h.summary)}</p>
             <div class="row-meta" style="margin:0 0 10px"><span>${esc(h.author)} · ${esc(h.client_ai)}</span>${h.branch ? `<span class="mono">${esc(h.branch)}</span>` : ""}<span>${ago(h.created_at)}</span></div>
@@ -423,6 +434,7 @@
   function renderLocks() {
     const claims = (S.overview.active_claims || []).filter(c => match(c.path_pattern, c.owner, c.reason));
     return `
+      <p class="muted" style="font-size:12px;margin-top:-8px">Archivos o carpetas que alguien está editando ahora mismo para no pisaros. Caducan solos.</p>
       <form id="new-claim-form" class="bar">
         <input name="path" class="input mono grow" placeholder="Ruta (ej. CHANGELOG.md)" required />
         <input name="reason" class="input" style="width:190px" placeholder="Motivo" />
@@ -446,9 +458,10 @@
   function renderHandoffs() {
     const h = S.overview.latest_handoff;
     return `
+      <p class="muted" style="font-size:12px;margin-top:-8px">Resumen automático para cambiar de una IA a otra (ej. Antigravity → ChatGPT) sin perder el hilo.</p>
       <div class="cols-2">
         <section>
-          <div class="section-head"><h2>Último handoff</h2>${h ? `<button class="btn btn-solid" id="copy-resume">Copiar prompt</button>` : ""}</div>
+          <div class="section-head"><h2>Último relevo</h2>${h ? `<button class="btn btn-solid" id="copy-resume">Copiar prompt</button>` : ""}</div>
           ${h ? `
             <div class="row-meta" style="margin:0 0 10px"><span>${esc(h.author)} · ${esc(h.client_ai)}</span>${h.branch ? `<span class="mono">${esc(h.branch)}</span>` : ""}<span>${ago(h.created_at)}</span></div>
             <p style="margin-bottom:10px">${esc(h.summary)}</p>
@@ -492,7 +505,7 @@
     };
     const tm = $("toggle-task-mode");
     if (tm) tm.onclick = () => { S.taskMode = S.taskMode === "list" ? "kanban" : "list"; render(); };
-    document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { S.tab = el.dataset.go; render(); });
+    document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => goTab(el.dataset.go));
     document.querySelectorAll("[data-bfilter]").forEach(el => el.onclick = () => { S.boardFilter = el.dataset.bfilter; render(); });
 
     const ntf = $("new-task-form");
@@ -598,7 +611,12 @@
   $("logout-btn").onclick = logout;
   $("refresh-btn").onclick = refresh;
   $("search").oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
-  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+  document.querySelectorAll(".tab").forEach(a => a.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    goTab(a.dataset.tab);
+  });
+  window.addEventListener("popstate", () => { S.tab = tabFromPath(); render(); });
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
       e.preventDefault();
