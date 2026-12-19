@@ -7,6 +7,7 @@ use crate::domain::models::{Claim, Handoff, Message, Task};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", content = "data", rename_all = "snake_case")]
 pub enum HubEvent {
+    Refresh,
     MessagePosted(Message),
     TaskChanged(Task),
     ClaimAcquired(Claim),

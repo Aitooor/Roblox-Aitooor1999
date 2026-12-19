@@ -22,14 +22,16 @@ use swarm_hub::{api, mcp, ui};
 
 struct TestHarness {
     app: Router,
-    store: Arc<MemoryStore>,
+    store: Arc<dyn HubStore>,
     aitor_token: String,
     aldo_token: String,
     config: Arc<Config>,
 }
 
 async fn setup() -> TestHarness {
-    let store = Arc::new(MemoryStore::new());
+    harness(Arc::new(MemoryStore::new())).await
+}
+async fn harness(store: Arc<dyn HubStore>) -> TestHarness {
     let (_, aitor_token) = store
         .create_token("aitor", Role::Admin, "primary")
         .await
@@ -50,7 +52,7 @@ async fn setup() -> TestHarness {
         github_webhook_secret: Some("test-webhook-secret".to_string()),
         telegram_bot_token: None,
         telegram_chat_id: Some("-1005744084268".to_string()),
-        telegram_owner_id: Some("12345".to_string()),
+        telegram_owner_id: Some("aitor:12345,aldo:98765".to_string()),
     });
 
     let state = AppState::new(
@@ -329,7 +331,7 @@ async fn mcp_json_rpc_flow() {
 async fn github_webhook_verifies_hmac() {
     let h = setup().await;
     let payload = json!({
-        "action": "opened",
+        "repository":{"full_name":"Aitooor/Roblox"}, "action": "opened",
         "pull_request": { "number": 42, "title": "Add Swarm Hub", "html_url": "https://github.com/Aitooor/Roblox/pull/42" }
     })
     .to_string();
@@ -395,6 +397,18 @@ async fn telegram_zero_command_ideas_votes_and_crear() {
         }),
         callback_query: None,
     };
+    let mut no_allowlist = (*h.config).clone();
+    no_allowlist.telegram_owner_id = None;
+    assert!(handle_update_at(
+        h.store.as_ref(),
+        &mut state,
+        &idea_update,
+        &no_allowlist,
+        now
+    )
+    .await
+    .unwrap()
+    .is_empty());
     let actions = handle_update_at(h.store.as_ref(), &mut state, &idea_update, &h.config, now)
         .await
         .unwrap();
@@ -426,6 +440,12 @@ async fn telegram_zero_command_ideas_votes_and_crear() {
             data: Some(format!("vote:{seq}:aitor")),
         }),
     };
+    let mut wrong = vote_update.clone();
+    wrong.callback_query.as_mut().unwrap().from.id = 98765;
+    handle_update_at(h.store.as_ref(), &mut state, &wrong, &h.config, now)
+        .await
+        .unwrap();
+    assert!(h.store.list_idea_votes(seq).await.unwrap().is_empty());
     let vote_actions = handle_update_at(h.store.as_ref(), &mut state, &vote_update, &h.config, now)
         .await
         .unwrap();
@@ -549,4 +569,424 @@ async fn telegram_zero_command_ideas_votes_and_crear() {
         .await
         .unwrap()
         .is_empty());
+}
+
+async fn call_tool(h: &TestHarness, name: &str, arguments: Value) -> Value {
+    let (status, reply) = send_json(
+        &h.app,
+        "POST",
+        "/mcp",
+        Some(&h.aitor_token),
+        Some(json!({
+            "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+            "params": {"name": name, "arguments": arguments}
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(reply["result"]["isError"], false, "{reply}");
+    serde_json::from_str(reply["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
+}
+
+#[tokio::test]
+async fn interleaved_reviews_restore_the_right_task_across_clients() {
+    let h = setup().await;
+    let a = call_tool(
+        &h,
+        "task_upsert",
+        json!({"title":"Build inventory", "status":"doing"}),
+    )
+    .await;
+    let b = call_tool(&h, "task_upsert", json!({"title":"Build shop"})).await;
+    let id = a["id"].as_str().unwrap();
+    let slot = format!(".hub/tasks/{id}");
+    let lock = call_tool(
+        &h,
+        "claim_acquire",
+        json!({"path_pattern":slot,"task_id":id}),
+    )
+    .await;
+    call_tool(&h,"handoff_sync", json!({"mode":"save","task_id":id,"summary":"Inventory ready","next_steps":"Review the diff"})).await;
+    call_tool(&h, "task_upsert", json!({"id":id,"status":"review"})).await;
+    call_tool(&h, "claim_release", json!({"id":lock["id"]})).await;
+    let aldo = Some(h.aldo_token.as_str());
+    let (status, _) = send_json(&h.app,"POST","/v1/handoffs",aldo,Some(json!({
+        "task_id":b["id"], "summary":"Shop ready","next_steps":"Test","resume_prompt":"Review shop"
+    }))).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let global = call_tool(&h, "handoff_sync", json!({"mode":"get"})).await;
+    assert_eq!(global["handoff"]["task_id"], b["id"]);
+    let selected = call_tool(&h, "handoff_sync", json!({"mode":"get","task_id":id})).await;
+    assert_eq!(selected["handoff"]["summary"], "Inventory ready");
+    let (status, review) = send_json(
+        &h.app,
+        "GET",
+        &format!("/v1/handoffs/latest?task_id={id}"),
+        aldo,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(review, selected["handoff"]);
+    let (status, _) = send_json(
+        &h.app,
+        "POST",
+        "/v1/claims",
+        aldo,
+        Some(json!({"task_id":id,"path_pattern":slot,"reason":"Independent review"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let missing = call_tool(
+        &h,
+        "handoff_sync",
+        json!({"mode":"get","task_id":uuid::Uuid::new_v4()}),
+    )
+    .await;
+    assert!(missing["handoff"].is_null());
+}
+
+#[tokio::test]
+async fn same_actor_requires_explicit_renewal_even_for_the_same_task() {
+    let h = setup().await;
+    let token = Some(h.aitor_token.as_str());
+    let request = json!({"path_pattern":"src/shared","reason":"Codex"});
+    let (first, second) = tokio::join!(
+        send_json(&h.app, "POST", "/v1/claims", token, Some(request.clone())),
+        send_json(&h.app, "POST", "/v1/claims", token, Some(request.clone()))
+    );
+    let (winner, loser) = if first.0 == StatusCode::CREATED {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    assert_eq!(winner.0, StatusCode::CREATED);
+    assert_eq!(loser.0, StatusCode::CONFLICT);
+    let id = &winner.1["id"];
+    for invalid in [
+        json!({"path_pattern":"src/shared/init.lua","reason":"Editor"}),
+        json!({"path_pattern":"src/shared","reason":"Other task","renew_id":id,"task_id":uuid::Uuid::new_v4()}),
+        json!({"path_pattern":"elsewhere","reason":"Moved","renew_id":id}),
+    ] {
+        let (st, _) = send_json(&h.app, "POST", "/v1/claims", token, Some(invalid)).await;
+        assert_eq!(st, StatusCode::CONFLICT);
+    }
+    let renewal = json!({"path_pattern":"src/shared","renew_id":id,"reason":"Continuing"});
+    let updated = call_tool(&h, "claim_acquire", renewal.clone()).await;
+    assert_eq!(updated["id"], *id);
+    call_tool(&h, "claim_release", json!({"id":id})).await;
+    let (st, _) = send_json(&h.app, "POST", "/v1/claims", token, Some(renewal)).await;
+    assert_eq!(st, StatusCode::CONFLICT);
+}
+
+#[tokio::test]
+async fn multi_session_coordination() {
+    coordination(setup().await, None).await
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "requires a disposable PostgreSQL server with CREATEDB"]
+async fn postgres_coordination(pool: sqlx::PgPool) {
+    use swarm_hub::store::pg::PgStore;
+    let h = harness(Arc::new(PgStore::from_pool(pool.clone()))).await;
+    coordination(h, Some(pool)).await
+}
+
+async fn coordination(h: TestHarness, pool: Option<sqlx::PgPool>) {
+    let a = Some(h.aitor_token.as_str());
+    let b = Some(h.aldo_token.as_str());
+    let request = |method, uri: &str, token, body| {
+        let uri = uri.to_owned();
+        let app = &h.app;
+        async move { send_json(app, method, &uri, token, body).await }
+    };
+    assert_eq!(
+        request("GET", "/v1/overview?project=other", a, None)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    let mut bot = BotState::new();
+    bot.topic_map.insert(8, TopicKind::Crear);
+    let update: TgUpdate = serde_json::from_value(json!({"update_id":42,"message":{
+        "message_id":51,"message_thread_id":8,"from":{"id":12345,"first_name":"Aitor"},
+        "chat":{"id":-1005744084268_i64},"date":Utc::now().timestamp(),"text":"Inventory system"
+    }}))
+    .unwrap();
+    handle_update_at(h.store.as_ref(), &mut bot, &update, &h.config, Utc::now())
+        .await
+        .unwrap();
+    let ov = call_tool(&h, "hub_overview", json!({})).await;
+    let parent = &ov["tasks"][0]["id"];
+    assert!(parent.is_string());
+    let child = json!({"title":"Inventory UI","branch":"feat/inventory-ui","parent_id":parent});
+    let (one, two) = tokio::join!(
+        request("POST", "/v1/tasks", a, Some(child.clone())),
+        request("POST", "/v1/tasks", b, Some(child))
+    );
+    let (created, other) = if one.0 == StatusCode::CREATED {
+        (one, two)
+    } else {
+        (two, one)
+    };
+    assert_eq!(created.0, StatusCode::CREATED, "{created:?}");
+    assert_eq!(other.0, StatusCode::CONFLICT);
+    assert_eq!(created.1["parent_id"], *parent);
+    let id = created.1["id"].as_str().unwrap();
+    let slot = format!(".hub/tasks/{id}");
+    let task = format!("/v1/tasks/{id}");
+    let new_session = || uuid::Uuid::new_v4();
+    let codex = new_session();
+    let other_window = new_session();
+    let lock = |sid, reason: &str, path: &str| {
+        Some(json!({"task_id":id,"path_pattern":path,"session_id":sid,"reason":reason}))
+    };
+    let (x, y) = tokio::join!(
+        request("POST", "/v1/claims", a, lock(codex, "Codex", &slot)),
+        request("POST", "/v1/claims", a, lock(other_window, "Codex", &slot))
+    );
+    let (won, lost) = if x.0 == StatusCode::CREATED {
+        (x, y)
+    } else {
+        (y, x)
+    };
+    assert_eq!(won.0, StatusCode::CREATED, "{won:?}");
+    assert_eq!(lost.0, StatusCode::CONFLICT);
+    let sid = &won.1["session_id"];
+    let claim = &won.1["id"].as_str().unwrap();
+    assert_eq!(
+        request(
+            "POST",
+            "/v1/claims",
+            b,
+            lock(new_session(), "ChatGPT", &slot)
+        )
+        .await
+        .0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        request("DELETE", &format!("/v1/claims/{claim}"), a, None)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        request(
+            "PATCH",
+            &task,
+            a,
+            Some(json!({"owner":"other","session_id":new_session()}))
+        )
+        .await
+        .0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        request("PATCH", &task, b, Some(json!({"status":"done"})))
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+    call_tool(
+        &h,
+        "task_upsert",
+        json!({"id":id,"owner":"aitor","status":"doing","session_id":sid}),
+    )
+    .await;
+    let (x, y) = tokio::join!(
+        request(
+            "POST",
+            "/v1/claims",
+            a,
+            lock(new_session(), "Antigravity", "src/UI")
+        ),
+        request(
+            "POST",
+            "/v1/claims",
+            a,
+            lock(new_session(), "OpenCode", "src/ui/icon.lua")
+        )
+    );
+    assert!(
+        [x.0, y.0].contains(&StatusCode::CONFLICT) && [x.0, y.0].contains(&StatusCode::CREATED)
+    );
+    let checkpoint = json!({"mode":"save","task_id":id,"session_id":sid,"summary":"UI checkpoint","next_steps":"Review"});
+    call_tool(&h, "handoff_sync", checkpoint).await;
+    call_tool(
+        &h,
+        "handoff_sync",
+        json!({"mode":"save","task_id":parent,"summary":"Different task"}),
+    )
+    .await;
+    call_tool(&h,"board_post",json!({"kind":"decision","task_id":id,"body":"Please review inventory","mentions":["aldo"]})).await;
+    let inbox = request(
+        "GET",
+        &format!("/v1/messages?mention=aldo&task_id={id}"),
+        b,
+        None,
+    )
+    .await;
+    assert_eq!(inbox.1[0]["kind"], "decision");
+    assert_eq!(
+        call_tool(&h, "board_read", json!({"mention":"other"})).await["messages"],
+        json!([])
+    );
+    assert_eq!(
+        call_tool(&h, "hub_search", json!({"query":"inventory"})).await["tasks"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    if let Some(pool) = pool {
+        // Simulate a lost client by advancing its lease to expiration without a release request.
+        sqlx::query("UPDATE claims SET expires_at=now()-interval '1 second'")
+            .execute(&pool)
+            .await
+            .unwrap();
+        assert_eq!(request("GET", "/v1/claims", b, None).await.1, json!([]));
+        assert_eq!(
+            request(
+                "PATCH",
+                &task,
+                a,
+                Some(json!({"session_id":sid,"status":"done"}))
+            )
+            .await
+            .0,
+            StatusCode::CONFLICT
+        );
+    } else {
+        call_tool(&h, "claim_release", json!({"id":claim,"session_id":sid})).await;
+    }
+    let reviewer = new_session();
+    assert_eq!(
+        request("POST", "/v1/claims", b, lock(reviewer, "ChatGPT", &slot))
+            .await
+            .0,
+        StatusCode::CREATED
+    );
+    let mut lookup = update;
+    lookup.message.as_mut().unwrap().text = Some(format!("/handoff {}", &id[..8]));
+    let replies = handle_update_at(h.store.as_ref(), &mut bot, &lookup, &h.config, Utc::now())
+        .await
+        .unwrap();
+    assert!(
+        matches!(&replies[0],BotAction::SendMessage{text,..} if text.contains("UI checkpoint"))
+    );
+    let restored = request("GET", &format!("/v1/handoffs/latest?task_id={id}"), b, None).await;
+    assert_eq!(restored.1["summary"], "UI checkpoint");
+    assert_eq!(
+        request(
+            "PATCH",
+            &task,
+            b,
+            Some(json!({"status":"review","session_id":reviewer}))
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let note = json!({"task_id":id,"body":"Review complete","mentions":["aitor"]});
+    assert_eq!(
+        request("POST", "/v1/messages", b, Some(note)).await.0,
+        StatusCode::CREATED
+    );
+    assert_eq!(
+        call_tool(&h, "board_read", json!({"mention":"aitor","task_id":id})).await["messages"][0]
+            ["author"],
+        "aldo"
+    );
+}
+
+#[tokio::test]
+async fn board_windows_and_unassignment() {
+    let h = setup().await;
+    for body in ["old", "new"] {
+        call_tool(&h, "board_post", json!({"body":body})).await;
+    }
+    for (args, expected) in [
+        (json!({"limit":1}), "new"),
+        (json!({"limit":1,"since":0}), "old"),
+    ] {
+        assert_eq!(
+            call_tool(&h, "board_read", args).await["messages"][0]["body"],
+            expected
+        );
+    }
+    let task = call_tool(
+        &h,
+        "task_upsert",
+        json!({"title":"Queue","owner":"aitor","branch":"feat/queue"}),
+    )
+    .await;
+    let uri = format!("/v1/tasks/{}", task["id"].as_str().unwrap());
+    let (status, result) = send_json(
+        &h.app,
+        "PATCH",
+        &uri,
+        Some(&h.aitor_token),
+        Some(json!({"owner":null})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["branch"], "feat/queue");
+    assert!(result["owner"].is_null());
+}
+
+#[tokio::test]
+async fn authenticated_profile_and_updated_telegram_ideas() {
+    let h = setup().await;
+    let (st, me) = send_json(&h.app, "GET", "/v1/me", Some(&h.aldo_token), None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(me["actor"], "aldo");
+    assert_eq!(me["repo"], "Aitooor/Roblox");
+    assert_eq!(
+        send_json(&h.app, "GET", "/v1/me", None, None).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+    let task = call_tool(&h, "task_upsert", json!({"title":"initial"})).await;
+    let changed = call_tool(
+        &h,
+        "task_upsert",
+        json!({"id":task["id"],"title":format!("hub_{}","f".repeat(64))}),
+    )
+    .await;
+    assert_eq!(changed["title"], "[REDACTED]");
+    let mut state = BotState::new();
+    state.topic_map.insert(2, TopicKind::Ideas);
+    let now = Utc::now();
+    let msg = json!({"message_id":51,"message_thread_id":2,"from":{"id":12345,"first_name":"Aitor"},"chat":{"id":-1005744084268_i64},"date":now.timestamp(),"text":"Old idea"});
+    let add: TgUpdate = serde_json::from_value(json!({"update_id":42,"message":msg})).unwrap();
+    handle_update_at(h.store.as_ref(), &mut state, &add, &h.config, now)
+        .await
+        .unwrap();
+    let seq = h.store.list_messages("roblox", None, 1).await.unwrap()[0].seq;
+    h.store
+        .update_message_body(seq, "Revised idea")
+        .await
+        .unwrap();
+    for _ in 0..101 {
+        call_tool(&h, "board_post", json!({"body":"later"})).await;
+    }
+    let promote:TgUpdate=serde_json::from_value(json!({"update_id":43,"callback_query":{"id":"a","from":{"id":98765,"first_name":"Aldo"},"message":msg,"data":format!("idea:promote:{seq}")}})).unwrap();
+    handle_update_at(h.store.as_ref(), &mut state, &promote, &h.config, now)
+        .await
+        .unwrap();
+    assert_eq!(
+        h.store
+            .list_tasks("roblox", None)
+            .await
+            .unwrap()
+            .last()
+            .unwrap()
+            .title,
+        "Revised idea"
+    );
+    h.store.delete_message(seq).await.unwrap();
+    handle_update_at(h.store.as_ref(), &mut state, &promote, &h.config, now)
+        .await
+        .unwrap();
+    assert_eq!(h.store.list_tasks("roblox", None).await.unwrap().len(), 2);
 }

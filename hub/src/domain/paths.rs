@@ -1,4 +1,4 @@
-use crate::domain::models::HubError;
+use crate::domain::models::{Claim, HubError, NewClaim};
 
 /// Normalize a repo-relative path or glob pattern and reject traversal or absolute paths.
 pub fn normalize_path(input: &str) -> Result<String, HubError> {
@@ -13,6 +13,11 @@ pub fn normalize_path(input: &str) -> Result<String, HubError> {
         return Err(HubError::bad_request("absolute paths are not allowed"));
     }
 
+    if trimmed.matches('*').count() > 1 {
+        return Err(HubError::bad_request(
+            "only one trailing wildcard is supported",
+        ));
+    }
     let mut segments = Vec::new();
     for seg in trimmed.split('/') {
         if seg.is_empty() || seg == "." {
@@ -20,6 +25,9 @@ pub fn normalize_path(input: &str) -> Result<String, HubError> {
         }
         if seg == ".." {
             return Err(HubError::bad_request("path traversal '..' is not allowed"));
+        }
+        if seg.contains('*') && !(seg == "*" && trimmed.ends_with("/*")) && trimmed != "*" {
+            return Err(HubError::bad_request("use a literal path or a trailing /*"));
         }
         segments.push(seg);
     }
@@ -36,6 +44,8 @@ pub fn paths_overlap(a: &str, b: &str) -> bool {
     let na = normalize_path(a).unwrap_or_else(|_| a.to_string());
     let nb = normalize_path(b).unwrap_or_else(|_| b.to_string());
 
+    let na = na.to_lowercase();
+    let nb = nb.to_lowercase();
     if na == nb {
         return true;
     }
@@ -74,4 +84,59 @@ fn strip_trailing_wildcard(s: &str) -> (&str, bool) {
 
 fn is_segment_prefix(prefix: &str, target: &str) -> bool {
     target.starts_with(prefix) && target.as_bytes().get(prefix.len()) == Some(&b'/')
+}
+
+/// Two clients may authenticate as the same actor. Reacquisition is never implicit.
+pub fn check_claim<'a>(
+    active: impl Iterator<Item = &'a Claim>,
+    norm: &str,
+    input: &NewClaim,
+) -> Result<(), HubError> {
+    if norm.to_ascii_lowercase().starts_with(".hub/")
+        && !input
+            .task_id
+            .is_some_and(|id| norm == format!(".hub/tasks/{id}"))
+    {
+        return Err(HubError::bad_request(
+            "use .hub/tasks/<task_id> with matching task_id",
+        ));
+    }
+    let mut matched = false;
+    for claim in active {
+        if input.renew_id == Some(claim.id)
+            && claim.owner == input.owner
+            && claim.session_id == input.session_id
+            && claim.task_id == input.task_id
+            && claim.path_pattern == norm
+        {
+            matched = true;
+        } else if paths_overlap(&claim.path_pattern, norm) {
+            return Err(HubError::conflict(format!(
+                "path '{}' overlaps active claim '{}' owned by '{}'",
+                norm, claim.path_pattern, claim.owner
+            )));
+        }
+    }
+    if input.renew_id.is_some() && !matched {
+        return Err(HubError::conflict("renewal does not match an active claim"));
+    }
+    Ok(())
+}
+
+/// Session IDs prevent accidental cross-client writes. They are public coordination labels.
+pub fn check_reservation<'a>(
+    active: impl Iterator<Item = &'a Claim>,
+    id: uuid::Uuid,
+    actor: Option<&str>,
+    session: Option<uuid::Uuid>,
+) -> Result<(), HubError> {
+    let path = format!(".hub/tasks/{id}");
+    let reservation = active.into_iter().find(|c| c.path_pattern == path);
+    match reservation {
+        Some(c) if Some(c.owner.as_str()) == actor && c.session_id == session => Ok(()),
+        None if session.is_none() => Ok(()),
+        _ => Err(HubError::conflict(
+            "task reservation expired or held by another session",
+        )),
+    }
 }

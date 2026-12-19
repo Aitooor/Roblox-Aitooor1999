@@ -1,3 +1,4 @@
+use crate::api::scrub::scrub_secrets;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -97,17 +98,11 @@ pub async fn run(
                 let Some(update) = maybe_update else {
                     break;
                 };
-                let summary = summarize_update(&update);
-                if let Some(ref msg) = update.message {
-                    info!(
-                        thread_id = ?msg.message_thread_id,
-                        topic = ?msg.forum_topic_created.as_ref().map(|t| t.name.as_str()),
-                        "telegram incoming message"
-                    );
-                }
+                let summary = format!("update #{}",update.update_id);
                 match handler::handle_update(store.as_ref(), &mut state, &update, config.as_ref()).await {
                     Ok(actions) => {
                         let count = actions.len();
+                        if count>0 {let _=events.send(HubEvent::Refresh);}
                         execute_actions(&client, &chat_id, &mut state, &mut pacer, actions).await;
                         if count > 0 {
                             if let Some(logs_tid) = state.topic_id_for(TopicKind::Logs) {
@@ -149,7 +144,7 @@ async fn send_log(
     text: &str,
     token: &str,
 ) {
-    let safe = truncate_line(&redact_token(text, token), 300);
+    let safe = truncate_line(&scrub_secrets(&redact_token(text, token)), 300);
     pacer.wait_for_topic(Some(logs_tid)).await;
     if let Err(err) = client
         .send_message(chat_id, Some(logs_tid), &safe, None, None)
@@ -157,24 +152,6 @@ async fn send_log(
     {
         warn!(error = %err, "telegram log sendMessage failed");
     }
-}
-
-fn summarize_update(update: &TgUpdate) -> String {
-    if let Some(ref msg) = update.message {
-        let who = msg
-            .from
-            .as_ref()
-            .map(|u| u.username.as_deref().unwrap_or(&u.first_name))
-            .unwrap_or("unknown");
-        let text = msg.text.as_deref().unwrap_or("<no-text>");
-        return format!("{who}: {}", truncate_line(text, 80));
-    }
-    if let Some(ref cb) = update.callback_query {
-        let who = cb.from.username.as_deref().unwrap_or(&cb.from.first_name);
-        let data = cb.data.as_deref().unwrap_or("<no-data>");
-        return format!("{who} cb={}", truncate_line(data, 60));
-    }
-    format!("update#{}", update.update_id)
 }
 
 fn truncate_line(s: &str, max_chars: usize) -> String {
@@ -209,7 +186,7 @@ async fn execute_actions(
                     .send_message(
                         chat_id,
                         thread_id,
-                        &text,
+                        &scrub_secrets(&text),
                         reply_markup.as_ref(),
                         reply_to_message_id,
                     )
@@ -235,7 +212,12 @@ async fn execute_actions(
                 reply_markup,
             } => {
                 if let Err(err) = client
-                    .edit_message_text(chat_id, message_id, &text, reply_markup.as_ref())
+                    .edit_message_text(
+                        chat_id,
+                        message_id,
+                        &scrub_secrets(&text),
+                        reply_markup.as_ref(),
+                    )
                     .await
                 {
                     if !err.contains("message is not modified") {
@@ -264,7 +246,7 @@ fn push_log(out: &mut Vec<BotAction>, logs_thread: Option<i64>, text: String) {
     };
     out.push(BotAction::SendMessage {
         thread_id: Some(tid),
-        text: truncate_line(&text, 300),
+        text: truncate_line(&scrub_secrets(&text), 300),
         reply_markup: None,
         reply_to_message_id: None,
         track_alert_task_id: None,
@@ -364,7 +346,7 @@ pub fn map_hub_event(state: &BotState, event: &HubEvent) -> Vec<BotAction> {
                 track_alert_task_id: handoff.task_id,
             });
         }
-        HubEvent::Presence { .. } => {}
+        HubEvent::Refresh | HubEvent::Presence { .. } => {}
     }
 
     out
@@ -406,6 +388,7 @@ mod tests {
         assert!(has_logs_action(&map_hub_event(&state, &msg), 4));
 
         let task = HubEvent::TaskChanged(Task {
+            parent_id: None,
             id: Uuid::new_v4(),
             project_id: pid,
             title: "Build Arena".into(),
@@ -420,6 +403,7 @@ mod tests {
         assert!(has_logs_action(&map_hub_event(&state, &task), 4));
 
         let claim = HubEvent::ClaimAcquired(Claim {
+            session_id: None,
             id: Uuid::new_v4(),
             project_id: pid,
             path_pattern: "CHANGELOG.md".into(),

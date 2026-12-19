@@ -14,6 +14,8 @@ use swarm_hub::store::HubStore;
 
 #[test]
 fn path_normalization_and_validation() {
+    assert!(normalize_path("src/*/*").is_err());
+    assert!(normalize_path("src/*/file").is_err());
     assert_eq!(
         normalize_path(r".\src\games\lumen\init.lua").unwrap(),
         "src/games/lumen/init.lua"
@@ -146,6 +148,7 @@ async fn memory_store_board_tasks_and_votes() {
         .create_task(
             "roblox",
             NewTask {
+                parent_id: None,
                 title: "Build laser tag".into(),
                 status: None,
                 owner: Some("aitor".into()),
@@ -188,6 +191,8 @@ async fn memory_store_claims_conflicts_expiry_and_roles() {
         .acquire_claim(
             "roblox",
             NewClaim {
+                session_id: None,
+                renew_id: None,
                 path_pattern: "src/games/lumen/*".into(),
                 owner: "aitor".into(),
                 task_id: None,
@@ -203,6 +208,8 @@ async fn memory_store_claims_conflicts_expiry_and_roles() {
         .acquire_claim(
             "roblox",
             NewClaim {
+                session_id: None,
+                renew_id: None,
                 path_pattern: "src/games/lumen/init.lua".into(),
                 owner: "aldo".into(),
                 task_id: None,
@@ -218,6 +225,8 @@ async fn memory_store_claims_conflicts_expiry_and_roles() {
         .acquire_claim(
             "roblox",
             NewClaim {
+                session_id: None,
+                renew_id: Some(c1.id),
                 path_pattern: "./src/games/lumen/*".into(),
                 owner: "aitor".into(),
                 task_id: None,
@@ -231,12 +240,12 @@ async fn memory_store_claims_conflicts_expiry_and_roles() {
     assert!(renewed.expires_at > c1.expires_at);
 
     // Member cannot release another actor's claim -> 403 Forbidden
-    let forbidden = store.release_claim(c1.id, "aldo", Role::Member).await;
+    let forbidden = store.release_claim(c1.id, "aldo", Role::Member, None).await;
     assert!(matches!(forbidden, Err(HubError::Forbidden(_))));
 
     // Admin can override release
     let released = store
-        .release_claim(c1.id, "aldo", Role::Admin)
+        .release_claim(c1.id, "aldo", Role::Admin, None)
         .await
         .unwrap();
     assert_eq!(released.id, c1.id);
@@ -246,6 +255,8 @@ async fn memory_store_claims_conflicts_expiry_and_roles() {
         .acquire_claim(
             "roblox",
             NewClaim {
+                session_id: None,
+                renew_id: None,
                 path_pattern: "src/framework/*".into(),
                 owner: "aitor".into(),
                 task_id: None,
@@ -268,6 +279,7 @@ async fn memory_store_handoffs_providers_and_tokens() {
         .save_handoff(
             "roblox",
             NewHandoff {
+                session_id: None,
                 task_id: None,
                 author: "aitor".into(),
                 client_ai: "claude".into(),

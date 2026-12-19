@@ -59,7 +59,7 @@ pub(crate) fn map_sqlx_err(err: sqlx::Error) -> HubError {
     match err {
         sqlx::Error::RowNotFound => HubError::not_found("record not found"),
         sqlx::Error::Database(db_err) => {
-            if db_err.code().as_deref() == Some("23505") {
+            if matches!(db_err.code().as_deref(), Some("23505" | "23503")) {
                 HubError::conflict(db_err.message().to_string())
             } else {
                 HubError::internal(db_err.message().to_string())
@@ -79,13 +79,15 @@ impl HubStore for PgStore {
         board::overview(&self.pool, project_slug).await
     }
 
-    async fn list_messages(
+    async fn messages_for(
         &self,
         project_slug: &str,
         since: Option<i64>,
+        task_id: Option<Uuid>,
+        mention: Option<&str>,
         limit: i64,
     ) -> Result<Vec<Message>, HubError> {
-        board::list_messages(&self.pool, project_slug, since, limit).await
+        board::messages_for(&self.pool, project_slug, since, task_id, mention, limit).await
     }
 
     async fn post_message(&self, project_slug: &str, msg: NewMessage) -> Result<Message, HubError> {
@@ -148,8 +150,14 @@ impl HubStore for PgStore {
         Ok(claim)
     }
 
-    async fn release_claim(&self, id: Uuid, actor: &str, role: Role) -> Result<Claim, HubError> {
-        let claim = claims::release_claim(&self.pool, id, actor, role).await?;
+    async fn release_claim(
+        &self,
+        id: Uuid,
+        actor: &str,
+        role: Role,
+        session_id: Option<Uuid>,
+    ) -> Result<Claim, HubError> {
+        let claim = claims::release_claim(&self.pool, id, actor, role, session_id).await?;
         let _ = self
             .notify_event(&HubEvent::ClaimReleased {
                 id: claim.id,
@@ -159,8 +167,12 @@ impl HubStore for PgStore {
         Ok(claim)
     }
 
-    async fn latest_handoff(&self, project_slug: &str) -> Result<Option<Handoff>, HubError> {
-        handoffs::latest_handoff(&self.pool, project_slug).await
+    async fn find_handoff(
+        &self,
+        project_slug: &str,
+        task_id: Option<Uuid>,
+    ) -> Result<Option<Handoff>, HubError> {
+        handoffs::latest_handoff(&self.pool, project_slug, task_id).await
     }
 
     async fn save_handoff(
@@ -244,7 +256,7 @@ impl HubStore for PgStore {
         board::toggle_idea_vote(&self.pool, message_seq, voter).await
     }
 
-    async fn list_idea_votes(&self, message_seq: i64) -> Result<Vec<IdeaVote>, HubError> {
-        board::list_idea_votes(&self.pool, message_seq).await
+    async fn votes_for(&self, ids: &[i64]) -> Result<Vec<IdeaVote>, HubError> {
+        board::votes_for(&self.pool, ids).await
     }
 }

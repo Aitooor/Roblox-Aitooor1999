@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.10.0] - 2026-12-19
+
+- Verify installer identity via `/v1/me`, bind Telegram votes to mapped numeric accounts, fetch current ideas by sequence and redact updates.
+- Apply lock events directly in the browser, reduce API calls and reject ambiguous path wildcards.
+
+- Add session-scoped claims, protected task changes, subtasks, active branch uniqueness and addressed board queries. Migration 0003 requires a single Roblox project and unique active branches.
+- Update the live lock countdown, task comparisons and Telegram refresh events. Use bearer headers for SSE. Require the Telegram user allowlist and support `/handoff <task-id>`.
+- Add a PostgreSQL coordination regression test, installer rotation fixtures and two-clone Git sync tests.
+- Share the Python 3.11 installer across Windows and Unix. Add workstation fetch, clean fast-forward and opt-in private task branch publishing. Keep GitHub Actions manual.
+
+- Restore the latest handoff for a specific task across MCP, REST, GPT Actions and the web UI.
+- Require explicit claim renewal by ID for the same actor, path and task, including concurrent sessions under one account.
+- Document task reservations, independent reviews and quota handoffs. Expose search in the Actions schema.
+
 ## [3.9.4] - 2026-12-19
 
 ### Added
@@ -457,7 +471,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **GitHub Actions CI** (`.github/workflows/verify.yml`), preset build matrix test (`tests/scripts/presets-build.spec.mjs`),
   and **7 verified games**.
 
-## [Unreleased]
+## [3.10.0] - 2026-12-19
+
+- Verify installer identity via `/v1/me`, bind Telegram votes to mapped numeric accounts, fetch current ideas by sequence and redact updates.
+- Apply lock events directly in the browser, reduce API calls and reject ambiguous path wildcards.
 
 ### Added
 

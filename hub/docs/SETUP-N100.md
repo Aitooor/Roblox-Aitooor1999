@@ -15,10 +15,10 @@ This guide covers deploying `swarm-hub` on Aitor's Intel N100 mini PC (`ubuntu-2
   - Container memory limits: `postgres` (`128m`), `swarm-hub` (`64m`).
   - Log rotation on all services: `json-file` with `max-size=5m` and `max-file=2`.
   - **No automatic backups**: PostgreSQL backup cron (`backup-pg.sh`) is intentionally omitted to conserve disk space.
-- **Strict Roblox-only privacy**: the Telegram worker only processes updates from the configured Roblox forum group and allowlisted owner ID, and never reads unrelated chats.
+- **Strict Roblox-only privacy**: the Telegram worker only processes updates from the configured Roblox forum group and allowlisted user IDs, and never reads unrelated chats.
 - **Telegram Forum Topics (Zero-Command UX)**:
   - `Pensar Ideas`: any plain message auto-saves to the Hub board as `kind=idea`.
-  - `Crear`: any plain message auto-creates a game/feature task (`todo`, branch `feat/<slug>`) with inline buttons to assign/cancel. The N100 remains strictly Zero-RCE: any connected AI reading the Hub (or an optional outbound runner on Aitor's dev PC) executes `roblox-gamefactory` + `verify.sh` and opens the PR.
+  - `Crear`: any plain message auto-creates a game/feature task (`todo`, branch `feat/<slug>-<message-id>`) with inline buttons to assign/cancel. The N100 remains strictly Zero-RCE: any connected AI reading the Hub (or an optional outbound runner on Aitor's dev PC) executes `roblox-gamefactory` + `verify.sh` and opens the PR.
   - `General`: any **Reply** to a bot alert posts directly back to the Hub board.
   - `Logs`: receives audit, file-lock, and CI/PR status messages.
 
@@ -66,6 +66,7 @@ Edit `hub/deploy/.env` and fill in:
 - `POSTGRES_PASSWORD` (strong random password)
 - `TELEGRAM_BOT_TOKEN` (the freshly rotated token from Step 2)
 - `TELEGRAM_CHAT_ID` (`-1005744084268`)
+- `TELEGRAM_OWNER_ID` with `aitor:<numeric-id>,aldo:<numeric-id>`. Without this list, incoming bot actions are disabled.
 - `TELEGRAM_TOPIC_GENERAL=1`, `TELEGRAM_TOPIC_IDEAS=2`, `TELEGRAM_TOPIC_CREAR=8`, `TELEGRAM_TOPIC_LOGS=10`
 - `GITHUB_WEBHOOK_SECRET` (strong random HMAC secret for GitHub)
 
@@ -112,24 +113,57 @@ Copy each printed token immediately (only the SHA-256 hash is stored in PostgreS
    ```bash
    curl -fsS https://aldoaitor.casaarias.eu/v1/health
    ```
-   Expected output:
-   ```json
-   {"ok":true}
-   ```
+   Check that `ok` is true and the service is `swarm-hub`.
 2. Check live container RAM and CPU usage:
    ```bash
    docker stats --no-stream
    ```
-   Confirm `postgres`, `swarm-hub`, and `cloudflared` stay well within their memory limits (`128m` / `64m` / `64m`).
+   Confirm `postgres` and `swarm-hub` stay within the configured limits (`128m` and `64m`).
 3. Confirm no backup cron jobs are installed (`crontab -l`), matching the zero-automatic-backup disk policy.
 
 ---
 
-## Step 8: Retiring Legacy `bot/`
+## Upgrade an existing installation after approval
 
-Do **not** stop or remove the legacy `bot/` service until:
-1. `https://aldoaitor.casaarias.eu/v1/health` returns `{"ok":true}`.
-2. The new Rust Telegram worker inside `swarm-hub` responds to `/panel` and `/ahora` in the Roblox forum group (`-1005744084268`).
-3. GitHub webhook notifications are confirmed arriving in the group.
+The live Compose directory is `/opt/aldoaitor-hub/deploy`. Keep its private `.env` and
+volume. Do not initialize a new stack or copy example credentials over the live file.
+The retired Node bot must stay off. Only one Telegram poller can run.
 
-Once verified live, disable the legacy `bot/` process so two pollers do not compete for Telegram `getUpdates`.
+1. Check both numeric IDs and the four topic settings privately. Inspect existing project
+   and branch counts before deploying migration 0003. Run these read-only statements
+   against the Hub database. Both counts must be zero. Reconcile any exceptions manually.
+
+   ```sql
+   SELECT count(*) FROM projects WHERE slug <> 'roblox' OR repo <> 'Aitooor/Roblox';
+   SELECT count(*) FROM (
+       SELECT project_id, btrim(branch) FROM tasks
+       WHERE status <> 'done' AND btrim(branch) <> ''
+       GROUP BY project_id, btrim(branch) HAVING count(*) > 1
+   ) duplicates;
+   ```
+
+2. Record the deployed image ID. Stage the reviewed `hub/` sources including `migrations/`
+   in the existing build context. Build with `docker compose build swarm-hub`. With no
+   active workers, run `docker compose up -d --no-deps --wait swarm-hub`. Startup runs
+   migrations. Keep the existing database volume and do not install backup jobs.
+3. Check health and the OpenAPI parameters (`task_id`, `session_id`). Refresh MCP clients,
+   reload open tabs for bearer-authenticated events and reimport the GPT schema. Verify
+   both users can read the overview and test a short-lived claim and a task handoff.
+   Confirm that Crear reaches the board of tasks, and that release updates a second tab.
+4. On failure stop the rollout, preserve data and restore the recorded image after
+   checking compatibility. The new columns are nullable. Unique active branches and
+   the project constraint remain in effect. Never reset a live database to retry a build.
+
+## Local integration checks
+
+Use a disposable PostgreSQL 17 cluster with database creation rights. Set `DATABASE_URL`
+privately for this shell only, then run in `hub/`
+
+```bash
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked -- --include-ignored
+```
+
+The SQLx test creates a dedicated database and applies migrations. It drives the Telegram
+handler, MCP and REST through the same application without polling the live bot.

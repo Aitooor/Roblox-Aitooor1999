@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>AldoAitor Hub</title>
+<link rel="icon" href="data:," />
 <style>
   :root {
     --bg: #0a0a0b;
@@ -281,6 +282,9 @@
     token: localStorage.getItem("hub_token") || "",
     tab: PATH_TAB[location.pathname.replace(/\/+$/, "") || "/ui"] || "overview",
     taskMode: "list",
+    handoffTask: "",
+    handoffData: null,
+    handoffRequest: 0,
     ownerFilter: "all",
     boardFilter: "all",
     q: "",
@@ -312,9 +316,10 @@
     return Math.floor(s / 86400) + "d";
   };
   const ttl = iso => {
-    const s = Math.floor((new Date(iso).getTime() - Date.now()) / 1000);
+    const s = Math.ceil((new Date(iso).getTime() - Date.now()) / 1000);
     if (s <= 0) return t().expired;
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (s < 60) return `${s}s`;
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
   const toast = msg => {
@@ -328,6 +333,11 @@
 
   function goTab(tab, replace = false) {
     S.tab = TAB_PATH[tab] ? tab : "overview";
+    if (S.tab !== "handoff") {
+      S.handoffTask = "";
+      S.handoffData = null;
+      S.handoffRequest++;
+    }
     S.editing = null;
     S.confirmDel = null;
     S.ftsResults = null;
@@ -336,6 +346,7 @@
       history[replace ? "replaceState" : "pushState"]({ tab: S.tab }, "", target);
     }
     sendPresence(true);
+    refresh();
     renderPeers();
     render();
   }
@@ -392,7 +403,12 @@
 
   function logout() {
     sendPresence(false);
+    revision++;
+    clearInterval(S.claimTimer);
     S.token = "";
+    S.handoffTask = "";
+    S.handoffData = null;
+    S.handoffRequest++;
     S.peers = {};
     renderPeers();
     localStorage.removeItem("hub_token");
@@ -467,40 +483,105 @@
     } catch {}
   }
 
-  function connectSse() {
-    if (S.sse) S.sse.close();
-    const es = new EventSource("/v1/events?token=" + encodeURIComponent(S.token));
-    S.sse = es;
-    es.onopen = () => { $("sse-dot").className = "dot live"; $("sse-dot").title = t().live; sendPresence(true); };
-    es.onerror = () => { $("sse-dot").className = "dot warn"; $("sse-dot").title = t().reconnecting; };
-    const onData = () => {
-      if (S.editing) return; // Don't clobber active inline edit on background SSE updates.
-      clearTimeout(connectSse._t);
-      connectSse._t = setTimeout(refresh, 180);
-    };
-    ["message_posted", "task_changed", "claim_acquired", "claim_released", "handoff_saved"].forEach(name => es.addEventListener(name, onData));
-    es.addEventListener("presence", e => handlePresence(e.data));
-    es.onmessage = onData;
+  // Keep credentials out of stream URLs and reverse proxy access logs.
+  async function connectSse() {
+    S.sse?.close();
+    const controller = new AbortController();
+    const { signal } = controller;
+    S.sse = { close: () => controller.abort() };
+    try {
+      const response = await fetch("/v1/events", {
+        headers: { Authorization: "Bearer " + S.token, "X-Hub-Client": "web-ui" }, signal
+      });
+      if (response.status === 401) return logout();
+      if (!response.ok) throw new Error("SSE");
+      $("sse-dot").className = "dot live";
+      $("sse-dot").title = t().live;
+      sendPresence(true);
+      if (connectSse.reconnecting) refresh();
+      connectSse.reconnecting = false;
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let pending = "";
+      while (!signal.aborted) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        pending += value;
+        const frames = pending.split(/\r?\n\r?\n/);
+        pending = frames.pop();
+        for (const frame of frames) {
+          const data = frame.match(/^data: ?(.*)$/m)?.[1];
+          if (!data) continue;
+          if (/^event: ?presence$/m.test(frame)) handlePresence(data);
+          else if (/^event: ?claim_(acquired|released)$/m.test(frame) && S.overview && S.tab !== "logs") {
+            const event = JSON.parse(data);
+            const claims = S.overview.active_claims.filter(c => c.id !== event.data.id);
+            if (event.type === "claim_acquired") claims.push(event.data);
+            S.overview.active_claims = claims;
+            updateNavLabels();
+            if (["locks","overview"].includes(S.tab) && !S.editing) render();
+          } else {
+            clearTimeout(connectSse.timer);
+            connectSse.timer = setTimeout(() => { if (!signal.aborted) refresh(); }, 250);
+          }
+        }
+      }
+    } catch { /* Reconnect and reload the current snapshot below. */ }
+    if (!signal.aborted) {
+      connectSse.reconnecting = true;
+      $("sse-dot").className = "dot warn";
+      $("sse-dot").title = t().reconnecting;
+      setTimeout(() => { if (!signal.aborted && S.token) connectSse(); }, 3000);
+    }
   }
 
+  function tickClaims() {
+    if (!S.overview || !S.token) return;
+    const claims = S.overview.active_claims;
+    const active = claims.filter(c => Date.parse(c.expires_at) > Date.now());
+    if (active.length !== claims.length) {
+      S.overview.active_claims = active;
+      updateNavLabels();
+      if (S.tab === "locks" || S.tab === "overview") render();
+      refresh(); // A different client may have renewed while we were offline.
+    }
+    document.querySelectorAll("[data-expiry]").forEach(el => el.textContent = ttl(el.dataset.expiry));
+  }
+
+  let revision = 0;
   async function refresh() {
+    if (!S.token) return;
+    clearTimeout(connectSse.timer);
+    const request = ++revision;
     try {
       const [ov, msgs, provs, audit] = await Promise.all([
         api("/v1/overview"),
-        api("/v1/messages?limit=120"),
-        api("/v1/providers"),
-        api("/v1/audit?limit=80")
+        ["board","ideas"].includes(S.tab) ? api("/v1/messages?limit=120") : null,
+        S.tab === "handoff" ? api("/v1/providers") : null,
+        S.tab === "logs" ? api("/v1/audit?limit=80") : null
       ]);
+      if (request !== revision) return;
+      if (S.handoffTask && !ov.tasks.some(x => x.id === S.handoffTask)) {
+        S.resetDraft = true;
+        S.handoffTask = "";
+        S.handoffData = null;
+        S.handoffRequest++;
+      }
+      if (S.handoffTask) await loadHandoff(S.handoffTask);
+      if (request !== revision) return;
       S.overview = ov;
-      S.messages = Array.isArray(msgs) ? msgs : [];
+      S.messages = msgs || ov.recent_messages;
       S.providers = Array.isArray(provs) ? provs : [];
       S.audit = Array.isArray(audit) ? audit : [];
-      const ideas = S.messages.filter(m => m.kind === "idea");
-      await Promise.all(ideas.map(async m => {
-        try { S.votes[m.seq] = await api(`/v1/messages/${m.seq}/votes`); } catch { S.votes[m.seq] = []; }
-      }));
+      const ids = S.messages.filter(m => m.kind === "idea").map(m => m.seq);
+      if (ids.length && S.tab === "ideas") {
+        const votes = await api("/v1/votes?ids=" + ids.join(","));
+        if (request !== revision) return;
+        S.votes = {};
+        for (const vote of votes) (S.votes[vote.message_seq] ||= []).push(vote);
+      }
+      if (request !== revision) return;
       updateNavLabels();
-      render();
+      if (!S.editing) render();
     } catch (e) {
       toast(e.message || "Error");
     }
@@ -534,7 +615,7 @@
         <div class="section-head"><h2>${esc(d.searchResults)} (${tasks.length + messages.length})</h2><button class="btn btn-flat" id="clear-fts">×</button></div>
         <div class="rows">
           ${tasks.map(x => `<div class="row"><div class="row-main"><div class="row-title">${esc(x.title)}</div><div class="row-meta"><span class="tag t-${esc(x.status)}">${esc(d.status[x.status] || x.status)}</span><span>task</span></div></div></div>`).join("")}
-          ${messages.map(m => `<div class="row"><div class="row-main"><div class="row-title">${esc(m.body)}</div><div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span><span>${esc(m.author)}</span></div></div></div>`).join("")}
+          ${messages.map(m => `<div class="row"><div class="row-main"><div class="row-title">${esc(m.body)}</div><div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span>${m.mentions.map(a => `<span>@${esc(a)}</span>`).join("")}${m.task_id ? `<span>${esc(S.overview.tasks.find(t => t.id === m.task_id)?.title || m.task_id)}</span>` : ""}<span>${esc(m.author)}</span></div></div></div>`).join("")}
         </div>
       </section>`;
   }
@@ -561,7 +642,7 @@
           <div class="section-head"><h2>${esc(d.recent)}</h2><button class="btn btn-flat" data-go="board">${esc(d.viewBoard)}</button></div>
           <div class="rows">
             ${S.messages.slice(-8).reverse().map(m => `
-              <div class="row"><div class="row-main"><div class="row-title">${esc(m.body)}</div><div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span><span>${esc(m.author)} · ${esc(m.client_ai)}</span><span>${ago(m.created_at)}</span></div></div></div>`).join("") || `<div class="empty">${esc(d.noActivity)}</div>`}
+              <div class="row"><div class="row-main"><div class="row-title">${esc(m.body)}</div><div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span>${m.mentions.map(a => `<span>@${esc(a)}</span>`).join("")}${m.task_id ? `<span>${esc(S.overview.tasks.find(t => t.id === m.task_id)?.title || m.task_id)}</span>` : ""}<span>${esc(m.author)} · ${esc(m.client_ai)}</span><span>${ago(m.created_at)}</span></div></div></div>`).join("") || `<div class="empty">${esc(d.noActivity)}</div>`}
           </div>
         </section>
         <section>
@@ -586,6 +667,13 @@
     return `<div class="row-title">${esc(x.title)}</div>`;
   }
 
+  function taskPicker(name, label) {
+    return `<select name="${name}" class="input" style="max-width:180px" aria-label="${esc(label)}">
+      <option value="">${esc(label)}</option>
+      ${S.overview.tasks.map(x => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("")}
+    </select>`;
+  }
+
   function renderTasks() {
     const d = t();
     const tasks = (S.overview.tasks || []).filter(x => {
@@ -597,6 +685,7 @@
       <form id="new-task-form" class="bar">
         <input name="title" class="input grow" placeholder="${esc(d.newTaskPh)}" required />
         <input name="branch" class="input mono" style="width:160px" placeholder="${esc(d.branchPh)}" />
+        ${taskPicker("parent_id", S.lang === "en" ? "Parent task" : "Tarea principal")}
         <select name="owner" class="input"><option value="">${esc(d.unassigned)}</option><option value="aitor">aitor</option><option value="aldo">aldo</option></select>
         <button class="btn btn-solid" type="submit">${esc(d.add)}</button>
         <button class="btn" type="button" id="toggle-task-mode">${esc(S.taskMode === "list" ? d.kanban : d.list)}</button>
@@ -614,7 +703,7 @@
           ${col.map(x => `
             <div class="titem">
               ${renderTaskTitle(x)}
-              <div class="row-meta" style="margin-top:0">${x.owner ? `<span>${esc(x.owner)}</span>` : ""}${x.branch ? `<span class="mono">${esc(x.branch)}</span>` : ""}${x.pr_url && safeUrl(x.pr_url) ? `<a href="${esc(safeUrl(x.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}</div>
+              <div class="row-meta" style="margin-top:0">${x.owner ? `<span>${esc(x.owner)}</span>` : ""}${x.parent_id ? `<span>↳ ${esc(S.overview.tasks.find(t => t.id === x.parent_id)?.title || x.parent_id)}</span>` : ""}${x.branch ? `<a class="mono" target="_blank" rel="noopener" href="https://github.com/Aitooor/Roblox/compare/main...${encodeURIComponent(x.branch)}">${esc(x.branch)}</a>` : ""}${x.pr_url && safeUrl(x.pr_url) ? `<a href="${esc(safeUrl(x.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}</div>
               <div class="titem-f">
                 <select class="input" style="padding:3px 6px;font-size:11px;flex:1" data-task-status="${esc(x.id)}">${STATUSES.map(s2 => `<option value="${s2}" ${x.status === s2 ? "selected" : ""}>${esc(d.status[s2])}</option>`).join("")}</select>
                 <button class="btn btn-flat" data-inline-edit="task" data-id="${esc(x.id)}">${esc(d.edit)}</button>
@@ -631,7 +720,7 @@
           ${renderTaskTitle(x)}
           <div class="row-meta">
             <span class="tag t-${esc(x.status)}">${esc(d.status[x.status] || x.status)}</span>
-            ${x.branch ? `<span class="mono">${esc(x.branch)}</span>` : ""}
+            ${x.parent_id ? `<span>↳ ${esc(S.overview.tasks.find(t => t.id === x.parent_id)?.title || x.parent_id)}</span>` : ""}${x.branch ? `<a class="mono" target="_blank" rel="noopener" href="https://github.com/Aitooor/Roblox/compare/main...${encodeURIComponent(x.branch)}">${esc(x.branch)}</a>` : ""}
             ${x.pr_url && safeUrl(x.pr_url) ? `<a href="${esc(safeUrl(x.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}
             <span>${ago(x.updated_at)}</span>
           </div>
@@ -672,7 +761,7 @@
       <div class="rows">
         ${ideas.map(m => `
           <div class="row">
-            <div class="row-main">${renderMsgBody(m)}<div class="row-meta">${voteTag(m.seq)}<span class="mono">#${m.seq}</span><span>${esc(m.author)}</span><span>${ago(m.created_at)}</span></div></div>
+            <div class="row-main">${renderMsgBody(m)}<div class="row-meta">${voteTag(m.seq)}<span class="mono">#${m.seq}</span>${m.mentions.map(a => `<span>@${esc(a)}</span>`).join("")}${m.task_id ? `<span>${esc(S.overview.tasks.find(t => t.id === m.task_id)?.title || m.task_id)}</span>` : ""}<span>${esc(m.author)}</span><span>${ago(m.created_at)}</span></div></div>
             <div class="row-actions">
               <button class="btn btn-flat" data-idea-vote="${m.seq}">${esc(d.vote)}</button>
               <button class="btn btn-flat" data-idea-promote="${m.seq}">${esc(d.toTask)}</button>
@@ -685,9 +774,10 @@
 
   function renderBoard() {
     const d = t();
-    const msgs = S.messages.filter(m => (S.boardFilter === "all" || m.kind === S.boardFilter) && match(m.body, m.author, m.client_ai, m.kind)).slice().reverse();
+    const msgs = S.messages.filter(m => (S.boardFilter === "all" || m.kind === S.boardFilter) && match(m.body, m.author, m.client_ai, m.kind, m.task_id, ...m.mentions)).slice().reverse();
     return `
       <form id="new-msg-form" class="bar">
+        ${taskPicker("task_id", d.nav.tasks)}
         <select name="kind" class="input">${KINDS.map(k => `<option value="${k}">${k}</option>`).join("")}</select>
         <input name="body" class="input grow" placeholder="${esc(d.newMsgPh)}" required />
         <button class="btn btn-solid" type="submit">${esc(d.post)}</button>
@@ -698,7 +788,7 @@
       <div class="rows">
         ${msgs.map(m => `
           <div class="row">
-            <div class="row-main">${renderMsgBody(m)}<div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span><span>${esc(m.author)} · ${esc(m.client_ai)}</span><span>${ago(m.created_at)}</span></div></div>
+            <div class="row-main">${renderMsgBody(m)}<div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span>${m.mentions.map(a => `<span>@${esc(a)}</span>`).join("")}${m.task_id ? `<span>${esc(S.overview.tasks.find(t => t.id === m.task_id)?.title || m.task_id)}</span>` : ""}<span>${esc(m.author)} · ${esc(m.client_ai)}</span><span>${ago(m.created_at)}</span></div></div>
             <div class="row-actions">
               <button class="btn btn-flat" data-inline-edit="msg" data-id="${m.seq}">${esc(d.edit)}</button>
               ${delBtn("msg", m.seq, d.del)}
@@ -721,17 +811,30 @@
       <div class="rows">
         ${claims.map(c => `
           <div class="row">
-            <div class="row-main"><div class="item-title mono">${esc(c.path_pattern)}</div><div class="row-meta"><span>${esc(c.owner)}</span>${c.reason ? `<span>${esc(c.reason)}</span>` : ""}<span>${ttl(c.expires_at)}</span></div></div>
-            <div class="row-actions"><button class="btn btn-flat btn-del" data-claim-del="${esc(c.id)}">${esc(d.release)}</button></div>
+            <div class="row-main"><div class="item-title mono">${esc(c.path_pattern)}</div><div class="row-meta"><span>${esc(c.owner)}</span>${c.reason ? `<span>${esc(c.reason)}</span>` : ""}${c.session_id ? `<span class="mono">${esc(c.session_id.slice(0,8))}</span>` : ""}<span data-expiry="${esc(c.expires_at)}">${ttl(c.expires_at)}</span></div></div>
+            <div class="row-actions"><button class="btn btn-flat btn-del" data-claim-del="${esc(c.id)}" ${c.session_id ? "disabled" : ""}>${esc(d.release)}</button></div>
           </div>`).join("") || `<div class="empty">${esc(d.noLocks)}</div>`}
       </div>`;
   }
 
+  async function loadHandoff(id) {
+    const request = ++S.handoffRequest;
+    const data = id ? await api("/v1/handoffs/latest?task_id=" + encodeURIComponent(id)) : null;
+    if (request !== S.handoffRequest) return;
+    if (data && data.task_id !== id) throw new Error(t().noHandoff);
+    S.handoffTask = id;
+    S.handoffData = data;
+  }
+
   function renderHandoff() {
     const d = t();
-    const h = S.overview.latest_handoff;
+    const h = S.handoffTask ? S.handoffData : S.overview.latest_handoff;
     return `
       <p class="muted" style="font-size:12px;margin-top:-8px">${esc(d.handoffHint)}</p>
+      <select class="input" style="margin-bottom:16px" id="handoff-task" aria-label="${esc(d.nav.tasks)}">
+        <option value="">${esc(d.all)} · ${esc(d.latestHandoff)}</option>
+        ${S.overview.tasks.map(x => `<option value="${esc(x.id)}" ${x.id === S.handoffTask ? "selected" : ""}>${esc(x.title)} · ${esc(x.branch || x.id.slice(0,8))}</option>`).join("")}
+      </select>
       <div class="cols-2">
         <section>
           <div class="section-head"><h2>${esc(d.latestHandoff)}</h2>${h ? `<button class="btn btn-solid" id="copy-resume">${esc(d.copyPrompt)}</button>` : ""}</div>
@@ -775,15 +878,32 @@
     if (!S.overview) return;
     updateNavLabels();
     const view = { overview: renderOverview, tasks: renderTasks, ideas: renderIdeas, board: renderBoard, locks: renderLocks, handoff: renderHandoff, logs: renderLogs }[S.tab];
+    const form = document.querySelector("#content form");
+    const draft = form && new FormData(form);
+    const focus = document.activeElement;
     $("content").innerHTML = view ? view() : "";
+    const next = form && $(form.id);
+    if (next && draft && !S.resetDraft) {
+      for (const [k,v] of draft) if (next.elements[k]) next.elements[k].value = v;
+      if (focus?.form === form) next.elements[focus.name]?.focus();
+    }
+    S.resetDraft = false;
     bind();
   }
 
   function bind() {
     const d = t();
     const cr = $("copy-resume");
-    if (cr && S.overview?.latest_handoff) cr.onclick = async () => {
-      const h = S.overview.latest_handoff;
+    const selector = $("handoff-task");
+    if (selector) selector.onchange = async () => {
+      const id = selector.value;
+      selector.value = S.handoffTask;
+      selector.disabled = true;
+      try { await loadHandoff(id); S.resetDraft = true; render(); }
+      catch (err) { selector.disabled = false; toast(err.message); }
+    };
+    const h = selector && S.handoffTask ? S.handoffData : S.overview?.latest_handoff;
+    if (cr && h) cr.onclick = async () => {
       await navigator.clipboard.writeText(h.resume_prompt || `${h.summary}\n\nNext: ${h.next_steps || ""}`);
       toast(d.toast.copied);
     };
@@ -801,33 +921,34 @@
       const fd = new FormData(ntf);
       const body = { title: fd.get("title").trim() };
       if (fd.get("branch").trim()) body.branch = fd.get("branch").trim();
+      if (fd.get("parent_id")) body.parent_id = fd.get("parent_id");
       if (fd.get("owner")) body.owner = fd.get("owner");
-      try { await api("/v1/tasks", { method: "POST", body }); toast(d.toast.created); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/tasks", { method: "POST", body }); S.resetDraft = true; toast(d.toast.created); refresh(); } catch (err) { toast(err.message); }
     };
     const nif = $("new-idea-form");
     if (nif) nif.onsubmit = async e => {
       e.preventDefault();
-      try { await api("/v1/messages", { method: "POST", body: { kind: "idea", body: new FormData(nif).get("body").trim() } }); toast(d.toast.saved); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/messages", { method: "POST", body: { kind: "idea", body: new FormData(nif).get("body").trim() } }); S.resetDraft = true; toast(d.toast.saved); refresh(); } catch (err) { toast(err.message); }
     };
     const nmf = $("new-msg-form");
     if (nmf) nmf.onsubmit = async e => {
       e.preventDefault();
       const fd = new FormData(nmf);
-      try { await api("/v1/messages", { method: "POST", body: { kind: fd.get("kind"), body: fd.get("body").trim() } }); toast(d.toast.posted); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/messages", { method: "POST", body: { kind: fd.get("kind"), task_id: fd.get("task_id") || null, body: fd.get("body").trim(), mentions: Array.from(fd.get("body").matchAll(/(?:^|\s)@([\w.-]+)/g), m => m[1]) } }); S.resetDraft = true; toast(d.toast.posted); refresh(); } catch (err) { toast(err.message); }
     };
     const ncf = $("new-claim-form");
     if (ncf) ncf.onsubmit = async e => {
       e.preventDefault();
       const fd = new FormData(ncf);
-      try { await api("/v1/claims", { method: "POST", body: { path_pattern: fd.get("path").trim(), reason: fd.get("reason").trim(), ttl_secs: Number(fd.get("ttl")) } }); toast(d.toast.locked); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/claims", { method: "POST", body: { path_pattern: fd.get("path").trim(), reason: fd.get("reason").trim(), ttl_secs: Number(fd.get("ttl")) } }); S.resetDraft = true; toast(d.toast.locked); refresh(); } catch (err) { toast(err.message); }
     };
     const nhf = $("new-handoff-form");
     if (nhf) nhf.onsubmit = async e => {
       e.preventDefault();
       const fd = new FormData(nhf);
       try {
-        await api("/v1/handoffs", { method: "POST", body: { branch: fd.get("branch").trim() || null, summary: fd.get("summary").trim(), next_steps: fd.get("next_steps").trim(), resume_prompt: fd.get("resume_prompt").trim() } });
-        toast(d.toast.saved); refresh();
+        await api("/v1/handoffs", { method: "POST", body: { task_id: S.handoffTask || null, branch: fd.get("branch").trim() || null, summary: fd.get("summary").trim(), next_steps: fd.get("next_steps").trim(), resume_prompt: fd.get("resume_prompt").trim() } });
+        S.resetDraft = true; toast(d.toast.saved); refresh();
       } catch (err) { toast(err.message); }
     };
 
@@ -881,13 +1002,13 @@
     });
 
     document.querySelectorAll("[data-quick-status]").forEach(el => el.onclick = async () => {
-      try { await api(`/v1/tasks/${el.dataset.quickStatus}`, { method: "PATCH", body: { status: el.dataset.val } }); toast(d.toast.updated); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/tasks/${el.dataset.quickStatus}`, { method: "PATCH", body: { status: el.dataset.val } }); toast(d.toast.updated); refresh(); } catch (err) { render(); toast(err.message); refresh(); }
     });
     document.querySelectorAll("[data-task-status]").forEach(el => el.onchange = async () => {
-      try { await api(`/v1/tasks/${el.dataset.taskStatus}`, { method: "PATCH", body: { status: el.value } }); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/tasks/${el.dataset.taskStatus}`, { method: "PATCH", body: { status: el.value } }); refresh(); } catch (err) { render(); toast(err.message); refresh(); }
     });
     document.querySelectorAll("[data-task-owner]").forEach(el => el.onchange = async () => {
-      try { await api(`/v1/tasks/${el.dataset.taskOwner}`, { method: "PATCH", body: { owner: el.value || null } }); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/tasks/${el.dataset.taskOwner}`, { method: "PATCH", body: { owner: el.value || null } }); refresh(); } catch (err) { render(); toast(err.message); refresh(); }
     });
     document.querySelectorAll("[data-idea-vote]").forEach(el => el.onclick = async () => {
       try { await api(`/v1/messages/${el.dataset.ideaVote}/vote`, { method: "POST" }); refresh(); } catch (err) { toast(err.message); }
@@ -906,7 +1027,10 @@
     $("auth").classList.add("hidden");
     $("app").classList.remove("hidden");
     await refresh();
+    if (!S.token) return;
     connectSse();
+    clearInterval(S.claimTimer);
+    S.claimTimer = setInterval(tickClaims, 1000);
     sendPresence(true);
     clearInterval(S.timer);
     S.timer = setInterval(() => { if (!document.hidden && S.token && !S.editing) refresh(); }, 30000);
@@ -932,6 +1056,7 @@
     const now = Date.now();
     if (now - lastSent >= 120) { lastSent = now; sendPresence(true); }
   });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.token) refresh(); });
   window.addEventListener("beforeunload", () => sendPresence(false));
 
   $("auth-form").onsubmit = async e => {
@@ -971,8 +1096,7 @@
     goTab(a.dataset.tab);
   });
   window.addEventListener("popstate", () => {
-    S.tab = PATH_TAB[location.pathname.replace(/\/+$/, "") || "/ui"] || "overview";
-    render();
+    goTab(PATH_TAB[location.pathname.replace(/\/+$/, "") || "/ui"] || "overview", true);
   });
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {

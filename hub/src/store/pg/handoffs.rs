@@ -7,6 +7,7 @@ use crate::store::pg::{board, map_sqlx_err};
 pub async fn latest_handoff(
     pool: &PgPool,
     project_slug: &str,
+    task_id: Option<Uuid>,
 ) -> Result<Option<Handoff>, HubError> {
     let project = board::ensure_project(pool, project_slug).await?;
 
@@ -14,11 +15,12 @@ pub async fn latest_handoff(
         "SELECT id, project_id, task_id, author, client_ai, branch, worktree, summary,
                 next_steps, touched_files, open_risks, resume_prompt, created_at
          FROM handoffs
-         WHERE project_id = $1
+         WHERE project_id = $1 AND ($2::uuid IS NULL OR task_id = $2)
          ORDER BY created_at DESC
          LIMIT 1",
     )
     .bind(project.id)
+    .bind(task_id)
     .fetch_optional(pool)
     .await
     .map_err(map_sqlx_err)?;
@@ -36,6 +38,15 @@ pub async fn save_handoff(
     }
     let project = board::ensure_project(pool, project_slug).await?;
 
+    let (mut tx, claims) = super::claims::locked_claims(pool).await?;
+    if let Some(id) = input.task_id {
+        crate::domain::paths::check_reservation(
+            claims.iter(),
+            id,
+            Some(&input.author),
+            input.session_id,
+        )?;
+    }
     let row = sqlx::query(
         "INSERT INTO handoffs (
              id, project_id, task_id, author, client_ai, branch, worktree,
@@ -57,10 +68,11 @@ pub async fn save_handoff(
     .bind(&input.touched_files)
     .bind(input.open_risks)
     .bind(input.resume_prompt)
-    .fetch_one(pool)
+    .fetch_one(&mut *tx)
     .await
     .map_err(map_sqlx_err)?;
 
+    tx.commit().await.map_err(map_sqlx_err)?;
     Ok(row_to_handoff(row))
 }
 

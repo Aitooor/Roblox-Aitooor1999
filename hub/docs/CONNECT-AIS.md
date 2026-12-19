@@ -11,6 +11,27 @@ Replace `<TOKEN>` with your personal bearer token issued by `swarm-hub token cre
 
 ---
 
+## Workstation setup
+
+Use Python 3.11+ and Git. Open each intended client once, close it while configuring and run
+the installer from the repository root in your own OS profile. Use `.\scripts\setup-hub.ps1`
+on Windows or `bash scripts/setup-hub.sh` on macOS/Linux. Enter the personal token at the
+hidden prompt or use `SWARM_HUB_TOKEN` from a private secret manager. With `-Actor aldo` or
+`--actor aldo` the installer can read that actor's existing ignored token file. Use `aitor`
+for Aitor. An actor file takes priority over an ambient token. The installer verifies `/v1/me` and rejects a different identity before writing any profile. Avoid command-line token arguments.
+
+Preview with `-DryRun` or `--dry-run`. Use `-NoSync` or `--no-sync` for client-only setup.
+Windows sets up the [Git schedule](../../docs/COLLABORATION.md). Unix runs one sync and
+supports `python3 -I scripts/git-sync.py --watch`. Rerun to rotate credentials. Changed files
+get a private sibling backup. Both profiles and backups can contain plaintext credentials.
+Protect them, keep them out of Git and remove obsolete backups after validation. If a
+custom profile cannot be parsed safely, setup reports it without replacing it.
+
+Restart the clients. Confirm `hub_overview` returns `Aitooor/Roblox` in each client.
+The script handles existing Codex TOML, OpenCode JSON/JSONC, Cursor, Antigravity, Claude
+Code user profiles and VS Code user MCP settings. Custom profile paths need manual setup.
+Configure ChatGPT separately below.
+
 ## 1. Antigravity
 
 Add `swarm-hub` to your Antigravity MCP configuration:
@@ -33,13 +54,8 @@ Add `swarm-hub` to your Antigravity MCP configuration:
 
 ## 2. Claude Code
 
-Run in your terminal (user or project scope):
-
-```bash
-claude mcp add --transport http swarm-hub https://aldoaitor.casaarias.eu/mcp \
-  --header "Authorization: Bearer <TOKEN>" \
-  --header "X-Hub-Client: claude-code"
-```
+Use the installer above for the user profile. Check the connection with `claude mcp list`.
+Keep the authorization header out of command history.
 
 ---
 
@@ -81,7 +97,7 @@ claude mcp add --transport http swarm-hub https://aldoaitor.casaarias.eu/mcp \
 
 ---
 
-## 5. VS Code (`.vscode/mcp.json`)
+## 5. VS Code (user MCP settings)
 
 ```json
 {
@@ -113,7 +129,12 @@ claude mcp add --transport http swarm-hub https://aldoaitor.casaarias.eu/mcp \
    - Type: **API Key**
    - Auth Type: **Bearer**
    - API Key: `<TOKEN>`
-4. Add base instructions telling the GPT to call `hub_overview` at the start of every session and `handoff_sync` + `board_post` at the end.
+4. Use the Action names in the imported schema. Start with `getOverview`, reserve the task
+   with `acquireClaim` on `.hub/tasks/<task_id>`, then read `getLatestHandoff` with that ID.
+   Use a new session_id UUID for each worker and repeat it for renewals, releases, reserved
+   task writes and checkpoints. Check the returned task ID. Use `patchTask`, `saveHandoff`, `postMessage` and `releaseClaim`
+   to pass work to a reviewer. Re-import the schema after upgrading to enable the task filter
+   and `searchHub`. The Action alone cannot read a local worktree or run tests.
 
 ---
 
@@ -125,7 +146,7 @@ When one AI hits its quota or rate limit:
 2. **Open the next AI client** (already connected to `/mcp`) and paste this 2-line resume prompt:
 
 ```text
-Call `hub_overview` on Swarm Hub, read the latest active handoff and recent board posts.
+Call `hub_overview`, identify my task, then use `handoff_sync` in get mode with its task_id and verify the ID.
 Continue directly from that state, and call `handoff_sync` + `board_post` when you finish or pause.
 ```
 

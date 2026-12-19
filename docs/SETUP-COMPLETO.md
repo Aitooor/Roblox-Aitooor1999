@@ -1,10 +1,12 @@
 # Guía completa de configuración (Roblox + Swarm Hub)
 
-> **Plug and play en 1 comando (cualquier PC Windows o macOS):**
-> - **Windows (PowerShell):** `.\scripts\setup-hub.ps1`
-> - **macOS / Linux:** `bash scripts/setup-hub.sh`
+> **Necesitas Git y Python 3.11 o posterior.** Abre una vez las aplicaciones que vayas a utilizar y ciérralas antes de configurar.
+> - **Windows** ejecuta `.\scripts\setup-hub.ps1` en PowerShell desde el repositorio.
+> - **macOS y Linux** ejecuta `bash scripts/setup-hub.sh`. Para mantener la sincronización, deja abierto `python3 -I scripts/git-sync.py --watch`.
 >
-> Detecta automáticamente todas las apps de IA que tengas instaladas (**Antigravity, VS Code, Cursor, Claude Code CLI, OpenCode, Codex**), crea copia `.bak` antes de editar, conecta `https://aldoaitor.casaarias.eu/mcp` con tu token personal y comprueba el toolchain de Roblox (`git`, `rokit`, `wally`, `stylua`, `selene`, `rojo`, `luau`).
+> Para Aldo, usa `.\scripts\setup-hub.ps1 -Actor aldo` o `bash scripts/setup-hub.sh --actor aldo`. La conexión comprueba tu identidad antes de escribir en los perfiles. Introduce tu token personal en el campo oculto. Para usar tu archivo local ya guardado, añade `-Actor aldo` o `--actor aldo`, según el sistema. Aitor usa `aitor`. Repite el proceso para cambiar el token. Usa `-DryRun` o `--dry-run` para previsualizar. Protege las copias `.bak-*` porque pueden contener credenciales.
+>
+> Windows sincroniza Git cada tres minutos durante la sesión. Tras verificar y confirmar los cambios, la IA activa `python -I scripts/git-sync.py --share` una vez por rama de trabajo. Así se publican sus commits en el repositorio privado. Puedes ver el trabajo del otro en el enlace de la rama de su tarea. Los cambios locales sin commit quedan en su ordenador. [Detalles y desactivación](COLLABORATION.md).
 
 > **¿No sabes nada técnico? Empieza aquí.**
 > Abre ChatGPT (o cualquier IA que tenga acceso a esta carpeta) y dile exactamente esto:
@@ -16,7 +18,7 @@
 ## Sección 0 · Qué es esto (en 30 segundos)
 
 - **Comunidad de Roblox:** todo se trabaja y se publica en la comunidad **`Aura67 Games`**, donde tanto **Aitor** como **Aldo** son **administradores con todos los permisos**.
-- **Hub (`https://aldoaitor.casaarias.eu`):** coordina tareas, ideas con votos, archivos en uso (*Locks*) y relevo automático entre apps de IA. Solo se usa para este repo (`Aitooor/Roblox`).
+- **Hub (`https://aldoaitor.casaarias.eu`):** coordina tareas, ideas con votos, archivos en uso (*Locks*) y relevos guardados entre apps de IA. Solo se usa para este repo (`Aitooor/Roblox`).
 
 - **El repositorio de Roblox (`Aitooor/Roblox`)**: es la carpeta compartida donde vive todo el código de los juegos de Roblox, las herramientas de verificación y la documentación.
 - **El Swarm Hub (`https://aldoaitor.casaarias.eu`)**: es nuestro tablón central en la nube. Un único subdominio sirve todo:
@@ -131,12 +133,20 @@ Pídele a **Aitor** tu token personal de acceso al Hub (es secreto: no lo pegues
    - En **Authentication**, elige **API Key** -> **Auth Type: Bearer** -> pega el **token personal** que te dio Aitor.
 4. En **Instructions** del Custom GPT, pega estas instrucciones base:
    ```text
-   Eres el asistente de Aldo para el repositorio Aitooor/Roblox.
-   1. Al empezar cualquier conversación o tarea, llama siempre primero a `hub_overview` para ver tareas abiertas, bloqueos de archivos y el último relevo.
-   2. Antes de editar un archivo compartido (CHANGELOG.md, Game.lua, lumen/), comprueba si está bloqueado y bloquéalo con `lock_acquire`.
-   3. Al terminar una tarea o cambiar de IA, actualiza el estado con `handoff_sync` y publica un resumen corto con `board_post`.
+   Usa el Hub solo para Aitooor/Roblox (Aura67 Games).
+   Genera un session_id UUID por sesión. Úsalo al reservar, renovar, modificar la tarea,
+   guardar su relevo y liberar. Lee listMessages con mention o task_id en cada avance.
+   1. Consulta getOverview. Para tomar una tarea libre, usa acquireClaim con task_id
+      y la ruta .hub/tasks/<task_id>. Si hay conflicto, busca otra tarea.
+   2. Lee getLatestHandoff con task_id y comprueba que el resultado pertenece a esa tarea.
+      Si no coincide, consulta listMessages. Comprueba la rama antes de continuar.
+   3. Usa patchTask para indicar el responsable y el estado. Reserva los archivos compartidos
+      con acquireClaim antes de editarlos. Si no tienes acceso al código, indícalo.
+   4. Al pasar a revisión, usa el estado review. Guarda el avance con saveHandoff y postMessage
+      indicando task_id, rama, commit o parche, pruebas y próximos pasos. Libera tus reservas
+      con releaseClaim y deja la de la tarea para el final.
    ```
-5. Guarda el GPT y pruébalo escribiendo: `"Consulta hub_overview y dime qué tareas hay hoy."`
+5. Guarda el GPT y pruébalo escribiendo: `"Consulta getOverview y dime qué tareas hay hoy."`
 
 > **¿Usas Codex CLI o Codex Desktop?** Puedes conectarlo directamente por MCP usando la URL `https://aldoaitor.casaarias.eu/mcp` con cabecera `Authorization: Bearer <TU_TOKEN>` (ver `hub/docs/CONNECT-AIS.md`).
 
@@ -147,7 +157,7 @@ Puedes conectar **Antigravity, Claude Code, Cursor, OpenCode y VS Code** al mism
 Cuando una IA se quede sin cuota, pídele primero que guarde el relevo (`handoff_sync` + `board_post`), abre la siguiente IA y pégale este **prompt de relevo en 2 líneas**:
 
 ```text
-Llama a `hub_overview` en el Swarm Hub, lee el último handoff de la tarea activa y el tablón reciente.
+Llama a `hub_overview` en el Swarm Hub, usa `handoff_sync` en modo get con el task_id y comprueba el identificador del relevo.
 Retoma exactamente donde lo dejó la IA anterior y al terminar llama a `handoff_sync` y `board_post`.
 ```
 
@@ -166,11 +176,11 @@ Solo necesitas recordar estas 4 acciones en tu día a día:
 4. **Usar el bot de Telegram (`@roblox_aido_aitor_bot`)**:
    El grupo de Telegram tiene 4 temas (*topics*) con **comportamiento sin comandos** (basta con escribir mensajes normales):
    - **Pensar Ideas**: cualquier mensaje normal se guarda automáticamente en el tablón del Hub como `idea`.
-   - **Crear**: cualquier mensaje normal crea automáticamente una tarea de juego/función (`todo`, rama `feat/<slug>`) con botones para asignar o cancelar *(el servidor N100 nunca ejecuta código: la IA conectada al Hub, o un runner opcional en el PC de Aitor, ejecuta `roblox-gamefactory` + `verify.sh` y abre el PR)*.
+   - **Crear**: cualquier mensaje normal crea automáticamente una tarea de juego/función (`todo`, rama `feat/<slug>-<mensaje>`) con botones para asignar o cancelar *(el servidor N100 nunca ejecuta código: la IA conectada al Hub, o un runner opcional en el PC de Aitor, ejecuta `roblox-gamefactory` + `verify.sh` y abre el PR)*.
    - **General**: cualquier **Responder (*Reply*)** a una alerta del bot se publica directamente de vuelta en el tablón del Hub.
    - **Logs**: recibe automáticamente avisos de auditoría, bloqueos de archivos y estado de CI / Pull Requests.
 
-   Además, si prefieres comandos rápidos: `/panel` (resumen), `/ahora` (quién hace qué), `/nota <texto>` (nota rápida) y `/handoff <texto>` (relevo desde el móvil).
+   Además, si prefieres comandos rápidos: `/panel` (resumen), `/ahora` (quién hace qué), `/nota <texto>` (nota rápida) y `/handoff [ID]` (consulta el último relevo general o el de una tarea).
 
 ---
 
@@ -183,7 +193,7 @@ Si eres una IA configurando el entorno de Aldo, **comprueba todos estos puntos**
 - [ ] `rokit --version`, `rojo --version`, `stylua --version`, `selene --version` y `wally --version` responden sin error.
 - [ ] `./scripts/verify.sh` se ha ejecutado (con el `PATH` correcto en Windows) y termina en `VERIFY OK`.
 - [ ] Si usa Studio MCP, el bloque `Roblox_Studio` está en la configuración MCP del cliente.
-- [ ] La conexión al Hub (`https://aldoaitor.casaarias.eu/v1/health` o `hub_overview` desde su IA) responde correctamente con su token personal (sin guardar el token en ningún archivo versionado).
+- [ ] La conexión al Hub (`getOverview` o `hub_overview` desde su IA) responde correctamente con su token personal (sin guardar el token en ningún archivo versionado).
 - [ ] Aldo sabe las 4 frases de la Sección 3 y tiene acceso al grupo de Telegram con `@roblox_aido_aitor_bot`.
 
 ---

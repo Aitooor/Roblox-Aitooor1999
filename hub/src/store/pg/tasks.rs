@@ -13,7 +13,7 @@ pub async fn list_tasks(
     let status_filter = status.map(|s| s.as_str().to_string());
 
     let rows = sqlx::query(
-        "SELECT id, project_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
+        "SELECT id, project_id, parent_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
          FROM tasks
          WHERE project_id = $1 AND ($2::TEXT IS NULL OR status = $2)
          ORDER BY created_at ASC",
@@ -29,7 +29,7 @@ pub async fn list_tasks(
 
 pub async fn get_task(pool: &PgPool, id: Uuid) -> Result<Task, HubError> {
     let row = sqlx::query(
-        "SELECT id, project_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
+        "SELECT id, project_id, parent_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
          FROM tasks
          WHERE id = $1",
     )
@@ -53,9 +53,9 @@ pub async fn create_task(
     let status = input.status.unwrap_or(TaskStatus::Todo).as_str();
 
     let row = sqlx::query(
-        "INSERT INTO tasks (id, project_id, title, status, owner, branch, pr_url, tg_topic_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id, project_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at",
+        "INSERT INTO tasks (id, project_id, parent_id, title, status, owner, branch, pr_url, tg_topic_id)
+         VALUES ($1, $2, $9, $3, $4, $5, $6, $7, $8)
+         RETURNING id, project_id, parent_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at",
     )
     .bind(Uuid::new_v4())
     .bind(project.id)
@@ -64,7 +64,7 @@ pub async fn create_task(
     .bind(input.owner)
     .bind(input.branch)
     .bind(input.pr_url)
-    .bind(input.tg_topic_id)
+    .bind(input.tg_topic_id).bind(input.parent_id)
     .fetch_one(pool)
     .await
     .map_err(map_sqlx_err)?;
@@ -73,7 +73,20 @@ pub async fn create_task(
 }
 
 pub async fn patch_task(pool: &PgPool, id: Uuid, patch: PatchTask) -> Result<Task, HubError> {
-    let mut current = get_task(pool, id).await?;
+    let (mut tx, claims) = super::claims::locked_claims(pool).await?;
+    crate::domain::paths::check_reservation(
+        claims.iter(),
+        id,
+        patch.actor.as_deref(),
+        patch.session_id,
+    )?;
+    let mut current = row_to_task(
+        sqlx::query("SELECT * FROM tasks WHERE id=$1 FOR UPDATE")
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(map_sqlx_err)?,
+    )?;
 
     if let Some(title) = patch.title {
         if title.trim().is_empty() {
@@ -101,7 +114,7 @@ pub async fn patch_task(pool: &PgPool, id: Uuid, patch: PatchTask) -> Result<Tas
         "UPDATE tasks
          SET title = $2, status = $3, owner = $4, branch = $5, pr_url = $6, tg_topic_id = $7, updated_at = NOW()
          WHERE id = $1
-         RETURNING id, project_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at",
+         RETURNING id, project_id, parent_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at",
     )
     .bind(id)
     .bind(current.title)
@@ -110,19 +123,25 @@ pub async fn patch_task(pool: &PgPool, id: Uuid, patch: PatchTask) -> Result<Tas
     .bind(current.branch)
     .bind(current.pr_url)
     .bind(current.tg_topic_id)
-    .fetch_one(pool)
+    .fetch_one(&mut *tx)
     .await
     .map_err(map_sqlx_err)?;
 
+    tx.commit().await.map_err(map_sqlx_err)?;
     row_to_task(row)
 }
 
 pub async fn delete_task(pool: &PgPool, id: Uuid) -> Result<(), HubError> {
+    let (mut tx, claims) = super::claims::locked_claims(pool).await?;
+    if claims.iter().any(|c| c.task_id == Some(id)) {
+        return Err(HubError::conflict("task has active claims"));
+    }
     let res = sqlx::query("DELETE FROM tasks WHERE id = $1")
         .bind(id)
-        .execute(pool)
+        .execute(&mut *tx)
         .await
         .map_err(map_sqlx_err)?;
+    tx.commit().await.map_err(map_sqlx_err)?;
     if res.rows_affected() == 0 {
         return Err(HubError::not_found("task not found"));
     }
@@ -132,6 +151,7 @@ pub async fn delete_task(pool: &PgPool, id: Uuid) -> Result<(), HubError> {
 fn row_to_task(row: sqlx::postgres::PgRow) -> Result<Task, HubError> {
     let status_str: String = row.get("status");
     Ok(Task {
+        parent_id: row.get("parent_id"),
         id: row.get("id"),
         project_id: row.get("project_id"),
         title: row.get("title"),

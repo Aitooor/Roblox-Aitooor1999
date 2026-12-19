@@ -21,18 +21,18 @@
 
 ## 3. Authentication, Roles & Token Lifecycle
 
-- **Hashing**: Bearer tokens are generated with high entropy, **SHA-256 hashed** before storage, and verified using **constant-time comparison**. Plaintext tokens are shown once at creation and never stored.
-- **Role Matrix**:
-  - `admin` (`aitor` and `aldo`): full access to coordination endpoints, token/admin operations, lock overrides, and CRUD across tasks/ideas/messages in `Aitooor/Roblox` (`Aura67 Games`).
-  - `member`: optional restricted role if additional collaborators are added later.
-- **Instant Revocation**:
-  ```bash
-  docker compose -f hub/deploy/docker-compose.yml exec swarm-hub /app/swarm-hub token revoke --actor <actor>
-  ```
-- **Rotation Procedure**:
-  1. Create a new token for the actor (`token create --actor <actor> --role <role>`).
-  2. Update the actor's AI client config / Custom GPT.
-  3. Revoke the old token (`token revoke ...` or by token ID).
+- PostgreSQL stores the SHA-256 digest and looks it up for each authenticated request. The
+  server prints a new token once. Local client profiles, browser storage and installer backups
+  contain credentials and need private access. SSE requires the Authorization header.
+- Both operators use admin accounts. Token management runs in the local server CLI. Members
+  can change tasks and board data. The member role is unsuitable for untrusted access.
+- Session IDs prevent accidental cross-session writes. Anyone with the same account has
+  the same authority and can see the IDs. Use one token per person and a fresh UUID per
+  session. The Hub cannot prevent edits made directly in a local checkout.
+- The CLI currently revokes **all tokens for an actor**. To rotate credentials, coordinate
+  downtime, revoke that actor first and only then create and install the new credential.
+  Reconnect clients and check authenticated overview. Existing streams authenticate at
+  connection time. Terminate old connections when immediate disconnection matters.
 
 ---
 
@@ -53,7 +53,7 @@
 
 ## 6. Telegram Worker Privacy & Hardening
 
-- **Strict Roblox-only privacy & allowlist**: the bot only processes updates from the configured Roblox forum group (`-1005744084268`) and Aitor's allowlisted `TELEGRAM_OWNER_ID`. Unrelated private chats or groups are ignored and never logged or stored.
+- **Strict Roblox-only privacy & allowlist**: the bot only processes updates from the configured Roblox forum group (`-1005744084268`) and the users mapped in `TELEGRAM_OWNER_ID` (`aitor:<numeric-id>,aldo:<numeric-id>`). Missing allowlists deny incoming updates. Unauthorized updates are discarded before processing. Use the private group only. Vote buttons must match the sender’s configured numeric ID.
 - **Token rotation reminder**: an older Telegram bot token was previously pasted in chat; rotate it via `@BotFather` (`/revoke`) before deploying to production.
 - **Stale update drop**: updates older than `180s` are dropped on startup/reconnect so backlog bursts do not replay old commands.
 - **Topic pacing**: outbound messages are rate-paced at `1.2s` per topic to stay safely within Telegram's flood limits.

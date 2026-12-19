@@ -105,7 +105,8 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 
 - **GameFactory MCP ([`mcp/server.mjs`](mcp/server.mjs))**: Zero-dependency Node MCP server exposing **14 tools** — including `recommend_blueprint`, capability/preset inspection, and game scaffolding — so any AI assistant can assemble valid games deterministically.
 - **Roblox Studio MCP**: Workflow for opening built `.rbxlx` places, running playtests, inspecting runtime errors, and capturing screenshots. See [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md).
-- **Telegram Bot ([`bot/`](bot))**: Zero-dependency Node bot mapping one forum topic to one task (`/start`, `/task`, `/idea`, `/verify`, `/pr`, `/cancel`, `/status`, `/help`) with isolated git worktrees, `./scripts/verify.sh` execution, and `gh pr create`.
+- **Swarm Hub** records Telegram ideas, queues tasks from Crear and stores per-task handoffs. The Rust worker runs on the N100. Development and verification stay on the workstations.
+- **Git sync** fetches all task branches and fast-forwards clean main checkouts. See [collaboration](docs/COLLABORATION.md) for branch sharing, setup, recovery and safeguards.
 
 ---
 
@@ -117,7 +118,7 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 2. `selene src/` (0 errors, 0 warnings)
 3. `rojo sourcemap` + `rojo build` for all **12 games**
 4. `luau-analyze` on pure trees + all pure-Luau specs in `tests/`
-5. Shell composition specs + Node contract specs in `tests/scripts/`, including **8 permanent guards** in [`tests/scripts/api-contract.spec.mjs`](tests/scripts/api-contract.spec.mjs) (`<= 100` lines/file enforced globally across both `src/framework/` and `mcp/`/`bot/`)
+5. Shell composition specs + Node contract specs in `tests/scripts/`, including **8 permanent guards** in [`tests/scripts/api-contract.spec.mjs`](tests/scripts/api-contract.spec.mjs) (`<= 100` lines/file enforced globally across both `src/framework/` and `mcp/`)
 
 ### Critical Require Rules
 

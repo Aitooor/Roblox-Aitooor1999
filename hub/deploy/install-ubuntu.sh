@@ -32,9 +32,9 @@ while (( SECONDS < deadline )); do
   if [[ "$status" == "healthy" ]]; then
     echo "swarm-hub is healthy!"
     echo ""
-    echo "Next steps — mint access tokens:"
+    echo "First installation only: create personal access tokens if needed."
     echo "  docker compose exec swarm-hub /app/swarm-hub token create --actor aitor --role admin --label primary"
-    echo "  docker compose exec swarm-hub /app/swarm-hub token create --actor aldo --role member --label chatgpt"
+    echo "  docker compose exec swarm-hub /app/swarm-hub token create --actor aldo --role admin --label chatgpt"
     exit 0
   fi
   if [[ "$status" == "unhealthy" ]]; then

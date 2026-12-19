@@ -26,6 +26,13 @@ pub fn spec(public_url: &str) -> Value {
             { "BearerAuth": [] }
         ],
         "paths": {
+            "/v1/me": {
+                "get": {
+                    "operationId": "getIdentity",
+                    "summary": "Check the authenticated actor, role and repository",
+                    "responses": { "200": { "description": "Authenticated identity" } }
+                }
+            },
             "/v1/health": {
                 "get": {
                     "operationId": "getHealth",
@@ -50,15 +57,6 @@ pub fn spec(public_url: &str) -> Value {
                 "get": {
                     "operationId": "streamEvents",
                     "summary": "Subscribe to real-time SSE hub events",
-                    "parameters": [
-                        {
-                            "name": "token",
-                            "in": "query",
-                            "required": false,
-                            "schema": { "type": "string" },
-                            "description": "Optional bearer token fallback for EventSource clients"
-                        }
-                    ],
                     "responses": {
                         "200": { "description": "text/event-stream of HubEvent JSON payloads" }
                     }
@@ -76,11 +74,25 @@ pub fn spec(public_url: &str) -> Value {
                     }
                 }
             },
+            "/v1/search": {
+                "get": {
+                    "operationId": "searchHub",
+                    "summary": "Search tasks and board messages",
+                    "parameters": [
+                        { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+                        { "name": "project", "in": "query", "required": false, "schema": { "type": "string" } },
+                        { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 50 } }
+                    ],
+                    "responses": { "200": { "description": "Matching tasks and messages" } }
+                }
+            },
             "/v1/messages": {
                 "get": {
                     "operationId": "listMessages",
                     "summary": "List board messages",
                     "parameters": [
+                        {"name": "mention", "in": "query", "required": false, "schema": {"type": "string"}},
+                        {"name": "task_id", "in": "query", "required": false, "schema": {"type": "string", "format": "uuid"}},
                         { "name": "project", "in": "query", "required": false, "schema": { "type": "string" } },
                         { "name": "since", "in": "query", "required": false, "schema": { "type": "integer" } },
                         { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer" } }
@@ -162,6 +174,7 @@ pub fn spec(public_url: &str) -> Value {
                                     "type": "object",
                                     "required": ["title"],
                                     "properties": {
+                                        "parent_id": {"type": "string", "format": "uuid"},
                                         "project": { "type": "string" },
                                         "title": { "type": "string" },
                                         "status": { "type": "string", "enum": ["todo", "doing", "review", "blocked", "done"] },
@@ -194,6 +207,7 @@ pub fn spec(public_url: &str) -> Value {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
                                         "title": { "type": "string" },
                                         "status": { "type": "string", "enum": ["todo", "doing", "review", "blocked", "done"] },
                                         "owner": { "type": ["string", "null"] },
@@ -232,8 +246,10 @@ pub fn spec(public_url: &str) -> Value {
                                     "type": "object",
                                     "required": ["path_pattern", "reason"],
                                     "properties": {
+                                        "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
                                         "project": { "type": "string" },
                                         "path_pattern": { "type": "string" },
+                                        "renew_id": { "type": "string", "format": "uuid", "description": "Existing claim from this session, only for renewal." },
                                         "task_id": { "type": "string", "format": "uuid" },
                                         "reason": { "type": "string" },
                                         "ttl_secs": { "type": "integer" }
@@ -253,6 +269,7 @@ pub fn spec(public_url: &str) -> Value {
                     "operationId": "releaseClaim",
                     "summary": "Release a claim",
                     "parameters": [
+                        {"name": "session_id", "in": "query", "required": false, "schema": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."}},
                         { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
                     ],
                     "responses": {
@@ -263,8 +280,9 @@ pub fn spec(public_url: &str) -> Value {
             "/v1/handoffs/latest": {
                 "get": {
                     "operationId": "getLatestHandoff",
-                    "summary": "Get latest handoff for a project",
+                    "summary": "Get the latest handoff for one task, or the whole project when task_id is omitted",
                     "parameters": [
+                        { "name": "task_id", "in": "query", "required": false, "schema": { "type": "string", "format": "uuid" } },
                         { "name": "project", "in": "query", "required": false, "schema": { "type": "string" } }
                     ],
                     "responses": {
@@ -284,6 +302,7 @@ pub fn spec(public_url: &str) -> Value {
                                     "type": "object",
                                     "required": ["summary", "next_steps", "resume_prompt"],
                                     "properties": {
+                                        "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
                                         "project": { "type": "string" },
                                         "task_id": { "type": "string", "format": "uuid" },
                                         "branch": { "type": "string" },

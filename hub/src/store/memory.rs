@@ -11,7 +11,7 @@ use crate::domain::models::{
     NewMessage, NewProviderProfile, NewTask, Overview, PatchProviderProfile, PatchTask, Project,
     ProviderProfile, ProviderStatus, Role, SearchResult, Task, TaskStatus, TokenRecord,
 };
-use crate::domain::paths::{normalize_path, paths_overlap};
+use crate::domain::paths::{check_claim, normalize_path};
 use crate::store::HubStore;
 
 #[derive(Debug, Clone)]
@@ -75,32 +75,25 @@ impl MemoryStore {
         }
     }
 
-    fn ensure_project_locked(state: &mut MemoryState, slug: &str) -> Project {
-        if let Some(proj) = state.projects.get(slug) {
-            return proj.clone();
-        }
-        let proj = Project {
-            id: Uuid::new_v4(),
-            slug: slug.to_string(),
-            repo: format!("Aitooor/{slug}"),
-            default_branch: "main".to_string(),
-            created_at: Utc::now(),
-        };
-        state.projects.insert(slug.to_string(), proj.clone());
-        proj
+    fn ensure_project_locked(state: &MemoryState, slug: &str) -> Result<Project, HubError> {
+        state
+            .projects
+            .get(slug)
+            .cloned()
+            .ok_or_else(|| HubError::forbidden("only Aitooor/Roblox is supported"))
     }
 }
 
 #[async_trait]
 impl HubStore for MemoryStore {
     async fn ensure_project(&self, slug: &str) -> Result<Project, HubError> {
-        let mut state = self.state.write().await;
-        Ok(Self::ensure_project_locked(&mut state, slug))
+        let state = self.state.read().await;
+        Self::ensure_project_locked(&state, slug)
     }
 
     async fn overview(&self, project_slug: &str) -> Result<Overview, HubError> {
-        let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let state = self.state.read().await;
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let now = Utc::now();
 
         let tasks = state
@@ -140,25 +133,32 @@ impl HubStore for MemoryStore {
         })
     }
 
-    async fn list_messages(
+    async fn messages_for(
         &self,
         project_slug: &str,
         since: Option<i64>,
+        task_id: Option<Uuid>,
+        mention: Option<&str>,
         limit: i64,
     ) -> Result<Vec<Message>, HubError> {
-        let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let state = self.state.read().await;
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let since_seq = since.unwrap_or(0);
         let cap = limit.clamp(1, 200) as usize;
 
-        let msgs: Vec<Message> = state
-            .messages
-            .iter()
-            .filter(|m| m.project_id == project.id && m.seq > since_seq)
-            .take(cap)
-            .cloned()
-            .collect();
-        Ok(msgs)
+        let matching = state.messages.iter().filter(|m| {
+            m.project_id == project.id
+                && m.seq > since_seq
+                && task_id.is_none_or(|id| m.task_id == Some(id))
+                && mention.is_none_or(|a| m.mentions.iter().any(|v| v == a))
+        });
+        if since.is_none() {
+            let mut msgs: Vec<_> = matching.rev().take(cap).cloned().collect();
+            msgs.reverse();
+            Ok(msgs)
+        } else {
+            Ok(matching.take(cap).cloned().collect())
+        }
     }
 
     async fn post_message(&self, project_slug: &str, msg: NewMessage) -> Result<Message, HubError> {
@@ -166,7 +166,7 @@ impl HubStore for MemoryStore {
             return Err(HubError::bad_request("message body cannot be empty"));
         }
         let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let seq = state.next_seq;
         state.next_seq += 1;
 
@@ -215,8 +215,8 @@ impl HubStore for MemoryStore {
         project_slug: &str,
         status: Option<TaskStatus>,
     ) -> Result<Vec<Task>, HubError> {
-        let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let state = self.state.read().await;
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let tasks = state
             .tasks
             .iter()
@@ -241,9 +241,16 @@ impl HubStore for MemoryStore {
             return Err(HubError::bad_request("task title cannot be empty"));
         }
         let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let now = Utc::now();
+        if input
+            .parent_id
+            .is_some_and(|id| !state.tasks.iter().any(|t| t.id == id))
+        {
+            return Err(HubError::not_found("parent not found"));
+        }
         let task = Task {
+            parent_id: input.parent_id,
             id: Uuid::new_v4(),
             project_id: project.id,
             title: input.title,
@@ -255,16 +262,24 @@ impl HubStore for MemoryStore {
             created_at: now,
             updated_at: now,
         };
+        check_branch(&state.tasks, &task)?;
         state.tasks.push(task.clone());
         Ok(task)
     }
 
     async fn patch_task(&self, id: Uuid, patch: PatchTask) -> Result<Task, HubError> {
         let mut state = self.state.write().await;
-        let task = state
+        crate::domain::paths::check_reservation(
+            state.claims.iter().filter(|c| c.expires_at > Utc::now()),
+            id,
+            patch.actor.as_deref(),
+            patch.session_id,
+        )?;
+        let mut task = state
             .tasks
-            .iter_mut()
+            .iter()
             .find(|t| t.id == id)
+            .cloned()
             .ok_or_else(|| HubError::not_found("task not found"))?;
 
         if let Some(title) = patch.title {
@@ -288,14 +303,34 @@ impl HubStore for MemoryStore {
         if let Some(tg_topic_id) = patch.tg_topic_id {
             task.tg_topic_id = tg_topic_id;
         }
+        check_branch(&state.tasks, &task)?;
         task.updated_at = Utc::now();
+        *state.tasks.iter_mut().find(|t| t.id == id).unwrap() = task.clone();
         Ok(task.clone())
     }
 
     async fn delete_task(&self, id: Uuid) -> Result<(), HubError> {
         let mut state = self.state.write().await;
+        if state.tasks.iter().any(|t| t.parent_id == Some(id))
+            || state
+                .claims
+                .iter()
+                .any(|c| c.task_id == Some(id) && c.expires_at > Utc::now())
+        {
+            return Err(HubError::conflict("task has children or active claims"));
+        }
         let before = state.tasks.len();
         state.tasks.retain(|t| t.id != id);
+        for m in &mut state.messages {
+            if m.task_id == Some(id) {
+                m.task_id = None;
+            }
+        }
+        for h in &mut state.handoffs {
+            if h.task_id == Some(id) {
+                h.task_id = None;
+            }
+        }
         if state.tasks.len() == before {
             return Err(HubError::not_found("task not found"));
         }
@@ -303,8 +338,8 @@ impl HubStore for MemoryStore {
     }
 
     async fn list_claims(&self, project_slug: &str) -> Result<Vec<Claim>, HubError> {
-        let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let state = self.state.read().await;
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let now = Utc::now();
         Ok(state
             .claims
@@ -315,7 +350,7 @@ impl HubStore for MemoryStore {
     }
 
     async fn acquire_claim(&self, project_slug: &str, input: NewClaim) -> Result<Claim, HubError> {
-        if input.ttl_secs <= 0 {
+        if !(1..=86400).contains(&input.ttl_secs) {
             return Err(HubError::bad_request("ttl_secs must be positive"));
         }
         let norm = normalize_path(&input.path_pattern)?;
@@ -323,31 +358,34 @@ impl HubStore for MemoryStore {
         let expires_at = now + Duration::seconds(input.ttl_secs);
 
         let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         state.claims.retain(|c| c.expires_at > now);
 
-        for existing in &state.claims {
-            if existing.project_id == project.id
-                && paths_overlap(&existing.path_pattern, &norm)
-                && existing.owner != input.owner
-            {
-                return Err(HubError::conflict(format!(
-                    "path '{}' overlaps active claim '{}' owned by '{}'",
-                    norm, existing.path_pattern, existing.owner
-                )));
-            }
-        }
+        check_claim(
+            state.claims.iter().filter(|c| c.project_id == project.id),
+            &norm,
+            &input,
+        )?;
 
-        if let Some(existing) = state.claims.iter_mut().find(|c| {
-            c.project_id == project.id && c.path_pattern == norm && c.owner == input.owner
-        }) {
+        if let Some(existing) = state
+            .claims
+            .iter_mut()
+            .find(|c| Some(c.id) == input.renew_id)
+        {
             existing.expires_at = expires_at;
             existing.reason = input.reason;
             existing.task_id = input.task_id;
             return Ok(existing.clone());
         }
 
+        if input
+            .task_id
+            .is_some_and(|id| !state.tasks.iter().any(|t| t.id == id))
+        {
+            return Err(HubError::not_found("task not found"));
+        }
         let claim = Claim {
+            session_id: input.session_id,
             id: Uuid::new_v4(),
             project_id: project.id,
             path_pattern: norm,
@@ -361,27 +399,39 @@ impl HubStore for MemoryStore {
         Ok(claim)
     }
 
-    async fn release_claim(&self, id: Uuid, actor: &str, role: Role) -> Result<Claim, HubError> {
+    async fn release_claim(
+        &self,
+        id: Uuid,
+        actor: &str,
+        role: Role,
+        session_id: Option<Uuid>,
+    ) -> Result<Claim, HubError> {
         let mut state = self.state.write().await;
         let pos = state
             .claims
             .iter()
             .position(|c| c.id == id)
             .ok_or_else(|| HubError::not_found("claim not found"))?;
-        if !can_release_claim(role, actor, &state.claims[pos].owner) {
+        if state.claims[pos].session_id != session_id
+            || !can_release_claim(role, actor, &state.claims[pos].owner)
+        {
             return Err(HubError::forbidden("cannot release another actor's claim"));
         }
         Ok(state.claims.remove(pos))
     }
 
-    async fn latest_handoff(&self, project_slug: &str) -> Result<Option<Handoff>, HubError> {
-        let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+    async fn find_handoff(
+        &self,
+        project_slug: &str,
+        task_id: Option<Uuid>,
+    ) -> Result<Option<Handoff>, HubError> {
+        let state = self.state.read().await;
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         Ok(state
             .handoffs
             .iter()
             .rev()
-            .find(|h| h.project_id == project.id)
+            .find(|h| h.project_id == project.id && task_id.is_none_or(|id| h.task_id == Some(id)))
             .cloned())
     }
 
@@ -394,7 +444,15 @@ impl HubStore for MemoryStore {
             return Err(HubError::bad_request("handoff summary cannot be empty"));
         }
         let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let project = Self::ensure_project_locked(&state, project_slug)?;
+        if let Some(id) = input.task_id {
+            crate::domain::paths::check_reservation(
+                state.claims.iter().filter(|c| c.expires_at > Utc::now()),
+                id,
+                Some(&input.author),
+                input.session_id,
+            )?;
+        }
         let handoff = Handoff {
             id: Uuid::new_v4(),
             project_id: project.id,
@@ -599,8 +657,8 @@ impl HubStore for MemoryStore {
                 messages: Vec::new(),
             });
         }
-        let mut state = self.state.write().await;
-        let project = Self::ensure_project_locked(&mut state, project_slug);
+        let state = self.state.read().await;
+        let project = Self::ensure_project_locked(&state, project_slug)?;
         let cap = limit.clamp(1, 50) as usize;
         let tasks = state
             .tasks
@@ -651,13 +709,33 @@ impl HubStore for MemoryStore {
             .collect())
     }
 
-    async fn list_idea_votes(&self, message_seq: i64) -> Result<Vec<IdeaVote>, HubError> {
+    async fn votes_for(&self, ids: &[i64]) -> Result<Vec<IdeaVote>, HubError> {
         let state = self.state.read().await;
         Ok(state
             .idea_votes
             .iter()
-            .filter(|v| v.message_seq == message_seq)
+            .filter(|v| ids.contains(&v.message_seq))
             .cloned()
             .collect())
     }
+}
+
+fn check_branch(tasks: &[Task], task: &Task) -> Result<(), HubError> {
+    if let Some(branch) = task
+        .branch
+        .as_deref()
+        .map(str::trim)
+        .filter(|b| !b.is_empty())
+    {
+        if task.status != TaskStatus::Done
+            && tasks.iter().any(|t| {
+                t.id != task.id
+                    && t.status != TaskStatus::Done
+                    && t.branch.as_deref().map(str::trim) == Some(branch)
+            })
+        {
+            return Err(HubError::conflict("branch already active"));
+        }
+    }
+    Ok(())
 }

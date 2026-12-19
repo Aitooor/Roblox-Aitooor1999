@@ -60,7 +60,6 @@ pub struct PendingInput {
 pub struct BotState {
     pub topic_map: HashMap<i64, TopicKind>,
     pub alert_links: HashMap<i64, AlertLink>,
-    pub idea_messages: HashMap<i64, (String, String)>,
     pub pending: HashMap<i64, PendingInput>,
 }
 
@@ -161,7 +160,14 @@ pub async fn handle_update_at(
         if !is_authorized(msg.chat.id, Some(&cb.from), config) {
             return Ok(Vec::new());
         }
-        return handle_callback(store, state, cb, msg, config).await;
+        return match handle_callback(store, state, cb, msg, config).await {
+            Err(HubError::NotFound(_)) => Ok(vec![ack(&cb.id, Some("El elemento ya no existe."))]),
+            Err(HubError::Conflict(_) | HubError::Forbidden(_)) => Ok(vec![ack(
+                &cb.id,
+                Some("Conflicto de tarea o reserva. Actualiza el panel."),
+            )]),
+            result => result,
+        };
     }
 
     Ok(Vec::new())
@@ -175,22 +181,19 @@ fn is_authorized(chat_id: i64, user: Option<&TgUser>, config: &Config) -> bool {
         return false;
     }
 
-    if let Some(ref owner_filter) = config.telegram_owner_id {
-        let Some(u) = user else {
-            return false;
-        };
-        let uid = u.id.to_string();
-        let allowed = owner_filter
-            .split(',')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .any(|id| id == uid);
-        if !allowed {
-            return false;
-        }
-    }
+    telegram_actor(user, config).is_some()
+}
 
-    true
+fn telegram_actor<'a>(user: Option<&TgUser>, config: &'a Config) -> Option<&'a str> {
+    let id = user?.id.to_string();
+    config
+        .telegram_owner_id
+        .as_deref()?
+        .split(',')
+        .find_map(|pair| {
+            let (actor, uid) = pair.trim().split_once(':')?;
+            (matches!(actor, "aitor" | "aldo") && uid == id).then_some(actor)
+        })
 }
 
 async fn handle_message(
@@ -201,7 +204,8 @@ async fn handle_message(
 ) -> Result<Vec<BotAction>, HubError> {
     discover_topic(state, msg);
 
-    let raw_text = msg.text.as_deref().unwrap_or("").trim();
+    let clean = crate::api::scrub::scrub_secrets(msg.text.as_deref().unwrap_or(""));
+    let raw_text = clean.trim();
     if raw_text.is_empty() {
         return Ok(Vec::new());
     }
@@ -220,7 +224,9 @@ async fn handle_message(
     }
 
     let topic = state.resolve_topic(msg.message_thread_id);
-    let author = actor_from_tg(msg.from.as_ref());
+    let author = telegram_actor(msg.from.as_ref(), config)
+        .ok_or_else(|| HubError::forbidden("unknown sender"))?
+        .to_owned();
     let project = &config.default_project;
 
     match topic {
@@ -238,9 +244,6 @@ async fn handle_message(
                     },
                 )
                 .await?;
-            state
-                .idea_messages
-                .insert(saved.seq, (saved.author.clone(), saved.body.clone()));
 
             let text = format::format_idea_message(saved.seq, &saved.author, &saved.body, &[]);
             Ok(vec![BotAction::SendMessage {
@@ -252,11 +255,12 @@ async fn handle_message(
             }])
         }
         Some(TopicKind::Crear) => {
-            let branch = format::suggested_branch(raw_text);
+            let branch = format!("{}-{}", format::suggested_branch(raw_text), msg.message_id);
             let task = store
                 .create_task(
                     project,
                     NewTask {
+                        parent_id: None,
                         title: raw_text.to_string(),
                         status: Some(TaskStatus::Todo),
                         owner: None,
@@ -355,7 +359,9 @@ async fn handle_command(
                     project,
                     NewMessage {
                         task_id: None,
-                        author: actor_from_tg(msg.from.as_ref()),
+                        author: telegram_actor(msg.from.as_ref(), config)
+                            .ok_or_else(|| HubError::forbidden("unknown sender"))?
+                            .to_owned(),
                         client_ai: "telegram".to_string(),
                         kind: MessageKind::Note,
                         body: body.to_string(),
@@ -369,7 +375,25 @@ async fn handle_command(
             )])
         }
         "/handoff" => {
-            let handoff = store.latest_handoff(project).await?;
+            let task_id = if args.is_empty() {
+                None
+            } else {
+                let tasks = store.list_tasks(project, None).await?;
+                let prefix = args.to_ascii_lowercase();
+                let mut matches = tasks
+                    .iter()
+                    .filter(|t| t.id.to_string().starts_with(&prefix));
+                match (matches.next(), matches.next()) {
+                    (Some(t), None) if prefix.len() >= 8 => Some(t.id),
+                    _ => {
+                        return Ok(vec![reply_text_action(
+                            "Indica el ID de tarea completo o sus primeros 8 caracteres.".into(),
+                            None,
+                        )])
+                    }
+                }
+            };
+            let handoff = store.find_handoff(project, task_id).await?;
             Ok(vec![reply_text_action(
                 format::format_handoff(handoff.as_ref()),
                 None,
@@ -395,8 +419,11 @@ async fn handle_callback(
             let Ok(seq) = seq_str.parse::<i64>() else {
                 return Ok(vec![ack(&cb.id, Some("ID de idea inválido"))]);
             };
+            if telegram_actor(Some(&cb.from), config) != Some(*voter) {
+                return Ok(vec![ack(&cb.id, Some("Usa el botón de tu cuenta."))]);
+            }
+            let (author, body) = resolve_idea_text(store, project, seq).await?;
             let votes = store.toggle_idea_vote(seq, voter).await?;
-            let (author, body) = resolve_idea_text(store, state, project, seq).await?;
             let text = format::format_idea_message(seq, &author, &body, &votes);
             Ok(vec![
                 BotAction::EditMessageText {
@@ -411,7 +438,7 @@ async fn handle_callback(
             let Ok(seq) = seq_str.parse::<i64>() else {
                 return Ok(vec![ack(&cb.id, Some("ID de idea inválido"))]);
             };
-            let (_author, body) = resolve_idea_text(store, state, project, seq).await?;
+            let (_author, body) = resolve_idea_text(store, project, seq).await?;
             let crear_thread = state
                 .topic_id_for(TopicKind::Crear)
                 .or(msg.message_thread_id);
@@ -420,6 +447,7 @@ async fn handle_callback(
                 .create_task(
                     project,
                     NewTask {
+                        parent_id: None,
                         title: body,
                         status: Some(TaskStatus::Todo),
                         owner: None,
@@ -505,7 +533,9 @@ async fn handle_callback(
                     project,
                     NewMessage {
                         task_id: Some(task.id),
-                        author: actor_from_tg(Some(&cb.from)),
+                        author: telegram_actor(Some(&cb.from), config)
+                            .ok_or_else(|| HubError::forbidden("unknown sender"))?
+                            .to_owned(),
                         client_ai: "telegram".to_string(),
                         kind: MessageKind::Note,
                         body: format!("Tarea cancelada desde Telegram: {}", task.title),
@@ -630,7 +660,7 @@ async fn handle_callback(
                 return Ok(vec![ack(&cb.id, Some("ID inválido"))]);
             };
             let votes = store.list_idea_votes(seq).await?;
-            let (author, body) = resolve_idea_text(store, state, project, seq).await?;
+            let (author, body) = resolve_idea_text(store, project, seq).await?;
             Ok(vec![
                 BotAction::EditMessageText {
                     message_id: msg.message_id,
@@ -644,8 +674,11 @@ async fn handle_callback(
             let Ok(seq) = seq_str.parse::<i64>() else {
                 return Ok(vec![ack(&cb.id, Some("ID inválido"))]);
             };
+            if telegram_actor(Some(&cb.from), config) != Some(*voter) {
+                return Ok(vec![ack(&cb.id, Some("Usa el botón de tu cuenta."))]);
+            }
+            let (author, body) = resolve_idea_text(store, project, seq).await?;
             let votes = store.toggle_idea_vote(seq, voter).await?;
-            let (author, body) = resolve_idea_text(store, state, project, seq).await?;
             Ok(vec![
                 BotAction::EditMessageText {
                     message_id: msg.message_id,
@@ -681,13 +714,14 @@ async fn handle_callback(
             let Ok(seq) = seq_str.parse::<i64>() else {
                 return Ok(vec![ack(&cb.id, Some("ID inválido"))]);
             };
-            let (_author, body) = resolve_idea_text(store, state, project, seq).await?;
+            let (_author, body) = resolve_idea_text(store, project, seq).await?;
             let crear_thread = state.topic_id_for(TopicKind::Crear);
             let branch = format::suggested_branch(&body);
             let task = store
                 .create_task(
                     project,
                     NewTask {
+                        parent_id: None,
                         title: body,
                         status: Some(TaskStatus::Todo),
                         owner: None,
@@ -711,7 +745,6 @@ async fn handle_callback(
                 return Ok(vec![ack(&cb.id, Some("ID inválido"))]);
             };
             store.delete_message(seq).await?;
-            state.idea_messages.remove(&seq);
             let msgs = store.list_messages(project, None, 50).await?;
             Ok(vec![
                 BotAction::EditMessageText {
@@ -726,8 +759,12 @@ async fn handle_callback(
             let Ok(claim_id) = Uuid::parse_str(id_str) else {
                 return Ok(vec![ack(&cb.id, Some("ID inválido"))]);
             };
-            let actor = actor_from_tg(Some(&cb.from));
-            let _ = store.release_claim(claim_id, &actor, Role::Admin).await?;
+            let actor = telegram_actor(Some(&cb.from), config)
+                .ok_or_else(|| HubError::forbidden("unknown sender"))?
+                .to_owned();
+            let _ = store
+                .release_claim(claim_id, &actor, Role::Admin, None)
+                .await?;
             let claims = store.list_claims(project).await?;
             Ok(vec![
                 BotAction::EditMessageText {
@@ -861,13 +898,16 @@ async fn handle_pending_input(
     text: &str,
 ) -> Result<Vec<BotAction>, HubError> {
     let project = &config.default_project;
-    let author = actor_from_tg(msg.from.as_ref());
+    let author = telegram_actor(msg.from.as_ref(), config)
+        .ok_or_else(|| HubError::forbidden("unknown sender"))?
+        .to_owned();
     let (panel_text, panel_markup, confirm) = match pending.action {
         PendingAction::NewTask => {
             let task = store
                 .create_task(
                     project,
                     NewTask {
+                        parent_id: None,
                         title: text.to_string(),
                         status: Some(TaskStatus::Todo),
                         owner: None,
@@ -897,9 +937,6 @@ async fn handle_pending_input(
                     },
                 )
                 .await?;
-            state
-                .idea_messages
-                .insert(saved.seq, (saved.author.clone(), saved.body.clone()));
             (
                 format::format_idea_message(saved.seq, &saved.author, &saved.body, &[]),
                 format::panel_idea_detail_keyboard(saved.seq),
@@ -932,6 +969,8 @@ async fn handle_pending_input(
                 .acquire_claim(
                     project,
                     NewClaim {
+                        session_id: None,
+                        renew_id: None,
                         path_pattern: text.to_string(),
                         owner: author,
                         task_id: None,
@@ -981,9 +1020,6 @@ async fn handle_pending_input(
         PendingAction::EditIdeaBody(seq) => {
             let updated = store.update_message_body(seq, text).await?;
             let votes = store.list_idea_votes(seq).await?;
-            state
-                .idea_messages
-                .insert(seq, (updated.author.clone(), updated.body.clone()));
             (
                 format::format_idea_message(seq, &updated.author, &updated.body, &votes),
                 format::panel_idea_detail_keyboard(seq),
@@ -1009,20 +1045,16 @@ async fn handle_pending_input(
 
 async fn resolve_idea_text(
     store: &dyn HubStore,
-    state: &mut BotState,
     project: &str,
     seq: i64,
 ) -> Result<(String, String), HubError> {
-    if let Some(cached) = state.idea_messages.get(&seq) {
-        return Ok(cached.clone());
-    }
-    let msgs = store.list_messages(project, None, 100).await?;
-    if let Some(found) = msgs.into_iter().find(|m| m.seq == seq) {
-        let pair = (found.author, found.body);
-        state.idea_messages.insert(seq, pair.clone());
-        return Ok(pair);
-    }
-    Ok(("telegram".to_string(), format!("Idea #{seq}")))
+    let row = store
+        .list_messages(project, Some(seq.saturating_sub(1)), 1)
+        .await?
+        .into_iter()
+        .find(|m| m.seq == seq && m.kind == MessageKind::Idea)
+        .ok_or_else(|| HubError::not_found("idea not found"))?;
+    Ok((row.author, row.body))
 }
 
 fn ack(callback_query_id: &str, text: Option<&str>) -> BotAction {
@@ -1065,23 +1097,6 @@ fn parse_command(text: &str) -> Option<(&str, &str)> {
     match cmd {
         "/panel" | "/ahora" | "/nota" | "/handoff" => Some((cmd, args)),
         _ => None,
-    }
-}
-
-fn actor_from_tg(user: Option<&TgUser>) -> String {
-    let Some(u) = user else {
-        return "telegram".to_string();
-    };
-    if let Some(ref uname) = u.username {
-        if !uname.trim().is_empty() {
-            return uname.trim().to_ascii_lowercase();
-        }
-    }
-    let first = u.first_name.trim().to_ascii_lowercase();
-    if first.is_empty() {
-        "telegram".to_string()
-    } else {
-        first
     }
 }
 

@@ -33,6 +33,7 @@ pub fn router(state: AppState) -> Router {
     let max_body = state.config.max_body_bytes;
     Router::new()
         .route("/v1/health", get(health))
+        .route("/v1/me", get(identity))
         .route("/v1/openapi.json", get(openapi_spec))
         .route("/v1/events", get(sse_events))
         .route("/v1/presence", post(post_presence))
@@ -42,6 +43,7 @@ pub fn router(state: AppState) -> Router {
             "/v1/messages/{seq}",
             patch(patch_message).delete(delete_message),
         )
+        .route("/v1/votes", get(votes_for))
         .route("/v1/messages/{seq}/votes", get(list_idea_votes))
         .route("/v1/messages/{seq}/vote", post(toggle_idea_vote))
         .route("/v1/tasks", get(list_tasks).post(create_task))
@@ -72,12 +74,9 @@ struct ProjectQuery {
 }
 
 #[derive(Deserialize)]
-struct EventsQuery {
-    token: Option<String>,
-}
-
-#[derive(Deserialize)]
 struct MessagesQuery {
+    task_id: Option<Uuid>,
+    mention: Option<String>,
     project: Option<String>,
     since: Option<i64>,
     limit: Option<i64>,
@@ -100,6 +99,7 @@ struct TasksQuery {
 
 #[derive(Deserialize)]
 struct CreateTaskBody {
+    parent_id: Option<Uuid>,
     project: Option<String>,
     title: String,
     status: Option<TaskStatus>,
@@ -111,6 +111,8 @@ struct CreateTaskBody {
 
 #[derive(Deserialize)]
 struct AcquireClaimBody {
+    session_id: Option<Uuid>,
+    renew_id: Option<Uuid>,
     project: Option<String>,
     path_pattern: String,
     task_id: Option<Uuid>,
@@ -120,6 +122,7 @@ struct AcquireClaimBody {
 
 #[derive(Deserialize)]
 struct SaveHandoffBody {
+    session_id: Option<Uuid>,
     project: Option<String>,
     task_id: Option<Uuid>,
     branch: Option<String>,
@@ -146,6 +149,10 @@ struct UpsertProviderBody {
     priority: Option<i32>,
 }
 
+async fn identity(auth: AuthUser) -> Json<Value> {
+    Json(json!({"actor":auth.actor,"role":auth.role,"repo":"Aitooor/Roblox"}))
+}
+
 async fn health(State(state): State<AppState>) -> Json<Value> {
     Json(json!({
         "ok": true,
@@ -161,27 +168,14 @@ async fn openapi_spec(State(state): State<AppState>) -> Json<Value> {
 async fn sse_events(
     State(state): State<AppState>,
     headers: HeaderMap,
-    Query(query): Query<EventsQuery>,
 ) -> Result<Sse<impl futures_util::Stream<Item = Result<Event, Infallible>>>, Response> {
     let bearer = headers
         .get(AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(extract_bearer_token);
 
-    let raw_token = bearer
-        .or_else(|| {
-            query
-                .token
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-        })
-        .ok_or_else(|| {
-            error_response(HubError::unauthorized(
-                "missing Authorization Bearer header or ?token= query parameter",
-            ))
-        })?;
-
+    let raw_token =
+        bearer.ok_or_else(|| error_response(HubError::unauthorized("missing bearer token")))?;
     let client_header = headers.get("x-hub-client").and_then(|v| v.to_str().ok());
 
     let _auth = authenticate_raw_token(&state, raw_token, client_header).await?;
@@ -196,7 +190,9 @@ async fn sse_events(
                         return Some((Ok(event), rx));
                     }
                 }
-                Err(RecvError::Lagged(_)) => continue,
+                Err(RecvError::Lagged(_)) => {
+                    return Some((Ok(Event::default().event("refresh").data("{}")), rx))
+                }
                 Err(RecvError::Closed) => return None,
             }
         }
@@ -212,6 +208,7 @@ fn event_name(ev: &HubEvent) -> &'static str {
         HubEvent::ClaimAcquired(_) => "claim_acquired",
         HubEvent::ClaimReleased { .. } => "claim_released",
         HubEvent::HandoffSaved(_) => "handoff_saved",
+        HubEvent::Refresh => "refresh",
         HubEvent::Presence { .. } => "presence",
     }
 }
@@ -350,7 +347,13 @@ async fn list_messages(
     Ok(Json(
         state
             .store
-            .list_messages(project, query.since, limit)
+            .messages_for(
+                project,
+                query.since,
+                query.task_id,
+                query.mention.as_deref(),
+                limit,
+            )
             .await?,
     ))
 }
@@ -390,6 +393,26 @@ async fn post_message(
     Ok((StatusCode::CREATED, Json(saved)))
 }
 
+#[derive(Deserialize)]
+struct VoteQuery {
+    ids: String,
+}
+async fn votes_for(
+    _auth: AuthUser,
+    State(state): State<AppState>,
+    Query(query): Query<VoteQuery>,
+) -> Result<Json<Vec<IdeaVote>>, ApiError> {
+    let ids = query
+        .ids
+        .split(',')
+        .map(str::parse)
+        .collect::<Result<Vec<i64>, _>>()
+        .map_err(|_| HubError::bad_request("expected message numbers"))?;
+    if ids.len() > 200 {
+        return Err(HubError::bad_request("at most 200 messages").into());
+    }
+    Ok(Json(state.store.votes_for(&ids).await?))
+}
 async fn list_idea_votes(
     _auth: AuthUser,
     State(state): State<AppState>,
@@ -404,6 +427,7 @@ async fn toggle_idea_vote(
     Path(seq): Path<i64>,
 ) -> Result<Json<Vec<IdeaVote>>, ApiError> {
     let votes = state.store.toggle_idea_vote(seq, &auth.actor).await?;
+    let _ = state.events.send(HubEvent::Refresh);
     state
         .store
         .audit(
@@ -455,6 +479,7 @@ async fn create_task(
         .create_task(
             project,
             NewTask {
+                parent_id: req.parent_id,
                 title: scrub_secrets(&req.title),
                 status: req.status,
                 owner: req.owner,
@@ -485,6 +510,7 @@ async fn patch_task(
     Path(id): Path<Uuid>,
     Json(mut patch): Json<PatchTask>,
 ) -> Result<Json<Task>, ApiError> {
+    patch.actor = Some(auth.actor.clone());
     if let Some(title) = patch.title.take() {
         patch.title = Some(scrub_secrets(&title));
     }
@@ -534,6 +560,7 @@ async fn delete_message(
     Path(seq): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
     state.store.delete_message(seq).await?;
+    let _ = state.events.send(HubEvent::Refresh);
     state
         .store
         .audit(
@@ -552,6 +579,7 @@ async fn delete_task(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
     state.store.delete_task(id).await?;
+    let _ = state.events.send(HubEvent::Refresh);
     state
         .store
         .audit(&auth.actor, &auth.client_ai, "delete_task", &id.to_string())
@@ -574,15 +602,19 @@ async fn acquire_claim(
     Json(req): Json<AcquireClaimBody>,
 ) -> Result<(StatusCode, Json<Claim>), ApiError> {
     let project = resolve_project(req.project.as_deref(), &state);
-    let ttl_secs = req
-        .ttl_secs
-        .unwrap_or(state.config.claim_default_ttl_secs as i64);
+    let ttl_secs = req.ttl_secs.unwrap_or(if req.session_id.is_some() {
+        600
+    } else {
+        state.config.claim_default_ttl_secs as i64
+    });
 
     let claim = state
         .store
         .acquire_claim(
             project,
             NewClaim {
+                session_id: req.session_id,
+                renew_id: req.renew_id,
                 path_pattern: req.path_pattern,
                 owner: auth.actor.clone(),
                 task_id: req.task_id,
@@ -606,14 +638,20 @@ async fn acquire_claim(
     Ok((StatusCode::CREATED, Json(claim)))
 }
 
+#[derive(Deserialize)]
+struct ReleaseQuery {
+    session_id: Option<Uuid>,
+}
+
 async fn release_claim(
+    Query(query): Query<ReleaseQuery>,
     auth: AuthUser,
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<Claim>, ApiError> {
     let claim = state
         .store
-        .release_claim(id, &auth.actor, auth.role)
+        .release_claim(id, &auth.actor, auth.role, query.session_id)
         .await?;
     let _ = state.events.send(HubEvent::ClaimReleased {
         id,
@@ -631,13 +669,21 @@ async fn release_claim(
     Ok(Json(claim))
 }
 
+#[derive(Deserialize)]
+struct HandoffQuery {
+    project: Option<String>,
+    task_id: Option<Uuid>,
+}
+
 async fn latest_handoff(
     _auth: AuthUser,
     State(state): State<AppState>,
-    Query(query): Query<ProjectQuery>,
+    Query(query): Query<HandoffQuery>,
 ) -> Result<Json<Option<Handoff>>, ApiError> {
     let project = resolve_project(query.project.as_deref(), &state);
-    Ok(Json(state.store.latest_handoff(project).await?))
+    Ok(Json(
+        state.store.find_handoff(project, query.task_id).await?,
+    ))
 }
 
 async fn save_handoff(
@@ -651,6 +697,7 @@ async fn save_handoff(
         .save_handoff(
             project,
             NewHandoff {
+                session_id: req.session_id,
                 task_id: req.task_id,
                 author: auth.actor.clone(),
                 client_ai: auth.client_ai.clone(),

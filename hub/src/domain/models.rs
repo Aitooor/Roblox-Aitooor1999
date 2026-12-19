@@ -136,6 +136,7 @@ pub struct Project {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Task {
+    pub parent_id: Option<Uuid>,
     pub id: Uuid,
     pub project_id: Uuid,
     pub title: String,
@@ -163,6 +164,7 @@ pub struct Message {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Claim {
+    pub session_id: Option<Uuid>,
     pub id: Uuid,
     pub project_id: Uuid,
     pub path_pattern: String,
@@ -255,6 +257,7 @@ pub struct Overview {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NewTask {
+    pub parent_id: Option<Uuid>,
     pub title: String,
     pub status: Option<TaskStatus>,
     pub owner: Option<String>,
@@ -265,11 +268,18 @@ pub struct NewTask {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PatchTask {
+    #[serde(skip)]
+    pub actor: Option<String>,
+    pub session_id: Option<Uuid>,
     pub title: Option<String>,
     pub status: Option<TaskStatus>,
+    #[serde(default, deserialize_with = "nullable_patch")]
     pub owner: Option<Option<String>>,
+    #[serde(default, deserialize_with = "nullable_patch")]
     pub branch: Option<Option<String>>,
+    #[serde(default, deserialize_with = "nullable_patch")]
     pub pr_url: Option<Option<String>>,
+    #[serde(default, deserialize_with = "nullable_patch")]
     pub tg_topic_id: Option<Option<i64>>,
 }
 
@@ -285,6 +295,8 @@ pub struct NewMessage {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NewClaim {
+    pub session_id: Option<Uuid>,
+    pub renew_id: Option<Uuid>,
     pub path_pattern: String,
     pub owner: String,
     pub task_id: Option<Uuid>,
@@ -294,6 +306,7 @@ pub struct NewClaim {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NewHandoff {
+    pub session_id: Option<Uuid>,
     pub task_id: Option<Uuid>,
     pub author: String,
     pub client_ai: String,
@@ -375,3 +388,12 @@ impl fmt::Display for HubError {
 }
 
 impl std::error::Error for HubError {}
+
+// On PATCH an absent field is unchanged. An explicit JSON null clears it.
+fn nullable_patch<'de, D, T>(d: D) -> Result<Option<Option<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(d).map(Some)
+}

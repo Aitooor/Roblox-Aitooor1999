@@ -20,6 +20,17 @@ pub trait HubStore: Send + Sync {
         project_slug: &str,
         since: Option<i64>,
         limit: i64,
+    ) -> Result<Vec<Message>, HubError> {
+        self.messages_for(project_slug, since, None, None, limit)
+            .await
+    }
+    async fn messages_for(
+        &self,
+        project_slug: &str,
+        since: Option<i64>,
+        task_id: Option<Uuid>,
+        mention: Option<&str>,
+        limit: i64,
     ) -> Result<Vec<Message>, HubError>;
     async fn post_message(&self, project_slug: &str, msg: NewMessage) -> Result<Message, HubError>;
     async fn update_message_body(&self, seq: i64, body: &str) -> Result<Message, HubError>;
@@ -37,9 +48,22 @@ pub trait HubStore: Send + Sync {
 
     async fn list_claims(&self, project_slug: &str) -> Result<Vec<Claim>, HubError>;
     async fn acquire_claim(&self, project_slug: &str, input: NewClaim) -> Result<Claim, HubError>;
-    async fn release_claim(&self, id: Uuid, actor: &str, role: Role) -> Result<Claim, HubError>;
+    async fn release_claim(
+        &self,
+        id: Uuid,
+        actor: &str,
+        role: Role,
+        session_id: Option<Uuid>,
+    ) -> Result<Claim, HubError>;
 
-    async fn latest_handoff(&self, project_slug: &str) -> Result<Option<Handoff>, HubError>;
+    async fn latest_handoff(&self, project_slug: &str) -> Result<Option<Handoff>, HubError> {
+        self.find_handoff(project_slug, None).await
+    }
+    async fn find_handoff(
+        &self,
+        project_slug: &str,
+        task_id: Option<Uuid>,
+    ) -> Result<Option<Handoff>, HubError>;
     async fn save_handoff(
         &self,
         project_slug: &str,
@@ -86,5 +110,8 @@ pub trait HubStore: Send + Sync {
         message_seq: i64,
         voter: &str,
     ) -> Result<Vec<IdeaVote>, HubError>;
-    async fn list_idea_votes(&self, message_seq: i64) -> Result<Vec<IdeaVote>, HubError>;
+    async fn list_idea_votes(&self, message_seq: i64) -> Result<Vec<IdeaVote>, HubError> {
+        self.votes_for(&[message_seq]).await
+    }
+    async fn votes_for(&self, ids: &[i64]) -> Result<Vec<IdeaVote>, HubError>;
 }

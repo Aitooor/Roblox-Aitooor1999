@@ -330,6 +330,7 @@ pub fn panel_idea_detail_keyboard(seq: i64) -> Value {
 pub fn panel_locks_keyboard(claims: &[Claim]) -> Value {
     let mut rows: Vec<Value> = claims
         .iter()
+        .filter(|c| c.session_id.is_none())
         .take(8)
         .map(|c| {
             let label = format!("🔓 {} ({})", truncate(&c.path_pattern, 22), c.owner);

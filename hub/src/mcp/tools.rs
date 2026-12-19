@@ -30,6 +30,8 @@ pub fn definitions() -> Vec<Value> {
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "mention": {"type": "string"},
+                    "task_id": {"type": "string", "format": "uuid"},
                     "project": { "type": "string", "description": "Project slug." },
                     "since": { "type": "integer", "description": "Return messages with seq > since." },
                     "limit": { "type": "integer", "minimum": 1, "maximum": 200, "description": "Maximum number of messages to return." }
@@ -83,6 +85,8 @@ pub fn definitions() -> Vec<Value> {
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
+                    "parent_id": {"type": "string", "format": "uuid"},
                     "id": { "type": "string", "description": "Task UUID to update; omit to create a new task." },
                     "project": { "type": "string", "description": "Project slug (used when creating)." },
                     "title": { "type": "string", "description": "Task title (required when creating)." },
@@ -105,10 +109,12 @@ pub fn definitions() -> Vec<Value> {
                 "type": "object",
                 "required": ["path_pattern"],
                 "properties": {
+                    "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
                     "project": { "type": "string", "description": "Project slug." },
                     "path_pattern": { "type": "string", "description": "File or glob pattern to claim." },
                     "task_id": { "type": "string", "description": "Optional associated task UUID." },
                     "reason": { "type": "string", "description": "Reason for acquiring the claim." },
+                    "renew_id": { "type": "string", "format": "uuid", "description": "Only to extend your own active claim from this session for the same task and path." },
                     "ttl_secs": { "type": "integer", "minimum": 60, "maximum": 86400, "description": "Claim TTL in seconds." }
                 },
                 "additionalProperties": false
@@ -121,6 +127,7 @@ pub fn definitions() -> Vec<Value> {
                 "type": "object",
                 "required": ["id"],
                 "properties": {
+                    "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
                     "id": { "type": "string", "description": "Claim UUID to release." }
                 },
                 "additionalProperties": false
@@ -128,11 +135,12 @@ pub fn definitions() -> Vec<Value> {
         }),
         json!({
             "name": "handoff_sync",
-            "description": "Read the latest handoff (mode='get') or save a new scrubbed handoff (mode='save').",
+            "description": "Read the latest handoff for task_id (omit for project-wide latest, mode='get') or save a new scrubbed handoff (mode='save').",
             "inputSchema": {
                 "type": "object",
                 "required": ["mode"],
                 "properties": {
+                    "session_id": {"type": "string", "format": "uuid", "description": "Unique UUID per agent session. Reuse for its reserved task writes, renewals and releases."},
                     "mode": { "type": "string", "enum": ["get", "save"], "description": "Operation mode." },
                     "project": { "type": "string", "description": "Project slug." },
                     "task_id": { "type": "string", "description": "Optional associated task UUID." },
@@ -175,6 +183,11 @@ pub async fn call(
     name: &str,
     args: Value,
 ) -> Result<Value, HubError> {
+    if let Some(project) = args.get("project").and_then(Value::as_str) {
+        if project.trim() != "roblox" {
+            return Err(HubError::forbidden("only Aitooor/Roblox is supported"));
+        }
+    }
     match name {
         "hub_overview" => hub_overview(state, args).await,
         "board_read" => board_read(state, args).await,
@@ -253,6 +266,8 @@ async fn hub_search(state: &AppState, args: Value) -> Result<Value, HubError> {
 
 #[derive(Deserialize)]
 struct BoardReadArgs {
+    task_id: Option<Uuid>,
+    mention: Option<String>,
     project: Option<String>,
     since: Option<i64>,
     limit: Option<i64>,
@@ -264,7 +279,13 @@ async fn board_read(state: &AppState, args: Value) -> Result<Value, HubError> {
     let limit = input.limit.unwrap_or(50).clamp(1, 200);
     let messages = state
         .store
-        .list_messages(&project, input.since, limit)
+        .messages_for(
+            &project,
+            input.since,
+            input.task_id,
+            input.mention.as_deref(),
+            limit,
+        )
         .await?;
     Ok(json!({ "project": project, "messages": messages }))
 }
@@ -340,6 +361,8 @@ async fn task_list(state: &AppState, args: Value) -> Result<Value, HubError> {
 
 #[derive(Deserialize)]
 struct TaskUpsertArgs {
+    session_id: Option<Uuid>,
+    parent_id: Option<Uuid>,
     id: Option<String>,
     project: Option<String>,
     title: Option<String>,
@@ -360,7 +383,9 @@ async fn task_upsert(state: &AppState, auth: &AuthUser, args: Value) -> Result<V
         let id = Uuid::parse_str(id_raw.trim())
             .map_err(|e| HubError::bad_request(format!("invalid id UUID: {e}")))?;
         let patch = PatchTask {
-            title: input.title,
+            actor: Some(auth.actor.clone()),
+            session_id: input.session_id,
+            title: input.title.map(|v| scrub_secrets(&v)),
             status,
             owner: input.owner.map(|s| (!s.trim().is_empty()).then_some(s)),
             branch: input.branch.map(|s| (!s.trim().is_empty()).then_some(s)),
@@ -411,7 +436,8 @@ async fn task_upsert(state: &AppState, auth: &AuthUser, args: Value) -> Result<V
         .create_task(
             &project,
             NewTask {
-                title,
+                parent_id: input.parent_id,
+                title: scrub_secrets(&title),
                 status,
                 owner: input.owner.filter(|s| !s.trim().is_empty()),
                 branch,
@@ -436,6 +462,8 @@ async fn task_upsert(state: &AppState, auth: &AuthUser, args: Value) -> Result<V
 
 #[derive(Deserialize)]
 struct ClaimAcquireArgs {
+    session_id: Option<Uuid>,
+    renew_id: Option<Uuid>,
     project: Option<String>,
     path_pattern: String,
     task_id: Option<String>,
@@ -454,7 +482,11 @@ async fn claim_acquire(state: &AppState, auth: &AuthUser, args: Value) -> Result
     let task_id = parse_optional_uuid(input.task_id, "task_id")?;
     let ttl_secs = input
         .ttl_secs
-        .unwrap_or(state.config.claim_default_ttl_secs as i64)
+        .unwrap_or(if input.session_id.is_some() {
+            600
+        } else {
+            state.config.claim_default_ttl_secs as i64
+        })
         .clamp(60, 86_400);
 
     let claim = state
@@ -462,10 +494,12 @@ async fn claim_acquire(state: &AppState, auth: &AuthUser, args: Value) -> Result
         .acquire_claim(
             &project,
             NewClaim {
+                session_id: input.session_id,
+                renew_id: input.renew_id,
                 path_pattern,
                 owner: auth.actor.clone(),
                 task_id,
-                reason: input.reason.unwrap_or_default(),
+                reason: scrub_secrets(&input.reason.unwrap_or_default()),
                 ttl_secs,
             },
         )
@@ -486,6 +520,7 @@ async fn claim_acquire(state: &AppState, auth: &AuthUser, args: Value) -> Result
 
 #[derive(Deserialize)]
 struct ClaimReleaseArgs {
+    session_id: Option<Uuid>,
     id: String,
 }
 
@@ -496,7 +531,7 @@ async fn claim_release(state: &AppState, auth: &AuthUser, args: Value) -> Result
 
     let claim = state
         .store
-        .release_claim(id, &auth.actor, auth.role)
+        .release_claim(id, &auth.actor, auth.role, input.session_id)
         .await?;
 
     let _ = state.events.send(HubEvent::ClaimReleased {
@@ -517,6 +552,7 @@ async fn claim_release(state: &AppState, auth: &AuthUser, args: Value) -> Result
 
 #[derive(Deserialize)]
 struct HandoffSyncArgs {
+    session_id: Option<Uuid>,
     mode: String,
     project: Option<String>,
     task_id: Option<String>,
@@ -535,7 +571,8 @@ async fn handoff_sync(state: &AppState, auth: &AuthUser, args: Value) -> Result<
 
     match input.mode.trim() {
         "get" => {
-            let handoff = state.store.latest_handoff(&project).await?;
+            let task_id = parse_optional_uuid(input.task_id, "task_id")?;
+            let handoff = state.store.find_handoff(&project, task_id).await?;
             Ok(json!({ "project": project, "handoff": handoff }))
         }
         "save" => {
@@ -550,6 +587,7 @@ async fn handoff_sync(state: &AppState, auth: &AuthUser, args: Value) -> Result<
                 .save_handoff(
                     &project,
                     NewHandoff {
+                        session_id: input.session_id,
                         task_id,
                         author: auth.actor.clone(),
                         client_ai: auth.client_ai.clone(),

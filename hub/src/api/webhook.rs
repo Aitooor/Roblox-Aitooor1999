@@ -54,6 +54,13 @@ pub async fn github_webhook(
     let payload: Value = serde_json::from_slice(&body)
         .map_err(|e| HubError::bad_request(format!("invalid json payload: {e}")))?;
 
+    if event != "ping"
+        && !payload["repository"]["full_name"]
+            .as_str()
+            .is_some_and(|r| r.eq_ignore_ascii_case("Aitooor/Roblox"))
+    {
+        return Err(ApiError(HubError::forbidden("unexpected repository")));
+    }
     let summary = match event {
         "pull_request" => format_pr_event(&payload),
         "workflow_run" => format_workflow_event(&payload),

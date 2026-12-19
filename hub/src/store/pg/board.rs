@@ -9,23 +9,9 @@ use crate::domain::models::{
 use crate::store::pg::{claims, handoffs, map_sqlx_err, tasks};
 
 pub async fn ensure_project(pool: &PgPool, slug: &str) -> Result<Project, HubError> {
-    let repo = if slug == "roblox" {
-        "Aitooor/Roblox".to_string()
-    } else {
-        format!("Aitooor/{slug}")
-    };
-
-    sqlx::query(
-        "INSERT INTO projects (id, slug, repo, default_branch)
-         VALUES ($1, $2, $3, 'main')
-         ON CONFLICT (slug) DO NOTHING",
-    )
-    .bind(Uuid::new_v4())
-    .bind(slug)
-    .bind(repo)
-    .execute(pool)
-    .await
-    .map_err(map_sqlx_err)?;
+    if slug != "roblox" {
+        return Err(HubError::forbidden("only Aitooor/Roblox is supported"));
+    }
 
     let row = sqlx::query(
         "SELECT id, slug, repo, default_branch, created_at FROM projects WHERE slug = $1",
@@ -50,7 +36,7 @@ pub async fn overview(pool: &PgPool, project_slug: &str) -> Result<Overview, Hub
     let active_claims = claims::list_claims(pool, project_slug).await?;
     let mut recent_messages = list_recent_messages(pool, project.id, 20).await?;
     recent_messages.reverse();
-    let latest_handoff = handoffs::latest_handoff(pool, project_slug).await?;
+    let latest_handoff = handoffs::latest_handoff(pool, project_slug, None).await?;
 
     Ok(Overview {
         project,
@@ -82,10 +68,12 @@ async fn list_recent_messages(
     rows.into_iter().map(row_to_message).collect()
 }
 
-pub async fn list_messages(
+pub async fn messages_for(
     pool: &PgPool,
     project_slug: &str,
     since: Option<i64>,
+    task_id: Option<Uuid>,
+    mention: Option<&str>,
     limit: i64,
 ) -> Result<Vec<Message>, HubError> {
     let project = ensure_project(pool, project_slug).await?;
@@ -95,17 +83,21 @@ pub async fn list_messages(
     let rows = sqlx::query(
         "SELECT seq, project_id, task_id, author, client_ai, kind, body, mentions, created_at
          FROM messages
-         WHERE project_id = $1 AND seq > $2
-         ORDER BY seq ASC
+         WHERE project_id = $1 AND seq > $2 AND ($4::uuid IS NULL OR task_id=$4) AND ($5::text IS NULL OR $5=ANY(mentions))
+         ORDER BY CASE WHEN $6 THEN seq END DESC, seq ASC
          LIMIT $3",
     )
     .bind(project.id)
     .bind(since_seq)
-    .bind(cap)
+    .bind(cap).bind(task_id).bind(mention).bind(since.is_none())
     .fetch_all(pool)
     .await
     .map_err(map_sqlx_err)?;
 
+    let mut rows = rows;
+    if since.is_none() {
+        rows.reverse();
+    }
     rows.into_iter().map(row_to_message).collect()
 }
 
@@ -208,17 +200,17 @@ pub async fn toggle_idea_vote(
             })?;
     }
 
-    list_idea_votes(pool, message_seq).await
+    votes_for(pool, &[message_seq]).await
 }
 
-pub async fn list_idea_votes(pool: &PgPool, message_seq: i64) -> Result<Vec<IdeaVote>, HubError> {
+pub async fn votes_for(pool: &PgPool, ids: &[i64]) -> Result<Vec<IdeaVote>, HubError> {
     let rows = sqlx::query(
         "SELECT message_seq, voter, vote, updated_at
          FROM idea_votes
-         WHERE message_seq = $1
+         WHERE message_seq = ANY($1)
          ORDER BY voter ASC",
     )
-    .bind(message_seq)
+    .bind(ids)
     .fetch_all(pool)
     .await
     .map_err(map_sqlx_err)?;
@@ -251,7 +243,7 @@ pub async fn search(
     let cap = limit.clamp(1, 50);
 
     let task_rows = sqlx::query(
-        "SELECT id, project_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
+        "SELECT id, project_id, parent_id, title, status, owner, branch, pr_url, tg_topic_id, created_at, updated_at
          FROM tasks
          WHERE project_id = $1
            AND to_tsvector('simple', title) @@ plainto_tsquery('simple', $2)
@@ -269,6 +261,7 @@ pub async fn search(
     for row in task_rows {
         let status_str: String = row.get("status");
         found_tasks.push(Task {
+            parent_id: row.get("parent_id"),
             id: row.get("id"),
             project_id: row.get("project_id"),
             title: row.get("title"),

@@ -92,6 +92,14 @@ docs/                       guides, conventions, plans, specs
 7. If the Swarm Hub MCP/API (`https://aldoaitor.casaarias.eu`) is configured, call `hub_overview`
    at session start, acquire locks with `claim_acquire` before editing hot files, and call
    `handoff_sync` + `board_post` before finishing or switching AI apps.
+   Read `docs/COLLABORATION.md` before taking, reviewing or resuming a task. Fetch origin
+   first and verify the referenced branch and SHA. Use a fresh session_id UUID, task
+   reservation, named file claims and a separate worktree. Check mentions at milestones.
+   When working under the shared Git sync workflow, publish verified commits to the private
+   task branch with `python -I scripts/git-sync.py --share` before cross-PC handoff.
+   Never auto-commit or publish main. Keep Lumen paused pending Aldo's updated version.
+   Always match the returned handoff to the requested task ID. A project-wide summary can
+   belong to someone else's task. Keep credentials and unrelated conversations out of the Hub.
 
 ## Docs index
 
