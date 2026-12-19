@@ -103,7 +103,7 @@ pub async fn handle_request(state: &AppState, auth: &AuthUser, req: JsonRpcReque
                     "name": SERVER_NAME,
                     "version": SERVER_VERSION
                 },
-                "instructions": "Shared coordination hub STRICTLY for the Aitooor/Roblox repository (Aitor & Aldo, multi-app concurrent work). Do NOT use this Hub or save data when working on unrelated repositories or personal chats. At the start of every session in Aitooor/Roblox, automatically call `hub_overview` (no need to ask the user to paste context). Respect active file locks (`active_claims`) and call `claim_acquire` before editing shared/hot files so concurrent AI apps never overwrite each other. Before finishing, switching apps, or pausing, automatically call `handoff_sync` with mode=\"save\" and `board_post` so any other AI app can resume seamlessly."
+                "instructions": "Shared coordination hub STRICTLY for the Aitooor/Roblox repository (Roblox Community: \"Aura67 Games\" — both Aitor & Aldo are admins with full permissions, multi-app concurrent work). Do NOT use this Hub or save data when working on unrelated repositories or personal chats. At the start of every session in Aitooor/Roblox, automatically call `hub_overview` (no need to ask the user to paste context). Respect active file locks (`active_claims`) and call `claim_acquire` before editing shared/hot files so concurrent AI apps never overwrite each other. Use `hub_search` to recall past decisions and tasks. Before finishing, switching apps, or pausing, automatically call `handoff_sync` with mode=\"save\" and `board_post` so any other AI app can resume seamlessly."
             }),
         ),
         "ping" => JsonRpcResponse::ok(id, json!({})),

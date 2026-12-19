@@ -1,6 +1,6 @@
 # Deploying Swarm Hub on Ubuntu Server (Intel N100)
 
-This guide covers deploying `swarm-hub` on one of Aitor's Intel N100 mini PCs running Ubuntu Server, behind Cloudflare Tunnel, with an ultra-low CPU/RAM/disk footprint.
+This guide covers deploying `swarm-hub` on Aitor's Intel N100 mini PC (`ubuntu-24-04-casa-salon-1`) running Ubuntu Server, behind the existing Nginx + Cloudflare DNS script, with an ultra-low CPU/RAM/disk footprint.
 
 ## Architecture Overview
 
@@ -8,11 +8,11 @@ This guide covers deploying `swarm-hub` on one of Aitor's Intel N100 mini PCs ru
   - `/v1/*` — REST API & OpenAPI (`/v1/openapi.json`, `/v1/health`, etc.)
   - `/mcp` — Streamable HTTP MCP endpoint for AI clients
   - `/webhooks/github` — GitHub HMAC-SHA256 webhook receiver
-  - `/ui` — Upcoming Web Admin UI
-- **Zero open router ports**: Cloudflare Tunnel (`cloudflared`) connects outbound to Cloudflare Edge and routes internally to `http://swarm-hub:8787`. Any existing Nginx on port `443` stays completely untouched.
+  - `/ui/*` — Embedded Web Admin UI (English paths + `EN` / `ES` / `AR` i18n, live SSE, presence & cursors)
+- **Public access**: existing Nginx on `casa-salon-1` terminates HTTPS with the `*.casaarias.eu` Cloudflare Origin certificate and proxies to `127.0.0.1:8787`, while `/home/scripts/update_vault_casaarias_eu.sh` keeps the proxied `A` record updated.
 - **Ultra-low footprint**:
-  - `postgres:17-alpine` tuned for minimal RAM/disk (`shared_buffers=32MB`, `work_mem=2MB`, `maintenance_work_mem=16MB`, `effective_cache_size=64MB`, `max_connections=15`, `wal_buffers=1MB`, `min_wal_size=16MB`, `max_wal_size=64MB`, `checkpoint_timeout=15min`).
-  - Container memory limits: `postgres` (`128m`), `swarm-hub` (`64m`), `cloudflared` (`64m`).
+  - `postgres:17-alpine` tuned for minimal RAM/disk (`shared_buffers=32MB`, `work_mem=2MB`, `maintenance_work_mem=16MB`, `effective_cache_size=64MB`, `max_connections=15`, `wal_buffers=1MB`, `min_wal_size=32MB`, `max_wal_size=64MB`, `checkpoint_timeout=15min`).
+  - Container memory limits: `postgres` (`128m`), `swarm-hub` (`64m`).
   - Log rotation on all services: `json-file` with `max-size=5m` and `max-file=2`.
   - **No automatic backups**: PostgreSQL backup cron (`backup-pg.sh`) is intentionally omitted to conserve disk space.
 - **Strict Roblox-only privacy**: the Telegram worker only processes updates from the configured Roblox forum group and allowlisted owner ID, and never reads unrelated chats.
@@ -46,16 +46,10 @@ Pick the node with the lowest CPU load, highest free RAM, and sufficient free di
 
 ---
 
-## Step 3: Create the Cloudflare Tunnel
+## Step 3: DNS & Nginx (No Cloudflare Tunnel)
 
-1. Open **Cloudflare Zero Trust** -> **Networks** -> **Tunnels** -> **Create a tunnel** (Cloudflared).
-2. Name it (e.g. `roblox-swarm-hub`) and copy the **Tunnel Token** (`CLOUDFLARE_TUNNEL_TOKEN`).
-3. Add a **Public Hostname**:
-   - **Subdomain**: `aldoaitor`
-   - **Domain**: `casaarias.eu`
-   - **Service Type**: `HTTP`
-   - **URL**: `swarm-hub:8787`
-4. Verify no router port-forwarding rules are needed and any local Nginx on port `443` is untouched.
+1. Add `"aldoaitor"` to `SUBDOMINIOS` in `/home/scripts/update_vault_casaarias_eu.sh` so the existing 3-minute cron keeps the proxied `A` record updated.
+2. Add `/etc/nginx/sites-available/aldoaitor-casaarias-eu-cf` proxying `https://aldoaitor.casaarias.eu` to `http://127.0.0.1:8787` (with `proxy_buffering off` on `/v1/events` for live SSE), symlink in `sites-enabled/`, run `nginx -t && systemctl reload nginx`.
 
 ---
 
@@ -70,10 +64,9 @@ chmod 600 hub/deploy/.env
 
 Edit `hub/deploy/.env` and fill in:
 - `POSTGRES_PASSWORD` (strong random password)
-- `CLOUDFLARE_TUNNEL_TOKEN` (from Step 3)
 - `TELEGRAM_BOT_TOKEN` (the freshly rotated token from Step 2)
 - `TELEGRAM_CHAT_ID` (`-1005744084268`)
-- `TELEGRAM_OWNER_ID` (Aitor's numeric Telegram user ID)
+- `TELEGRAM_TOPIC_GENERAL=1`, `TELEGRAM_TOPIC_IDEAS=2`, `TELEGRAM_TOPIC_CREAR=8`, `TELEGRAM_TOPIC_LOGS=10`
 - `GITHUB_WEBHOOK_SECRET` (strong random HMAC secret for GitHub)
 
 Then run the Ubuntu installer:
@@ -82,7 +75,7 @@ Then run the Ubuntu installer:
 bash hub/deploy/install-ubuntu.sh
 ```
 
-This installs/verifies Docker & Docker Compose, builds/starts the `swarm-hub`, `postgres`, and `cloudflared` containers on the internal Docker network, and applies the low-footprint `docker-compose.yml` limits.
+This builds/starts the `swarm-hub` and `postgres` containers with the low-footprint `docker-compose.yml` limits.
 
 ---
 
@@ -91,8 +84,8 @@ This installs/verifies Docker & Docker Compose, builds/starts the `swarm-hub`, `
 Generate personal bearer tokens inside the running `swarm-hub` container:
 
 ```bash
-docker compose -f hub/deploy/docker-compose.yml exec swarm-hub /app/swarm-hub token create --actor aitor --role admin
-docker compose -f hub/deploy/docker-compose.yml exec swarm-hub /app/swarm-hub token create --actor aldo --role member
+docker compose -f hub/deploy/docker-compose.yml exec swarm-hub /app/swarm-hub token create --actor aitor --role admin --label primary
+docker compose -f hub/deploy/docker-compose.yml exec swarm-hub /app/swarm-hub token create --actor aldo --role admin --label chatgpt
 ```
 
 Copy each printed token immediately (only the SHA-256 hash is stored in PostgreSQL) and deliver Aldo's token securely.

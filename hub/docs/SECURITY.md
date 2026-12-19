@@ -1,6 +1,6 @@
 # Swarm Hub Security Model
 
-`swarm-hub` is a coordination service (tasks, file locks, handoffs, board messages, and status notifications). It is designed with a minimal attack surface for public exposure behind Cloudflare Tunnel.
+`swarm-hub` is a coordination service (tasks, file locks, handoffs, board messages, audit logs, and status notifications) strictly for the `Aitooor/Roblox` repository (`Aura67 Games`). It is designed with a minimal attack surface behind Cloudflare Edge and the existing Nginx reverse proxy on `casa-salon-1`.
 
 ---
 
@@ -13,10 +13,9 @@
 
 ## 2. Network Boundary
 
-- **Cloudflare Tunnel (`cloudflared`)** establishes outbound-only connections to Cloudflare Edge; **zero router ports** are opened.
-- `swarm-hub` (`:8787`) and `postgres` (`:5432`) communicate strictly over an internal Docker bridge network with **zero published host ports**.
-- Any existing Nginx on port `443` on the host remains untouched and isolated from `swarm-hub`.
-- Single public hostname: `https://aldoaitor.casaarias.eu` (`/v1/*`, `/mcp`, `/webhooks/github`, and upcoming `/ui`).
+- **Cloudflare Edge + Nginx (`casa-salon-1`)**: traffic hits Cloudflare (proxied `A` record updated by `/home/scripts/update_vault_casaarias_eu.sh`) and is terminated on `casa-salon-1` by Nginx with the `*.casaarias.eu` Cloudflare Origin certificate, proxying only to `127.0.0.1:8787`.
+- `postgres` (`:5432`) communicates strictly over the internal Docker bridge network with **zero published host ports**.
+- Single public hostname: `https://aldoaitor.casaarias.eu` (`/v1/*`, `/mcp`, `/webhooks/github`, and `/ui/*`).
 
 ---
 
@@ -24,8 +23,8 @@
 
 - **Hashing**: Bearer tokens are generated with high entropy, **SHA-256 hashed** before storage, and verified using **constant-time comparison**. Plaintext tokens are shown once at creation and never stored.
 - **Role Matrix**:
-  - `admin` (`aitor`): full access to coordination endpoints, token/admin operations, and lock overrides.
-  - `member` (`aldo`): read/write access to tasks, board posts, handoffs, and own file locks; cannot manage tokens or admin settings.
+  - `admin` (`aitor` and `aldo`): full access to coordination endpoints, token/admin operations, lock overrides, and CRUD across tasks/ideas/messages in `Aitooor/Roblox` (`Aura67 Games`).
+  - `member`: optional restricted role if additional collaborators are added later.
 - **Instant Revocation**:
   ```bash
   docker compose -f hub/deploy/docker-compose.yml exec swarm-hub /app/swarm-hub token revoke --actor <actor>

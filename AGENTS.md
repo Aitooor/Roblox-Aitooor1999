@@ -12,6 +12,7 @@ capabilities, plus the games built with it.
 
 - Stack: Luau, Roblox Studio, Rojo, Wally, Rokit, Selene, StyLua, Luau LSP.
 - Remote: `https://github.com/Aitooor/Roblox` (private).
+- Roblox Community (target group for all published games): **`Aura67 Games`** — both **Aitor** and **Aldo** are administrators with full permissions.
 - Canonical checkout on Aitor's Windows machine: `E:\Aitor\Roblox`. Other clones (for example an
   Antigravity scratch clone) are temporary and never the source of truth.
 - The user speaks Spanish: answer the user in Spanish. Code, comments, docs and commits are English.
@@ -102,7 +103,7 @@ docs/                       guides, conventions, plans, specs
 | `docs/COLLABORATION.md` | two humans + many agents: worktrees, claims, PRs, Telegram topics |
 | `docs/AI-PLAYBOOK.md` | how an AI builds a game with the MCP server |
 | `docs/SETUP-COMPLETO.md` | Beginner-friendly Spanish onboarding guide for Aldo (Roblox stack + ChatGPT/AI Hub setup) |
-| `hub/docs/SETUP-N100.md` | Ubuntu Server N100 Docker Compose + Cloudflare Tunnel deployment guide |
+| `hub/docs/SETUP-N100.md` | Ubuntu Server N100 Docker Compose deployment guide (Nginx + Cloudflare DNS script) |
 | `hub/docs/CONNECT-AIS.md` | Copy-paste configs for Antigravity, Claude Code, Cursor, OpenCode, VS Code, and ChatGPT |
 | `hub/docs/SECURITY.md` | Zero-RCE boundary, SHA-256 tokens, role matrix, HMAC webhook, and privacy guarantees |
 | `docs/STUDIO-MCP.md` | connecting any AI client to Roblox Studio's MCP |

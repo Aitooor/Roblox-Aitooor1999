@@ -151,6 +151,20 @@ pub fn definitions() -> Vec<Value> {
                 "additionalProperties": false
             }
         }),
+        json!({
+            "name": "hub_search",
+            "description": "Search tasks and board messages using PostgreSQL full-text search.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                    "project": { "type": "string", "description": "Project slug." },
+                    "query": { "type": "string", "description": "Search terms." },
+                    "limit": { "type": "integer", "minimum": 1, "maximum": 50, "description": "Max results per category." }
+                },
+                "additionalProperties": false
+            }
+        }),
     ]
 }
 
@@ -170,6 +184,7 @@ pub async fn call(
         "claim_acquire" => claim_acquire(state, auth, args).await,
         "claim_release" => claim_release(state, auth, args).await,
         "handoff_sync" => handoff_sync(state, auth, args).await,
+        "hub_search" => hub_search(state, args).await,
         _ => Err(HubError::bad_request(format!("unknown tool: {name}"))),
     }
 }
@@ -219,6 +234,21 @@ async fn hub_overview(state: &AppState, args: Value) -> Result<Value, HubError> 
     let project = resolve_project(state, input.project);
     let overview = state.store.overview(&project).await?;
     to_json(overview)
+}
+
+#[derive(Deserialize)]
+struct SearchArgs {
+    project: Option<String>,
+    query: String,
+    limit: Option<i64>,
+}
+
+async fn hub_search(state: &AppState, args: Value) -> Result<Value, HubError> {
+    let input: SearchArgs = parse_args(args)?;
+    let project = resolve_project(state, input.project);
+    let limit = input.limit.unwrap_or(20).clamp(1, 50);
+    let result = state.store.search(&project, &input.query, limit).await?;
+    to_json(result)
 }
 
 #[derive(Deserialize)]

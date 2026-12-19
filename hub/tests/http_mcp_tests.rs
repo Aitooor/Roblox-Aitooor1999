@@ -284,7 +284,7 @@ async fn mcp_json_rpc_flow() {
     )
     .await;
     assert_eq!(st, StatusCode::OK);
-    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 8);
+    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 9);
 
     let (st, post) = send_json(
         &h.app,

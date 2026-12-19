@@ -3,6 +3,7 @@
 Modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
 - **84 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`, `Mastery`, `AutoSell`)
+- **Roblox Community:** **`Aura67 Games`** (both Aitor & Aldo are administrators with full permissions)
 - **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
 - **12 playable games** under [`src/games/`](src/games)
 - **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)

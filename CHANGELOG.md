@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.4] - 2026-12-19
+
+### Added
+- **`hub_search` MCP tool** (`hub/src/mcp/tools.rs`): exposes PostgreSQL full-text search across tasks and board messages (now 9 MCP tools).
+- **Roblox Community documented** (`AGENTS.md`, `README.md`, `docs/SETUP-COMPLETO.md`, `hub/src/mcp/protocol.rs`): explicitly targets **`Aura67 Games`** with both Aitor and Aldo as administrators with full permissions.
+
+### Changed
+- Aligned `hub/docs/SETUP-N100.md` and `hub/docs/SECURITY.md` with the live `casa-salon-1` deployment (existing Nginx + Cloudflare wildcard cert + DDNS script, no `cloudflared`, legacy `bot/` retired).
+
 ## [3.9.3] - 2026-12-19
 
 ### Added

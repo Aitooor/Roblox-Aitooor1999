@@ -15,6 +15,9 @@
 
 ## Sección 0 · Qué es esto (en 30 segundos)
 
+- **Comunidad de Roblox:** todo se trabaja y se publica en la comunidad **`Aura67 Games`**, donde tanto **Aitor** como **Aldo** son **administradores con todos los permisos**.
+- **Hub (`https://aldoaitor.casaarias.eu`):** coordina tareas, ideas con votos, archivos en uso (*Locks*) y relevo automático entre apps de IA. Solo se usa para este repo (`Aitooor/Roblox`).
+
 - **El repositorio de Roblox (`Aitooor/Roblox`)**: es la carpeta compartida donde vive todo el código de los juegos de Roblox, las herramientas de verificación y la documentación.
 - **El Swarm Hub (`https://aldoaitor.casaarias.eu`)**: es nuestro tablón central en la nube. Un único subdominio sirve todo:
   - API REST (`/v1/*`)
