@@ -18,7 +18,7 @@ services:
       - -c
       - wal_buffers=1MB
       - -c
-      - min_wal_size=16MB
+      - min_wal_size=32MB
       - -c
       - max_wal_size=64MB
       - -c
@@ -73,25 +73,10 @@ services:
     networks:
       - hub_net
 
-  # Cloudflare Zero Trust dashboard route:
-  # Public Hostname: aldoaitor.casaarias.eu -> Service Type: HTTP -> URL: http://swarm-hub:8787
-  # Outbound-only tunnel: zero router ports opened and Nginx on port 443 stays untouched.
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    profiles: ["tunnel"]
-    restart: unless-stopped
-    mem_limit: 64m
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?required}
-    depends_on:
-      swarm-hub:
-        condition: service_healthy
-    logging:
-      driver: json-file
-      options:
-        max-size: "5m"
-        max-file: "2"
-    networks:
-      - hub_net
+  # Public access: the existing Nginx on this host proxies https://aldoaitor.casaarias.eu
+  # to 127.0.0.1:8787 (vhost aldoaitor-casaarias-eu-cf) and the existing Cloudflare DNS
+  # script (/home/scripts/update_vault_casaarias_eu.sh) keeps the A record updated.
+  # No Cloudflare Tunnel is used.
 
 volumes:
   pgdata:
