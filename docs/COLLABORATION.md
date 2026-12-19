@@ -71,7 +71,7 @@ On an older server use task-linked board notes if the latest handoff belongs to 
 
 Run the [installer](../hub/docs/CONNECT-AIS.md) from a trusted checkout. Windows installs
 a per-user scheduled task named `Aura67-Roblox-<id>`. While signed in, it runs every
-three minutes from a fixed copy in the shared Git directory. Reinstall after reviewing
+minute from a fixed copy in the shared Git directory. Reinstall after reviewing
 script changes. See `aura67-sync.log` in that directory for the latest run. On macOS/Linux,
 run `python3 -I scripts/git-sync.py --watch` in a terminal to keep syncing.
 Use `python3` instead of `python` below where appropriate.
@@ -93,11 +93,28 @@ Use `python3` instead of `python` below where appropriate.
    with Ctrl+C. A deleted remote branch requires a new explicit share.
 
 Only clean main and opted-in worktrees advance by fast-forward from the same branch.
-There is no automatic commit, stash, rebase, merge between branches or push to main.
+The worker never commits a working branch, stashes, rebases, merges across branches or pushes main.
 If the local and remote tips diverge, inspect both histories and reconcile deliberately.
-Dirty edits, ignored files and unsaved buffers stay local. Keep commits small enough for a
-second agent to resume from the last published checkpoint. No git operation runs on the N100.
-Only trusted collaborators should have write access. Update other workstations separately.
+### Recovery after an AI stops
+
+Install the trusted worker once per clone. All linked worktrees are included. Windows
+checks saved edits about every 15 seconds while signed in and tries to push changes
+every 30 seconds. Sleep, large files and network issues can delay this. Use --watch
+on macOS and Linux. The worker keeps pending snapshots in Git during outages.
+It uses a temporary index, preserves staged edits and snapshots the saved file contents.
+
+Save game and framework Lua, Luau and JSON, project definitions, game tests and Pueblo
+notes inside the repo. For Studio, save a copy to `studio-backups/Pueblo.rbxlx` here.
+Only XML exports explicitly saved in that folder up to 90 MiB are included. No secrets.
+Other ignored files, infrastructure, Lumen, unsaved buffers and external paths are excluded.
+Check the log for skipped files. Detached and locked worktrees are skipped.
+
+Run `git fetch origin` and `git branch -r --sort=-committerdate --list 'origin/backup/*'`.
+Inspect `git log -3 origin/backup/<device-worktree>/<branch>`. After coordinating, use
+`git worktree add -b rescue/next ../Roblox-rescue origin/backup/<device-worktree>/<branch>`.
+Review changes against the base SHA in the message. Copy only needed files onto the
+task branch and verify them. Never merge recovery branches or deploy them.
+No git operation runs on the N100. Use --uninstall to stop Windows backups.
 
 ## Resolve conflicts
 
@@ -106,7 +123,7 @@ Only trusted collaborators should have write access. Update other workstations s
 - On the `SOLID_CAPABILITY_DIRS` conflict: keep every line, re-add yours.
 - Never reformat or mass-renormalise a file you do not own; line-ending normalisation is done
   once on `main`, not in every branch.
-- Never commit `build/`, `Packages/`, `sourcemap.json`, `.local/` or a `.rbxlx`.
+- On development branches never commit `build/`, `Packages/`, `sourcemap.json`, `.local/` or a `.rbxlx`.
 
 ## Pull requests
 

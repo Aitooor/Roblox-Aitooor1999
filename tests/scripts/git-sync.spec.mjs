@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import assert from "node:assert/strict"
@@ -69,4 +69,32 @@ m["main"]()
     git(a, "push", "origin", "main")
     assert.match(run(b), /infrastructure changed/)
     assert.equal(git(b, "rev-parse", "HEAD"), old)
+    // A worker can stop mid-edit without a commit or a --share step.
+    git(a, "switch", "-c", "feat/city")
+    mkdirSync(join(a, "src/games/city"), { recursive: true })
+    const code = "src/games/city/night.lua"
+    writeFileSync(join(a, code), "return 1")
+    git(a, "add", code)
+    writeFileSync(join(a, code), "return 2")
+    writeFileSync(join(a, "src/games/city/env.lua"), 'local token = "secret-placeholder-long"')
+    writeFileSync(join(a, "AGENTS.md"), "private")
+    const before = git(a, "rev-parse", "HEAD")
+    run(a)
+    const backup = git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/backup")
+    assert.match(backup, /\/feat\/city$/)
+    assert.equal(git(remote, "show", backup + ":" + code), "return 2")
+    assert.equal(git(remote, "show", backup + ":AGENTS.md"), "protected")
+    assert.equal(git(remote, "ls-tree", backup, "src/games/city/env.lua"), "")
+    assert.equal(git(a, "show", ":" + code), "return 1")
+    assert.equal(git(a, "rev-parse", "HEAD"), before)
+    const saved = git(remote, "rev-parse", backup)
+    run(a)
+    assert.equal(git(remote, "rev-parse", backup), saved)
+    run(b)
+    assert.equal(git(b, "show", "origin/" + backup.slice(11) + ":" + code), "return 2")
+    git(a, "commit", "-m", "unpublished")
+    writeFileSync(join(a, code), "return 3")
+    run(a)
+    assert.equal(git(remote, "show", backup + ":" + code), "return 3")
+    assert.equal(git(remote, "rev-parse", backup + "^"), saved)
 })

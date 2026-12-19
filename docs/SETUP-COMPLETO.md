@@ -8,7 +8,7 @@
 >
 > Para Aldo, usa `.\scripts\setup-hub.ps1 -Actor aldo` o `bash scripts/setup-hub.sh --actor aldo`. La conexión comprueba tu identidad antes de escribir en los perfiles. Introduce tu token personal en el campo oculto. Para usar tu archivo local ya guardado, añade `-Actor aldo` o `--actor aldo`, según el sistema. Aitor usa `aitor`. Repite el proceso para cambiar el token. Usa `-DryRun` o `--dry-run` para previsualizar. Protege las copias `.bak-*` porque pueden contener credenciales.
 >
-> Windows sincroniza Git cada tres minutos durante la sesión. Tras verificar y confirmar los cambios, la IA activa `python -I scripts/git-sync.py --share` una vez por rama de trabajo. Así se publican sus commits en el repositorio privado. Puedes ver el trabajo del otro en el enlace de la rama de su tarea. Los cambios locales sin commit quedan en su ordenador. [Detalles y desactivación](COLLABORATION.md).
+> Windows revisa cambios cada 15 segundos e intenta respaldarlos cada 30 segundos durante la sesión. Cada clon necesita el instalador actualizado una vez. Tras verificar y confirmar los cambios, la IA activa `python -I scripts/git-sync.py --share` una vez por rama de trabajo. Así se publican sus commits en el repositorio privado. Puedes ver el trabajo del otro en el enlace de la rama de su tarea. Busca el código guardado sin commit en las ramas backup/. Para respaldar Studio, guarda la copia como `studio-backups/Pueblo.rbxlx` dentro del repositorio. Los archivos externos y los cambios sin guardar quedan fuera. [Detalles y desactivación](COLLABORATION.md).
 
 > **¿No sabes nada técnico? Empieza aquí.**
 > Abre ChatGPT (o cualquier IA que tenga acceso a esta carpeta) y dile exactamente esto:
