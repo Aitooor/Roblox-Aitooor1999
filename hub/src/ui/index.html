@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -32,17 +32,15 @@
   .dim { color: var(--dim); }
   .hidden { display: none !important; }
 
-  /* Auth */
   .auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
   .auth form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
   .auth h1 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
   .auth p { font-size: 12.5px; color: var(--muted); }
   .err { color: var(--err); font-size: 12px; min-height: 16px; }
 
-  /* Layout */
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 64px; }
   header { position: sticky; top: 0; z-index: 10; background: rgba(10,10,11,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .hdr { max-width: 1040px; margin: 0 auto; padding: 0 20px; height: 50px; display: flex; align-items: center; gap: 18px; }
+  .hdr { max-width: 1040px; margin: 0 auto; padding: 0 20px; height: 50px; display: flex; align-items: center; gap: 16px; }
   .brand { font-size: 13px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
   .dot.live { background: var(--ok); }
@@ -54,10 +52,11 @@
   .tab.active { color: var(--fg); background: var(--sub); }
   .tab .cnt { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
   .hdr-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-  .search { width: 170px; background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 12px; }
+  .search { width: 150px; background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 12px; }
   .search:focus { border-color: var(--line-2); }
+  .lang { background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .lang:hover { color: var(--fg); border-color: var(--line-2); }
 
-  /* Controls */
   .input { width: 100%; background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: 12.5px; }
   .input:focus { border-color: var(--line-2); }
   textarea.input { resize: vertical; min-height: 68px; }
@@ -70,7 +69,6 @@
   .btn-del:hover { color: var(--err); border-color: transparent; background: transparent; }
   .btn-on { color: var(--fg); border-color: var(--line-2); background: var(--sub); }
 
-  /* Sections */
   main { padding-top: 22px; display: flex; flex-direction: column; gap: 22px; }
   .stats { display: flex; flex-wrap: wrap; gap: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
   .stat-k { font-size: 11.5px; color: var(--muted); }
@@ -97,7 +95,6 @@
   .t-done::before, .t-both::before { background: var(--ok); }
   .t-idea::before { background: var(--warn); }
 
-  /* Kanban */
   .kanban { display: grid; grid-template-columns: repeat(5, minmax(185px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
   .col-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 0 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
   .titem { padding: 9px 2px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
@@ -114,7 +111,7 @@
 
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; background: var(--fg); color: var(--bg); padding: 6px 13px; border-radius: 99px; font-size: 12px; font-weight: 500; z-index: 40; }
 
-  @media (max-width: 760px) {
+  @media (max-width: 780px) {
     .hdr { height: auto; padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
     .hdr-right { margin-left: 0; width: 100%; }
     .search { flex: 1; }
@@ -127,9 +124,16 @@
 <div id="auth" class="auth">
   <form id="auth-form">
     <h1>AldoAitor Hub</h1>
-    <p>Coordinación de <span class="mono">Aitooor/Roblox</span>. Pega tu token personal.</p>
+    <p id="auth-desc"></p>
     <input id="auth-token" class="input mono" type="password" placeholder="hub_..." autocomplete="off" required />
-    <button class="btn btn-solid" type="submit" style="justify-content:center">Entrar</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-solid" type="submit" id="auth-btn" style="flex:1;justify-content:center"></button>
+      <select id="auth-lang" class="lang" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="es-AR">AR</option>
+      </select>
+    </div>
     <div id="auth-err" class="err"></div>
   </form>
 </div>
@@ -137,19 +141,24 @@
 <div id="app" class="hidden">
   <header>
     <div class="hdr">
-      <div class="brand"><span class="dot" id="sse-dot" title="Conectando…"></span>AldoAitor</div>
+      <div class="brand"><span class="dot" id="sse-dot"></span>AldoAitor</div>
       <nav id="nav">
-        <a class="tab active" href="/ui" data-tab="overview">Resumen</a>
-        <a class="tab" href="/ui/tareas" data-tab="tasks">Tareas <span class="cnt" id="c-tasks">0</span></a>
-        <a class="tab" href="/ui/ideas" data-tab="ideas">Ideas <span class="cnt" id="c-ideas">0</span></a>
-        <a class="tab" href="/ui/board" data-tab="board">Board <span class="cnt" id="c-msgs">0</span></a>
-        <a class="tab" href="/ui/en-uso" data-tab="locks">En uso <span class="cnt" id="c-locks">0</span></a>
-        <a class="tab" href="/ui/relevo" data-tab="handoffs">Relevo</a>
+        <a class="tab active" href="/ui" data-tab="overview"></a>
+        <a class="tab" href="/ui/tasks" data-tab="tasks"></a>
+        <a class="tab" href="/ui/ideas" data-tab="ideas"></a>
+        <a class="tab" href="/ui/board" data-tab="board"></a>
+        <a class="tab" href="/ui/locks" data-tab="locks"></a>
+        <a class="tab" href="/ui/handoff" data-tab="handoff"></a>
       </nav>
       <div class="hdr-right">
-        <input id="search" class="search" type="search" placeholder="Filtrar  (/)" />
-        <button class="btn btn-flat" id="refresh-btn" title="Actualizar">↻</button>
-        <button class="btn btn-flat" id="logout-btn">Salir</button>
+        <input id="search" class="search" type="search" />
+        <select id="lang" class="lang" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="es-AR">AR</option>
+        </select>
+        <button class="btn btn-flat" id="refresh-btn" title="Refresh">↻</button>
+        <button class="btn btn-flat" id="logout-btn"></button>
       </div>
     </div>
   </header>
@@ -160,23 +169,108 @@
 
 <script>
 (() => {
-  const STATUSES = ["todo", "doing", "review", "blocked", "done"];
-  const LABEL = { todo: "Pendiente", doing: "En curso", review: "Revisión", blocked: "Bloqueada", done: "Hecha" };
-  const KINDS = ["note", "idea", "decision", "done", "blocked", "ci"];
-  const TAB_PATH = { overview: "/ui", tasks: "/ui/tareas", ideas: "/ui/ideas", board: "/ui/board", locks: "/ui/en-uso", handoffs: "/ui/relevo" };
-  const PATH_TAB = Object.fromEntries(Object.entries(TAB_PATH).map(([k, v]) => [v, k]));
-  const tabFromPath = () => PATH_TAB[(location.pathname.replace(/\/+$/, "") || "/ui")] || "overview";
-  const goTab = (tab, replace = false) => {
-    S.tab = TAB_PATH[tab] ? tab : "overview";
-    const target = TAB_PATH[S.tab];
-    if (location.pathname !== target) {
-      history[replace ? "replaceState" : "pushState"]({ tab: S.tab }, "", target);
+  const I18N = {
+    en: {
+      authDesc: 'Coordination hub for Aitooor/Roblox. Paste your personal token.',
+      signIn: 'Sign in', invalidToken: 'Invalid token', logout: 'Sign out',
+      filter: 'Filter  (/)', refresh: 'Refresh', live: 'Live', reconnecting: 'Reconnecting…',
+      nav: { overview: 'Overview', tasks: 'Tasks', ideas: 'Ideas', board: 'Board', locks: 'Locks', handoff: 'Handoff' },
+      stats: { active: 'Active', blocked: 'Blocked', ideas: 'Ideas', locks: 'Locks' },
+      status: { todo: 'To Do', doing: 'In Progress', review: 'Review', blocked: 'Blocked', done: 'Done' },
+      recent: 'Recent', viewBoard: 'View board', noActivity: 'No activity yet.',
+      latestHandoff: 'Latest handoff', copyPrompt: 'Copy prompt', noHandoff: 'No handoff saved yet.',
+      newTaskPh: 'New task…', branchPh: 'feat/branch', unassigned: 'Unassigned', add: 'Add',
+      kanban: 'Kanban', list: 'List', noTasks: 'No tasks.', edit: 'Edit', del: 'Delete',
+      newTitlePrompt: 'New title:', confirmDelTask: 'Delete this task?',
+      newIdeaPh: 'New idea for Aitor and Aldo…', noIdeas: 'No ideas yet.',
+      vote: 'Vote', toTask: 'To task', voteBoth: 'Aitor + Aldo', voteAitor: 'Aitor only', voteAldo: 'Aldo only', voteNone: 'No votes',
+      newMsgPh: 'Post a note to the board…', post: 'Post', all: 'All', noMsgs: 'No messages.',
+      editPrompt: 'Edit text:', confirmDelMsg: 'Delete this message?',
+      locksHint: 'Files or folders someone is editing right now so you do not overwrite each other. They expire automatically.',
+      pathPh: 'Path (e.g. CHANGELOG.md)', reasonPh: 'Reason', lockBtn: 'Lock', release: 'Release', noLocks: 'No active locks.', expired: 'expired',
+      handoffHint: 'Automatic context relay across connected AI apps (no copy-paste needed). Agents read it on start and update it on pause/finish.',
+      saveHandoff: 'Save handoff', summaryPh: 'Summary…', nextStepsPh: 'Next steps…', resumePh: 'Short prompt to resume in another AI…',
+      save: 'Save', nextSteps: 'Next steps', resumePrompt: 'Resume prompt',
+      providers: 'Providers (env var names only)', owner: 'Owner', provider: 'Provider', label: 'Label', envVar: 'Env var', state: 'Status', noProviders: 'No provider profiles registered.',
+      toast: { copied: 'Copied', created: 'Created', saved: 'Saved', posted: 'Posted', locked: 'Locked', updated: 'Updated', deleted: 'Deleted', released: 'Released', promoted: 'Moved to task' }
+    },
+    es: {
+      authDesc: 'Centro de coordinación para Aitooor/Roblox. Pega tu token personal.',
+      signIn: 'Entrar', invalidToken: 'Token inválido', logout: 'Salir',
+      filter: 'Filtrar  (/)', refresh: 'Actualizar', live: 'En vivo', reconnecting: 'Reconectando…',
+      nav: { overview: 'Resumen', tasks: 'Tareas', ideas: 'Ideas', board: 'Board', locks: 'En uso', handoff: 'Relevo' },
+      stats: { active: 'Activas', blocked: 'Bloqueadas', ideas: 'Ideas', locks: 'En uso' },
+      status: { todo: 'Pendiente', doing: 'En curso', review: 'Revisión', blocked: 'Bloqueada', done: 'Hecha' },
+      recent: 'Reciente', viewBoard: 'Ver board', noActivity: 'Sin actividad todavía.',
+      latestHandoff: 'Último relevo', copyPrompt: 'Copiar prompt', noHandoff: 'Sin relevo guardado.',
+      newTaskPh: 'Nueva tarea…', branchPh: 'feat/rama', unassigned: 'Libre', add: 'Agregar',
+      kanban: 'Kanban', list: 'Lista', noTasks: 'Sin tareas.', edit: 'Editar', del: 'Eliminar',
+      newTitlePrompt: 'Nuevo título:', confirmDelTask: '¿Eliminar esta tarea?',
+      newIdeaPh: 'Nueva idea para Aitor y Aldo…', noIdeas: 'Sin ideas guardadas.',
+      vote: 'Votar', toTask: 'A tarea', voteBoth: 'Aitor + Aldo', voteAitor: 'Solo Aitor', voteAldo: 'Solo Aldo', voteNone: 'Sin votos',
+      newMsgPh: 'Publicar nota en el board…', post: 'Publicar', all: 'Todos', noMsgs: 'Sin mensajes.',
+      editPrompt: 'Editar texto:', confirmDelMsg: '¿Eliminar este mensaje?',
+      locksHint: 'Archivos o carpetas que alguien está editando ahora mismo para no pisaros. Caducan solos.',
+      pathPh: 'Ruta (ej. CHANGELOG.md)', reasonPh: 'Motivo', lockBtn: 'Bloquear', release: 'Liberar', noLocks: 'Sin archivos en uso.', expired: 'expirado',
+      handoffHint: 'Relevo automático entre apps de IA conectadas (sin copiar ni pegar). Cada IA lo lee al empezar y lo actualiza al pausar o terminar.',
+      saveHandoff: 'Guardar relevo', summaryPh: 'Resumen…', nextStepsPh: 'Siguientes pasos…', resumePh: 'Prompt corto para retomar en otra IA…',
+      save: 'Guardar', nextSteps: 'Siguientes pasos', resumePrompt: 'Prompt de relevo',
+      providers: 'Proveedores (solo nombres de env var)', owner: 'Owner', provider: 'Proveedor', label: 'Etiqueta', envVar: 'Env var', state: 'Estado', noProviders: 'Sin perfiles registrados.',
+      toast: { copied: 'Copiado', created: 'Creada', saved: 'Guardado', posted: 'Publicado', locked: 'Bloqueado', updated: 'Actualizado', deleted: 'Eliminado', released: 'Liberado', promoted: 'Pasada a tarea' }
+    },
+    "es-AR": {
+      authDesc: 'Centro de coordinación para Aitooor/Roblox. Pegá tu token personal.',
+      signIn: 'Entrar', invalidToken: 'Token inválido', logout: 'Salir',
+      filter: 'Filtrar  (/)', refresh: 'Actualizar', live: 'En vivo', reconnecting: 'Reconectando…',
+      nav: { overview: 'Resumen', tasks: 'Tareas', ideas: 'Ideas', board: 'Board', locks: 'En uso', handoff: 'Relevo' },
+      stats: { active: 'Activas', blocked: 'Bloqueadas', ideas: 'Ideas', locks: 'En uso' },
+      status: { todo: 'Pendiente', doing: 'En curso', review: 'Revisión', blocked: 'Bloqueada', done: 'Hecha' },
+      recent: 'Reciente', viewBoard: 'Ver board', noActivity: 'Todavía no hay actividad.',
+      latestHandoff: 'Último relevo', copyPrompt: 'Copiá el prompt', noHandoff: 'No hay relevo guardado.',
+      newTaskPh: 'Nueva tarea…', branchPh: 'feat/rama', unassigned: 'Libre', add: 'Agregá',
+      kanban: 'Kanban', list: 'Lista', noTasks: 'No hay tareas.', edit: 'Editar', del: 'Borrar',
+      newTitlePrompt: 'Nuevo título:', confirmDelTask: '¿Querés borrar esta tarea?',
+      newIdeaPh: 'Nueva idea para Aitor y Aldo…', noIdeas: 'Todavía no hay ideas.',
+      vote: 'Votar', toTask: 'A tarea', voteBoth: 'Aitor + Aldo', voteAitor: 'Solo Aitor', voteAldo: 'Solo Aldo', voteNone: 'Sin votos',
+      newMsgPh: 'Publicá una nota en el board…', post: 'Publicar', all: 'Todos', noMsgs: 'No hay mensajes.',
+      editPrompt: 'Editá el texto:', confirmDelMsg: '¿Querés borrar este mensaje?',
+      locksHint: 'Archivos o carpetas que alguien está editando ahora para no pisarse. Vencen solos.',
+      pathPh: 'Ruta (ej. CHANGELOG.md)', reasonPh: 'Motivo', lockBtn: 'Bloquear', release: 'Liberar', noLocks: 'No hay archivos en uso.', expired: 'vencido',
+      handoffHint: 'Relevo automático entre apps de IA conectadas (sin copiar ni pegar). Cada IA lo lee al arrancar y lo actualiza al pausar o terminar.',
+      saveHandoff: 'Guardar relevo', summaryPh: 'Resumen…', nextStepsPh: 'Próximos pasos…', resumePh: 'Prompt corto para seguir en otra IA…',
+      save: 'Guardar', nextSteps: 'Próximos pasos', resumePrompt: 'Prompt de relevo',
+      providers: 'Proveedores (solo nombres de env var)', owner: 'Dueño', provider: 'Proveedor', label: 'Etiqueta', envVar: 'Env var', state: 'Estado', noProviders: 'Sin perfiles registrados.',
+      toast: { copied: 'Copiado', created: 'Creada', saved: 'Guardado', posted: 'Publicado', locked: 'Bloqueado', updated: 'Actualizado', deleted: 'Borrado', released: 'Liberado', promoted: 'Pasada a tarea' }
     }
-    render();
   };
+
+  const STATUSES = ["todo", "doing", "review", "blocked", "done"];
+  const KINDS = ["note", "idea", "decision", "done", "blocked", "ci"];
+  const TAB_PATH = {
+    overview: "/ui",
+    tasks: "/ui/tasks",
+    ideas: "/ui/ideas",
+    board: "/ui/board",
+    locks: "/ui/locks",
+    handoff: "/ui/handoff"
+  };
+  const PATH_TAB = {
+    "/ui": "overview",
+    "/ui/tasks": "tasks",
+    "/ui/ideas": "ideas",
+    "/ui/board": "board",
+    "/ui/locks": "locks",
+    "/ui/handoff": "handoff",
+    "/ui/tareas": "tasks",
+    "/ui/en-uso": "locks",
+    "/ui/relevo": "handoff"
+  };
+
+  const savedLang = localStorage.getItem("hub_lang");
   const S = {
+    lang: I18N[savedLang] ? savedLang : "en",
     token: localStorage.getItem("hub_token") || "",
-    tab: tabFromPath(),
+    tab: PATH_TAB[location.pathname.replace(/\/+$/, "") || "/ui"] || "overview",
     taskMode: "list",
     boardFilter: "all",
     q: "",
@@ -188,6 +282,7 @@
     timer: null
   };
 
+  const t = () => I18N[S.lang] || I18N.en;
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = u => { try { const p = new URL(u); return p.protocol === "https:" || p.protocol === "http:" ? p.href : ""; } catch { return ""; } };
@@ -200,7 +295,7 @@
   };
   const ttl = iso => {
     const s = Math.floor((new Date(iso).getTime() - Date.now()) / 1000);
-    if (s <= 0) return "expirado";
+    if (s <= 0) return t().expired;
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
@@ -213,6 +308,51 @@
   };
   const match = (...xs) => !S.q || xs.join(" ").toLowerCase().includes(S.q);
 
+  function goTab(tab, replace = false) {
+    S.tab = TAB_PATH[tab] ? tab : "overview";
+    const target = TAB_PATH[S.tab];
+    if (location.pathname !== target) {
+      history[replace ? "replaceState" : "pushState"]({ tab: S.tab }, "", target);
+    }
+    render();
+  }
+
+  function applyStaticLang() {
+    const d = t();
+    document.documentElement.lang = S.lang;
+    $("auth-desc").textContent = d.authDesc;
+    $("auth-btn").textContent = d.signIn;
+    $("auth-lang").value = S.lang;
+    $("lang").value = S.lang;
+    $("search").placeholder = d.filter;
+    $("refresh-btn").title = d.refresh;
+    $("logout-btn").textContent = d.logout;
+    updateNavLabels();
+  }
+
+  function updateNavLabels() {
+    const d = t();
+    const tasks = S.overview?.tasks || [];
+    const active = tasks.filter(x => x.status !== "done").length;
+    const ideas = S.messages.filter(x => x.kind === "idea").length;
+    const locks = (S.overview?.active_claims || []).length;
+    const counts = { tasks: active, ideas, board: S.messages.length, locks };
+    document.querySelectorAll(".tab").forEach(a => {
+      const k = a.dataset.tab;
+      const c = counts[k];
+      a.innerHTML = `${esc(d.nav[k])}${c !== undefined ? ` <span class="cnt">${c}</span>` : ""}`;
+      a.classList.toggle("active", k === S.tab);
+    });
+  }
+
+  function setLang(lang) {
+    if (!I18N[lang]) return;
+    S.lang = lang;
+    localStorage.setItem("hub_lang", lang);
+    applyStaticLang();
+    render();
+  }
+
   async function api(path, opts = {}) {
     const headers = Object.assign({ Authorization: "Bearer " + S.token, "X-Hub-Client": "web-ui" }, opts.headers || {});
     if (opts.body && typeof opts.body !== "string") {
@@ -220,7 +360,7 @@
       opts.body = JSON.stringify(opts.body);
     }
     const res = await fetch(path, Object.assign({}, opts, { headers }));
-    if (res.status === 401) { logout(); throw new Error("Token inválido"); }
+    if (res.status === 401) { logout(); throw new Error(t().invalidToken); }
     if (res.status === 204) return null;
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
@@ -239,8 +379,8 @@
     if (S.sse) S.sse.close();
     const es = new EventSource("/v1/events?token=" + encodeURIComponent(S.token));
     S.sse = es;
-    es.onopen = () => { $("sse-dot").className = "dot live"; $("sse-dot").title = "En vivo"; };
-    es.onerror = () => { $("sse-dot").className = "dot warn"; $("sse-dot").title = "Reconectando…"; };
+    es.onopen = () => { $("sse-dot").className = "dot live"; $("sse-dot").title = t().live; };
+    es.onerror = () => { $("sse-dot").className = "dot warn"; $("sse-dot").title = t().reconnecting; };
     es.onmessage = () => {
       clearTimeout(connectSse._t);
       connectSse._t = setTimeout(refresh, 180);
@@ -261,11 +401,7 @@
       await Promise.all(ideas.map(async m => {
         try { S.votes[m.seq] = await api(`/v1/messages/${m.seq}/votes`); } catch { S.votes[m.seq] = []; }
       }));
-      const tasks = ov.tasks || [];
-      $("c-tasks").textContent = tasks.filter(t => t.status !== "done").length;
-      $("c-ideas").textContent = ideas.length;
-      $("c-msgs").textContent = S.messages.length;
-      $("c-locks").textContent = (ov.active_claims || []).length;
+      updateNavLabels();
       render();
     } catch (e) {
       toast(e.message || "Error");
@@ -273,120 +409,119 @@
   }
 
   function voteTag(seq) {
+    const d = t();
     const list = S.votes[seq] || [];
     const a = list.some(v => v.vote > 0 && v.voter.toLowerCase() === "aitor");
     const b = list.some(v => v.vote > 0 && v.voter.toLowerCase() === "aldo");
-    if (a && b) return `<span class="tag t-both">Aitor + Aldo</span>`;
-    if (a) return `<span class="tag t-idea">Solo Aitor</span>`;
-    if (b) return `<span class="tag t-idea">Solo Aldo</span>`;
-    return `<span class="tag">Sin votos</span>`;
+    if (a && b) return `<span class="tag t-both">${esc(d.voteBoth)}</span>`;
+    if (a) return `<span class="tag t-idea">${esc(d.voteAitor)}</span>`;
+    if (b) return `<span class="tag t-idea">${esc(d.voteAldo)}</span>`;
+    return `<span class="tag">${esc(d.voteNone)}</span>`;
   }
 
   function renderOverview() {
+    const d = t();
     const tasks = S.overview.tasks || [];
-    const active = tasks.filter(t => t.status !== "done").length;
-    const blocked = tasks.filter(t => t.status === "blocked").length;
-    const ideas = S.messages.filter(m => m.kind === "idea").length;
+    const active = tasks.filter(x => x.status !== "done").length;
+    const blocked = tasks.filter(x => x.status === "blocked").length;
+    const ideas = S.messages.filter(x => x.kind === "idea").length;
     const locks = (S.overview.active_claims || []).length;
     const h = S.overview.latest_handoff;
 
     return `
       <div class="stats">
-        <div><div class="stat-k">Activas</div><div class="stat-v">${active}</div></div>
-        <div><div class="stat-k">Bloqueadas</div><div class="stat-v" style="color:${blocked ? "var(--err)" : "inherit"}">${blocked}</div></div>
-        <div><div class="stat-k">Ideas</div><div class="stat-v">${ideas}</div></div>
-        <div><div class="stat-k">En uso</div><div class="stat-v">${locks}</div></div>
+        <div><div class="stat-k">${esc(d.stats.active)}</div><div class="stat-v">${active}</div></div>
+        <div><div class="stat-k">${esc(d.stats.blocked)}</div><div class="stat-v" style="color:${blocked ? "var(--err)" : "inherit"}">${blocked}</div></div>
+        <div><div class="stat-k">${esc(d.stats.ideas)}</div><div class="stat-v">${ideas}</div></div>
+        <div><div class="stat-k">${esc(d.stats.locks)}</div><div class="stat-v">${locks}</div></div>
       </div>
       <div class="cols-2">
         <section>
-          <div class="section-head"><h2>Reciente</h2><button class="btn btn-flat" data-go="board">Ver board</button></div>
+          <div class="section-head"><h2>${esc(d.recent)}</h2><button class="btn btn-flat" data-go="board">${esc(d.viewBoard)}</button></div>
           <div class="rows">
             ${S.messages.slice(-8).reverse().map(m => `
               <div class="row">
                 <div class="row-main">
                   <div class="row-title">${esc(m.body)}</div>
-                  <div class="row-meta">
-                    <span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span>
-                    <span class="mono">#${m.seq}</span>
-                    <span>${esc(m.author)} · ${esc(m.client_ai)}</span>
-                    <span>${ago(m.created_at)}</span>
-                  </div>
+                  <div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span><span>${esc(m.author)} · ${esc(m.client_ai)}</span><span>${ago(m.created_at)}</span></div>
                 </div>
-              </div>`).join("") || `<div class="empty">Sin actividad.</div>`}
+              </div>`).join("") || `<div class="empty">${esc(d.noActivity)}</div>`}
           </div>
         </section>
         <section>
-          <div class="section-head"><h2>Último relevo</h2>${h ? `<button class="btn btn-flat" id="copy-resume">Copiar prompt</button>` : ""}</div>
+          <div class="section-head"><h2>${esc(d.latestHandoff)}</h2>${h ? `<button class="btn btn-flat" id="copy-resume">${esc(d.copyPrompt)}</button>` : ""}</div>
           ${h ? `
             <p style="font-size:12.5px;margin-bottom:8px">${esc(h.summary)}</p>
             <div class="row-meta" style="margin:0 0 10px"><span>${esc(h.author)} · ${esc(h.client_ai)}</span>${h.branch ? `<span class="mono">${esc(h.branch)}</span>` : ""}<span>${ago(h.created_at)}</span></div>
             <div class="pre">${esc(h.resume_prompt || h.next_steps || "")}</div>
-          ` : `<div class="empty">Sin handoff guardado.</div>`}
+          ` : `<div class="empty">${esc(d.noHandoff)}</div>`}
         </section>
       </div>`;
   }
 
   function renderTasks() {
-    const tasks = (S.overview.tasks || []).filter(t => match(t.title, t.owner, t.branch, t.status));
+    const d = t();
+    const tasks = (S.overview.tasks || []).filter(x => match(x.title, x.owner, x.branch, x.status));
     const form = `
       <form id="new-task-form" class="bar">
-        <input name="title" class="input grow" placeholder="Nueva tarea…" required />
-        <input name="branch" class="input mono" style="width:160px" placeholder="feat/rama" />
-        <select name="owner" class="input"><option value="">Libre</option><option value="aitor">aitor</option><option value="aldo">aldo</option></select>
-        <button class="btn btn-solid" type="submit">Agregar</button>
-        <button class="btn" type="button" id="toggle-task-mode">${S.taskMode === "list" ? "Kanban" : "Lista"}</button>
+        <input name="title" class="input grow" placeholder="${esc(d.newTaskPh)}" required />
+        <input name="branch" class="input mono" style="width:160px" placeholder="${esc(d.branchPh)}" />
+        <select name="owner" class="input"><option value="">${esc(d.unassigned)}</option><option value="aitor">aitor</option><option value="aldo">aldo</option></select>
+        <button class="btn btn-solid" type="submit">${esc(d.add)}</button>
+        <button class="btn" type="button" id="toggle-task-mode">${esc(S.taskMode === "list" ? d.kanban : d.list)}</button>
       </form>`;
 
     if (S.taskMode === "kanban") {
       return form + `<div class="kanban">` + STATUSES.map(st => {
-        const col = tasks.filter(t => t.status === st);
-        return `<div><div class="col-head"><span class="tag t-${st}">${LABEL[st]}</span><span class="num">${col.length}</span></div>
-          ${col.map(t => `
+        const col = tasks.filter(x => x.status === st);
+        return `<div><div class="col-head"><span class="tag t-${st}">${esc(d.status[st])}</span><span class="num">${col.length}</span></div>
+          ${col.map(x => `
             <div class="titem">
-              <div class="titem-t">${esc(t.title)}</div>
-              <div class="row-meta" style="margin-top:0">${t.owner ? `<span>${esc(t.owner)}</span>` : ""}${t.branch ? `<span class="mono">${esc(t.branch)}</span>` : ""}${t.pr_url && safeUrl(t.pr_url) ? `<a href="${esc(safeUrl(t.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}</div>
+              <div class="titem-t">${esc(x.title)}</div>
+              <div class="row-meta" style="margin-top:0">${x.owner ? `<span>${esc(x.owner)}</span>` : ""}${x.branch ? `<span class="mono">${esc(x.branch)}</span>` : ""}${x.pr_url && safeUrl(x.pr_url) ? `<a href="${esc(safeUrl(x.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}</div>
               <div class="titem-f">
-                <select class="input" style="padding:3px 6px;font-size:11px;flex:1" data-task-status="${esc(t.id)}">${STATUSES.map(s2 => `<option value="${s2}" ${t.status === s2 ? "selected" : ""}>${LABEL[s2]}</option>`).join("")}</select>
-                <button class="btn btn-flat" data-task-edit="${esc(t.id)}">Editar</button>
-                <button class="btn btn-flat btn-del" data-task-del="${esc(t.id)}">×</button>
+                <select class="input" style="padding:3px 6px;font-size:11px;flex:1" data-task-status="${esc(x.id)}">${STATUSES.map(s2 => `<option value="${s2}" ${x.status === s2 ? "selected" : ""}>${esc(d.status[s2])}</option>`).join("")}</select>
+                <button class="btn btn-flat" data-task-edit="${esc(x.id)}">${esc(d.edit)}</button>
+                <button class="btn btn-flat btn-del" data-task-del="${esc(x.id)}">×</button>
               </div>
             </div>`).join("") || `<div class="empty" style="padding:12px 2px">—</div>`}
         </div>`;
       }).join("") + `</div>`;
     }
 
-    return form + `<div class="rows">` + (tasks.map(t => `
+    return form + `<div class="rows">` + (tasks.map(x => `
       <div class="row">
         <div class="row-main">
-          <div class="row-title">${esc(t.title)}</div>
+          <div class="row-title">${esc(x.title)}</div>
           <div class="row-meta">
-            <span class="tag t-${esc(t.status)}">${esc(LABEL[t.status] || t.status)}</span>
-            ${t.branch ? `<span class="mono">${esc(t.branch)}</span>` : ""}
-            ${t.pr_url && safeUrl(t.pr_url) ? `<a href="${esc(safeUrl(t.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}
-            <span>${ago(t.updated_at)}</span>
+            <span class="tag t-${esc(x.status)}">${esc(d.status[x.status] || x.status)}</span>
+            ${x.branch ? `<span class="mono">${esc(x.branch)}</span>` : ""}
+            ${x.pr_url && safeUrl(x.pr_url) ? `<a href="${esc(safeUrl(x.pr_url))}" target="_blank" rel="noopener">PR</a>` : ""}
+            <span>${ago(x.updated_at)}</span>
           </div>
         </div>
         <div class="row-actions">
-          <select class="input" style="padding:3px 6px;font-size:11.5px" data-task-owner="${esc(t.id)}">
-            <option value="" ${!t.owner ? "selected" : ""}>Libre</option>
-            <option value="aitor" ${t.owner === "aitor" ? "selected" : ""}>aitor</option>
-            <option value="aldo" ${t.owner === "aldo" ? "selected" : ""}>aldo</option>
+          <select class="input" style="padding:3px 6px;font-size:11.5px" data-task-owner="${esc(x.id)}">
+            <option value="" ${!x.owner ? "selected" : ""}>${esc(d.unassigned)}</option>
+            <option value="aitor" ${x.owner === "aitor" ? "selected" : ""}>aitor</option>
+            <option value="aldo" ${x.owner === "aldo" ? "selected" : ""}>aldo</option>
           </select>
-          <select class="input" style="padding:3px 6px;font-size:11.5px" data-task-status="${esc(t.id)}">
-            ${STATUSES.map(st => `<option value="${st}" ${t.status === st ? "selected" : ""}>${LABEL[st]}</option>`).join("")}
+          <select class="input" style="padding:3px 6px;font-size:11.5px" data-task-status="${esc(x.id)}">
+            ${STATUSES.map(st => `<option value="${st}" ${x.status === st ? "selected" : ""}>${esc(d.status[st])}</option>`).join("")}
           </select>
-          <button class="btn btn-flat" data-task-edit="${esc(t.id)}">Editar</button>
-          <button class="btn btn-flat btn-del" data-task-del="${esc(t.id)}">Eliminar</button>
+          <button class="btn btn-flat" data-task-edit="${esc(x.id)}">${esc(d.edit)}</button>
+          <button class="btn btn-flat btn-del" data-task-del="${esc(x.id)}">${esc(d.del)}</button>
         </div>
-      </div>`).join("") || `<div class="empty">Sin tareas.</div>`) + `</div>`;
+      </div>`).join("") || `<div class="empty">${esc(d.noTasks)}</div>`) + `</div>`;
   }
 
   function renderIdeas() {
+    const d = t();
     const ideas = S.messages.filter(m => m.kind === "idea" && match(m.body, m.author)).slice().reverse();
     return `
       <form id="new-idea-form" class="bar">
-        <input name="body" class="input grow" placeholder="Nueva idea para Aitor y Aldo…" required />
-        <button class="btn btn-solid" type="submit">Agregar</button>
+        <input name="body" class="input grow" placeholder="${esc(d.newIdeaPh)}" required />
+        <button class="btn btn-solid" type="submit">${esc(d.add)}</button>
       </form>
       <div class="rows">
         ${ideas.map(m => `
@@ -396,25 +531,26 @@
               <div class="row-meta">${voteTag(m.seq)}<span class="mono">#${m.seq}</span><span>${esc(m.author)}</span><span>${ago(m.created_at)}</span></div>
             </div>
             <div class="row-actions">
-              <button class="btn btn-flat" data-idea-vote="${m.seq}">Votar</button>
-              <button class="btn btn-flat" data-idea-promote="${m.seq}">A tarea</button>
-              <button class="btn btn-flat" data-msg-edit="${m.seq}">Editar</button>
-              <button class="btn btn-flat btn-del" data-msg-del="${m.seq}">Eliminar</button>
+              <button class="btn btn-flat" data-idea-vote="${m.seq}">${esc(d.vote)}</button>
+              <button class="btn btn-flat" data-idea-promote="${m.seq}">${esc(d.toTask)}</button>
+              <button class="btn btn-flat" data-msg-edit="${m.seq}">${esc(d.edit)}</button>
+              <button class="btn btn-flat btn-del" data-msg-del="${m.seq}">${esc(d.del)}</button>
             </div>
-          </div>`).join("") || `<div class="empty">Sin ideas guardadas.</div>`}
+          </div>`).join("") || `<div class="empty">${esc(d.noIdeas)}</div>`}
       </div>`;
   }
 
   function renderBoard() {
+    const d = t();
     const msgs = S.messages.filter(m => (S.boardFilter === "all" || m.kind === S.boardFilter) && match(m.body, m.author, m.client_ai, m.kind)).slice().reverse();
     return `
       <form id="new-msg-form" class="bar">
         <select name="kind" class="input">${KINDS.map(k => `<option value="${k}">${k}</option>`).join("")}</select>
-        <input name="body" class="input grow" placeholder="Publicar nota en el board…" required />
-        <button class="btn btn-solid" type="submit">Publicar</button>
+        <input name="body" class="input grow" placeholder="${esc(d.newMsgPh)}" required />
+        <button class="btn btn-solid" type="submit">${esc(d.post)}</button>
       </form>
       <div class="chips">
-        ${["all", ...KINDS].map(k => `<button class="btn btn-flat ${S.boardFilter === k ? "btn-on" : ""}" data-bfilter="${k}">${k === "all" ? "Todos" : k}</button>`).join("")}
+        ${["all", ...KINDS].map(k => `<button class="btn btn-flat ${S.boardFilter === k ? "btn-on" : ""}" data-bfilter="${k}">${esc(k === "all" ? d.all : k)}</button>`).join("")}
       </div>
       <div class="rows">
         ${msgs.map(m => `
@@ -424,84 +560,87 @@
               <div class="row-meta"><span class="tag t-${esc(m.kind)}">${esc(m.kind)}</span><span class="mono">#${m.seq}</span><span>${esc(m.author)} · ${esc(m.client_ai)}</span><span>${ago(m.created_at)}</span></div>
             </div>
             <div class="row-actions">
-              <button class="btn btn-flat" data-msg-edit="${m.seq}">Editar</button>
-              <button class="btn btn-flat btn-del" data-msg-del="${m.seq}">Eliminar</button>
+              <button class="btn btn-flat" data-msg-edit="${m.seq}">${esc(d.edit)}</button>
+              <button class="btn btn-flat btn-del" data-msg-del="${m.seq}">${esc(d.del)}</button>
             </div>
-          </div>`).join("") || `<div class="empty">Sin mensajes.</div>`}
+          </div>`).join("") || `<div class="empty">${esc(d.noMsgs)}</div>`}
       </div>`;
   }
 
   function renderLocks() {
+    const d = t();
     const claims = (S.overview.active_claims || []).filter(c => match(c.path_pattern, c.owner, c.reason));
     return `
-      <p class="muted" style="font-size:12px;margin-top:-8px">Archivos o carpetas que alguien está editando ahora mismo para no pisaros. Caducan solos.</p>
+      <p class="muted" style="font-size:12px;margin-top:-8px">${esc(d.locksHint)}</p>
       <form id="new-claim-form" class="bar">
-        <input name="path" class="input mono grow" placeholder="Ruta (ej. CHANGELOG.md)" required />
-        <input name="reason" class="input" style="width:190px" placeholder="Motivo" />
+        <input name="path" class="input mono grow" placeholder="${esc(d.pathPh)}" required />
+        <input name="reason" class="input" style="width:190px" placeholder="${esc(d.reasonPh)}" />
         <select name="ttl" class="input"><option value="1800">30m</option><option value="7200" selected>2h</option><option value="21600">6h</option></select>
-        <button class="btn btn-solid" type="submit">Bloquear</button>
+        <button class="btn btn-solid" type="submit">${esc(d.lockBtn)}</button>
       </form>
       <div class="rows">
         ${claims.map(c => `
           <div class="row">
             <div class="row-main">
-              <div class="row-title mono">${esc(c.path_pattern)}</div>
+              <div class="item-title mono">${esc(c.path_pattern)}</div>
               <div class="row-meta"><span>${esc(c.owner)}</span>${c.reason ? `<span>${esc(c.reason)}</span>` : ""}<span>${ttl(c.expires_at)}</span></div>
             </div>
             <div class="row-actions">
-              <button class="btn btn-flat btn-del" data-claim-del="${esc(c.id)}">Liberar</button>
+              <button class="btn btn-flat btn-del" data-claim-del="${esc(c.id)}">${esc(d.release)}</button>
             </div>
-          </div>`).join("") || `<div class="empty">Sin locks activos.</div>`}
+          </div>`).join("") || `<div class="empty">${esc(d.noLocks)}</div>`}
       </div>`;
   }
 
-  function renderHandoffs() {
+  function renderHandoff() {
+    const d = t();
     const h = S.overview.latest_handoff;
     return `
-      <p class="muted" style="font-size:12px;margin-top:-8px">Resumen automático para cambiar de una IA a otra (ej. Antigravity → ChatGPT) sin perder el hilo.</p>
+      <p class="muted" style="font-size:12px;margin-top:-8px">${esc(d.handoffHint)}</p>
       <div class="cols-2">
         <section>
-          <div class="section-head"><h2>Último relevo</h2>${h ? `<button class="btn btn-solid" id="copy-resume">Copiar prompt</button>` : ""}</div>
+          <div class="section-head"><h2>${esc(d.latestHandoff)}</h2>${h ? `<button class="btn btn-solid" id="copy-resume">${esc(d.copyPrompt)}</button>` : ""}</div>
           ${h ? `
             <div class="row-meta" style="margin:0 0 10px"><span>${esc(h.author)} · ${esc(h.client_ai)}</span>${h.branch ? `<span class="mono">${esc(h.branch)}</span>` : ""}<span>${ago(h.created_at)}</span></div>
             <p style="margin-bottom:10px">${esc(h.summary)}</p>
-            ${h.next_steps ? `<div class="dim" style="font-size:11px;margin-bottom:4px">Siguientes pasos</div><div class="pre" style="margin-bottom:10px">${esc(h.next_steps)}</div>` : ""}
-            ${h.resume_prompt ? `<div class="dim" style="font-size:11px;margin-bottom:4px">Prompt de relevo</div><div class="pre">${esc(h.resume_prompt)}</div>` : ""}
-          ` : `<div class="empty">Sin handoff guardado.</div>`}
+            ${h.next_steps ? `<div class="dim" style="font-size:11px;margin-bottom:4px">${esc(d.nextSteps)}</div><div class="pre" style="margin-bottom:10px">${esc(h.next_steps)}</div>` : ""}
+            ${h.resume_prompt ? `<div class="dim" style="font-size:11px;margin-bottom:4px">${esc(d.resumePrompt)}</div><div class="pre">${esc(h.resume_prompt)}</div>` : ""}
+          ` : `<div class="empty">${esc(d.noHandoff)}</div>`}
         </section>
         <section>
-          <div class="section-head"><h2>Guardar handoff</h2></div>
+          <div class="section-head"><h2>${esc(d.saveHandoff)}</h2></div>
           <form id="new-handoff-form" style="display:flex;flex-direction:column;gap:8px">
-            <input name="branch" class="input mono" placeholder="Rama (ej. main)" />
-            <textarea name="summary" class="input" placeholder="Resumen…" required></textarea>
-            <textarea name="next_steps" class="input" placeholder="Siguientes pasos…"></textarea>
-            <textarea name="resume_prompt" class="input" placeholder="Prompt corto para retomar en otra IA…"></textarea>
-            <button class="btn btn-solid" type="submit" style="align-self:flex-start">Guardar</button>
+            <input name="branch" class="input mono" placeholder="${esc(d.branchPh)}" />
+            <textarea name="summary" class="input" placeholder="${esc(d.summaryPh)}" required></textarea>
+            <textarea name="next_steps" class="input" placeholder="${esc(d.nextStepsPh)}"></textarea>
+            <textarea name="resume_prompt" class="input" placeholder="${esc(d.resumePh)}"></textarea>
+            <button class="btn btn-solid" type="submit" style="align-self:flex-start">${esc(d.save)}</button>
           </form>
         </section>
       </div>
       <section>
-        <div class="section-head"><h2>Proveedores (solo nombres de env var)</h2></div>
-        ${S.providers.length ? `<table><thead><tr><th>Owner</th><th>Proveedor</th><th>Etiqueta</th><th>Env var</th><th>Estado</th></tr></thead><tbody>
+        <div class="section-head"><h2>${esc(d.providers)}</h2></div>
+        ${S.providers.length ? `<table><thead><tr><th>${esc(d.owner)}</th><th>${esc(d.provider)}</th><th>${esc(d.label)}</th><th>${esc(d.envVar)}</th><th>${esc(d.state)}</th></tr></thead><tbody>
           ${S.providers.map(p => `<tr><td>${esc(p.owner)}</td><td>${esc(p.provider)}</td><td>${esc(p.label)}</td><td class="mono">${esc(p.env_key_name)}</td><td>${esc(p.status)}</td></tr>`).join("")}
-        </tbody></table>` : `<div class="empty">Sin perfiles registrados.</div>`}
+        </tbody></table>` : `<div class="empty">${esc(d.noProviders)}</div>`}
       </section>`;
   }
 
   function render() {
     if (!S.overview) return;
-    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
-    const view = { overview: renderOverview, tasks: renderTasks, ideas: renderIdeas, board: renderBoard, locks: renderLocks, handoffs: renderHandoffs }[S.tab];
+    updateNavLabels();
+    const view = { overview: renderOverview, tasks: renderTasks, ideas: renderIdeas, board: renderBoard, locks: renderLocks, handoff: renderHandoff }[S.tab];
     $("content").innerHTML = view ? view() : "";
     bind();
   }
 
   function bind() {
+    const d = t();
     const cr = $("copy-resume");
     if (cr && S.overview?.latest_handoff) cr.onclick = async () => {
       const h = S.overview.latest_handoff;
       await navigator.clipboard.writeText(h.resume_prompt || `${h.summary}\n\nNext: ${h.next_steps || ""}`);
-      toast("Copiado");
+      toast(d.toast.copied);
     };
     const tm = $("toggle-task-mode");
     if (tm) tm.onclick = () => { S.taskMode = S.taskMode === "list" ? "kanban" : "list"; render(); };
@@ -515,24 +654,24 @@
       const body = { title: fd.get("title").trim() };
       if (fd.get("branch").trim()) body.branch = fd.get("branch").trim();
       if (fd.get("owner")) body.owner = fd.get("owner");
-      try { await api("/v1/tasks", { method: "POST", body }); toast("Creada"); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/tasks", { method: "POST", body }); toast(d.toast.created); refresh(); } catch (err) { toast(err.message); }
     };
     const nif = $("new-idea-form");
     if (nif) nif.onsubmit = async e => {
       e.preventDefault();
-      try { await api("/v1/messages", { method: "POST", body: { kind: "idea", body: new FormData(nif).get("body").trim() } }); toast("Guardada"); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/messages", { method: "POST", body: { kind: "idea", body: new FormData(nif).get("body").trim() } }); toast(d.toast.saved); refresh(); } catch (err) { toast(err.message); }
     };
     const nmf = $("new-msg-form");
     if (nmf) nmf.onsubmit = async e => {
       e.preventDefault();
       const fd = new FormData(nmf);
-      try { await api("/v1/messages", { method: "POST", body: { kind: fd.get("kind"), body: fd.get("body").trim() } }); toast("Publicado"); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/messages", { method: "POST", body: { kind: fd.get("kind"), body: fd.get("body").trim() } }); toast(d.toast.posted); refresh(); } catch (err) { toast(err.message); }
     };
     const ncf = $("new-claim-form");
     if (ncf) ncf.onsubmit = async e => {
       e.preventDefault();
       const fd = new FormData(ncf);
-      try { await api("/v1/claims", { method: "POST", body: { path_pattern: fd.get("path").trim(), reason: fd.get("reason").trim(), ttl_secs: Number(fd.get("ttl")) } }); toast("Bloqueado"); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/claims", { method: "POST", body: { path_pattern: fd.get("path").trim(), reason: fd.get("reason").trim(), ttl_secs: Number(fd.get("ttl")) } }); toast(d.toast.locked); refresh(); } catch (err) { toast(err.message); }
     };
     const nhf = $("new-handoff-form");
     if (nhf) nhf.onsubmit = async e => {
@@ -540,7 +679,7 @@
       const fd = new FormData(nhf);
       try {
         await api("/v1/handoffs", { method: "POST", body: { branch: fd.get("branch").trim() || null, summary: fd.get("summary").trim(), next_steps: fd.get("next_steps").trim(), resume_prompt: fd.get("resume_prompt").trim() } });
-        toast("Guardado"); refresh();
+        toast(d.toast.saved); refresh();
       } catch (err) { toast(err.message); }
     };
 
@@ -551,14 +690,14 @@
       try { await api(`/v1/tasks/${el.dataset.taskOwner}`, { method: "PATCH", body: { owner: el.value || null } }); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-task-edit]").forEach(el => el.onclick = async () => {
-      const t = (S.overview.tasks || []).find(x => x.id === el.dataset.taskEdit);
-      const next = prompt("Nuevo título:", t ? t.title : "");
+      const x = (S.overview.tasks || []).find(i => i.id === el.dataset.taskEdit);
+      const next = prompt(d.newTitlePrompt, x ? x.title : "");
       if (!next || !next.trim()) return;
-      try { await api(`/v1/tasks/${el.dataset.taskEdit}`, { method: "PATCH", body: { title: next.trim() } }); toast("Actualizada"); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/tasks/${el.dataset.taskEdit}`, { method: "PATCH", body: { title: next.trim() } }); toast(d.toast.updated); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-task-del]").forEach(el => el.onclick = async () => {
-      if (!confirm("¿Eliminar tarea?")) return;
-      try { await api(`/v1/tasks/${el.dataset.taskDel}`, { method: "DELETE" }); toast("Eliminada"); refresh(); } catch (err) { toast(err.message); }
+      if (!confirm(d.confirmDelTask)) return;
+      try { await api(`/v1/tasks/${el.dataset.taskDel}`, { method: "DELETE" }); toast(d.toast.deleted); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-idea-vote]").forEach(el => el.onclick = async () => {
       try { await api(`/v1/messages/${el.dataset.ideaVote}/vote`, { method: "POST" }); refresh(); } catch (err) { toast(err.message); }
@@ -566,20 +705,20 @@
     document.querySelectorAll("[data-idea-promote]").forEach(el => el.onclick = async () => {
       const m = S.messages.find(x => String(x.seq) === el.dataset.ideaPromote);
       if (!m) return;
-      try { await api("/v1/tasks", { method: "POST", body: { title: m.body } }); toast("Pasada a tarea"); refresh(); } catch (err) { toast(err.message); }
+      try { await api("/v1/tasks", { method: "POST", body: { title: m.body } }); toast(d.toast.promoted); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-msg-edit]").forEach(el => el.onclick = async () => {
       const m = S.messages.find(x => String(x.seq) === el.dataset.msgEdit);
-      const next = prompt("Editar:", m ? m.body : "");
+      const next = prompt(d.editPrompt, m ? m.body : "");
       if (!next || !next.trim()) return;
-      try { await api(`/v1/messages/${el.dataset.msgEdit}`, { method: "PATCH", body: { body: next.trim() } }); toast("Actualizado"); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/messages/${el.dataset.msgEdit}`, { method: "PATCH", body: { body: next.trim() } }); toast(d.toast.updated); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-msg-del]").forEach(el => el.onclick = async () => {
-      if (!confirm("¿Eliminar mensaje?")) return;
-      try { await api(`/v1/messages/${el.dataset.msgDel}`, { method: "DELETE" }); toast("Eliminado"); refresh(); } catch (err) { toast(err.message); }
+      if (!confirm(d.confirmDelMsg)) return;
+      try { await api(`/v1/messages/${el.dataset.msgDel}`, { method: "DELETE" }); toast(d.toast.deleted); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-claim-del]").forEach(el => el.onclick = async () => {
-      try { await api(`/v1/claims/${el.dataset.claimDel}`, { method: "DELETE" }); toast("Liberado"); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/claims/${el.dataset.claimDel}`, { method: "DELETE" }); toast(d.toast.released); refresh(); } catch (err) { toast(err.message); }
     });
   }
 
@@ -605,18 +744,23 @@
       boot();
     } catch (err) {
       S.token = "";
-      $("auth-err").textContent = err.message || "Token inválido";
+      $("auth-err").textContent = err.message || t().invalidToken;
     }
   };
   $("logout-btn").onclick = logout;
   $("refresh-btn").onclick = refresh;
+  $("lang").onchange = e => setLang(e.target.value);
+  $("auth-lang").onchange = e => setLang(e.target.value);
   $("search").oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
   document.querySelectorAll(".tab").forEach(a => a.onclick = e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
     e.preventDefault();
     goTab(a.dataset.tab);
   });
-  window.addEventListener("popstate", () => { S.tab = tabFromPath(); render(); });
+  window.addEventListener("popstate", () => {
+    S.tab = PATH_TAB[location.pathname.replace(/\/+$/, "") || "/ui"] || "overview";
+    render();
+  });
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
       e.preventDefault();
@@ -624,6 +768,7 @@
     }
   });
 
+  applyStaticLang();
   if (S.token) boot();
 })();
 </script>

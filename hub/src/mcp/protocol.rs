@@ -102,7 +102,8 @@ pub async fn handle_request(state: &AppState, auth: &AuthUser, req: JsonRpcReque
                 "serverInfo": {
                     "name": SERVER_NAME,
                     "version": SERVER_VERSION
-                }
+                },
+                "instructions": "Shared coordination hub for Aitooor/Roblox (Aitor & Aldo, multi-app concurrent work). At the start of every session in this repo, automatically call `hub_overview` (no need to ask the user to paste context). Respect active file locks (`active_claims`) and call `claim_acquire` before editing shared/hot files so concurrent AI apps never overwrite each other. Before finishing, switching apps, or pausing, automatically call `handoff_sync` with mode=\"save\" and `board_post` so any other AI app can resume seamlessly."
             }),
         ),
         "ping" => JsonRpcResponse::ok(id, json!({})),
