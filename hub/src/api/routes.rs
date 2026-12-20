@@ -423,21 +423,32 @@ async fn list_idea_votes(
     Ok(Json(state.store.list_idea_votes(seq).await?))
 }
 
+#[derive(Deserialize)]
+struct VoteIdeaBody {
+    vote: Option<i16>,
+}
+
 async fn toggle_idea_vote(
     auth: AuthUser,
     State(state): State<AppState>,
     Path(seq): Path<i64>,
+    body: Option<Json<VoteIdeaBody>>,
 ) -> Result<Json<Vec<IdeaVote>>, ApiError> {
-    let votes = state.store.toggle_idea_vote(seq, &auth.actor).await?;
+    let value = body.and_then(|b| b.0.vote).unwrap_or(1);
+    if value != 1 && value != -1 {
+        return Err(ApiError::from(HubError::bad_request(
+            "vote must be 1 or -1",
+        )));
+    }
+    let votes = state
+        .store
+        .toggle_idea_vote(seq, &auth.actor, value)
+        .await?;
     let _ = state.events.send(HubEvent::Refresh);
+    let detail = format!("{seq}:{value}");
     state
         .store
-        .audit(
-            &auth.actor,
-            &auth.client_ai,
-            "toggle_idea_vote",
-            &seq.to_string(),
-        )
+        .audit(&auth.actor, &auth.client_ai, "toggle_idea_vote", &detail)
         .await?;
     Ok(Json(votes))
 }

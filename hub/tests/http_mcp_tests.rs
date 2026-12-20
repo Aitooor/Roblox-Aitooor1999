@@ -222,11 +222,45 @@ async fn rest_tasks_claims_votes_scrub_and_handoffs() {
         "POST",
         &format!("/v1/messages/{seq}/vote"),
         Some(&h.aitor_token),
-        None,
+        Some(json!({ "vote": 1 })),
     )
     .await;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(votes.as_array().unwrap().len(), 1);
+    assert_eq!(votes[0]["vote"], 1);
+
+    let (st, votes) = send_json(
+        &h.app,
+        "POST",
+        &format!("/v1/messages/{seq}/vote"),
+        Some(&h.aitor_token),
+        Some(json!({ "vote": -1 })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(votes.as_array().unwrap().len(), 1);
+    assert_eq!(votes[0]["vote"], -1);
+
+    let (st, votes) = send_json(
+        &h.app,
+        "POST",
+        &format!("/v1/messages/{seq}/vote"),
+        Some(&h.aitor_token),
+        Some(json!({ "vote": -1 })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(votes.as_array().unwrap().len(), 0);
+
+    let (st, _) = send_json(
+        &h.app,
+        "POST",
+        &format!("/v1/messages/{seq}/vote"),
+        Some(&h.aitor_token),
+        Some(json!({ "vote": 0 })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::BAD_REQUEST);
 
     // Handoff save + latest
     let (st, _) = send_json(

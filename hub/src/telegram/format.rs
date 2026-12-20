@@ -50,16 +50,26 @@ pub fn suggested_branch(title: &str) -> String {
 pub fn format_votes(votes: &[IdeaVote]) -> String {
     let aitor = votes
         .iter()
-        .any(|v| v.vote > 0 && v.voter.eq_ignore_ascii_case("aitor"));
+        .find(|v| v.voter.eq_ignore_ascii_case("aitor"))
+        .map(|v| v.vote.signum())
+        .unwrap_or(0);
     let aldo = votes
         .iter()
-        .any(|v| v.vote > 0 && v.voter.eq_ignore_ascii_case("aldo"));
+        .find(|v| v.voter.eq_ignore_ascii_case("aldo"))
+        .map(|v| v.vote.signum())
+        .unwrap_or(0);
 
     match (aitor, aldo) {
-        (false, false) => "Sin votos".to_string(),
-        (true, false) => "👍 Solo Aitor".to_string(),
-        (false, true) => "👍 Solo Aldo".to_string(),
-        (true, true) => "🔥 ¡A los dos les gusta!".to_string(),
+        (0, 0) => "Sin votos".to_string(),
+        (1, 1) => "🔥 ¡A los dos les gusta!".to_string(),
+        (-1, -1) => "👎 Ninguno la quiere".to_string(),
+        (1, -1) => "👍 Aitor · 👎 Aldo".to_string(),
+        (-1, 1) => "👎 Aitor · 👍 Aldo".to_string(),
+        (1, 0) => "👍 Solo Aitor".to_string(),
+        (-1, 0) => "👎 Solo Aitor".to_string(),
+        (0, 1) => "👍 Solo Aldo".to_string(),
+        (0, -1) => "👎 Solo Aldo".to_string(),
+        _ => "Sin votos".to_string(),
     }
 }
 
@@ -74,8 +84,12 @@ pub fn idea_keyboard(seq: i64) -> Value {
     json!({
         "inline_keyboard": [
             [
-                { "text": "👍 Aitor", "callback_data": format!("vote:{seq}:aitor") },
-                { "text": "👍 Aldo", "callback_data": format!("vote:{seq}:aldo") }
+                { "text": "👍 Aitor", "callback_data": format!("vote:{seq}:aitor:1") },
+                { "text": "👎 Aitor", "callback_data": format!("vote:{seq}:aitor:-1") }
+            ],
+            [
+                { "text": "👍 Aldo", "callback_data": format!("vote:{seq}:aldo:1") },
+                { "text": "👎 Aldo", "callback_data": format!("vote:{seq}:aldo:-1") }
             ],
             [
                 { "text": "🚀 Pasar a Crear", "callback_data": format!("idea:promote:{seq}") }
@@ -312,8 +326,12 @@ pub fn panel_idea_detail_keyboard(seq: i64) -> Value {
     json!({
         "inline_keyboard": [
             [
-                { "text": "👍 Aitor", "callback_data": format!("pi:vote:{seq}:aitor") },
-                { "text": "👍 Aldo", "callback_data": format!("pi:vote:{seq}:aldo") }
+                { "text": "👍 Aitor", "callback_data": format!("pi:vote:{seq}:aitor:1") },
+                { "text": "👎 Aitor", "callback_data": format!("pi:vote:{seq}:aitor:-1") }
+            ],
+            [
+                { "text": "👍 Aldo", "callback_data": format!("pi:vote:{seq}:aldo:1") },
+                { "text": "👎 Aldo", "callback_data": format!("pi:vote:{seq}:aldo:-1") }
             ],
             [
                 { "text": "✏️ Editar", "callback_data": format!("pi:edit:{seq}") },

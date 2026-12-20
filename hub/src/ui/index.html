@@ -93,9 +93,11 @@
   .tag::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: var(--dim); vertical-align: 1px; }
   .t-doing::before { background: var(--info); }
   .t-review::before { background: #a371f7; }
-  .t-blocked::before { background: var(--err); }
+  .t-blocked::before, .t-down::before { background: var(--err); }
   .t-done::before, .t-both::before { background: var(--ok); }
   .t-idea::before { background: var(--warn); }
+  .btn-vote-up.active { color: var(--ok); border-color: var(--ok); }
+  .btn-vote-down.active { color: var(--err); border-color: var(--err); }
 
   .kanban { display: grid; grid-template-columns: repeat(5, minmax(185px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
   .col-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 0 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
@@ -196,7 +198,7 @@
       kanban: 'Kanban', list: 'List', noTasks: 'No tasks.', edit: 'Edit', save: 'Save', cancel: 'Cancel', del: 'Delete', confirmDel: 'Confirm?',
       start: 'Start', done: 'Done', all: 'All',
       newIdeaPh: 'New idea for Aitor and Aldo…', noIdeas: 'No ideas yet.',
-      vote: 'Vote', toTask: 'To task', voteBoth: 'Aitor + Aldo', voteAitor: 'Aitor only', voteAldo: 'Aldo only', voteNone: 'No votes',
+      vote: 'Vote', voteUp: 'Upvote', voteDown: 'Downvote', toTask: 'To task', voteBoth: '👍 Aitor + Aldo', voteBothDown: '👎 Aitor + Aldo', voteAitor: 'Aitor only', voteAldo: 'Aldo only', voteNone: 'No votes',
       newMsgPh: 'Post a note to the board…', post: 'Post', noMsgs: 'No messages.',
       locksHint: 'Files or folders someone is editing right now so you do not overwrite each other. They expire automatically.',
       pathPh: 'Path (e.g. CHANGELOG.md)', reasonPh: 'Reason', lockBtn: 'Lock', release: 'Release', noLocks: 'No active locks.', expired: 'expired',
@@ -222,7 +224,7 @@
       kanban: 'Kanban', list: 'Lista', noTasks: 'Sin tareas.', edit: 'Editar', save: 'Guardar', cancel: 'Cancelar', del: 'Eliminar', confirmDel: '¿Seguro?',
       start: 'Empezar', done: 'Hecha', all: 'Todos',
       newIdeaPh: 'Nueva idea para Aitor y Aldo…', noIdeas: 'Sin ideas guardadas.',
-      vote: 'Votar', toTask: 'A tarea', voteBoth: 'Aitor + Aldo', voteAitor: 'Solo Aitor', voteAldo: 'Solo Aldo', voteNone: 'Sin votos',
+      vote: 'Votar', voteUp: 'Voto positivo', voteDown: 'Voto negativo', toTask: 'A tarea', voteBoth: '👍 Aitor + Aldo', voteBothDown: '👎 Aitor + Aldo', voteAitor: 'Solo Aitor', voteAldo: 'Solo Aldo', voteNone: 'Sin votos',
       newMsgPh: 'Publicar nota en el board…', post: 'Publicar', noMsgs: 'Sin mensajes.',
       locksHint: 'Archivos o carpetas que alguien está editando ahora mismo para no pisaros. Caducan solos.',
       pathPh: 'Ruta (ej. CHANGELOG.md)', reasonPh: 'Motivo', lockBtn: 'Bloquear', release: 'Liberar', noLocks: 'Sin archivos en uso.', expired: 'expirado',
@@ -248,7 +250,7 @@
       kanban: 'Kanban', list: 'Lista', noTasks: 'No hay tareas.', edit: 'Editar', save: 'Guardar', cancel: 'Cancelar', del: 'Borrar', confirmDel: '¿Seguro?',
       start: 'Arrancar', done: 'Hecha', all: 'Todos',
       newIdeaPh: 'Nueva idea para Aitor y Aldo…', noIdeas: 'Todavía no hay ideas.',
-      vote: 'Votar', toTask: 'A tarea', voteBoth: 'Aitor + Aldo', voteAitor: 'Solo Aitor', voteAldo: 'Solo Aldo', voteNone: 'Sin votos',
+      vote: 'Votar', voteUp: 'Voto positivo', voteDown: 'Voto negativo', toTask: 'A tarea', voteBoth: '👍 Aitor + Aldo', voteBothDown: '👎 Aitor + Aldo', voteAitor: 'Solo Aitor', voteAldo: 'Solo Aldo', voteNone: 'Sin votos',
       newMsgPh: 'Publicá una nota en el board…', post: 'Publicar', noMsgs: 'No hay mensajes.',
       locksHint: 'Archivos o carpetas que alguien está editando ahora para no pisarse. Vencen solos.',
       pathPh: 'Ruta (ej. CHANGELOG.md)', reasonPh: 'Motivo', lockBtn: 'Bloquear', release: 'Liberar', noLocks: 'No hay archivos en uso.', expired: 'vencido',
@@ -293,6 +295,7 @@
     confirmDel: null, // `${type}:${id}`
     ftsResults: null,
     overview: null,
+    me: null,
     messages: [],
     votes: {},
     providers: [],
@@ -554,12 +557,15 @@
     clearTimeout(connectSse.timer);
     const request = ++revision;
     try {
-      const [ov, msgs, provs, audit] = await Promise.all([
+      const [ov, msgs, provs, audit, me] = await Promise.all([
         api("/v1/overview"),
         api("/v1/messages?limit=120"),
         S.tab === "handoff" ? api("/v1/providers") : null,
-        S.tab === "logs" ? api("/v1/audit?limit=80") : null
+        S.tab === "logs" ? api("/v1/audit?limit=80") : null,
+        S.me ? S.me : api("/v1/me").catch(() => null)
       ]);
+      if (request !== revision) return;
+      if (me) S.me = me;
       if (request !== revision) return;
       if (S.handoffTask && !ov.tasks.some(x => x.id === S.handoffTask)) {
         S.resetDraft = true;
@@ -591,11 +597,16 @@
   function voteTag(seq) {
     const d = t();
     const list = S.votes[seq] || [];
-    const a = list.some(v => v.vote > 0 && v.voter.toLowerCase() === "aitor");
-    const b = list.some(v => v.vote > 0 && v.voter.toLowerCase() === "aldo");
-    if (a && b) return `<span class="tag t-both">${esc(d.voteBoth)}</span>`;
-    if (a) return `<span class="tag t-idea">${esc(d.voteAitor)}</span>`;
-    if (b) return `<span class="tag t-idea">${esc(d.voteAldo)}</span>`;
+    const a = Math.sign((list.find(v => v.voter.toLowerCase() === "aitor")?.vote) || 0);
+    const b = Math.sign((list.find(v => v.voter.toLowerCase() === "aldo")?.vote) || 0);
+    if (a === 1 && b === 1) return `<span class="tag t-both">${esc(d.voteBoth)}</span>`;
+    if (a === -1 && b === -1) return `<span class="tag t-down">${esc(d.voteBothDown)}</span>`;
+    if (a === 1 && b === -1) return `<span class="tag t-idea">👍 Aitor · 👎 Aldo</span>`;
+    if (a === -1 && b === 1) return `<span class="tag t-idea">👎 Aitor · 👍 Aldo</span>`;
+    if (a === 1) return `<span class="tag t-idea">👍 ${esc(d.voteAitor)}</span>`;
+    if (a === -1) return `<span class="tag t-down">👎 ${esc(d.voteAitor)}</span>`;
+    if (b === 1) return `<span class="tag t-idea">👍 ${esc(d.voteAldo)}</span>`;
+    if (b === -1) return `<span class="tag t-down">👎 ${esc(d.voteAldo)}</span>`;
     return `<span class="tag">${esc(d.voteNone)}</span>`;
   }
 
@@ -766,16 +777,21 @@
         <button class="btn btn-solid" type="submit">${esc(d.add)}</button>
       </form>
       <div class="rows">
-        ${ideas.map(m => `
+        ${ideas.map(m => {
+          const meActor = (S.me?.actor || "").toLowerCase();
+          const myVote = Math.sign((S.votes[m.seq] || []).find(v => v.voter.toLowerCase() === meActor)?.vote || 0);
+          return `
           <div class="row">
             <div class="row-main">${renderMsgBody(m)}<div class="row-meta">${voteTag(m.seq)}<span class="mono">#${m.seq}</span>${m.mentions.map(a => `<span>@${esc(a)}</span>`).join("")}${m.task_id ? `<span>${esc(S.overview.tasks.find(t => t.id === m.task_id)?.title || m.task_id)}</span>` : ""}<span>${esc(m.author)}</span><span>${ago(m.created_at)}</span></div></div>
             <div class="row-actions">
-              <button class="btn btn-flat" data-idea-vote="${m.seq}">${esc(d.vote)}</button>
+              <button class="btn btn-flat btn-vote-up${myVote === 1 ? " active" : ""}" data-idea-vote="${m.seq}" data-val="1" title="${esc(d.voteUp)}" aria-label="${esc(d.voteUp)}">👍</button>
+              <button class="btn btn-flat btn-vote-down${myVote === -1 ? " active" : ""}" data-idea-vote="${m.seq}" data-val="-1" title="${esc(d.voteDown)}" aria-label="${esc(d.voteDown)}">👎</button>
               <button class="btn btn-flat" data-idea-promote="${m.seq}">${esc(d.toTask)}</button>
               <button class="btn btn-flat" data-inline-edit="msg" data-id="${m.seq}">${esc(d.edit)}</button>
               ${delBtn("msg", m.seq, d.del)}
             </div>
-          </div>`).join("") || `<div class="empty">${esc(d.noIdeas)}</div>`}
+          </div>`;
+        }).join("") || `<div class="empty">${esc(d.noIdeas)}</div>`}
       </div>`;
   }
 
@@ -1020,7 +1036,7 @@
       try { await api(`/v1/tasks/${el.dataset.taskOwner}`, { method: "PATCH", body: { owner: el.value || null } }); refresh(); } catch (err) { render(); toast(err.message); refresh(); }
     });
     document.querySelectorAll("[data-idea-vote]").forEach(el => el.onclick = async () => {
-      try { await api(`/v1/messages/${el.dataset.ideaVote}/vote`, { method: "POST" }); refresh(); } catch (err) { toast(err.message); }
+      try { await api(`/v1/messages/${el.dataset.ideaVote}/vote`, { method: "POST", body: { vote: Number(el.dataset.val) } }); refresh(); } catch (err) { toast(err.message); }
     });
     document.querySelectorAll("[data-idea-promote]").forEach(el => el.onclick = async () => {
       const m = S.messages.find(x => String(x.seq) === el.dataset.ideaPromote);

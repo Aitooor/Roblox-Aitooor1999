@@ -109,6 +109,7 @@ pub trait HubStore: Send + Sync {
         &self,
         message_seq: i64,
         voter: &str,
+        value: i16,
     ) -> Result<Vec<IdeaVote>, HubError>;
     async fn list_idea_votes(&self, message_seq: i64) -> Result<Vec<IdeaVote>, HubError> {
         self.votes_for(&[message_seq]).await

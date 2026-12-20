@@ -178,26 +178,35 @@ pub async fn toggle_idea_vote(
     pool: &PgPool,
     message_seq: i64,
     voter: &str,
+    value: i16,
 ) -> Result<Vec<IdeaVote>, HubError> {
-    let deleted = sqlx::query("DELETE FROM idea_votes WHERE message_seq = $1 AND voter = $2")
-        .bind(message_seq)
-        .bind(voter)
-        .execute(pool)
-        .await
-        .map_err(map_sqlx_err)?;
-
-    if deleted.rows_affected() == 0 {
-        sqlx::query("INSERT INTO idea_votes (message_seq, voter, vote) VALUES ($1, $2, 1)")
+    let deleted =
+        sqlx::query("DELETE FROM idea_votes WHERE message_seq = $1 AND voter = $2 AND vote = $3")
             .bind(message_seq)
             .bind(voter)
+            .bind(value)
             .execute(pool)
             .await
-            .map_err(|e| match e {
-                sqlx::Error::Database(ref db) if db.code().as_deref() == Some("23503") => {
-                    HubError::not_found("message not found")
-                }
-                other => map_sqlx_err(other),
-            })?;
+            .map_err(map_sqlx_err)?;
+
+    if deleted.rows_affected() == 0 {
+        sqlx::query(
+            "INSERT INTO idea_votes (message_seq, voter, vote, updated_at)
+             VALUES ($1, $2, $3, NOW())
+             ON CONFLICT (message_seq, voter)
+             DO UPDATE SET vote = EXCLUDED.vote, updated_at = NOW()",
+        )
+        .bind(message_seq)
+        .bind(voter)
+        .bind(value)
+        .execute(pool)
+        .await
+        .map_err(|e| match e {
+            sqlx::Error::Database(ref db) if db.code().as_deref() == Some("23503") => {
+                HubError::not_found("message not found")
+            }
+            other => map_sqlx_err(other),
+        })?;
     }
 
     votes_for(pool, &[message_seq]).await

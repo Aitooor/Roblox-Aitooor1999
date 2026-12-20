@@ -136,13 +136,18 @@ async fn memory_store_board_tasks_and_votes() {
     assert_eq!(since.len(), 1);
     assert_eq!(since[0].seq, 2);
 
-    let votes = store.toggle_idea_vote(m1.seq, "aitor").await.unwrap();
+    let votes = store.toggle_idea_vote(m1.seq, "aitor", 1).await.unwrap();
     assert_eq!(votes.len(), 1);
-    let votes = store.toggle_idea_vote(m1.seq, "aldo").await.unwrap();
+    assert_eq!(votes[0].vote, 1);
+    let votes = store.toggle_idea_vote(m1.seq, "aldo", -1).await.unwrap();
     assert_eq!(votes.len(), 2);
-    let votes = store.toggle_idea_vote(m1.seq, "aitor").await.unwrap();
+    let votes = store.toggle_idea_vote(m1.seq, "aitor", -1).await.unwrap();
+    assert_eq!(votes.len(), 2);
+    assert!(votes.iter().all(|v| v.vote == -1));
+    let votes = store.toggle_idea_vote(m1.seq, "aitor", -1).await.unwrap();
     assert_eq!(votes.len(), 1);
     assert_eq!(votes[0].voter, "aldo");
+    assert_eq!(votes[0].vote, -1);
 
     let t = store
         .create_task(

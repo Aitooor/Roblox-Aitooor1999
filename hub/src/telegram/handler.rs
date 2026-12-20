@@ -415,15 +415,20 @@ async fn handle_callback(
     let project = &config.default_project;
 
     match parts.as_slice() {
-        ["vote", seq_str, voter] => {
+        ["vote", seq_str, voter] | ["vote", seq_str, voter, _] => {
             let Ok(seq) = seq_str.parse::<i64>() else {
                 return Ok(vec![ack(&cb.id, Some("ID de idea inválido"))]);
+            };
+            let value = match parts.get(3).copied() {
+                None | Some("1") => 1,
+                Some("-1") => -1,
+                Some(_) => return Ok(vec![ack(&cb.id, Some("Voto inválido"))]),
             };
             if telegram_actor(Some(&cb.from), config) != Some(*voter) {
                 return Ok(vec![ack(&cb.id, Some("Usa el botón de tu cuenta."))]);
             }
             let (author, body) = resolve_idea_text(store, project, seq).await?;
-            let votes = store.toggle_idea_vote(seq, voter).await?;
+            let votes = store.toggle_idea_vote(seq, voter, value).await?;
             let text = format::format_idea_message(seq, &author, &body, &votes);
             Ok(vec![
                 BotAction::EditMessageText {
@@ -670,15 +675,20 @@ async fn handle_callback(
                 ack(&cb.id, None),
             ])
         }
-        ["pi", "vote", seq_str, voter] => {
+        ["pi", "vote", seq_str, voter] | ["pi", "vote", seq_str, voter, _] => {
             let Ok(seq) = seq_str.parse::<i64>() else {
                 return Ok(vec![ack(&cb.id, Some("ID inválido"))]);
+            };
+            let value = match parts.get(4).copied() {
+                None | Some("1") => 1,
+                Some("-1") => -1,
+                Some(_) => return Ok(vec![ack(&cb.id, Some("Voto inválido"))]),
             };
             if telegram_actor(Some(&cb.from), config) != Some(*voter) {
                 return Ok(vec![ack(&cb.id, Some("Usa el botón de tu cuenta."))]);
             }
             let (author, body) = resolve_idea_text(store, project, seq).await?;
-            let votes = store.toggle_idea_vote(seq, voter).await?;
+            let votes = store.toggle_idea_vote(seq, voter, value).await?;
             Ok(vec![
                 BotAction::EditMessageText {
                     message_id: msg.message_id,

@@ -252,8 +252,9 @@ impl HubStore for PgStore {
         &self,
         message_seq: i64,
         voter: &str,
+        value: i16,
     ) -> Result<Vec<IdeaVote>, HubError> {
-        board::toggle_idea_vote(&self.pool, message_seq, voter).await
+        board::toggle_idea_vote(&self.pool, message_seq, voter, value).await
     }
 
     async fn votes_for(&self, ids: &[i64]) -> Result<Vec<IdeaVote>, HubError> {

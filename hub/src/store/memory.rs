@@ -683,6 +683,7 @@ impl HubStore for MemoryStore {
         &self,
         message_seq: i64,
         voter: &str,
+        value: i16,
     ) -> Result<Vec<IdeaVote>, HubError> {
         let mut state = self.state.write().await;
         if !state.messages.iter().any(|m| m.seq == message_seq) {
@@ -693,12 +694,17 @@ impl HubStore for MemoryStore {
             .iter()
             .position(|v| v.message_seq == message_seq && v.voter == voter)
         {
-            state.idea_votes.remove(pos);
+            if state.idea_votes[pos].vote == value {
+                state.idea_votes.remove(pos);
+            } else {
+                state.idea_votes[pos].vote = value;
+                state.idea_votes[pos].updated_at = Utc::now();
+            }
         } else {
             state.idea_votes.push(IdeaVote {
                 message_seq,
                 voter: voter.to_string(),
-                vote: 1,
+                vote: value,
                 updated_at: Utc::now(),
             });
         }
