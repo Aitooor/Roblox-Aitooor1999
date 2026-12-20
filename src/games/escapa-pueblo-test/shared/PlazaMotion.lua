@@ -249,6 +249,56 @@ local function mayor(parent: Instance): (number, number) -> ()
     local greetedAt: { [Player]: number } = {}
     local nextScanAt = 0
     local walkPhase = 0
+    local turnBias = 1
+    local stuckTime = 0
+
+    local castParams = RaycastParams.new()
+    castParams.FilterType = Enum.RaycastFilterType.Exclude
+    castParams.RespectCanCollide = true
+
+    local steerAngles = { 0, 35, -35, 68, -68, 102, -102, 138, -138 }
+
+    local function isClear(originPos: Vector3, dir: Vector3, probeDist: number): boolean
+        local nextPt = originPos + dir * probeDist
+        if math.abs(nextPt.X) > 44 or math.abs(nextPt.Z) > 44 then
+            return false
+        end
+        if Vector2.new(nextPt.X, nextPt.Z).Magnitude < 14.5 then
+            return false
+        end
+        local hit = workspace:Spherecast(v(originPos.X, originPos.Y + 0.4, originPos.Z), 1.45, dir * probeDist, castParams)
+        return hit == nil
+    end
+
+    local function stepSafe(curPos: Vector3, desiredDir: Vector3, stepLen: number): (Vector3, Vector3, boolean)
+        local excludes: { Instance } = { model }
+        for _, pl in Players:GetPlayers() do
+            if pl.Character then
+                table.insert(excludes, pl.Character)
+            end
+        end
+        castParams.FilterDescendantsInstances = excludes
+
+        local probeDist = math.max(stepLen + 2.4, 3.4)
+        for _, deg in steerAngles do
+            local ang = math.rad(deg * turnBias)
+            local dir = rotate(0, ang, 0):VectorToWorldSpace(desiredDir)
+            dir = v(dir.X, 0, dir.Z)
+            if dir.Magnitude > 0.01 then
+                dir = dir.Unit
+                if isClear(curPos, dir, probeDist) then
+                    if deg < 0 then
+                        turnBias = -1
+                    elseif deg > 0 then
+                        turnBias = 1
+                    end
+                    local nextPos = curPos + dir * stepLen
+                    return v(math.clamp(nextPos.X, -44, 44), curPos.Y, math.clamp(nextPos.Z, -44, 44)), dir, true
+                end
+            end
+        end
+        return avoidStatue(curPos, v(0, 0, 0)), desiredDir, false
+    end
 
     local function findNextPlayer(now: number): (Player?, Vector3?)
         local bestPl: Player? = nil
@@ -287,13 +337,25 @@ local function mayor(parent: Instance): (number, number) -> ()
                 local delta = v(goal.X - pos.X, 0, goal.Z - pos.Z)
                 if delta.Magnitude < 2.2 then
                     waypointIdx = (waypointIdx % #WAYPOINTS) + 1
+                    stuckTime = 0
                 else
                     moveSpeed = 8.5
-                    local step = delta.Unit * math.min(delta.Magnitude, moveSpeed * stepDt)
-                    pos = avoidStatue(pos, step)
-                    local wantYaw = math.atan2(-delta.X, -delta.Z)
-                    yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 6.5)
-                    moving = true
+                    local stepLen = math.min(delta.Magnitude, moveSpeed * stepDt)
+                    local newPos, chosenDir, moved = stepSafe(pos, delta.Unit, stepLen)
+                    if moved then
+                        pos = newPos
+                        stuckTime = 0
+                        local wantYaw = math.atan2(-chosenDir.X, -chosenDir.Z)
+                        yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 6.5)
+                        moving = true
+                    else
+                        stuckTime += stepDt
+                        if stuckTime > 1.2 then
+                            waypointIdx = (waypointIdx % #WAYPOINTS) + 1
+                            turnBias = -turnBias
+                            stuckTime = 0
+                        end
+                    end
                 end
             end
         elseif mode == "approach" then
@@ -310,13 +372,26 @@ local function mayor(parent: Instance): (number, number) -> ()
                 if dist <= 7.5 then
                     mode = "greet"
                     greetUntil = t + 4.5
+                    stuckTime = 0
                 else
                     moveSpeed = 11.5
-                    local step = delta.Unit * math.min(dist - 6, moveSpeed * stepDt)
-                    pos = avoidStatue(pos, step)
-                    local wantYaw = math.atan2(-delta.X, -delta.Z)
-                    yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 8.5)
-                    moving = true
+                    local stepLen = math.min(dist - 6, moveSpeed * stepDt)
+                    local newPos, chosenDir, moved = stepSafe(pos, delta.Unit, stepLen)
+                    if moved then
+                        pos = newPos
+                        stuckTime = 0
+                        local wantYaw = math.atan2(-chosenDir.X, -chosenDir.Z)
+                        yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 8.5)
+                        moving = true
+                    else
+                        stuckTime += stepDt
+                        if stuckTime > 1.2 then
+                            targetPlayer = nil
+                            mode = "patrol"
+                            turnBias = -turnBias
+                            stuckTime = 0
+                        end
+                    end
                 end
             end
         elseif mode == "greet" then
@@ -339,8 +414,11 @@ local function mayor(parent: Instance): (number, number) -> ()
                 end
                 if dist > 11 and dist <= 22 then
                     moveSpeed = 8.0
-                    pos = avoidStatue(pos, delta.Unit * (moveSpeed * stepDt))
-                    moving = true
+                    local newPos, _, moved = stepSafe(pos, delta.Unit, moveSpeed * stepDt)
+                    if moved then
+                        pos = newPos
+                        moving = true
+                    end
                 end
                 if t >= greetUntil then
                     if targetPlayer then
