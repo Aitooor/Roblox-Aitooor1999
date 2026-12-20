@@ -3,6 +3,7 @@ local Players = game.Players
 local catalog =
     require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Catalogo)
 local ms = game:GetService("MarketplaceService")
+local BadgeService = game:GetService("BadgeService")
 local demo = game:GetService("RunService"):IsStudio() or game.GameId == 0
 local db = not demo and game:GetService("DataStoreService"):GetDataStore("FeriaInvierno_01")
 local key = game.JobId
@@ -103,6 +104,53 @@ local function levels(p)
         end
     end
 end
+local function celebrate(p)
+    local ch = p and p.Character
+    local root = ch and ch:FindFirstChild("HumanoidRootPart")
+    if not root then
+        return
+    end
+    local emitter = Instance.new("ParticleEmitter")
+    emitter.Name = "ConfetiPremio"
+    emitter.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 221, 89)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 130, 67)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(115, 240, 255)),
+    })
+    emitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.35),
+        NumberSequenceKeypoint.new(0.7, 0.28),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    emitter.Speed = NumberRange.new(10, 18)
+    emitter.Lifetime = NumberRange.new(0.7, 1.2)
+    emitter.SpreadAngle = Vector2.new(180, 180)
+    emitter.Acceleration = Vector3.new(0, -18, 0)
+    emitter.RotSpeed = NumberRange.new(-240, 240)
+    emitter.Rate = 0
+    emitter.LightEmission = 0.35
+    emitter.Parent = root
+    emitter:Emit(28)
+    task.delay(1.8, function()
+        if emitter.Parent then
+            emitter:Destroy()
+        end
+    end)
+end
+P.celebrate = celebrate
+function P.awardBadge(p, badgeKey)
+    if not p or demo then
+        return false
+    end
+    local id = catalog.badges and catalog.badges[badgeKey]
+    if type(id) ~= "number" or id <= 0 then
+        return false
+    end
+    task.spawn(function()
+        pcall(BadgeService.AwardBadge, BadgeService, p.UserId, id)
+    end)
+    return true
+end
 local function grantDirect(p, monedas, xp, giros, reason)
     if not p:GetAttribute("Perfil") then
         return false
@@ -129,6 +177,9 @@ local function grantDirect(p, monedas, xp, giros, reason)
         p:SetAttribute("Giros", (p:GetAttribute("Giros") or 0) + giros)
     end
     levels(p)
+    if monedas > 0 or giros > 0 then
+        celebrate(p)
+    end
     return true
 end
 local function syncDailyState(p)
@@ -178,6 +229,9 @@ function P.award(p, mode, reason)
     local xp = prize.xp or 0
     if prize.escape then
         p.leaderstats.Escapes.Value += 1
+        if p.leaderstats.Escapes.Value == 1 then
+            P.awardBadge(p, "PrimerEscape")
+        end
         if mode ~= "Ciudad" then
             local streak = (p:GetAttribute("RachaEscapes") or 0) + 1
             p:SetAttribute("RachaEscapes", streak)
@@ -185,7 +239,13 @@ function P.award(p, mode, reason)
                 coins += math.floor(coins * math.min(streak - 1, 5) * 0.10)
             end
         end
+        if (p:GetAttribute("RachaEscapes") or 0) >= 3 then
+            P.awardBadge(p, "Racha3")
+        end
         addQuestProgress(p, 1, 1)
+    end
+    if mode == "Ciudad" and reason == "RangoS" then
+        P.awardBadge(p, "RangoSCiudad")
     end
     if reason == "Esquive" or reason == "Llave" or reason == "Generador" or reason == "Sello" then
         addQuestProgress(p, 2, 1)

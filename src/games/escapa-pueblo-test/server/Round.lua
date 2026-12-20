@@ -120,7 +120,19 @@ function Round.start(apis)
     local KeyDrops = require(script.Parent.Modules.KeyDrops)
     local carried, drops = {}, {}
     local keyCount = 0
+    local lastKeyAt = 0
+    local hintHighlight = nil
+    local hintGoalId = nil
+    local hintExpires = 0
     local now = 0
+    local function clearHint()
+        if hintHighlight then
+            hintHighlight:Destroy()
+            hintHighlight = nil
+        end
+        hintGoalId = nil
+        hintExpires = 0
+    end
     local function clock()
         return workspace:GetServerTimeNow()
     end
@@ -285,6 +297,8 @@ function Round.start(apis)
         attr("Llaves", keyCount)
     end
     local function clear()
+        clearHint()
+        lastKeyAt = 0
         carried = {}
         drops = {}
         generation += 1
@@ -639,8 +653,12 @@ function Round.start(apis)
                 attr("Llaves", keyCount)
                 p.leaderstats.Secretos.Value += 1
                 P.award(p, mode, "Llave")
-                if keyCount == 3 then
-                    say("¡Tres llaves!")
+                lastKeyAt = clock()
+                clearHint()
+                if keyCount < 3 then
+                    say(string.format("🔑 %s encontró la llave %s/3", p.DisplayName, tostring(keyCount)))
+                else
+                    say("🔑 ¡3/3 LLAVES! ¡CORRÉ A LA SALIDA!")
                 end
             end
         )
@@ -654,6 +672,7 @@ function Round.start(apis)
         spawnEnemy(grid[start], 2.09, 1, 12.35 + math.min(round - 1, 4) * 0.38)
         monsters[1].stun = clock() + 6
         stage("Casa", level == 1 and 340 or level == 2 and 290 or 260)
+        lastKeyAt = clock()
         allPlace()
     end
     local function night()
@@ -876,7 +895,7 @@ function Round.start(apis)
                     keyCount += bundle.count
                     attr("Llaves", keyCount)
                     if keyCount == 3 then
-                        say("¡Tres llaves!")
+                        say("🔑 ¡3/3 LLAVES! ¡CORRÉ A LA SALIDA!")
                     end
                 end
             end
@@ -1250,6 +1269,33 @@ function Round.start(apis)
                     local r = root(p)
                     if r and not d.out and not d.lock and border.check(r, d, open) then
                         win(p, d)
+                    end
+                end
+            end
+            if phase == "Casa" then
+                if hintHighlight then
+                    local rec = hintGoalId and goals[hintGoalId]
+                    if now >= hintExpires or not rec or rec.used or not hintHighlight.Parent then
+                        clearHint()
+                    end
+                elseif keyCount < 3 and lastKeyAt > 0 and now - lastKeyAt >= 38 then
+                    for id, rec in goals do
+                        if rec and not rec.used and rec.model and rec.model.Parent then
+                            local hl = Instance.new("Highlight")
+                            hl.Name = "PistaLlave"
+                            hl.FillColor = Color3.fromHex("ffd24a")
+                            hl.OutlineColor = Color3.fromHex("ffe87a")
+                            hl.FillTransparency = 0.78
+                            hl.OutlineTransparency = 0.2
+                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                            hl.Adornee = rec.model
+                            hl.Parent = rec.model
+                            hintHighlight = hl
+                            hintGoalId = id
+                            hintExpires = now + 4
+                            lastKeyAt = now
+                            break
+                        end
                     end
                 end
             end

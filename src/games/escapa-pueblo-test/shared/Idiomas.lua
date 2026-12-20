@@ -378,6 +378,14 @@ Ya usaste ese código.|Code already redeemed.|Código já utilizado.
 ¡Recompensa reclamada!|Reward claimed!|Recompensa resgatada!
 ¡Racha diaria reclamada!|Daily streak claimed!|Sequência diária resgatada!
 ¡Misión completada!|Quest completed!|Missão concluída!
+¡PORTÓN ABIERTO — CORRE AL NORTE!|GATE OPEN — RUN NORTH!|PORTÃO ABERTO — CORRA PARA O NORTE!
+INVITAR AMIGOS|INVITE FRIENDS|CONVIDAR AMIGOS
+NOVATO|ROOKIE|NOVATO
+EXPLORADOR|EXPLORER|EXPLORADOR
+AURA 67|AURA 67|AURA 67
+LEYENDA|LEGEND|LENDA
+🔑 %s encontró la llave %s/3|🔑 %s found key %s/3|🔑 %s encontrou a chave %s/3
+🔑 ¡3/3 LLAVES! ¡CORRÉ A LA SALIDA!|🔑 3/3 KEYS! RUN TO THE EXIT!|🔑 3/3 CHAVES! CORRA PARA A SAÍDA!
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

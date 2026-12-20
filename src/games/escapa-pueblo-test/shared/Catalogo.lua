@@ -79,4 +79,5 @@ return {
         { id = "Rey", name = "Rey polar", slot = "Pet" },
     },
     niveles = { 0, 60, 130, 250 },
+    badges = { PrimerEscape = 0, Racha3 = 0, RangoSCiudad = 0 },
 }

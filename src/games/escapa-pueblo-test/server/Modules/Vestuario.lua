@@ -1,3 +1,5 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local A = require(
     game:GetService("ServerScriptService")
         :WaitForChild("Games")
@@ -15,6 +17,132 @@ local colors = {
     { "5c3225", "fc7516", "ffcc44" },
     { "101a41", "4663bf", "65ffeb" },
 }
+local partida = ReplicatedStorage:FindFirstChild("Partida")
+local function rankInfo(escapes)
+    if escapes >= 7 then
+        return "LEYENDA", Color3.fromRGB(255, 118, 224)
+    elseif escapes >= 3 then
+        return "AURA 67", Color3.fromRGB(255, 205, 82)
+    elseif escapes >= 1 then
+        return "EXPLORADOR", Color3.fromRGB(110, 232, 255)
+    end
+    return "NOVATO", Color3.fromRGB(235, 240, 255)
+end
+local function updateTitle(p)
+    local ch = p.Character
+    local head = ch and ch:FindFirstChild("Head")
+    if not head then
+        return
+    end
+    local gui = head:FindFirstChild("TituloAura")
+    if not gui then
+        gui = Instance.new("BillboardGui")
+        gui.Name = "TituloAura"
+        gui.Size = UDim2.fromOffset(170, 44)
+        gui.StudsOffset = Vector3.new(0, 2.7, 0)
+        gui.MaxDistance = 55
+        gui.AlwaysOnTop = false
+        gui.LightInfluence = 0
+        gui.Adornee = head
+
+        local rankLabel = Instance.new("TextLabel")
+        rankLabel.Name = "Rango"
+        rankLabel.BackgroundTransparency = 1
+        rankLabel.Size = UDim2.fromScale(1, 0.56)
+        rankLabel.Position = UDim2.fromScale(0, 0)
+        rankLabel.Font = Enum.Font.GothamBlack
+        rankLabel.TextScaled = true
+        rankLabel.TextStrokeTransparency = 0.25
+        rankLabel.TextStrokeColor3 = Color3.fromRGB(18, 12, 30)
+        rankLabel.Parent = gui
+
+        local streakLabel = Instance.new("TextLabel")
+        streakLabel.Name = "Racha"
+        streakLabel.BackgroundTransparency = 1
+        streakLabel.Size = UDim2.fromScale(1, 0.44)
+        streakLabel.Position = UDim2.fromScale(0, 0.56)
+        streakLabel.Font = Enum.Font.GothamBold
+        streakLabel.TextScaled = true
+        streakLabel.TextColor3 = Color3.fromRGB(255, 168, 76)
+        streakLabel.TextStrokeTransparency = 0.3
+        streakLabel.TextStrokeColor3 = Color3.fromRGB(18, 12, 30)
+        streakLabel.Parent = gui
+
+        gui.Parent = head
+    end
+    local stats = p:FindFirstChild("leaderstats")
+    local escapesVal = stats and stats:FindFirstChild("Escapes")
+    local escapes = escapesVal and escapesVal.Value or 0
+    local streak = p:GetAttribute("RachaEscapes") or 0
+    local title, color = rankInfo(escapes)
+
+    local rankLabel = gui:FindFirstChild("Rango")
+    if rankLabel then
+        rankLabel.Text = title
+        rankLabel.TextColor3 = color
+        if streak > 0 then
+            rankLabel.Size = UDim2.fromScale(1, 0.56)
+            rankLabel.Position = UDim2.fromScale(0, 0)
+        else
+            rankLabel.Size = UDim2.fromScale(1, 0.62)
+            rankLabel.Position = UDim2.fromScale(0, 0.19)
+        end
+    end
+    local streakLabel = gui:FindFirstChild("Racha")
+    if streakLabel then
+        streakLabel.Visible = streak > 0
+        if streak > 0 then
+            streakLabel.Text = "🔥 x" .. streak
+        end
+    end
+    gui.Enabled = partida ~= nil and partida:GetAttribute("Fase") == "Plaza"
+end
+local function watchPlayer(p)
+    p.CharacterAdded:Connect(function(ch)
+        if ch:WaitForChild("Head", 5) then
+            updateTitle(p)
+        end
+    end)
+    p:GetAttributeChangedSignal("RachaEscapes"):Connect(function()
+        updateTitle(p)
+    end)
+    task.spawn(function()
+        local stats = p:WaitForChild("leaderstats", 15)
+        local escapes = stats and stats:WaitForChild("Escapes", 15)
+        if escapes then
+            escapes.Changed:Connect(function()
+                updateTitle(p)
+            end)
+            updateTitle(p)
+        end
+    end)
+    if p.Character then
+        task.spawn(function()
+            local ch = p.Character
+            if ch and (ch:FindFirstChild("Head") or ch:WaitForChild("Head", 5)) then
+                updateTitle(p)
+            end
+        end)
+    end
+end
+for _, p in Players:GetPlayers() do
+    watchPlayer(p)
+end
+Players.PlayerAdded:Connect(watchPlayer)
+task.spawn(function()
+    local state = partida or ReplicatedStorage:WaitForChild("Partida", 30)
+    if not state then
+        return
+    end
+    partida = state
+    local function refreshAll()
+        for _, p in Players:GetPlayers() do
+            updateTitle(p)
+        end
+    end
+    state:GetAttributeChangedSignal("Fase"):Connect(refreshAll)
+    refreshAll()
+end)
 return function(ch, id, preview)
     local old = ch:FindFirstChild("Disfraz")
     if old then

@@ -1932,7 +1932,7 @@ function Interface.start(apis)
     new("UISizeConstraint", regalosModal, { MaxSize = Vector2.new(580, 420), MinSize = Vector2.new(330, 300) })
     local rgTitle = new("TextLabel", regalosModal, {
         Position = UDim2.fromOffset(18, 12),
-        Size = UDim2.new(1, -68, 0, 28),
+        Size = UDim2.new(1, -196, 0, 28),
         BackgroundTransparency = 1,
         TextXAlignment = Enum.TextXAlignment.Left,
         Font = Enum.Font.GothamBlack,
@@ -1941,6 +1941,31 @@ function Interface.start(apis)
         Text = "🎁 " .. T("REGALOS"),
         ZIndex = 46,
     })
+    local rgInvite = new("TextButton", regalosModal, {
+        Name = "InvitarAmigos",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -54, 0, 10),
+        Size = UDim2.fromOffset(128, 32),
+        BackgroundColor3 = rgb("4e3399"),
+        TextColor3 = rgb(white),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 11,
+        Text = T("INVITAR AMIGOS"),
+        BorderSizePixel = 0,
+        ZIndex = 46,
+    })
+    round(rgInvite, 8)
+    new("UIStroke", rgInvite, {
+        Color = rgb("4be8ff"),
+        Thickness = 1.5,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+    rgInvite.Activated:Connect(function()
+        pcall(function()
+            game:GetService("SocialService"):PromptGameInvite(p)
+        end)
+        playUiSound(1.26)
+    end)
     local rgClose = new("TextButton", regalosModal, {
         Name = "CerrarRegalos",
         AnchorPoint = Vector2.new(1, 0),
@@ -2234,6 +2259,7 @@ function Interface.start(apis)
             end
         end
         rgTitle.Text = "🎁 " .. T("REGALOS")
+        rgInvite.Text = T("INVITAR AMIGOS")
         codeBox.PlaceholderText = T("Ingresá tu código")
         codeBtn.Text = T("CANJEAR")
         for i, key in rgTabNames do

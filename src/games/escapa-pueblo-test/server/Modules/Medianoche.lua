@@ -115,6 +115,7 @@ local function detach(p)
     end
 end
 function M.drop(n, p)
+    n.nearMiss[p] = nil
     local source = n.held[p]
     if source then
         n.boxes[source] = machine(n, source, "Fusible")
@@ -130,6 +131,24 @@ function M.close(n, players)
         if p.Parent then
             detach(p)
         end
+    end
+    if n.boosted then
+        for h, delta in n.boosted do
+            if h.Parent then
+                h.WalkSpeed = math.max(8, h.WalkSpeed - delta)
+            end
+        end
+        table.clear(n.boosted)
+    end
+    if n.trail then
+        n.trail:Destroy()
+        n.trail = nil
+    end
+    if n.nearMiss then
+        table.clear(n.nearMiss)
+    end
+    if n.dodgeCooldown then
+        table.clear(n.dodgeCooldown)
     end
 end
 function M.start(world, state, players, spawn, say)
@@ -150,6 +169,10 @@ function M.start(world, state, players, spawn, say)
         say = say,
         progress = 0,
         alarmTime = 0,
+        boosted = {},
+        nearMiss = {},
+        dodgeCooldown = {},
+        trail = nil,
     }
     attr(n, "Guardias", rules.guards)
     attr(n, "Total", n.total)
@@ -180,12 +203,85 @@ function M.tick(n, now, players, root, monsters, gate)
     for p, d in players do
         Hide.update(n, p, d, root(p))
     end
+    for p, d in players do
+        local r = root(p)
+        if not r or d.out or d.won then
+            n.nearMiss[p] = nil
+            continue
+        end
+        local pos = flat(r.Position)
+        local near = false
+        if now > d.safe then
+            for _, e in monsters do
+                if not e.reserved and now > e.stun and (pos - e.pos).Magnitude <= 9.5 then
+                    near = true
+                    break
+                end
+            end
+        end
+        if near and not n.nearMiss[p] and now >= (n.dodgeCooldown[p] or 0) then
+            n.nearMiss[p] = now
+        end
+        local started = n.nearMiss[p]
+        if started and now - started >= 1.8 then
+            n.nearMiss[p] = nil
+            n.dodgeCooldown[p] = now + 10
+            P.award(p, "Ciudad", "Esquive")
+            n.state.Aviso:FireClient(p, "¡POR LOS PELOS!")
+        end
+    end
     if n.opens then
         if not n.open and now >= n.opens then
             n.open = true
             gate:PivotTo(C(0, 14, -102))
             attr(n, "Apertura", 0)
-            n.say("¡Portón abierto! Crucen al norte de la plaza.")
+            for p, d in players do
+                if not d.out and not d.won then
+                    local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+                    if h and h.Health > 0 and not n.boosted[h] then
+                        n.boosted[h] = 3
+                        h.WalkSpeed += 3
+                        task.delay(5, function()
+                            if n.boosted and n.boosted[h] then
+                                local delta = n.boosted[h]
+                                n.boosted[h] = nil
+                                if h.Parent then
+                                    h.WalkSpeed = math.max(8, h.WalkSpeed - delta)
+                                end
+                            end
+                        end)
+                    end
+                    n.state.Aviso:FireClient(p, "¡PORTÓN ABIERTO — CORRE AL NORTE!")
+                end
+            end
+            if not n.trail then
+                local trail = Instance.new("Folder")
+                trail.Name = "GuiaPorton"
+                trail.Parent = n.world
+                n.trail = trail
+                local fromPos = n.switch or V(0, 0, -80)
+                local toPos = V(0, 0, -102)
+                local steps = math.max(6, math.floor((toPos - fromPos).Magnitude / 5))
+                for i = 1, steps do
+                    local pos = fromPos:Lerp(toPos, i / steps)
+                    local dot = Instance.new("Part")
+                    dot.Name = "PuntoGuia"
+                    dot.Shape = Enum.PartType.Ball
+                    dot.Size = V(1.1, 1.1, 1.1)
+                    dot.CFrame = C(pos.X, 0.75, pos.Z)
+                    dot.Anchored = true
+                    dot.CanCollide = false
+                    dot.CanTouch = false
+                    dot.CanQuery = false
+                    dot.CastShadow = false
+                    dot.Material = Enum.Material.Neon
+                    dot.Color = Color3.fromHex("52ffb4")
+                    dot.Parent = trail
+                    if i % 2 == 1 then
+                        A.light(dot, "52ffb4", 7, 1.1)
+                    end
+                end
+            end
         end
         return
     end
