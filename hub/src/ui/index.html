@@ -286,6 +286,7 @@
     handoffData: null,
     handoffRequest: 0,
     ownerFilter: "all",
+    showDone: false,
     boardFilter: "all",
     q: "",
     editing: null, // { type: 'task'|'msg', id: string }
@@ -676,11 +677,16 @@
 
   function renderTasks() {
     const d = t();
-    const tasks = (S.overview.tasks || []).filter(x => {
+    const baseTasks = (S.overview.tasks || []).filter(x => {
       if (S.ownerFilter === "free" && x.owner) return false;
       if (["aitor", "aldo"].includes(S.ownerFilter) && x.owner !== S.ownerFilter) return false;
       return match(x.title, x.owner, x.branch, x.status);
     });
+    const doneCount = baseTasks.filter(x => x.status === "done").length;
+    const tasks = S.taskMode === "list" && !S.showDone
+      ? baseTasks.filter(x => x.status !== "done")
+      : baseTasks;
+    const showDoneLbl = (S.lang === "en" ? "Show done" : "Mostrar hechas") + (doneCount ? ` (${doneCount})` : "");
     const form = `
       <form id="new-task-form" class="bar">
         <input name="title" class="input grow" placeholder="${esc(d.newTaskPh)}" required />
@@ -694,6 +700,7 @@
         ${[["all", d.all], ["aitor", "aitor"], ["aldo", "aldo"], ["free", d.unassigned]].map(([k, lbl]) =>
           `<button class="btn btn-flat ${S.ownerFilter === k ? "btn-on" : ""}" data-ofilter="${k}">${esc(lbl)}</button>`
         ).join("")}
+        ${S.taskMode === "list" ? `<button class="btn btn-flat ${S.showDone ? "btn-on" : ""}" id="toggle-show-done">${esc(showDoneLbl)}</button>` : ""}
       </div>`;
 
     if (S.taskMode === "kanban") {
@@ -914,6 +921,8 @@
     document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => goTab(el.dataset.go));
     document.querySelectorAll("[data-bfilter]").forEach(el => el.onclick = () => { S.boardFilter = el.dataset.bfilter; render(); });
     document.querySelectorAll("[data-ofilter]").forEach(el => el.onclick = () => { S.ownerFilter = el.dataset.ofilter; render(); });
+    const tsd = $("toggle-show-done");
+    if (tsd) tsd.onclick = () => { S.showDone = !S.showDone; render(); };
 
     const ntf = $("new-task-form");
     if (ntf) ntf.onsubmit = async e => {
