@@ -56,13 +56,13 @@ return function(state)
     guideFolder.Parent = festival
 
     local waypoints = {
-        { 5.9, 28.85 },
-        { 11.8, 26.65 },
-        { 17.6, 25.15 },
-        { 23.5, 24.05 },
-        { 29.4, 23.45 },
-        { 35.2, 23.15 },
-        { 41.1, 23.05 },
+        { 6.5, 24.40 },
+        { 12.2, 23.80 },
+        { 18.0, 23.30 },
+        { 23.8, 23.00 },
+        { 30.0, 23.00 },
+        { 35.8, 23.00 },
+        { 41.5, 23.00 },
         { 47.0, 23.00 },
     }
     local trailConfigs = {
@@ -86,13 +86,13 @@ return function(state)
     end
 
     local chevrons = {}
-    local outlineColor = Color3.fromHex("121024")
-    local wingAngle = math.rad(38)
+    local outlineColor = Color3.fromHex("100c20")
+    local wingAngle = math.rad(50)
     for _, cfg in trailConfigs do
         for i, wp in ipairs(waypoints) do
             local px = wp[1] * cfg.xSign
             local pz = wp[2] * cfg.zSign
-            local py = (math.abs(px) <= 25) and 0.45 or 0.24
+            local py = (math.abs(px) <= 28.5) and 0.44 or 0.24
             local nx, nz
             if i < #waypoints then
                 nx = waypoints[i + 1][1] * cfg.xSign
@@ -106,20 +106,20 @@ return function(state)
             local backs = {}
             local neons = {}
             for side = -1, 1, 2 do
-                local offset = baseCF * CFrame.new(side * 0.92, 0, 0.72) * CFrame.Angles(0, -side * wingAngle, 0)
+                local offset = baseCF * CFrame.new(side * 0.84, 0, 0.96) * CFrame.Angles(0, -side * wingAngle, 0)
                 table.insert(
                     backs,
                     makeGuidePart(
-                        V(2.75, 0.06, 0.88),
+                        V(2.95, 0.08, 0.96),
                         outlineColor,
                         Enum.Material.SmoothPlastic,
                         offset * CFrame.new(0, -0.02, 0)
                     )
                 )
-                table.insert(neons, makeGuidePart(V(2.45, 0.09, 0.56), cfg.main, Enum.Material.Neon, offset))
+                table.insert(neons, makeGuidePart(V(2.60, 0.11, 0.62), cfg.main, Enum.Material.Neon, offset))
             end
-            local coreCF = baseCF * CFrame.new(0, 0.02, -0.25) * CFrame.Angles(0, math.rad(45), 0)
-            local core = makeGuidePart(V(0.75, 0.11, 0.75), cfg.core, Enum.Material.Neon, coreCF)
+            local coreCF = baseCF * CFrame.new(0, 0.03, -0.18) * CFrame.Angles(0, math.rad(45), 0)
+            local core = makeGuidePart(V(0.88, 0.13, 0.88), cfg.core, Enum.Material.Neon, coreCF)
             table.insert(chevrons, {
                 seq = i,
                 backs = backs,
@@ -280,11 +280,11 @@ return function(state)
                 ch.core.LocalTransparencyModifier = 1
             else
                 local w = 0.5 + 0.5 * math.cos(t * 5.2 - ch.seq * 0.75)
-                local lift = w * 0.05
-                local neonTrans = 0.58 - 0.58 * (w ^ 1.6)
-                local coreTrans = 0.85 - 0.85 * (w ^ 2.4)
+                local lift = w * 0.07
+                local neonTrans = 0.22 - 0.22 * (w ^ 1.4)
+                local coreTrans = 0.40 - 0.40 * (w ^ 1.8)
                 for _, b in ch.backs do
-                    b.LocalTransparencyModifier = 0.18
+                    b.LocalTransparencyModifier = 0.06
                 end
                 for idx, n in ch.neons do
                     n.LocalTransparencyModifier = neonTrans
