@@ -854,12 +854,12 @@ function Interface.start(apis)
         Visible = false,
         Text = "",
     })
-    -- Visual 2x4 language picker modal (available from any screen/game).
+    -- Visual 3x4 language picker modal (available from any screen/game).
     local langModal = new("Frame", auraGui, {
         Name = "LangModal",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(420, 316),
+        Size = UDim2.fromOffset(520, 324),
         BackgroundColor3 = rgb(ink),
         BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
@@ -873,7 +873,7 @@ function Interface.start(apis)
         Color = rgb(mint),
         Transparency = 0.2,
     })
-    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(440, 330), MinSize = Vector2.new(280, 260) })
+    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(540, 340), MinSize = Vector2.new(310, 260) })
     local langTitle = new("TextLabel", langModal, {
         Position = UDim2.fromOffset(18, 14),
         Size = UDim2.new(1, -68, 0, 28),
@@ -906,13 +906,14 @@ function Interface.start(apis)
         ZIndex = 21,
     })
     new("UIGridLayout", langGrid, {
-        CellSize = UDim2.fromScale(0.485, 0.22),
+        CellSize = UDim2.fromScale(0.313, 0.22),
         CellPadding = UDim2.fromScale(0.03, 0.04),
         SortOrder = Enum.SortOrder.LayoutOrder,
     })
     local langCards = {}
     local function refreshLangCards()
-        langText.Text = "🌐 " .. I.names[I.id] .. " ▼"
+        local currentOpt = I.options and I.options[I.id]
+        langText.Text = (if currentOpt then currentOpt.flag else "🌐") .. " " .. I.names[I.id] .. " ▼"
         langTitle.Text = "🌐 " .. T("IDIOMA") .. " / LANGUAGE"
         for i, card in langCards do
             local active = i == I.id
@@ -930,7 +931,8 @@ function Interface.start(apis)
             BackgroundColor3 = rgb("26243d"),
             TextColor3 = rgb(white),
             Font = Enum.Font.GothamBold,
-            TextSize = 14,
+            TextSize = 13,
+            TextTruncate = Enum.TextTruncate.AtEnd,
             Text = opt.flag .. " " .. opt.name,
             BorderSizePixel = 0,
             ZIndex = 22,

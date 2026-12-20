@@ -359,14 +359,18 @@ local Translator = require(
 )
 
 local OPTIONS = {
-    { id = 1, code = "es-ar", short = "AR", flag = "🇦🇷", name = "Español (AR)" },
-    { id = 2, code = "es-es", short = "ES", flag = "🇪🇸", name = "Español (ES)" },
-    { id = 3, code = "en", short = "EN", flag = "🇺🇸", name = "English" },
-    { id = 4, code = "pt", short = "PT", flag = "🇧🇷", name = "Português" },
-    { id = 5, code = "fr", short = "FR", flag = "🇫🇷", name = "Français" },
-    { id = 6, code = "de", short = "DE", flag = "🇩🇪", name = "Deutsch" },
-    { id = 7, code = "id", short = "ID", flag = "🇮🇩", name = "Indonesia" },
-    { id = 8, code = "ja", short = "JA", flag = "🇯🇵", name = "日本語" },
+    { id = 1, code = "es-es", short = "ES", flag = "🇪🇸", name = "Español (ES)" },
+    { id = 2, code = "es-ar", short = "AR", flag = "🇦🇷", name = "Español (AR)" },
+    { id = 3, code = "es-mx", short = "MX", flag = "🇲🇽", name = "Español (MX)" },
+    { id = 4, code = "en-us", short = "US", flag = "🇺🇸", name = "English (US)" },
+    { id = 5, code = "en-gb", short = "UK", flag = "🇬🇧", name = "English (UK)" },
+    { id = 6, code = "pt-br", short = "BR", flag = "🇧🇷", name = "Português (BR)" },
+    { id = 7, code = "pt-pt", short = "PT", flag = "🇵🇹", name = "Português (PT)" },
+    { id = 8, code = "fr", short = "FR", flag = "🇫🇷", name = "Français" },
+    { id = 9, code = "de", short = "DE", flag = "🇩🇪", name = "Deutsch" },
+    { id = 10, code = "id", short = "ID", flag = "🇮🇩", name = "Indonesia" },
+    { id = 11, code = "ja", short = "JA", flag = "🇯🇵", name = "日本語" },
+    { id = 12, code = "ko", short = "KR", flag = "🇰🇷", name = "한국어" },
 }
 
 local ES_ES_OVERRIDES = {
@@ -429,7 +433,58 @@ local function toSpainSpanish(text: string): string
     return s
 end
 
--- Extra high-volume Roblox languages (FR, DE, ID, JA); missing keys cleanly fall back to English.
+local function toLatamSpanish(text: string): string
+    local s = toSpainSpanish(text)
+    s = string.gsub(s, "Pulsa", "Toca")
+    s = string.gsub(s, "pulsa", "toca")
+    return s
+end
+
+local function toBritishEnglish(text: string): string
+    local s = text
+    s = string.gsub(s, "center", "centre")
+    s = string.gsub(s, "Center", "Centre")
+    s = string.gsub(s, "color", "colour")
+    s = string.gsub(s, "Color", "Colour")
+    s = string.gsub(s, "favorites", "favourites")
+    return s
+end
+
+local function toPortugalPortuguese(text: string): string
+    local s = text
+    local pairsList = {
+        { "Aperte %[E%]", "Carrega em [E]" },
+        { "aperte", "carrega" },
+        { "Você já tem", "Já tens" },
+        { "Você mantém", "Manténs" },
+        { "VOCÊ ESCAPOU!", "ESCAPASTE!" },
+        { "VOCÊ.", "TI." },
+        { "Fique ", "Fica " },
+        { "Encontre ", "Encontra " },
+        { "Procure ", "Procura " },
+        { "Entre ", "Entra " },
+        { "Vote ", "Vota " },
+        { "Afaste%-se", "Afasta-te" },
+        { "Esconda%-se", "Esconde-te" },
+        { "Atravesse ", "Atravessa " },
+        { "Escolha ", "Escolhe " },
+        { "Siga ", "Segue " },
+        { "Espere ", "Espera " },
+        { "seu grupo", "o teu grupo" },
+        { "seus prêmios", "os teus prémios" },
+        { "prêmios", "prémios" },
+        { "Prêmios", "Prémios" },
+        { "PRÊMIOS", "PRÉMIOS" },
+        { "bônus", "bónus" },
+        { "ô", "ó" },
+    }
+    for _, pair in ipairs(pairsList) do
+        s = string.gsub(s, pair[1], pair[2])
+    end
+    return s
+end
+
+-- Extra high-volume Roblox languages (FR, DE, ID, JA, KO); missing keys cleanly fall back to English.
 local EXTRA = {
     fr = {
         ["Fácil"] = "Facile", ["Normal"] = "Normal", ["Difícil"] = "Difficile",
@@ -567,6 +622,40 @@ local EXTRA = {
         ["Ingeniería"] = "エンジニア", ["Guardia"] = "ガード", ["Mensajero"] = "ランナー",
         ["Reforzar"] = "強化", ["Atraer"] = "おびきよせ", ["Ver luz"] = "ライト表示",
     },
+    ko = {
+        ["Fácil"] = "쉬움", ["Normal"] = "보통", ["Difícil"] = "어려움",
+        ["SALIR"] = "나가기", ["VOLVER"] = "뒤로", ["MENÚ"] = "메뉴",
+        ["CÓMO JUGAR"] = "플레이 방법", ["AYUDA"] = "도움말", ["IDIOMA"] = "언어",
+        ["MÚSICA  ♪"] = "음악  ♪", ["SIN MÚSICA"] = "음소거",
+        ["JUGAR    ›"] = "플레이    ›", ["MONEDAS"] = "코인", ["GIRO"] = "스핀",
+        ["TIENDA DE DISFRACES"] = "코스튬 상점", ["RULETA GRATIS"] = "무료 룰렛",
+        ["EMOTES"] = "이모트", ["Sentarse"] = "앉기", ["Levantarse"] = "일어나기",
+        ["MOVER"] = "이동", ["USAR"] = "사용", ["SALTAR"] = "점프", ["PODER"] = "스킬",
+        ["PLAZA"] = "광장", ["AMANECER"] = "새벽", ["MEDIANOCHE"] = "자정",
+        ["LABERINTO"] = "미로", ["PRÓXIMAMENTE"] = "출시 예정",
+        ["ELEGÍ UNA PUERTA"] = "문 선택", ["JUGÁ EN GRUPO"] = "함께 플레이",
+        ["ESCAPÁ DE NOCHE"] = "밤의 탈출", ["GANÁ PREMIOS"] = "보상 획득",
+        ["PUERTA ROJA 03"] = "빨간 문 03", ["PUERTA VIOLETA 02"] = "보라 문 02",
+        ["PUERTA AZUL 07"] = "파란 문 07", ["ESCAPE FINAL"] = "최종 탈출",
+        ["¡ESCAPASTE!"] = "탈출 성공!", ["¡TRAMPA!"] = "함정!", ["¡TE ATRAPÓ!"] = "잡혔다!",
+        ["CONTINUAR"] = "계속하기", ["ESPECTAR"] = "관전", ["PISTA"] = "힌트",
+        ["REGLAS DEL PUEBLO"] = "마을 규칙", ["Entrar en grupo"] = "함께 들어가기",
+        ["Revisar"] = "조사", ["Esconderse"] = "숨기",
+        ["Elige dificultad y tu rol, y espera en la puerta"] = "난이도와 역할을 고르고 문 앞에서 대기하세요",
+        ["PASO 1 • ENCIENDE 4 LUCES"] = "1단계 • 조명 4개 켜기",
+        ["Acércate a los 4 generadores de los barrios"] = "4개의 발전기로 이동하세요",
+        ["PASO 2 • PISA 3 SELLOS"] = "2단계 • 봉인 3개 밟기",
+        ["Pisa los 3 discos rosas en el centro"] = "중앙의 분홍 원판 3개를 밟으세요",
+        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "3단계 • 게이트로 달려!",
+        ["Sigue las flechas del suelo hasta la salida azul"] = "화살표를 따라 파란 출구로 이동하세요",
+        ["¡ÚLTIMOS SEGUNDOS!"] = "마지막 순간!",
+        ["¡Cruza el Portón antes de que cierre!"] = "닫히기 전에 게이트를 통과하세요!",
+        ["7 PANES = SUPERPODER"] = "빵 7개 = 초능력",
+        ["¡TURBO!"] = "터보!", ["A SALVO"] = "안전", ["✓ A SALVO"] = "✓ 안전",
+        ["¡CORRE!"] = "달려!", ["¡CORRE! USA TURBO (Q)"] = "달려! 터보 (Q)",
+        ["Ingeniería"] = "엔지니어", ["Guardia"] = "가드", ["Mensajero"] = "러너",
+        ["Reforzar"] = "강화", ["Atraer"] = "유인", ["Ver luz"] = "빛 표시",
+    },
 }
 
 local baseTbl = Translator.parse(source, { "AR", "EN", "PT" }, 2)
@@ -578,25 +667,38 @@ end
 local function detectInitialId(localeStr: string, region: string?): number
     local loc = string.lower(localeStr or "")
     local reg = string.upper(region or "")
-    if string.sub(loc, 1, 2) == "es" then
+    local pref = string.sub(loc, 1, 2)
+    if pref == "es" then
         if loc:find("ar") or loc:find("uy") or loc:find("py") or reg == "AR" or reg == "UY" or reg == "PY" then
-            return 1 -- es-ar
+            return 2 -- es-ar
+        elseif loc:find("es%-es") or reg == "ES" then
+            return 1 -- es-es
+        elseif reg ~= "" then
+            return 3 -- es-mx (Mexico / LatAm)
         end
-        return 2 -- es-es
-    elseif string.sub(loc, 1, 2) == "pt" or reg == "BR" or reg == "PT" then
-        return 4
-    elseif string.sub(loc, 1, 2) == "fr" then
-        return 5
-    elseif string.sub(loc, 1, 2) == "de" then
-        return 6
-    elseif string.sub(loc, 1, 2) == "id" then
-        return 7
-    elseif string.sub(loc, 1, 2) == "ja" then
+        return 1 -- es-es default
+    elseif pref == "en" then
+        if loc:find("gb") or loc:find("uk") or reg == "GB" or reg == "UK" or reg == "IE" or reg == "AU" or reg == "NZ" then
+            return 5 -- en-gb
+        end
+        return 4 -- en-us
+    elseif pref == "pt" then
+        if loc:find("pt%-pt") or reg == "PT" then
+            return 7 -- pt-pt
+        end
+        return 6 -- pt-br
+    elseif pref == "fr" then
         return 8
-    elseif string.sub(loc, 1, 2) == "en" then
-        return 3
+    elseif pref == "de" then
+        return 9
+    elseif pref == "id" then
+        return 10
+    elseif pref == "ja" then
+        return 11
+    elseif pref == "ko" then
+        return 12
     end
-    return 3 -- English fallback for unknown locales
+    return 4 -- en-us fallback
 end
 
 local rawLocale = LocalizationService.RobloxLocaleId or "en-us"
@@ -635,13 +737,19 @@ function lang.t(key: string, arg: any?): string
     local value = key
     local id = lang.id
     if id == 1 then
-        value = if entry then entry[1] else key
-    elseif id == 2 then
         value = toSpainSpanish(if entry then entry[1] else key)
+    elseif id == 2 then
+        value = if entry then entry[1] else key
     elseif id == 3 then
-        value = if entry then entry[2] else key
+        value = toLatamSpanish(if entry then entry[1] else key)
     elseif id == 4 then
+        value = if entry then entry[2] else key
+    elseif id == 5 then
+        value = toBritishEnglish(if entry then entry[2] else key)
+    elseif id == 6 then
         value = if entry then entry[3] else key
+    elseif id == 7 then
+        value = toPortugalPortuguese(if entry then entry[3] else key)
     else
         local code = OPTIONS[id] and OPTIONS[id].code
         local tbl = code and EXTRA[code]
