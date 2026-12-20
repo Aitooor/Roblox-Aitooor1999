@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Pueblo waits up to 12 seconds for final choices and continues as soon as everyone responds.
+  Replaying the Red Door keeps the previous difficulty. Votes during Night are ignored.
+
 ## [3.10.1] - 2026-12-19
 
 - Keep both game co-owners as admins. Reserve infrastructure paths and provider changes for Aitor and pause automatic Git updates across protected paths.

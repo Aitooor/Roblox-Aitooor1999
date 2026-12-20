@@ -42,7 +42,7 @@ local phase,deadline,round,door="Plaza",0,0,nil
 local players,monsters,goals,extras,doors={},{},{},{},{}
 local replayEvent=Instance.new("RemoteEvent",state) replayEvent.Name="Continuar"
 replayEvent.OnServerEvent:Connect(function(p,choice)
- if phase~="Final" and phase~="Noche" then return end
+ if phase~="Final" then return end
  local d=players[p]
  if not d then return end
  if choice=="replay" then
@@ -629,16 +629,12 @@ Run.Heartbeat:Connect(function(dt)
    end
   elseif phase=="Final" then
    local anyPending=false
-   local allDeclined=true
-   local hasPlayers=false
    for p in players do
-    hasPlayers=true
-    if replayVotes[p]==nil then anyPending=true allDeclined=false
-    elseif replayVotes[p]==true then allDeclined=false end
+    if replayVotes[p]==nil then anyPending=true break end
    end
-   if now>=deadline or (hasPlayers and not anyPending and allDeclined) then
+   if now>=deadline or not anyPending then
     local squad={}
-    local chosenDoor=lastDoor
+    local chosenDoor,chosenLevel=lastDoor,level
     for p in players do
      if replayVotes[p]==true then table.insert(squad,p) end
     end
@@ -658,6 +654,7 @@ Run.Heartbeat:Connect(function(dt)
       if next(players) then
        door=red attr("Casa",door.Parent.Name)
        red.Acceder.Enabled=false
+       level=chosenLevel attr("Nivel",level)
        startHouse()
       end
      end
