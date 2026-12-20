@@ -98,6 +98,12 @@ local function gate(town)
         for _, obj in festival:GetChildren() do
             if obj:IsA("BasePart") and obj.Name == "Clausura" and (obj.Position - door.Position).Magnitude < 6 then
                 obj:Destroy()
+            elseif obj:IsA("BasePart") and obj.Name == "Misterio" and (obj.Position - door.Position).Magnitude < 16 then
+                local icon = obj:FindFirstChildWhichIsA("TextLabel", true)
+                if icon then
+                    icon.Text = "⚡"
+                    icon.TextColor3 = Color3.fromHex("72fff0")
+                end
             end
         end
     end
