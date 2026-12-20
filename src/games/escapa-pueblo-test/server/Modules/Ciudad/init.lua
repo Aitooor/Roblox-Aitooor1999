@@ -106,9 +106,10 @@ local function gate(town)
         local entry = house and house:FindFirstChild("Entrada")
         if entry and not entry:FindFirstChildOfClass("ProximityPrompt") then
             for _, obj in festival:GetChildren() do
-                if obj:IsA("BasePart") and obj.Name == "Nombre" and (obj.Position - entry.Position).Magnitude < 14 then
+                if obj:IsA("BasePart") and obj.Name == "Nombre" and (obj.Position - entry.Position).Magnitude < 16 then
                     local text = obj:FindFirstChildWhichIsA("TextLabel", true)
-                    if text and text.Text:upper():find("PRÓXIMAMENTE", 1, true) then
+                    local upper = if text then text.Text:upper() else ""
+                    if upper:find("XIMAMENTE", 1, true) or upper:find("CIUDAD", 1, true) then
                         door = entry
                         text.Text = "CIUDAD"
                     end
@@ -118,7 +119,7 @@ local function gate(town)
     end
     if door and festival then
         for _, obj in festival:GetChildren() do
-            if obj:IsA("BasePart") and obj.Name == "Clausura" and (obj.Position - door.Position).Magnitude < 6 then
+            if obj:IsA("BasePart") and obj.Name == "Clausura" and (obj.Position - door.Position).Magnitude < 10 then
                 obj:Destroy()
             elseif obj:IsA("BasePart") and obj.Name == "Misterio" and (obj.Position - door.Position).Magnitude < 16 then
                 local icon = obj:FindFirstChildWhichIsA("TextLabel", true)
