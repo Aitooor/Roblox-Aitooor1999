@@ -331,6 +331,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             return V(r.Position.X, nodes[1].Y, r.Position.Z)
         end
         local origin = stations[5].pos
+        local spacing = (nodes[1] - nodes[2]).Magnitude
         local drops = {}
         for i, v in nodes do
             local x, z = Grid.xy(i)
@@ -339,7 +340,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                     if Grid.closed(plan.closures, i, i + (if axis.X == 1 then 1 else 6)) then
                         continue
                     end
-                    for _, k in { 17, 34, 51 } do
+                    for _, k in { spacing / 4, spacing / 2, spacing * 0.75 } do
                         table.insert(drops, v + axis * k)
                     end
                 end
@@ -442,7 +443,7 @@ return function(town, enter, leave, onEscape, registerReplay)
         beam = effect("Proyector", "ce96ff", 12)
         train = effect("Tranvía", "7effff", 22)
         shutter = effect("Persiana", "ff9438", 1)
-        shutter.Size = V(16, 12, 1)
+        shutter.Size = V(16 * spacing / 68, 12, 1)
         shutter.Parent = blocks
         local spotlight = effect("Foco", "fff5a0", 34)
         local siren = effect("Señuelo", "ff3820", 6)
@@ -904,7 +905,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                 gateLurePending = true
             end)
         end
-        local monster = nodes[9]
+        local monster = nodes[15]
         local stun = 0
         local function pop(p, m, what, value)
             m.score += value
@@ -1010,7 +1011,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                 focusUntil = now + 4
             elseif arg == "siren" and charges.siren then
                 charges.siren = false
-                distract(escapePos + (if focus and focus.X ~= escapePos.X then side else inward) * 68, 3)
+                distract(escapePos + (if focus and focus.X ~= escapePos.X then side else inward) * spacing, 3)
             elseif type(arg) == "number" and charges.rescue then
                 for q, t in members do
                     if
@@ -1034,8 +1035,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
             end
         end
-        local dest = 9
-        local previous = 9
+        local dest = 15
+        local previous = 15
         local function update(s, on)
             local color = Color3.fromHex(if on then "76fff1" else "ff8245")
             s.bulb.Color = color
@@ -1079,8 +1080,8 @@ return function(town, enter, leave, onEscape, registerReplay)
             local goal = if time() < decoyUntil then decoy elseif time() < searchUntil then search else nil
             if goal then
                 local i = nearestNode(goal)
-                if first[i] then
-                    return if i == dest and clear(monster, goal) then goal else first[i]
+                if first[i] and (i ~= dest or clear(monster, goal)) then
+                    return if i == dest then goal else first[i]
                 end
             end
             for _, m in members do
@@ -1090,15 +1091,15 @@ return function(town, enter, leave, onEscape, registerReplay)
                     or m.crossed
                     or time() < m.immune
                     or safe(pos)
-                    or not clear(monster, pos)
-                    or (monster - pos).Magnitude > 53
+                    -- Pursue along dark streets even if the player turned a corner.
+                    -- Only the last segment and contact require line of sight.
                 then
                     continue
                 end
                 for i, d in dist do
                     local gap = (pos - nodes[i]).Magnitude
-                    if gap <= 53 and clear(nodes[i], pos) then
-                        local score = d * 68 + gap
+                    if gap <= spacing and clear(nodes[i], pos) then
+                        local score = d * spacing + gap
                         if score < best then
                             best = score
                             nextNode = if i == dest then pos else first[i]
@@ -1332,10 +1333,10 @@ return function(town, enter, leave, onEscape, registerReplay)
             end
             beam.Position = cinema.base * V(0, 0.2, math.sin(elapsed * (if event == 3 then 3 else 1)) * 15)
             train.Position = if event == 1
-                then origin + V((elapsed - (waveEnd - 10) - 5) * 44, 0.25, 34)
+                then origin + V((elapsed - (waveEnd - 10) - 5) * 44, 0.25, spacing / 2)
                 else origin - V(0, 30, 0)
             local cycle = elapsed % 23
-            local marketDoor = venues[2].base * C(0, 6, -21)
+            local marketDoor = venues[2].base * C(0, 6, -21 * spacing / 68)
             local shut = cycle > 17 and event ~= 2 and (monster - marketDoor.Position).Magnitude > 12
             for _, m in members do
                 if (m.r.Position - marketDoor.Position).Magnitude < 13 then
@@ -1568,6 +1569,13 @@ return function(town, enter, leave, onEscape, registerReplay)
                     end
                 end
             end
+            local needsBackup = true
+            for _, member in members do
+                if member.role == 1 and not member.down and not member.crossed and member.h.Health > 0 then
+                    needsBackup = false
+                    break
+                end
+            end
             for i, s in stations do
                 if i == 5 then
                     break
@@ -1581,7 +1589,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                         and currentPhase < 3
                         and m.h.Health > 0
                         and m.r.Parent == p.Character
-                        and m.role == 1
+                        and (m.role == 1 or needsBackup)
                         and (m.r.Position - s.pos).Magnitude <= 9
                         and s.expires - now < 12
                     then
@@ -1816,7 +1824,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                     net:FireClient(p, "phase", currentPhase, escapePos)
                 end
             end
-            if elapsed >= 3 and now >= stun then
+            if elapsed >= 4 and now >= stun then
                 local chasing = now < searchUntil and now >= decoyUntil
                 if chasing and now >= nextBurst and not safe(monster) then
                     warningUntil = now + 0.8
@@ -1826,7 +1834,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
                 local speed = if now < warningUntil
                     then 12
-                    elseif now < burstUntil then 37
+                    elseif now < burstUntil then 32
                     elseif now < recoverUntil then 13
                     elseif chasing or now < decoyUntil then 26
                     else 20
@@ -1932,16 +1940,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                         m.shield = true
                         m.immune = now + 2.0
                         pop(p, m, "🛡️ ¡ESCUDO ACTIVADO!", 300)
-                        local far = 0
-                        for i, node in nodes do
-                            local d = (node - pos).Magnitude
-                            if not lit[i] and d > far then
-                                far = d
-                                monster = node
-                                dest = i
-                                previous = i
-                            end
-                        end
+                        stun = now + 2.5
+                        burstUntil, warningUntil, searchUntil = 0, 0, 0
                     else
                         if left > 0 then
                             caught(p, m)
@@ -2042,6 +2042,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                     goldPos,
                     escapePos,
                     {
+                        backup = needsBackup,
+                        keyTarget = if currentPhase == 2 then keyPos else nil,
                         crossed = m.crossed,
                         trapped = m.trapped,
                         targets = if m.crossed then trapped else nil,

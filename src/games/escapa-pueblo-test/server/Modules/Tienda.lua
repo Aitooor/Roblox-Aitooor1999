@@ -56,6 +56,7 @@ local function costume(p, id)
         return dress(p.Character, id)
     end
 end
+local roundState
 local function showBlaster(p)
     local ch = p.Character
     if not ch then
@@ -63,7 +64,17 @@ local function showBlaster(p)
     end
     local old = ch:FindFirstChild("PistolaDeLuz")
     local hand = ch:FindFirstChild("RightHand") or ch:FindFirstChild("Right Arm")
-    if (p:GetAttribute("Luz") or 0) == 0 or p:GetAttribute("Gano") then
+    local phase = roundState and roundState:GetAttribute("Fase")
+    if
+        (phase ~= "Casa" and phase ~= "Noche")
+        or (p:GetAttribute("Luz") or 0) <= 0
+        or p:GetAttribute("Gano")
+        or p:GetAttribute("EnEspera")
+        or p:GetAttribute("Fuera")
+        or p:GetAttribute("EnCiudad")
+        or p:GetAttribute("EnCeredy")
+        or not p:GetAttribute("Activo")
+    then
         if old then
             old:Destroy()
         end
@@ -197,6 +208,7 @@ local function consume(p, key, finish)
     end
 end
 return function(state, handlers)
+    roundState = state
     local function reserve(p, key, offer)
         if offer then
             if key == "Continuacion" then
@@ -261,6 +273,7 @@ return function(state, handlers)
     end)
     state:GetAttributeChangedSignal("Fase"):Connect(function()
         for p, d in cache do
+            showBlaster(p)
             stop(p, d)
             d.landed = false
         end
@@ -347,9 +360,11 @@ return function(state, handlers)
             stop(p, d)
             d.landed = false
         end)
-        p:GetAttributeChangedSignal("Gano"):Connect(function()
-            showBlaster(p)
-        end)
+        for _, flag in { "Gano", "EnEspera", "Fuera", "EnCiudad", "EnCeredy", "Activo", "Luz" } do
+            p:GetAttributeChangedSignal(flag):Connect(function()
+                showBlaster(p)
+            end)
+        end
         p.CharacterAdded:Connect(function(ch)
             ch:WaitForChild("Head", 8)
             task.wait(1)

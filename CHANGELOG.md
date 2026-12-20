@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Ciudad now uses shorter streets, tracks survivors around corners and shows a single next objective. Guards can restore power if every citizen is down. The light pistol is hidden outside active Casa and Noche play without consuming inventory.
+
 ### Added
 - **Ciudad / Distrito 67 (`escapa-pueblo-test`, PR `#10`):**
   - Distinct roles (**Ingeniería**, **Guardia**, **Mensajero**) with `[F]` / gamepad `Y` skill shortcut and always-visible cooldown pill (`⏳ Xs`).

@@ -99,20 +99,6 @@ hintStroke.Thickness = 1.4
 hintStroke.Color = Color3.fromHex("433f73")
 hintStroke.Parent = hint
 hint.TextWrapped = true
-local cells = {}
-local cellStrokes = {}
-for i = 1, 4 do
-    cells[i] = panel(gui, "Circuito", (i - 2.5) * 88, 54, 84, 28, 12)
-    cells[i].BackgroundColor3 = Color3.fromHex("16142c")
-    cells[i].BackgroundTransparency = 0.14
-    cells[i]:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 10)
-    local cs = Instance.new("UIStroke")
-    cs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    cs.Thickness = 1.4
-    cs.Color = Color3.fromHex("433f73")
-    cs.Parent = cells[i]
-    cellStrokes[i] = cs
-end
 local quit = panel(gui, "Salir", 0, 12, 72, 34, 12, true)
 quit.Position = UDim2.new(1, -220, 0, 12)
 quit.Text = I.t(theme.Exit)
@@ -181,6 +167,13 @@ local tauntGui = nil
 local tauntLabel = nil
 local tauntUntil = 0
 local currentPhase = 1
+local comboActive = false
+local function bearing(delta)
+    local look = workspace.CurrentCamera.CFrame.LookVector
+    local ahead = look.X * delta.X + look.Z * delta.Z
+    local side = look.X * delta.Z - look.Z * delta.X
+    return ({ "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" })[math.floor(math.atan2(side, ahead) * 4 / math.pi + 0.5) % 8 + 1]
+end
 local phaseLighting = {
     [1] = { Ambient = Color3.fromHex("06070d"), OutdoorAmbient = Color3.fromHex("080a14"), Brightness = 0.08 },
     [2] = { Ambient = Color3.fromHex("18050b"), OutdoorAmbient = Color3.fromHex("1e0810"), Brightness = 0.14 },
@@ -301,8 +294,17 @@ local function start(job, center, points, order)
     world = Instance.new("Folder")
     world.Name = "CiudadLocal"
     world.Parent = workspace
-    draw = creature(world)
-    direction = V(0, 0, -1)
+    local model
+    draw, model = creature(world)
+    local outline = Instance.new("Highlight")
+    outline.Adornee = model
+    outline.DepthMode = Enum.HighlightDepthMode.Occluded
+    outline.FillColor = Color3.fromHex("ff431e")
+    outline.OutlineColor = Color3.fromHex("ff9552")
+    outline.FillTransparency = 0.92
+    outline.Parent = model
+    comboActive = false
+    direction = V(1, 0, 1).Unit
     local pueblo = player.PlayerGui:FindFirstChild("EnEstePueblo")
     if pueblo then
         saved.gui = pueblo
@@ -460,7 +462,9 @@ local function start(job, center, points, order)
                 tauntAnchor.Position = pos + V(0, 12.5, 0)
             end
         end
-        track.PlaybackSpeed = 0.72 + 0.43 * math.clamp(1 - (root.Position - pos).Magnitude / 85, 0, 1)
+        outline.OutlineTransparency = if charging then 0 else math.clamp((range - 35) / 55, 0.15, 1)
+        outline.Enabled = range < 90 and not sealed
+        track.PlaybackSpeed = if comboActive then 1.28 else 0.72 + 0.07 * (currentPhase - 1) + 0.4 * nearRatio
     end)
 end
 local function stop(deferGui)
@@ -606,9 +610,6 @@ net.OnClientEvent:Connect(
         queueBox.Visible = cmd == "queue"
         hint.Visible = cmd ~= "queue"
         warning.Visible = false
-        for _, cell in cells do
-            cell.Visible = cmd == "tick"
-        end
         if cmd == "exit" then
             stop(true)
             myVote = nil
@@ -696,28 +697,13 @@ net.OnClientEvent:Connect(
             local secs = left % 60
             local pNum = phase or currentPhase
             local litCount = 0
-            local all = true
             local low
             for i, seconds in b do
                 if seconds > 0 then
                     litCount += 1
-                else
-                    all = false
                 end
                 if seconds == 10 or seconds == 3 then
                     low = names[i] .. " • " .. seconds .. " s"
-                end
-                cells[i].Visible = pNum == 1
-                if seconds > 0 then
-                    cells[i].Text = "⚡ " .. names[i] .. " " .. seconds .. "s"
-                    cells[i].TextColor3 = cyan
-                    cells[i].BackgroundColor3 = Color3.fromHex("14263a")
-                    cellStrokes[i].Color = Color3.fromHex("4be8ff")
-                else
-                    cells[i].Text = "● " .. names[i]
-                    cells[i].TextColor3 = Color3.fromHex("ff8f8f")
-                    cells[i].BackgroundColor3 = Color3.fromHex("1e1426")
-                    cellStrokes[i].Color = Color3.fromHex("5c2436")
                 end
             end
             local timeStr = string.format("%d:%02d", mins, secs)
@@ -747,14 +733,25 @@ net.OnClientEvent:Connect(
                 header.TextColor3 = crimson
                 headerStroke.Color = Color3.fromHex("ff2a55")
             end
-            for i, m in markers do
-                m.Parent.Enabled = if i == 5
-                    then (all and pNum == 2)
-                    else currentPhase < 3 and b[i] <= 12
-                if root then
-                    m.Text = names[i] .. "  " .. math.floor((root.Position - m.Parent.Parent.Position).Magnitude)
+            local defend = role == "Guardia" and not status.backup
+            local nearest, best = nil, math.huge
+            if root and pNum == 1 and not defend then
+                for i, seconds in b do
+                    local gap = (markers[i].Parent.Parent.Position - root.Position).Magnitude
+                    if seconds == 0 and gap < best then
+                        nearest, best = i, gap
+                    end
                 end
             end
+            for i, m in markers do
+                m.Parent.Enabled = i == nearest and not repair
+                if i == nearest then
+                    m.Text = "⚡ " .. names[i] .. " ↓"
+                    m.TextColor3 = amber
+                end
+            end
+            local target = if pNum == 2 then status.keyTarget elseif pNum == 1 and defend then a
+                elseif nearest then markers[nearest].Parent.Parent.Position else nil
             if escapeMarker and root and escapePos then
                 escapeMarker.Parent.Enabled = pNum >= 3
                 escapeMarker.Text = "🚪 PORTÓN • " .. math.floor((root.Position - escapePos).Magnitude) .. " m"
@@ -762,11 +759,17 @@ net.OnClientEvent:Connect(
             local urgentHint = if status.frozen
                 then "⚠ ¡PARALIZADO! Espera 2.5 s"
                 elseif left <= 0 then "Sin energía. ¡Sobrevive hasta el final!"
-                elseif repair then "⚡ Reconectando… " .. repair .. " s"
+                elseif repair then "⚡ ¡Quédate aquí!  " .. repair .. " s"
                 elseif status.crossed then "✓ ¡Saliste!"
                 elseif status.trapped then "ATRAPADO • Espera el rescate"
                 else nil
-            hint.Position = UDim2.new(0.5, 0, 0, if pNum == 1 then 88 else 54)
+            if not urgentHint and target and root and (status.scanCountdown or 0) <= 0 then
+                local action = if pNum == 2 then "Recoge la llave dorada"
+                    elseif defend then "Protege al grupo. Apunta al Vigía"
+                    else "Acércate y enciende la luz"
+                urgentHint = bearing(target - root.Position) .. "   " .. I.t(action)
+            end
+            hint.Position = UDim2.new(0.5, 0, 0, 54)
             if urgentHint then
                 hint.Visible = true
                 hint.Text = urgentHint
@@ -778,12 +781,16 @@ net.OnClientEvent:Connect(
                 0.5,
                 0,
                 0,
-                if hint.Visible then (if pNum == 1 then 124 else 90) else (if pNum == 1 then 88 else 54)
+                if hint.Visible then 90 else 54
             )
             status.low = low
             district.update(status, role, hint, warning, root, left, header)
+            if danger and not safe and not status.crossed and not status.trapped then
+                warning.Text = bearing(a - root.Position) .. "  " .. I.t("¡VIENE EL VIGÍA!")
+                warning.Visible = true
+            end
             arcade.enableTurbo(not status.crossed and not status.trapped)
-            track.PlaybackSpeed = if frenzy > 0 then 1.28 elseif danger then 1.1 elseif currentPhase >= 3 then 1 else 0.72
+            comboActive = frenzy > 0
         end
     end
 )

@@ -191,6 +191,26 @@ local function build(plan, cfg)
             add("Border", origin + n * 187 + V(0, 6, 0), span * 377 + V(0.3, 0.25, 0.3), "e56c39", neon)
         end
     end
+    -- Compress the horizontal street grid before adding gameplay props. Keep
+    -- door heights, generator radii, and the full-size avatars unchanged.
+    local scale = 52 / 68
+    local horizontal = V(scale, 1, scale)
+    local function compact(point)
+        return origin + (point - origin) * horizontal
+    end
+    for _, piece in city:GetDescendants() do
+        if piece:IsA("BasePart") then
+            piece.Position = compact(piece.Position)
+            piece.Size *= horizontal
+        end
+    end
+    for i, point in streets do
+        streets[i] = compact(point)
+    end
+    for _, room in interiors do
+        room.center = compact(room.center)
+        room.base = C(room.center) * room.base.Rotation
+    end
     local stations = {}
     for index, i in plan.nodes do
         local pos = if index == 5 then origin else streets[i]

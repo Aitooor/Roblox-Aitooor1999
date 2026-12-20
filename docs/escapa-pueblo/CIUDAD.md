@@ -1,5 +1,11 @@
 # Ciudad • Puerta Azul
 
+## Current six-player layout
+
+The grid has 52 studs between intersections. The planner retains its conservative 68-stud time budget. Civilian players power the grid while guards protect them. When no civilian is standing a guard can repair in 2.2 s. A shield stuns the pursuer in place. The monster routes around corners but requires a clear last segment and cannot capture inside active light. The next objective leads to one dark generator, then the golden key and exit. Earlier references to seals and selectable roles below are historical.
+
+For regression testing enter Casa 7, wait in the center until its light expires, then test a capture and continuation. In Noche verify a purchased light pistol disappears on escape and stays hidden in Plaza while remaining charges persist.
+
 ## Distrito 67
 
 Start from Git and apply only the changed scripts to Pueblo DEV (78512411467281).
