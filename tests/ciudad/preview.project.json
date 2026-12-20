@@ -1,0 +1,24 @@
+{
+  "name": "Ciudad",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Ciudad": {
+        "$path": "../../src/games/escapa-pueblo-test/server/Modules/Ciudad"
+      },
+      "Preview": {
+        "$path": "Preview.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Ciudad": {
+          "$path": "../../src/games/escapa-pueblo-test/client/Ciudad.client.lua"
+        }
+      }
+    }
+  }
+}

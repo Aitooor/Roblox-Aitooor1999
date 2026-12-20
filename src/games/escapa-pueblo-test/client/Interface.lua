@@ -1,0 +1,621 @@
+-- Migrated verbatim from StarterPlayerScripts.Interfaz into GameFramework.
+local Interface = {}
+
+function Interface.start(apis)
+local fwLocale = apis and apis.Locale or nil
+
+local p=game.Players.LocalPlayer
+local RS=game.ReplicatedStorage
+local Run=game:GetService("RunService")
+local Tween=game:GetService("TweenService")
+local L=game.Lighting
+local cam=workspace.CurrentCamera
+local state=RS:WaitForChild("Partida")
+require(RS.Games.EscapaPuebloTest.PlazaMotion)(state)
+local I=require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Idiomas"))
+if fwLocale then I.attach(fwLocale) end
+local T=I.t
+local world=workspace:WaitForChild("Ronda")
+local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
+local hudKit=apis and apis.CustomHudKit
+local rgb=hudKit and hudKit.rgb or Color3.fromHex
+local u=hudKit and hudKit.u or UDim2.fromScale
+local ink,white,gold,mint,red="141329","fff5dc","ffcd4d","65ffda","fa394b"
+local new=hudKit.new
+local round=hudKit.round
+local frame=hudKit.frame
+local function label(parent,txt,x,y,w,h,color,font)
+ return hudKit.label(parent,txt,x,y,w,h,color,font,I.bind)
+end
+local function button(parent,txt,x,y,w,h,color,fg)
+ return hudKit.button(parent,txt,x,y,w,h,color,fg,I.bind)
+end
+local function left(t) t.TextXAlignment=Enum.TextXAlignment.Left return t end
+local tween=hudKit.tween
+-- Los íconos del HUD se dibujan con formas nativas.
+local styles={
+ Pista={"ffe874","ff9f17","9d430b","4a260d"},
+ Tienda={"63ffec","0acaba","035a75","063249"},
+ Premios={"da83ff","9b37ed","521980","ffffff"}
+}
+local function shortcut(parent,txt,name,y)
+ local c=styles[name]
+ local b=new("TextButton",parent,{Name=name,Text="",AnchorPoint=Vector2.new(.5,.5),Position=u(.904,y+.038),
+  Size=u(.152,.077),AutoButtonColor=false,BackgroundColor3=rgb(c[3]),BorderSizePixel=0})
+ local function soft(v,n) new("UICorner",v,{CornerRadius=UDim.new(n,0)}) return v end
+ soft(b,.28)
+ local scale=new("UIScale",b,{Scale=1})
+ local face=soft(frame(b,0,-.068,1,.985,"ffffff"),.28)
+ new("UIGradient",face,{Color=ColorSequence.new(rgb(c[1]),rgb(c[2])),Rotation=85})
+ new("UIStroke",face,{Thickness=2,Color=rgb(c[3])})
+ soft(frame(face,.082,.045,.835,.055,"ffffff",.45),.5)
+ local icon=frame(face,.156,.51,.27,.78,ink,1)
+ icon.AnchorPoint=Vector2.new(.5,.5)
+ new("UIAspectRatioConstraint",icon,{AspectRatio=1})
+ local function shape(x,y,w,h,color,r,angle)
+  local f=frame(icon,x,y,w,h,color)
+  f.AnchorPoint=Vector2.new(.5,.5) f.Rotation=angle or 0
+  return soft(f,r or .15)
+ end
+ local dark=c[3]
+ if name=="Pista" then
+  shape(.68,.7,.22,.61,dark,.5,-45)
+  shape(.39,.39,.72,.72,dark,.5)
+  shape(.39,.39,.52,.52,"fffcea",.5)
+  shape(.39,.39,.38,.38,"70e3ff",.5)
+  shape(.32,.33,.12,.2,"ffffff",.5,35)
+ elseif name=="Tienda" then
+  shape(.5,.33,.52,.61,dark,.5)
+  shape(.5,.33,.29,.39,c[1],.5)
+  shape(.5,.61,.86,.69,dark,.22)
+  shape(.5,.61,.73,.54,"fff9e7",.18)
+  shape(.5,.65,.26,.26,"ffac1d",.18,45)
+ else
+  for _,i in {-1,1} do
+   shape(.5+i*.14,.215,.32,.36,dark,.48,35*i)
+   shape(.5+i*.14,.215,.2,.23,"ffca30",.5,35*i)
+  end
+  shape(.5,.65,.86,.64,dark,.14)
+  shape(.5,.66,.73,.48,"ff527a",.1)
+  shape(.5,.43,.98,.3,dark,.2)
+  shape(.5,.42,.86,.17,"fff6d0",.12)
+  shape(.5,.61,.18,.59,"ffce30",.05)
+ end
+ local t=label(face,txt,.305,.19,.655,.65,c[4])
+ if name=="Premios" then t.TextStrokeColor3=rgb(dark) t.TextStrokeTransparency=.3 end
+ local over=false
+ b.MouseEnter:Connect(function() over=true tween(scale,.13,{Scale=1.045}) end)
+ b.MouseLeave:Connect(function() over=false tween(scale,.13,{Scale=1}) end)
+ b.MouseButton1Down:Connect(function() tween(scale,.07,{Scale=.95}) end)
+ b.MouseButton1Up:Connect(function() tween(scale,.12,{Scale=over and 1.045 or 1}) end)
+ return b,t
+end
+local screen=new("ScreenGui",p.PlayerGui,{Name="EnEstePueblo",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=6})
+local menu=frame(screen,0,0,1,1,ink,1) menu.Name="Inicio"
+local play,playText,rules
+do
+ local shadow=frame(menu,0,0,1,1,"09081d")
+ local shade=new("UIGradient",shadow,{})
+ local function gradient(edge)
+  shade.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.025),NumberSequenceKeypoint.new(edge*.57,.095),NumberSequenceKeypoint.new(edge,1),NumberSequenceKeypoint.new(1,1)})
+ end
+ local group=frame(menu,.065,.17,.445,.71,ink,1) group.Name="Portada"
+ local chapter=round(frame(group,0,0,.65,.077,red),6)
+ label(chapter,"01    /    LA PUERTA ROJA",.04,.17,.92,.66)
+ left(label(group,"EN ESTE",0,.11,.95,.165,white))
+ local title=left(label(group,"PUEBLO",-.006,.242,.98,.221,gold))
+ title.Rotation=-3
+ new("UIStroke",title,{Color=rgb("582333"),Thickness=2})
+ local copy=frame(group,0,.473,1,.241,ink,1)
+ round(frame(copy,0,.085,.009,.83,"ff4558"),4)
+ left(label(copy,"Encontrá las tres llaves",.038,.01,.95,.286,white,Enum.Font.GothamBold))
+ left(label(copy,"antes de que él te encuentre",.038,.305,.95,.283,white,Enum.Font.GothamMedium))
+ local second=left(label(copy,"A VOS.",.036,.592,.40,.415,"ff727b"))
+ new("UIStroke",second,{Color=rgb("300f25"),Thickness=1.4})
+ -- Botones de tela con el brillo de los ojos del Cosechador.
+ local eyes=frame(copy,.42,.642,.158,.34,ink,1)
+ local function followText()
+  eyes.Position=UDim2.new(.036,math.floor(second.TextBounds.X+copy.AbsoluteSize.X*.033),.642,0)
+ end
+ second:GetPropertyChangedSignal("TextBounds"):Connect(followText)
+ copy:GetPropertyChangedSignal("AbsoluteSize"):Connect(followText)
+ followText()
+ eyes.Rotation=-8
+ new("UIAspectRatioConstraint",eyes,{AspectRatio=2.23})
+ for i=0,1 do
+  local eye=round(frame(eyes,.01+.55*i,.055,.398,.89,"0b0916"),100)
+  new("UIStroke",eye,{Color=rgb("814339"),Thickness=1.4})
+  for _,angle in {-42,42} do
+   local seam=round(frame(eye,.433,.132,.134,.736,"9f3c32"),4) seam.Rotation=angle
+  end
+  round(frame(eye,.295,.295,.41,.41,"ff3820"),40)
+  local core=round(frame(eye,.38,.38,.24,.24,"ffef96"),40)
+  local glow=new("UIStroke",core,{Color=rgb("ff8f22"),Thickness=3,Transparency=.15})
+  Tween:Create(glow,TweenInfo.new(1.55,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{Transparency=.88}):Play()
+ end
+ play,playText=button(group,"JUGAR    ›",0,.762,.536,.143,gold,ink) play.Name="Jugar"
+ local help,helpText=button(group,"CÓMO JUGAR",.569,.762,.431,.143,"24223e",white)
+ help.Name="ComoJugar" helpText.Size=u(.88,.52) helpText.Position=u(.06,.24)
+ new("UIStroke",help,{Color=rgb("958aa8"),Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+ rules=round(frame(menu,.045,.12,.555,.81,"100f23",.035),16)
+ rules.Name="Reglas" rules.Visible=false
+ new("UIStroke",rules,{Color=rgb("514960"),Thickness=1.4})
+ left(label(rules,"REGLAS DEL PUEBLO",.053,.032,.89,.076,gold))
+ local steps={
+  {"ff6775","Seguí las flechas rojas","Quedate junto a la puerta roja. Votá la dificultad y esperá a tu grupo."},
+  {gold,"Encontrá las 3 llaves","Revisá cajones y armarios. Con las 3, salí por la puerta turquesa."},
+  {"d1b0ff","¿Oís pasos? Escondete","Metete en un armario o debajo de una cama hasta que pase el monstruo."},
+  {"62f2ff","Encendé el generador","Llevá cada fusible naranja al generador celeste. Escondete en los arbustos."},
+  {mint,"Escapá por el portón norte","Quedate junto a la palanca roja hasta oír la alarma. Cuando abra el portón, ¡cruzá!"}
+ }
+ local function symbol(row,k,col)
+  local box=frame(row,0,.155,.102,.69,ink,1)
+  new("UIAspectRatioConstraint",box,{AspectRatio=1})
+  local function bar(x,y,w,h,color,angle)
+   local b=round(frame(box,x,y,w,h,color or col),2)
+   b.Rotation=angle or 0 return b
+  end
+  if k==1 then
+   bar(.17,.02,.66,.96) bar(.25,.11,.5,.87,"871834")
+   bar(.33,.19,.34,.32,"b22641") bar(.57,.58,.122,.122,gold)
+  elseif k==2 then
+   box.Rotation=-38
+   round(bar(.01,.215,.53,.53),50) round(bar(.135,.34,.28,.28,ink),50)
+   bar(.49,.4,.49,.15) bar(.824,.51,.145,.212) bar(.61,.51,.123,.157)
+  elseif k==3 then
+   bar(.099,.05,.802,.9) bar(.16,.122,.313,.76,"554068")
+   bar(.527,.122,.313,.76,"554068") bar(.345,.448,.072,.17) bar(.58,.448,.072,.17)
+  elseif k==4 then
+   box.Rotation=20
+   bar(.27,.18,.46,.64,"ff922a") bar(.34,.26,.105,.47,"ffdf76")
+   for _,y in {.08,.785} do bar(.204,y,.592,.141) end
+  else
+   bar(.09,.045,.58,.91) bar(.18,.14,.49,.73,"17535a")
+   bar(.32,.42,.62,.14,white) bar(.67,.31,.34,.135,white,45) bar(.67,.54,.34,.135,white,-45)
+  end
+ end
+ for k,step in steps do
+  local row=frame(rules,.05,.132+(k-1)*.144,.90,.136,ink,1)
+  row.Name="Paso"..k
+  symbol(row,k,step[1])
+  left(label(row,step[2],.135,.02,.865,.365,step[1]))
+  local body=left(label(row,step[3],.135,.416,.865,.544,"f3eefb",Enum.Font.GothamMedium))
+  body.TextWrapped=true
+  frame(row,0,-.048,1,.011,"49425d",.2)
+ end
+ local back=button(rules,"VOLVER",.05,.866,.9,.101,gold,ink) back.Name="VolverReglas"
+ help.Activated:Connect(function() rules.Visible=true group.Visible=false end)
+ back.Activated:Connect(function() rules.Visible=false group.Visible=true end)
+ local function resize()
+  local size=menu.AbsoluteSize
+  local ratio=size.X/math.max(size.Y,1)
+  if ratio<1.12 then
+   group.Position=u(.065,.287) group.Size=u(.87,.647)
+   rules.Position=u(.04,.153) rules.Size=u(.92,.794)
+   gradient(.99)
+  else
+   group.Position=u(.065,.17) group.Size=u(.445,.71)
+   local wide=ratio>1.75
+   rules.Position=u(.045,.115) rules.Size=u(wide and .6 or .555,.822)
+   gradient(.71)
+  end
+ end
+ menu:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+ resize()
+end
+local hud=frame(screen,0,0,1,1,ink,1) hud.Visible=false
+local top=round(frame(hud,.246,.079,.508,.111,ink,.07),13)
+local status=label(top,"PLAZA",.04,.11,.92,.28,gold)
+local taskLabel=label(top,"Acercate a una puerta roja",.028,.465,.944,.401,white,Enum.Font.GothamBold)
+local hint,hintText=shortcut(hud,"PISTA","Pista",.435)
+local mute,muteText=button(screen,"MÚSICA  ♪",.834,.329,.147,.074,ink,white)
+local toast=round(frame(hud,.186,.766,.628,.088,ink,.06))
+toast.Visible=false
+local notice=label(toast,"",.038,.18,.924,.64,white,Enum.Font.GothamBold) notice.TextWrapped=true
+local alert=round(frame(hud,.327,.205,.346,.055,"c32741",.04))
+local alertText=label(alert,"",.02,.13,.96,.74)
+local victory=frame(screen,0,0,1,1,ink,1)
+victory.Name="Victoria" victory.Visible=false victory.ZIndex=15
+local marker=new("Part",workspace,{Name="Pista",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,Transparency=1,Size=V(.1,.1,.1)})
+local tag=new("BillboardGui",marker,{Size=UDim2.fromOffset(98,52),AlwaysOnTop=true,Enabled=false})
+local tip=label(tag,"▼",0,0,1,1,mint) new("UIStroke",tip,{Thickness=2,Color=rgb(ink)})
+local guideUntil=0
+hint.Activated:Connect(function() if p:GetAttribute("Pase") then guideUntil=os.clock()+8 end end)
+local langBtn,langText=button(screen,"",.834,.223,.147,.074,"302e49",white)
+langBtn.Name="Idioma"
+local function menuControls()
+ local size=menu.AbsoluteSize
+ if menu.Visible and size.X<1.12*size.Y then
+  langBtn.Position=u(.44,.075) langBtn.Size=u(.18,.053)
+  mute.Position=u(.637,.075) mute.Size=u(.318,.053)
+ else
+  langBtn.Position=u(.834,.223) langBtn.Size=u(.147,.074)
+  mute.Position=u(.834,.329) mute.Size=u(.147,.074)
+ end
+end
+menu:GetPropertyChangedSignal("AbsoluteSize"):Connect(menuControls)
+menu:GetPropertyChangedSignal("Visible"):Connect(menuControls)
+menuControls()
+local function translate(v)
+ if v:IsA("TextLabel") and v.Parent:IsA("SurfaceGui") and I.dict[v.Text] then I.bind(v,v.Text)
+ elseif v:IsA("ProximityPrompt") and v:GetAttribute("Panel") then
+  v.AutoLocalize=false v.ActionText=T("Ver") v.ObjectText=T(v.Parent.Parent.Name)
+ elseif v:IsA("ProximityPrompt") and v.Name=="Sentarse" then
+  v.AutoLocalize=false v.ActionText=T("Sentarse")
+ elseif v:IsA("ProximityPrompt") and v.Name=="Acceder" then
+  v.AutoLocalize=false v.ActionText=T("Entrar en grupo") v.ObjectText=T("LA PUERTA ROJA")
+ end
+end
+for _,v in workspace:GetDescendants() do translate(v) end
+workspace.DescendantAdded:Connect(function(v) task.defer(function() if v.Parent then translate(v) end end) end)
+langText.Text=I.names[I.id].."  ›"
+local function chat(on)
+ pcall(function() game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat,on) end)
+end
+chat(false)
+local output=new("AudioDeviceOutput",game.SoundService,{Player=p})
+local function audio(id,vol,loop,speed)
+ local a=new("AudioPlayer",game.SoundService,{Asset=id,Volume=vol,Looping=loop,PlaybackSpeed=speed or 1})
+ new("Wire",a,{SourceInstance=a,TargetInstance=output})
+ return a
+end
+local box=audio(RS:WaitForChild("Halloween Music Box").SoundId,.28,true,.83)
+box.Name="Caja de invierno"
+
+local tension=audio(RS:WaitForChild("LaCasona").SoundId,.36,true,.91)
+tension.Name="Dentro de la casa"
+local dark=audio(RS:WaitForChild("Creepy Night").SoundId,.35,true)
+local bell=audio("rbxasset://sounds/volume_slider.ogg",.44,false,.86)
+local thump=audio("rbxasset://sounds/action_jump_land.mp3",.64,false,.55)
+local roar=audio(RS:WaitForChild("Rugido").SoundId,.57,false,1.36)
+roar.Name="Rugido del Cosechador"
+local muted=false
+local song=nil
+local function music()
+ local nextSong=p:GetAttribute("EnEspera") and box or state:GetAttribute("Fase")=="Noche" and dark or state:GetAttribute("Fase")=="Casa" and tension or box
+ if song~=nextSong or muted then if song then song:Stop() end song=nextSong end
+ if not muted and not song.IsPlaying then song:Play() end
+ muteText.Text=T(muted and "SIN MÚSICA" or "MÚSICA  ♪")
+end
+mute.Activated:Connect(function() muted=not muted music() end)
+local function ding(a,speed) a:Stop() a.TimePosition=0 a.PlaybackSpeed=speed a:Play() end
+langBtn.Activated:Connect(function()
+ I.cycle() langText.Text=I.names[I.id].."  ›" music()
+ for _,m in workspace.Pueblo.Casas:GetChildren() do if m.Entrada:FindFirstChild("Acceder") then translate(m.Entrada.Acceder) end end
+end)
+local msgId=0
+local function message(txt,arg)
+ if p:GetAttribute("Gano") then return end
+ msgId+=1 local id=msgId
+ toast.Visible=true notice.Text=T(txt,arg) ding(bell,.92)
+ task.delay(3.6,function() if msgId==id then toast.Visible=false end end)
+end
+state.Aviso.OnClientEvent:Connect(message)
+local cameraRun=0
+local function focusPlayer()
+ cameraRun+=1 local current=cameraRun
+ if not p:GetAttribute("Activo") then return end
+ task.spawn(function()
+  local started=os.clock()
+  repeat
+   Run.RenderStepped:Wait()
+   if current~=cameraRun or not p:GetAttribute("Activo") or p:GetAttribute("Dentro") or p:GetAttribute("Fuera") or p:GetAttribute("Gano") then return end
+   local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+   local r=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+   local phase=state:GetAttribute("Fase")
+   local house=phase=="Casa"
+   if h and r and (house==(r.Position.X>230)) and r.Position.Y> -28 and r.Position.Y<42 then
+    local v=r.Position
+    local dir=phase=="Plaza" and V(-1,0,-.18).Unit or r.CFrame.LookVector
+    cam.CameraSubject=h
+    cam.Focus=C(v+V(0,1.2,0))
+    cam.CFrame=CFrame.lookAt(v-dir*(house and 5.7 or 9)+V(0,3.9,0),v+V(0,1.2,0))
+    cam.CameraType=Enum.CameraType.Custom
+    return
+   end
+  until os.clock()-started>6
+  cam.CameraType=Enum.CameraType.Custom
+ end)
+end
+p.CharacterAdded:Connect(function(ch) ch:WaitForChild("HumanoidRootPart",10) focusPlayer() end)
+p:GetAttributeChangedSignal("Entrada"):Connect(focusPlayer)
+local function lighting()
+ local phase=p:GetAttribute("EnEspera") and "Plaza" or state:GetAttribute("Fase")
+ p.CameraMaxZoomDistance=phase=="Casa" and 7.4 or 17
+ local night=phase=="Noche" or phase=="Final" or phase=="Casa"
+ L.ClockTime=night and .4 or 16.7
+ L.Brightness=phase=="Casa" and .38 or night and .77 or 2.45
+ L.ExposureCompensation=phase=="Casa" and -.49 or night and -.23 or 0
+ L.Ambient=phase=="Casa" and Color3.fromRGB(27,21,37) or night and Color3.fromRGB(48,42,68) or Color3.fromRGB(105,99,128)
+ L.OutdoorAmbient=phase=="Casa" and Color3.fromRGB(32,38,58) or night and Color3.fromRGB(58,67,103) or Color3.fromRGB(154,160,179)
+ local atmosphere=L:FindFirstChildOfClass("Atmosphere")
+ if atmosphere then atmosphere.Density=night and .48 or .28 end
+ guideUntil=0 music()
+ if p:GetAttribute("Activo") and not p:GetAttribute("Gano") then
+  local shade=frame(screen,0,0,1,1,ink,.15) shade.ZIndex=10
+  tween(shade,.68,{BackgroundTransparency=1}) game.Debris:AddItem(shade,.8)
+  if phase~="Grupo" and phase~="Final" then focusPlayer() end
+ end
+end
+p:GetAttributeChangedSignal("EnEspera"):Connect(lighting)
+state:GetAttributeChangedSignal("Fase"):Connect(lighting) lighting()
+local function enter()
+ if not p:GetAttribute("Activo") then menu.Visible=true hud.Visible=false chat(false) playText.Text=T("JUGAR    ›") return end
+ menu.Visible=false hud.Visible=true chat(true)
+ lighting()
+end
+p:GetAttributeChangedSignal("Activo"):Connect(enter)
+local waiting=false
+local function startRound()
+ if waiting or not menu.Visible or rules.Visible then return end
+ waiting=true playText.Text=T("ENTRANDO…")
+ for _=1,35 do
+  if not menu.Visible then break end
+  if p:GetAttribute("Perfil") and p.Character and p.Character:GetAttribute("Listo") then state.Jugar:FireServer() end
+  task.wait(.35)
+ end
+ waiting=false
+ if menu.Visible then playText.Text=T("JUGAR    ›") end
+end
+play.Activated:Connect(startRound)
+local hand=workspace:WaitForChild("Pueblo"):WaitForChild("Saludo")
+local start=hand:GetPivot()
+local lastBeat=0
+local function celebrate()
+ local won=p:GetAttribute("Gano")==true
+ if won then
+  cameraRun+=1 toast.Visible=false hud.Visible=false
+  langBtn.Visible=false mute.Visible=false
+  for _,track in {box,tension,dark} do tween(track,.17,{Volume=.04}) end
+ else
+  hud.Visible=p:GetAttribute("Activo")==true and not p:GetAttribute("Fuera")
+  langBtn.Visible=true mute.Visible=true
+  tween(box,.42,{Volume=.28}) tween(tension,.42,{Volume=.36}) tween(dark,.42,{Volume=.35})
+ end
+end
+p:GetAttributeChangedSignal("Gano"):Connect(celebrate)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Panel"))({shortcut=shortcut,frame=frame,round=round,button=button,label=label,new=new},screen,hud,p,state,I)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Orientacion"))({frame=frame,round=round,button=button,label=label,new=new},hud,p,state,I,world)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Ruidos")).ui({frame=frame,round=round,button=button,label=label,new=new},screen,hud,p,state,I,audio,output)
+local sub,victoryBar=require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Gesto")).start(p,cam,{frame=frame,new=new,round=round,label=label},victory,state,I,audio)
+local replayRow=frame(victory,.32,.175,.36,.064,ink,1)
+replayRow.Visible=false replayRow.ZIndex=18
+local replayBtn=button(replayRow,"OTRA RONDA",0,0,.62,1,mint,ink)
+replayBtn.Font=Enum.Font.GothamBlack
+local plazaBtn=button(replayRow,"PLAZA",.65,0,.35,1,"25283d",white)
+plazaBtn.Font=Enum.Font.GothamBold
+local continuar=state:WaitForChild("Continuar")
+replayBtn.Activated:Connect(function() continuar:FireServer("replay") end)
+plazaBtn.Activated:Connect(function() continuar:FireServer("plaza") end)
+local echo=require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Ecos"))(output,state,function() return muted end)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Cosecha"))(world,echo)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Nevada"))(state)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Sombra"))(state)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Regalos"))(state,{button=button,new=new,frame=frame,round=round,label=label},hud,screen,I)
+task.spawn(function()
+ require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("CeredyUI"))(hudKit,screen,I)
+end)
+require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Suspenso"))({frame=frame,round=round,button=button,label=label,new=new},screen,hud,p,state,I,function(kind)
+ if kind=="moneda" then ding(bell,1.8)
+ elseif kind=="trampa" then ding(thump,.75)
+ else
+  box.Volume=.06 dark.Volume=.07 tension.Volume=.05
+  ding(thump,.59) ding(roar,1.36)
+  task.delay(.79,function()
+   tween(roar,.43,{Volume=0})
+   tween(tension,.67,{Volume=.36}) tween(box,.67,{Volume=.28}) tween(dark,.67,{Volume=.35})
+  end)
+  task.delay(1.31,function() roar:Stop() roar.Volume=.57 end)
+ end
+end)
+-- La navegación de Roblox maneja cruceta y confirmación. Cada ventana tiene
+-- su propio foco para que la selección no pase a botones que quedan detrás.
+do
+ local input=game:GetService("UserInputService")
+ local gui=game:GetService("GuiService")
+ local tv=gui:IsTenFootInterface()
+ local function pad() return tv or input.PreferredInput==Enum.PreferredInput.Gamepad end
+ local shop,prizes=hud.Tienda,hud.Premios
+ local panel,voices,caught,vote=screen.Panel,hud.Sonidos,screen.Captura,hud.Dificultad
+ local prompt=round(frame(hud,.828,.746,.152,.051,ink,.08),8)
+ local caption=label(prompt,"",.02,.11,.96,.78,white)
+ prompt.Visible=false
+ local isPS=input:GetStringForKeyCode(Enum.KeyCode.ButtonB)=="ButtonCircle"
+ local function contain(container)
+  container.SelectionGroup=true
+  local stop=Enum.SelectionBehavior.Stop
+  container.SelectionBehaviorUp=stop container.SelectionBehaviorDown=stop
+  container.SelectionBehaviorLeft=stop container.SelectionBehaviorRight=stop
+ end
+ for _,container in {panel,voices,caught,rules,vote} do contain(container) end
+ local function visible(b)
+  if not b or not b.Selectable or b.AbsoluteSize.X<=0 or b.AbsoluteSize.Y<=0 then return false end
+  local n=b
+  while n and n~=screen do
+   if n:IsA("GuiObject") and not n.Visible then return false end
+   n=n.Parent
+  end
+  return n==screen
+ end
+ local function window()
+  if caught.Visible then return caught,caught:FindFirstChild("Continuar",true) end
+  if menu.Visible then
+   if rules.Visible then return rules,rules.VolverReglas end
+   return menu,play
+  end
+  if panel.Visible then
+   for i=1,5 do
+    local b=panel:FindFirstChild("Tab"..i,true)
+    if b and b.Line.Visible and b.Visible then return panel,b end
+   end
+   return panel,panel:FindFirstChild("CerrarTienda",true)
+  end
+  if voices.Visible then return voices,voices:FindFirstChild("Emote1",true) end
+  if vote.Visible then return vote,vote.Nivel2 end
+  if hud.Salir.Visible then return hud.Salir,hud.Salir end
+ end
+ play.SelectionOrder=-1
+ local lastWindow
+ local function refresh()
+  if not game:IsLoaded() or not screen.Enabled or screen.AbsoluteSize.X<1 then return end
+  local selected=gui.SelectedObject
+  local own=selected and selected:IsDescendantOf(screen)
+  local w,first=window()
+  local enabled=pad() and not gui.MenuIsOpen
+  prompt.Visible=enabled and hud.Visible and not w and shop.Visible
+  if prompt.Visible then caption.Text=own and ((isPS and "○" or "B").."  "..T("VOLVER")) or ("↑  "..T("MENÚ")) end
+  if not enabled then
+   if own then gui.SelectedObject=nil end
+   lastWindow=nil return
+  end
+  if selected and not own then return end
+  if w and (w~=lastWindow or not visible(selected)) then
+   if not visible(first) then
+    first=nil
+    for _,v in w:GetDescendants() do
+     if v:IsA("GuiButton") and visible(v) then first=v break end
+    end
+   end
+   if first==play then gui:Select(menu.Portada) else gui.SelectedObject=first end
+  elseif not w and (lastWindow or (own and not visible(selected))) then
+   gui.SelectedObject=nil
+  end
+  lastWindow=w
+ end
+ -- El botón principal también inicia desde la portada si la consola
+ -- recibe la confirmación antes de activar la navegación nativa.
+ local accept
+ input.InputEnded:Connect(function(key)
+  if key~=accept then return end
+  accept=nil
+  if not gui.MenuIsOpen and (gui.SelectedObject==play or not gui.SelectedObject) then startRound() end
+ end)
+ input.WindowFocusReleased:Connect(function() accept=nil end)
+ input.InputBegan:Connect(function(key,used)
+  if not pad() or gui.MenuIsOpen or input:GetFocusedTextBox() then return end
+  local obj=gui.SelectedObject
+  if obj and not obj:IsDescendantOf(screen) then return end
+  local w=window()
+  if key.KeyCode==Enum.KeyCode.ButtonA and w==menu and (not obj or obj==play) and not used then
+   accept=key
+  elseif key.KeyCode==Enum.KeyCode.ButtonB then
+   if w==panel then panel.Visible=false
+   elseif w==voices then voices.Visible=false
+   elseif w==rules then rules.Visible=false menu.Portada.Visible=true
+   elseif w==hud.Salir then state.Salir:FireServer()
+   elseif not w then gui.SelectedObject=nil end
+  elseif key.KeyCode==Enum.KeyCode.DPadUp and not w and not obj and visible(shop) then
+   gui.SelectedObject=shop
+  end
+ end)
+ local function arrange()
+  local gap=hint.Visible and 0 or -.105
+  shop.Position=u(.904,.579+gap) prizes.Position=u(.904,.683+gap)
+  prompt.Position=u(.828,.746+gap)
+  shop.NextSelectionUp=hint.Visible and hint or mute
+  mute.NextSelectionDown=hint.Visible and hint or shop
+ end
+ hint.NextSelectionDown=shop prizes.NextSelectionUp=shop
+ shop.NextSelectionDown=prizes
+ hint:GetPropertyChangedSignal("Visible"):Connect(arrange)
+ arrange()
+ local elapsed=0
+ Run.Heartbeat:Connect(function(dt)
+  elapsed+=dt
+  if elapsed<.075 then return end
+  elapsed=0 refresh()
+ end)
+end
+local last,pan=0,0
+p:SetAttribute("MenuPreparado",true)
+Run.RenderStepped:Connect(function(dt)
+ local t=os.clock()
+ if menu.Visible then
+  cam.CameraType=Enum.CameraType.Scriptable
+  -- Enfocar al Señor Rojo en el espacio libre entre la guía y los botones.
+  pan+=((rules.Visible and 1 or 0)-pan)*(1-math.exp(-dt*8))
+  local aspect=cam.ViewportSize.X/math.max(cam.ViewportSize.Y,1)
+  local offset=.15+pan*(aspect>1.75 and .091 or .068)
+  local angle=math.atan(2*offset*math.tan(math.rad(cam.FieldOfView/2))*math.clamp(aspect,1,2.5))
+  local target=V(0,15.2,0)
+  cam.Focus=C(target)
+  cam.CFrame=CFrame.lookAt(V(14+math.cos(t*.21)*2,14,34+pan*1.35),target)*R(0,angle,0)
+ end
+ hand:PivotTo(start*C(0,.55*math.sin(t*2.4),0)*R(0,math.sin(t*1.9)*.53,math.sin(t*3)*.19))
+ if t-last<.055 then return end last=t
+ for _,obj in world:GetChildren() do
+  if obj.Name=="Arbusto" then
+   local fading=p:GetAttribute("Arbusto")==obj:GetPivot().Position
+   if fading~=(obj:GetAttribute("TenueLocal")==true) then
+    obj:SetAttribute("TenueLocal",fading)
+    for _,leaf in obj:GetChildren() do
+     if leaf:IsA("BasePart") then leaf.LocalTransparencyModifier=fading and .78 or 0 end
+    end
+   end
+  end
+  if obj:GetAttribute("Gira") then obj:PivotTo(C(obj:GetPivot().Position)*R(0,t*1.65,0)) end
+ end
+ if menu.Visible or p:GetAttribute("Fuera") then tag.Enabled=false return end
+ local phase=state:GetAttribute("Fase")
+ local time=workspace:GetServerTimeNow()
+ local sec=math.max(0,math.ceil((state:GetAttribute("Fin") or 0)-time))
+ local ttl=string.format("%d:%02d",math.floor(sec/60),sec%60)
+ local k=state:GetAttribute("Llaves") or 0
+ local f=state:GetAttribute("Faros") or 0
+ local stage,obj=T("PLAZA"),T("Seguí las flechas rojas")
+ if p:GetAttribute("EnEspera") then
+  phase="Espera" stage=T("PARTIDA EN CURSO") obj=T("Esperá la próxima ronda en la plaza")
+ elseif phase=="Grupo" then
+  stage=T("LA PUERTA ROJA").."   •   "..T(({"Fácil","Normal","Difícil"})[state:GetAttribute("Nivel") or 2]).."   •   "..(state:GetAttribute("Grupo") or 0).." "..T("en grupo")
+  obj=T(p:GetAttribute("EnPuerta") and "Entramos juntos en %s" or "Acercate para entrar • %s",sec)
+ elseif phase=="Casa" then local rr=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+  local y=rr and rr.Position.Y or 0
+  stage=T(y>13 and "PISO 2" or y< -6 and "SÓTANO" or "PLANTA BAJA").."   /   "..ttl obj=k<3 and T("Llaves").."   "..k.." / 3" or T("Encontrá la salida")
+ elseif phase=="Noche" then stage=T("MEDIANOCHE").."   /   "..ttl local count=state:GetAttribute("Total") or 3
+  local waitFor=math.ceil((state:GetAttribute("Apertura") or 0)-time)
+  if f<count then obj=T(p:GetAttribute("Fusible") and "Llevalo al generador celeste" or world:FindFirstChild("Fusible") and "Buscá el fusible naranja" or "Acompañá al equipo al generador").."   "..f.." / "..count
+  elseif waitFor>0 then obj=T("Resistí").."   "..waitFor.." s"
+  elseif (state:GetAttribute("Carga") or 0)<100 then obj=T("Palanca roja al norte").."   "..(state:GetAttribute("Carga") or 0).."%"
+  else obj=T("¡Cruzá el portón norte!") end
+ elseif phase=="Final" then stage=T("AMANECER") obj=T("Volvemos a la plaza en %s",sec) end
+ status.Text=string.upper(stage) taskLabel.Text=obj
+ local safe=math.ceil((p:GetAttribute("Escudo") or 0)-time)
+ local danger=p:GetAttribute("Peligro")
+ local bush=phase=="Noche" and p:GetAttribute("Arbusto")~=nil
+ alert.Visible=(phase=="Casa" or phase=="Noche") and (danger==true or safe>0 or bush) and not victory.Visible
+ alert.BackgroundColor3=rgb(safe>0 and "147366" or "c32741")
+ alertText.Text=safe>0 and T("REFUGIO").."   "..safe.." s" or T("¡CORRÉ!  ESTÁ CERCA")
+ if bush and safe<=0 then
+  alert.BackgroundColor3=rgb(danger and "a64c14" or "106657")
+  alertText.Text=T(danger and "¡TE PUEDE OLER!" or "OCULTO EN EL ARBUSTO")
+ end
+ if alert.Visible and danger and t-lastBeat>.57 then lastBeat=t ding(thump,.56) end
+ local v=p:GetAttribute("Guia")
+ hint.Visible=phase~="Espera" and p:GetAttribute("Pase")==true and not p:GetAttribute("Dentro") and phase~="Final" and phase~="Grupo" and not victory.Visible
+ tag.Enabled=p:GetAttribute("Pase")==true and hint.Visible and t<guideUntil and v~=nil
+ hintText.Text=T(tag.Enabled and "SEGUÍ ▼" or "PISTA")
+ if tag.Enabled then
+  marker.Position=v+V(0,4+math.sin(t*5)*.46,0)
+  local pv,onscreen=cam:WorldToViewportPoint(marker.Position)
+  if not onscreen then hintText.Text=pv.X<cam.ViewportSize.X/2 and "◀ ◀" or "▶ ▶" end
+ end
+ local inMini=p:GetAttribute("EnCiudad")==true or p:GetAttribute("EnCeredy")==true
+ top.Visible=not victory.Visible and not inMini
+ if victory.Visible or inMini or notice.Text=="" then toast.Visible=false end
+ if inMini then alert.Visible=false end
+ if victory.Visible then sub.Text=phase=="Final" and T("Otra ronda en %s",sec) or T("Esperando al grupo").."   •   "..ttl end
+ local showChoice=victory.Visible and phase=="Final"
+ replayRow.Visible=showChoice
+ if showChoice then
+  replayRow.Position=UDim2.fromScale(.32,victoryBar.Position.Y.Scale+.05)
+  local want=p:GetAttribute("QuiereSeguir")
+  local doorName=state:GetAttribute("UltimaPuerta")=="Ciudad" and "CIUDAD" or "PUERTA ROJA"
+  replayBtn.Text=want==true and ("✓ "..doorName) or ("▶ "..doorName)
+  replayBtn.BackgroundColor3=rgb(want==true and "65ffda" or "42e8be")
+  plazaBtn.Text=want==false and "✓ PLAZA" or "PLAZA"
+  plazaBtn.BackgroundColor3=rgb(want==false and "c32741" or "25283d")
+ end
+end)
+end
+
+return Interface

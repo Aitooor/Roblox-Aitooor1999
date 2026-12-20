@@ -1,0 +1,76 @@
+{
+  "name": "EscapaPuebloTest",
+  "tree": {
+    "$className": "DataModel",
+
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Voxel"
+      }
+    },
+
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": { "$path": "../src/framework/core" },
+        "Platform": { "$path": "../src/framework/platform/shared" },
+        "Capability": {
+          "$className": "Folder",
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/shared" },
+          "Economy": { "$path": "../src/framework/capabilities/Economy/shared" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/shared" },
+          "Timers": { "$path": "../src/framework/capabilities/Timers/shared" },
+          "MatchPhases": { "$path": "../src/framework/capabilities/MatchPhases/shared" },
+          "Locale": { "$path": "../src/framework/capabilities/Locale/shared" },
+          "Pathfinding": { "$path": "../src/framework/capabilities/Pathfinding/shared" },
+          "RoomVote": { "$path": "../src/framework/capabilities/RoomVote/shared" },
+          "ReceiptLedger": { "$path": "../src/framework/capabilities/ReceiptLedger/shared" },
+          "FlightController": { "$path": "../src/framework/capabilities/FlightController/shared" },
+          "StalkerAI": { "$path": "../src/framework/capabilities/StalkerAI/shared" },
+          "HidingSpots": { "$path": "../src/framework/capabilities/HidingSpots/shared" },
+          "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/shared" },
+          "CustomHudKit": { "$path": "../src/framework/capabilities/CustomHudKit/shared" },
+          "SurvivalGames": { "$path": "../src/framework/capabilities/SurvivalGames/shared" }
+        }
+      },
+      "Games": { "$className": "Folder", "EscapaPuebloTest": { "$path": "../src/games/escapa-pueblo-test/shared" } }
+    },
+
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": { "$path": "../src/framework/platform/server" },
+        "Capability": {
+          "$className": "Folder",
+          "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/server" },
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/server" },
+          "Economy": { "$path": "../src/framework/capabilities/Economy/server" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/server" },
+          "Timers": { "$path": "../src/framework/capabilities/Timers/server" },
+          "MatchPhases": { "$path": "../src/framework/capabilities/MatchPhases/server" }
+        }
+      },
+      "Games": { "$className": "Folder", "EscapaPuebloTest": { "$path": "../src/games/escapa-pueblo-test/server" } }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": { "$path": "../src/framework/platform/client" },
+          "Capability": {
+            "$className": "Folder",
+            "Locale": { "$path": "../src/framework/capabilities/Locale/client" },
+            "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/client" },
+            "CustomHudKit": { "$path": "../src/framework/capabilities/CustomHudKit/client" }
+          }
+        },
+        "Games": { "$className": "Folder", "EscapaPuebloTest": { "$path": "../src/games/escapa-pueblo-test/client" } }
+      }
+    }
+  }
+}

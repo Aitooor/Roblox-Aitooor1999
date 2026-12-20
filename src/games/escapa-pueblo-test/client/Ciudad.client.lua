@@ -1,0 +1,478 @@
+local players = game:GetService("Players")
+local player = players.LocalPlayer
+local rs = game:GetService("ReplicatedStorage")
+local run = game:GetService("RunService")
+local light = game:GetService("Lighting")
+local net = rs:WaitForChild("CiudadApagon")
+local V, C, R = Vector3.new, CFrame.new, CFrame.Angles
+local gui = Instance.new("ScreenGui")
+gui.Name = "Ciudad"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 55
+gui.Enabled = false
+gui.Parent = player.PlayerGui
+local function panel(parent, name, x, y, w, h, size, button)
+    local t = Instance.new(if button then "TextButton" else "TextLabel")
+    t.Name = name
+    t.Size = UDim2.fromOffset(w, h)
+    t.AnchorPoint = Vector2.new(0.5, 0)
+    t.Position = UDim2.new(0.5, x, 0, y)
+    t.BackgroundTransparency = 0.12
+    t.BackgroundColor3 = Color3.fromHex("101829")
+    t.TextColor3 = Color3.fromHex("e2f4ff")
+    t.Font = Enum.Font.GothamBold
+    t.TextSize = size
+    t.Text = ""
+    t.BorderSizePixel = 0
+    t.Parent = parent
+    Instance.new("UICorner", t).CornerRadius = UDim.new(0, 7)
+    return t
+end
+local arcade = require(script.Parent:WaitForChild("CiudadArcade"))(gui, panel, net)
+local stunned = false
+local header = panel(gui, "Estado", 0, 6, 336, 31, 14)
+local hint = panel(gui, "Objetivo", 0, 74, 336, 40, 13)
+hint.TextWrapped = true
+local cells = {}
+for i = 1, 4 do
+    cells[i] = panel(gui, "Circuito", (i - 2.5) * 85, 41, 81, 29, 13)
+end
+local quit = panel(gui, "Salir", 132, 119, 72, 30, 12, true)
+quit.Text = "SALIR"
+quit.Activated:Connect(function()
+    net:FireServer("leave")
+end)
+local warning = panel(gui, "Alerta", 0, 119, 180, 30, 12)
+warning.Visible = false
+warning.TextColor3 = Color3.fromHex("ffb57d")
+local levelNames = { "Fácil", "Normal", "Difícil" }
+local activeLevel = 2
+local myVote = nil
+local voteButtons = {}
+local voteRow = Instance.new("Frame")
+voteRow.Name = "Dificultad"
+voteRow.Size = UDim2.fromOffset(336, 36)
+voteRow.AnchorPoint = Vector2.new(0.5, 0)
+voteRow.Position = UDim2.new(0.5, 0, 0, 156)
+voteRow.BackgroundTransparency = 1
+voteRow.Visible = false
+voteRow.Parent = gui
+for i = 1, 3 do
+    local b = panel(voteRow, "Voto" .. i, (i - 2) * 114, 0, 108, 34, 13, true)
+    b.Text = levelNames[i]
+    b.Font = Enum.Font.GothamBlack
+    b.Activated:Connect(function()
+        myVote = i
+        net:FireServer("vote", i)
+    end)
+    voteButtons[i] = b
+end
+local creature = require(rs.Games.EscapaPuebloTest.Vigia)
+local active, world, role, latest, draw, pos, direction, track
+local markers = {}
+local saved = {}
+local muted = {}
+local version = 0
+local names = { "A", "B", "C", "D", "NÚCLEO" }
+local cyan = Color3.fromHex("78ffee")
+local amber = Color3.fromHex("ffb472")
+local crimson = Color3.fromHex("ff3658")
+local sealed = false
+local escapeMarker = nil
+local escapePos = nil
+local currentPhase = 1
+local phaseLighting = {
+    [1] = { Ambient = Color3.fromHex("323047"), OutdoorAmbient = Color3.fromHex("424969"), Brightness = 0.76 },
+    [2] = { Ambient = Color3.fromHex("472844"), OutdoorAmbient = Color3.fromHex("683b52"), Brightness = 0.88 },
+    [3] = { Ambient = Color3.fromHex("5a1f2b"), OutdoorAmbient = Color3.fromHex("3d2a4e"), Brightness = 0.96 },
+    [4] = { Ambient = Color3.fromHex("4d0c16"), OutdoorAmbient = Color3.fromHex("2e0911"), Brightness = 0.62 },
+}
+local function applyPhaseLight(phase)
+    local cfg = phaseLighting[phase]
+    if not cfg then
+        return
+    end
+    local tween = game:GetService("TweenService")
+    tween:Create(light, TweenInfo.new(0.8), cfg):Play()
+end
+local function seal(center)
+    sealed = true
+    latest = center + V(0, 5, 0)
+    pos = latest
+    for _, marker in markers do
+        marker.Parent.Enabled = false
+    end
+    if escapeMarker then
+        escapeMarker.Parent.Enabled = false
+    end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if root then
+        local away = V(root.Position.X - center.X, 0, root.Position.Z - center.Z)
+        if away.Magnitude > 0.01 then
+            direction = away.Unit
+        end
+    end
+    local tween = game:GetService("TweenService")
+    for j = 1, 16 do
+        local beam = Instance.new("Part")
+        beam.Name = "Prisión de luz"
+        beam.Anchored = true
+        beam.CanCollide = false
+        beam.CanTouch = false
+        beam.CanQuery = false
+        beam.Size = V(0.25, 30, 0.25)
+        beam.Material = Enum.Material.Neon
+        beam.Color = cyan
+        local cf = C(center) * R(0, j * math.pi / 8, 0)
+        beam.CFrame = cf * C(0, 15, 20)
+        beam.Parent = world
+        tween:Create(beam, TweenInfo.new(1.8, Enum.EasingStyle.Quint), { CFrame = cf * C(0, 15, 7) }):Play()
+    end
+end
+local function start(job, center)
+    sealed = false
+    active = true
+    role = job
+    currentPhase = 1
+    escapePos = nil
+    escapeMarker = nil
+
+    world = Instance.new("Folder")
+    world.Name = "CiudadLocal"
+    world.Parent = workspace
+    draw = creature(world)
+    direction = V(0, 0, -1)
+    local pueblo = player.PlayerGui:FindFirstChild("EnEstePueblo")
+    if pueblo then
+        saved.gui = pueblo
+        saved.enabled = pueblo.Enabled
+        pueblo.Enabled = false
+    end
+    for k, value in
+        {
+            ClockTime = 0.3,
+            Brightness = 0.76,
+            Ambient = Color3.fromHex("323047"),
+            OutdoorAmbient = Color3.fromHex("424969"),
+            ExposureCompensation = -0.23,
+        }
+    do
+        saved[k] = light[k]
+        light[k] = value
+    end
+    local assets = {}
+    for _, name in { "Halloween Music Box", "LaCasona", "Creepy Night" } do
+        local sound = rs:FindFirstChild(name)
+        if sound then
+            assets[sound.SoundId] = true
+        end
+    end
+    for _, a in game.SoundService:GetChildren() do
+        if a:IsA("AudioPlayer") and assets[a.Asset] then
+            muted[a] = a.Volume
+            a.Volume = 0
+        end
+    end
+    track = Instance.new("Sound")
+    local music = rs:FindFirstChild("LaCasona")
+    track.SoundId = if music then music.SoundId else "rbxasset://sounds/action_falling.ogg"
+    track.Looped = true
+    track.Volume = if music then 0.34 else 0.13
+    track.PlaybackSpeed = 0.72
+    track.Parent = world
+    track:Play()
+    local cloud = Instance.new("Part")
+    cloud.Size = V(100, 1, 100)
+    cloud.Anchored = true
+    cloud.CanCollide = false
+    cloud.CanQuery = false
+    cloud.Transparency = 1
+    cloud.Parent = world
+    local rain = Instance.new("ParticleEmitter")
+    rain.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    rain.EmissionDirection = Enum.NormalId.Bottom
+    rain.Orientation = Enum.ParticleOrientation.VelocityParallel
+    rain.Speed = NumberRange.new(77)
+    rain.Rate = 340
+    rain.Lifetime = NumberRange.new(0.52)
+    rain.Size = NumberSequence.new(0.32)
+    rain.Squash = NumberSequence.new(-0.85)
+    rain.Transparency = NumberSequence.new(0.38)
+    rain.Parent = cloud
+    for i, v in { V(-170, 0, -170), V(170, 0, -170), V(170, 0, 170), V(-170, 0, 170), V(0, 0, 0) } do
+        local anchor = cloud:Clone()
+        anchor:ClearAllChildren()
+        anchor.Size = V(1, 1, 1)
+        anchor.Position = center + v + V(0, 13, 0)
+        anchor.Parent = world
+        local b = Instance.new("BillboardGui")
+        b.Size = UDim2.fromOffset(94, 24)
+        b.AlwaysOnTop = true
+        b.Parent = anchor
+        markers[i] = panel(b, "Way", 0, 0, 94, 24, 12)
+    end
+    local phase = 0
+    local footsteps = Instance.new("Sound")
+    footsteps.SoundId = "rbxasset://sounds/action_jump_land.mp3"
+    footsteps.PlaybackSpeed = 0.48
+    footsteps.Parent = world
+    local lastFoot = 0
+    local beat = 0
+    local pulse = Instance.new("Sound")
+    pulse.SoundId = "rbxasset://sounds/volume_slider.ogg"
+    pulse.Volume = 0.17
+    pulse.Parent = world
+    run:BindToRenderStep("CiudadVigia", Enum.RenderPriority.Camera.Value + 2, function(dt)
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not latest or not root then
+            return
+        end
+        arcade.render(root, dt)
+        cloud.Position = root.Position + V(0, 35, 0)
+        if not pos or (latest - pos).Magnitude > 95 then
+            pos = latest
+        end
+        local step = (latest - pos) * math.min(1, dt * 22)
+        pos += step
+        if step.Magnitude > 0.01 then
+            direction = step.Unit
+        end
+        phase += math.min(step.Magnitude * 0.36, 0.6) + dt * 0.58
+        local range = (root.Position - pos).Magnitude
+        if not sealed and math.floor(phase / math.pi) ~= lastFoot and range < 85 then
+            footsteps.Volume = (1 - range / 85) * 0.65
+            footsteps:Play()
+        end
+        lastFoot = math.floor(phase / math.pi)
+        beat -= dt
+        if beat <= 0 then
+            beat = 0.94 / track.PlaybackSpeed
+            pulse.PlaybackSpeed = ({ 0.28, 0.42, 0.33, 0.31 })[math.floor(time() / 4) % 4 + 1]
+            pulse:Play()
+        end
+        draw(CFrame.lookAt(pos, pos + direction) * R(0, 0, if stunned then 1.18 else 0), phase)
+        track.PlaybackSpeed = 0.72 + 0.43 * math.clamp(1 - (root.Position - pos).Magnitude / 85, 0, 1)
+    end)
+end
+local function stop()
+    if not active then
+        return
+    end
+    active = false
+    run:UnbindFromRenderStep("CiudadVigia")
+    world:Destroy()
+    for k, value in saved do
+        if k ~= "gui" and k ~= "enabled" then
+            light[k] = value
+        end
+    end
+    if saved.gui then
+        saved.gui.Enabled = saved.enabled
+    end
+    for a, vol in muted do
+        if a.Parent then
+            a.Volume = vol
+        end
+    end
+    table.clear(saved)
+    table.clear(muted)
+    table.clear(markers)
+    escapeMarker = nil
+    escapePos = nil
+    currentPhase = 1
+    pos = nil
+    latest = nil
+    draw = nil
+    track = nil
+end
+player:GetAttributeChangedSignal("Fuera"):Connect(function()
+    if active and saved.gui then
+        local down = player:GetAttribute("Fuera") == true
+        saved.gui.Enabled = down
+        gui.Enabled = not down
+    end
+end)
+net.OnClientEvent:Connect(
+    function(
+        cmd,
+        a,
+        b,
+        left,
+        alive,
+        held,
+        repair,
+        safe,
+        used,
+        _present,
+        score,
+        combo,
+        cd,
+        frenzy,
+        mode,
+        bonk,
+        phase,
+        sealProg,
+        _goldId,
+        _goldPos,
+        gatePos
+    )
+        if cmd == "pop" then
+            arcade.pop(a, b)
+            return
+        end
+        if cmd == "bite" then
+            arcade.pop("ÑAM ×" .. left, b, a, left)
+            return
+        end
+        if cmd == "gold" then
+            arcade.gold(b)
+            return
+        end
+        if cmd == "phase" and active then
+            currentPhase = a or 1
+            applyPhaseLight(currentPhase)
+            arcade.phase(currentPhase)
+            if b then
+                escapePos = b
+                if not escapeMarker and world then
+                    local anchor = Instance.new("Part")
+                    anchor.Size = V(1, 1, 1)
+                    anchor.Anchored = true
+                    anchor.CanCollide = false
+                    anchor.CanQuery = false
+                    anchor.Transparency = 1
+                    anchor.Position = b + V(0, 18, 0)
+                    anchor.Parent = world
+                    local bg = Instance.new("BillboardGui")
+                    bg.Size = UDim2.fromOffset(146, 32)
+                    bg.AlwaysOnTop = true
+                    bg.Parent = anchor
+                    escapeMarker = panel(bg, "EscapeWay", 0, 0, 146, 32, 13)
+                    escapeMarker.TextColor3 = crimson
+                    escapeMarker.Font = Enum.Font.GothamBlack
+                end
+            end
+            return
+        end
+        version += 1
+        local down = active and player:GetAttribute("Fuera") == true
+        gui.Enabled = not down or cmd == "exit"
+        if active and saved.gui then
+            saved.gui.Enabled = down
+        end
+        quit.Visible = cmd ~= "exit" and cmd ~= "seal"
+        voteRow.Visible = cmd == "queue"
+        warning.Visible = false
+        for _, cell in cells do
+            cell.Visible = cmd == "tick"
+        end
+        if cmd == "exit" then
+            stop()
+            myVote = nil
+            header.Text = a .. (if left then "   •   RANGO " .. left else "")
+            hint.Text = (
+                if alive
+                then "¡Fase 2! Escapá del pueblo de noche.\n"
+                else ""
+            ) .. "Puntos  " .. (b or 0) .. "    •    Récord de sesión  " .. arcade.stop(b)
+            local id = version
+            task.delay(4.5, function()
+                if version == id then
+                    gui.Enabled = false
+                end
+            end)
+        elseif cmd == "queue" then
+            activeLevel = b or 2
+            local votes = left or { 0, 0, 0 }
+            header.Text = "CIUDAD   /   " .. levelNames[activeLevel] .. "   •   " .. a .. " s"
+            hint.Text = "Elegí dificultad y esperá en la puerta.\nFase 1: A–D → 3 sellos → Portón  •  Fase 2: ¡Pueblo de noche!"
+            for i = 1, 3 do
+                local btn = voteButtons[i]
+                local count = votes[i] or 0
+                local isWinner = i == activeLevel
+                local isMine = i == myVote
+                btn.Text = (if isMine then "✓ " else "") .. levelNames[i] .. " (" .. count .. ")"
+                btn.BackgroundColor3 = Color3.fromHex(if isWinner then "1b5b5f" else "101829")
+                btn.TextColor3 = if isWinner then cyan else Color3.fromHex("e2f4ff")
+            end
+        elseif cmd == "seal" and active then
+            header.Text = "FASE 1 COMPLETADA • ¡AL PUEBLO!"
+            hint.Text = "Saliste de la Ciudad. Ahora escapá del pueblo de noche…"
+            seal(a)
+        elseif cmd == "start" then
+            activeLevel = alive or 2
+            myVote = nil
+            start(a, b)
+            arcade.start(world, left)
+        elseif cmd == "tick" and active then
+            latest = a
+            stunned = bonk
+            local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            local danger = root ~= nil and (root.Position - a).Magnitude < 58
+            arcade.tick(score, combo, cd, frenzy, mode, phase or currentPhase, danger, safe)
+            if gatePos and not escapePos then
+                escapePos = gatePos
+            end
+            local phaseName = ({ "APAGÓN", "SOBRECARGA", "CAOS 67", "APAGÓN TOTAL" })[phase or currentPhase] or "APAGÓN"
+            header.Text = string.format(
+                "F%d %s • %s  %d:%02d • %d",
+                phase or currentPhase,
+                phaseName,
+                levelNames[activeLevel] or "Normal",
+                math.floor(left / 60),
+                left % 60,
+                alive
+            )
+            header.TextColor3 = if (phase or currentPhase) >= 3
+                then crimson
+                elseif safe then cyan
+                else amber
+            if danger then
+                warning.Visible = true
+                warning.Text = if safe
+                    then "REFUGIO ACTIVO"
+                    elseif (phase or currentPhase) >= 3 then "¡CORRE BRO!"
+                    else "¡TURBO PARA BONK!"
+            end
+            if left <= 0 then
+                header.Text = "APAGÓN TOTAL   •   " .. alive .. " en pie"
+                header.TextColor3 = crimson
+            end
+            local all = true
+            for i, seconds in b do
+                if seconds == 0 then
+                    all = false
+                end
+                cells[i].Text = names[i] .. "  " .. (if seconds > 0 then seconds .. " s" else "OFF")
+                cells[i].TextColor3 = if seconds > 0 then cyan else amber
+            end
+            for i, m in markers do
+                m.Parent.Enabled = if i == 5
+                    then (all and (phase or currentPhase) == 2)
+                    else b[i] <= 12
+                if root then
+                    m.Text = names[i] .. "  " .. math.floor((root.Position - m.Parent.Parent.Position).Magnitude)
+                end
+            end
+            if escapeMarker and root and escapePos then
+                escapeMarker.Parent.Enabled = (phase or currentPhase) >= 3
+                escapeMarker.Text = "¡ESCAPE!  " .. math.floor((root.Position - escapePos).Magnitude) .. " m"
+            end
+            local perk = if role == "Ingeniería"
+                then "Reparación rápida"
+                elseif role == "Civil" then "Carrera rápida • +6 s"
+                elseif used then "Flash agotado"
+                else "Flash automático ×1"
+            hint.Text = if left <= 0
+                then "Sin energía. ¡Sobreviví hasta el final!"
+                elseif (phase or currentPhase) >= 3 and escapePos then "¡PORTÓN ABIERTO!  Corré al faro antes de que te atrape."
+                elseif repair then "Reconectando… " .. repair .. " s"
+                elseif all then string.format(
+                    "SOBRECARGA • Sello rosa %d/3  (%.0f%%)\n¡Mantené A–D encendidos!",
+                    math.floor(held / 5),
+                    (sealProg or 0) * 100
+                )
+                else perk .. "   •   Encendé A–D\n4 panes en racha = encendido instantáneo."
+        end
+    end
+)
