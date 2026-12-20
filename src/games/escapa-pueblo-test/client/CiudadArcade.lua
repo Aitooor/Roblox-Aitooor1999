@@ -128,10 +128,12 @@ return function(gui, panel, net)
         local captured = time()
         task.delay(2.8, function()
             if captured + 2.75 <= time() and phaseBanner.Visible then
-                tween:Create(phaseBanner, TweenInfo.new(0.4), {
-                    TextTransparency = 1,
-                    BackgroundTransparency = 1,
-                }):Play()
+                tween
+                    :Create(phaseBanner, TweenInfo.new(0.4), {
+                        TextTransparency = 1,
+                        BackgroundTransparency = 1,
+                    })
+                    :Play()
                 tween:Create(phaseSub, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
                 task.delay(0.42, function()
                     if captured + 3.1 <= time() then
@@ -226,15 +228,11 @@ return function(gui, panel, net)
                 conf.BackgroundColor3 = ({ lime, pink, yellow })[i % 3 + 1]
                 conf.Position = UDim2.fromScale(0.5, 0.53)
                 tween
-                    :Create(
-                        conf,
-                        TweenInfo.new(0.65),
-                        {
-                            Position = UDim2.fromScale(0.5 + 0.32 * math.cos(i * 2.4), 0.53 + 0.27 * math.sin(i * 2.4)),
-                            Rotation = i * 48,
-                            BackgroundTransparency = 1,
-                        }
-                    )
+                    :Create(conf, TweenInfo.new(0.65), {
+                        Position = UDim2.fromScale(0.5 + 0.32 * math.cos(i * 2.4), 0.53 + 0.27 * math.sin(i * 2.4)),
+                        Rotation = i * 48,
+                        BackgroundTransparency = 1,
+                    })
                     :Play()
                 debris:AddItem(conf, 0.7)
             end
@@ -255,7 +253,9 @@ return function(gui, panel, net)
             elseif phase == 3 then "¡CORRE AL PORTÓN!"
             elseif phase == 4 then "¡APAGÓN TOTAL!"
             else ({ "PAN DOBLE  ×2", "¡PIES DE COHETE!", "¡EL VIGÍA SE PICÓ!" })[mode] or "7 PANES = SUPERPODER"
-        event.BackgroundColor3 = if frenzy > 0 or mode == 3 or (phase and phase >= 3)
+        event.BackgroundColor3 = if frenzy > 0
+                or mode == 3
+                or (phase and phase >= 3)
             then pink
             else Color3.fromHex("6227ba")
         if frenzy > 0 then
@@ -280,11 +280,7 @@ return function(gui, panel, net)
         cam.FieldOfView += ((if now < boost then original + 11 else original) - cam.FieldOfView) * math.min(1, dt * 11)
         if now < shakeEnd and shakeMag > 0 then
             local factor = (shakeEnd - now) * shakeMag
-            cam.CFrame = cam.CFrame * C(
-                (math.random() - 0.5) * factor,
-                (math.random() - 0.5) * factor,
-                0
-            )
+            cam.CFrame = cam.CFrame * C((math.random() - 0.5) * factor, (math.random() - 0.5) * factor, 0)
         else
             shakeMag = 0
         end

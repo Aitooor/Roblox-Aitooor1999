@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Shared the Pueblo HUD palette and voting controls across all three doors.
+- Moved the Roblox flight sweep out of the pure Luau tree, keeping the runtime path.
+  Typed continuation reservations and added replay group tests to RoomVote.
+
 ### Fixed
 
 - Pueblo waits up to 12 seconds for final choices and continues as soon as everyone responds.

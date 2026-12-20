@@ -15,4 +15,14 @@ Assert.equal(VoteMath.validChoice(2, 3), true, "integer in range valid")
 Assert.equal(VoteMath.validChoice(2.5, 3), false, "fraction rejected")
 Assert.equal(VoteMath.validChoice(4, 3), false, "out of range rejected")
 
+local players = { a = true, b = true, c = true }
+local votes = { a = true, b = false, departed = true }
+Assert.equal(VoteMath.replayGroup(players, votes, false), nil, "wait for missing vote")
+local expired = assert(VoteMath.replayGroup(players, votes, true))
+Assert.equal(#expired, 1, "ignore departed, declined and unanswered")
+Assert.equal(expired[1], "a", "only willing active players replay")
+local mixed = assert(VoteMath.replayGroup(players, { a = false, b = true, c = true }, false))
+Assert.equal(#mixed, 2, "resolve before timeout when all reply")
+Assert.equal(#assert(VoteMath.replayGroup(players, { a = false, b = false, c = false }, false)), 0, "all leave")
+
 print("RoomVoteMath OK")

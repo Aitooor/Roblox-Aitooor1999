@@ -27,7 +27,10 @@
           "Pathfinding": { "$path": "../src/framework/capabilities/Pathfinding/shared" },
           "RoomVote": { "$path": "../src/framework/capabilities/RoomVote/shared" },
           "ReceiptLedger": { "$path": "../src/framework/capabilities/ReceiptLedger/shared" },
-          "FlightController": { "$path": "../src/framework/capabilities/FlightController/shared" },
+          "FlightController": {
+            "$path": "../src/framework/capabilities/FlightController/shared",
+            "Clearance": { "$path": "../src/framework/capabilities/FlightController/platform/Clearance.lua" }
+          },
           "StalkerAI": { "$path": "../src/framework/capabilities/StalkerAI/shared" },
           "HidingSpots": { "$path": "../src/framework/capabilities/HidingSpots/shared" },
           "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/shared" },

@@ -6,7 +6,7 @@ local VoteMath = require(
         :WaitForChild("RoomVote")
         :WaitForChild("VoteMath")
 )
-local M = {}
+local M = { replayGroup = VoteMath.replayGroup }
 
 function M.inside(pos, door)
     return VoteMath.insideZone(pos, door, 10.5, 7)

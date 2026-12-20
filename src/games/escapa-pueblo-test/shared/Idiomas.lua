@@ -1,5 +1,5 @@
 -- Español de origen | English | Português (BR). %s se sustituye después de traducir.
-local source=[[
+local source = [[
 PRUEBA GRATIS • Equipo por sesión|FREE TEST • Gear lasts one session|TESTE GRÁTIS • Equipamento por sessão
 Fácil|Easy|Fácil
 Normal|Normal|Normal
@@ -226,36 +226,56 @@ Volvé a la estatua|Return to the statue|Volte à estátua
 Fusibles|Fuses|Fusíveis
 Palanca roja al norte|Red switch to the north|Alavanca vermelha ao norte
 ]]
-local Translator=require(game:GetService("ReplicatedStorage"):WaitForChild("Framework"):WaitForChild("Capability"):WaitForChild("Locale"):WaitForChild("Translator"))
-local loc=game:GetService("LocalizationService").RobloxLocaleId:sub(1,2)
-local initialId=Translator.languageForLocale(loc,{"es","en","pt"})
-local tbl=Translator.parse(source,{"ES","EN","PT"},initialId)
-local localeApi=nil
-local lang={names={"ES","EN","PT"},dict=tbl.dict,labels={},id=tbl.id}
+local Translator = require(
+    game:GetService("ReplicatedStorage")
+        :WaitForChild("Framework")
+        :WaitForChild("Capability")
+        :WaitForChild("Locale")
+        :WaitForChild("Translator")
+)
+local loc = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2)
+local initialId = Translator.languageForLocale(loc, { "es", "en", "pt" })
+local tbl = Translator.parse(source, { "ES", "EN", "PT" }, initialId)
+local localeApi = nil
+local lang = { names = { "ES", "EN", "PT" }, dict = tbl.dict, labels = {}, id = tbl.id }
 function lang.attach(api)
- if not api then return end
- localeApi=api
- api.setSource(source,false)
- lang.dict=api.dict
- lang.labels=api.labels
- lang.id=api.getId()
+    if not api then
+        return
+    end
+    localeApi = api
+    api.setSource(source, false)
+    lang.dict = api.dict
+    lang.labels = api.labels
+    lang.id = api.getId()
 end
-function lang.t(key,arg)
- if localeApi then return localeApi.t(key,arg) end
- return Translator.translate(tbl,key,arg)
+function lang.t(key, arg)
+    if localeApi then
+        return localeApi.t(key, arg)
+    end
+    return Translator.translate(tbl, key, arg)
 end
-function lang.bind(label,key)
- if localeApi then localeApi.bind(label,key) return end
- label.AutoLocalize=false
- lang.labels[label]=key label.Text=lang.t(key)
- label.Destroying:Once(function() lang.labels[label]=nil end)
+function lang.bind(label, key)
+    if localeApi then
+        localeApi.bind(label, key)
+        return
+    end
+    label.AutoLocalize = false
+    lang.labels[label] = key
+    label.Text = lang.t(key)
+    label.Destroying:Once(function()
+        lang.labels[label] = nil
+    end)
 end
 function lang.cycle()
- if localeApi then
-  lang.id=localeApi.cycle()
-  return
- end
- lang.id=Translator.cycle(tbl)
- for t,key in lang.labels do if t.Parent then t.Text=lang.t(key) end end
+    if localeApi then
+        lang.id = localeApi.cycle()
+        return
+    end
+    lang.id = Translator.cycle(tbl)
+    for t, key in lang.labels do
+        if t.Parent then
+            t.Text = lang.t(key)
+        end
+    end
 end
 return lang

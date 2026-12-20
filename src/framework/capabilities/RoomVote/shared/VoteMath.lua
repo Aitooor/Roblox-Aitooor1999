@@ -26,4 +26,17 @@ function VoteMath.validChoice(id: any, optionCount: number): boolean
     return type(id) == "number" and id % 1 == 0 and id >= 1 and id <= optionCount
 end
 
+-- A missing decision is pending, while false explicitly returns to the lobby.
+function VoteMath.replayGroup<K, V>(players: { [K]: V }, votes: { [K]: boolean }, expired: boolean): { K }?
+    local group: { K } = {}
+    for player in players do
+        if votes[player] == nil and not expired then
+            return nil
+        elseif votes[player] then
+            table.insert(group, player)
+        end
+    end
+    return group
+end
+
 return VoteMath

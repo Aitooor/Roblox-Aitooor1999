@@ -375,11 +375,11 @@ net.OnClientEvent:Connect(
             stop()
             myVote = nil
             header.Text = a .. (if left then "   •   RANGO " .. left else "")
-            hint.Text = (
-                if alive
-                then "¡Fase 2! Escapá del pueblo de noche.\n"
-                else ""
-            ) .. "Puntos  " .. (b or 0) .. "    •    Récord de sesión  " .. arcade.stop(b)
+            hint.Text = (if alive then "¡Fase 2! Escapá del pueblo de noche.\n" else "")
+                .. "Puntos  "
+                .. (b or 0)
+                .. "    •    Récord de sesión  "
+                .. arcade.stop(b)
             local id = version
             task.delay(4.5, function()
                 if version == id then
@@ -390,7 +390,8 @@ net.OnClientEvent:Connect(
             activeLevel = b or 2
             local votes = left or { 0, 0, 0 }
             header.Text = "CIUDAD   /   " .. levelNames[activeLevel] .. "   •   " .. a .. " s"
-            hint.Text = "Elegí dificultad y esperá en la puerta.\nFase 1: A–D → 3 sellos → Portón  •  Fase 2: ¡Pueblo de noche!"
+            hint.Text =
+                "Elegí dificultad y esperá en la puerta.\nFase 1: A–D → 3 sellos → Portón  •  Fase 2: ¡Pueblo de noche!"
             for i = 1, 3 do
                 local btn = voteButtons[i]
                 local count = votes[i] or 0
@@ -419,7 +420,8 @@ net.OnClientEvent:Connect(
             if gatePos and not escapePos then
                 escapePos = gatePos
             end
-            local phaseName = ({ "APAGÓN", "SOBRECARGA", "CAOS 67", "APAGÓN TOTAL" })[phase or currentPhase] or "APAGÓN"
+            local phaseName = ({ "APAGÓN", "SOBRECARGA", "CAOS 67", "APAGÓN TOTAL" })[phase or currentPhase]
+                or "APAGÓN"
             header.Text = string.format(
                 "F%d %s • %s  %d:%02d • %d",
                 phase or currentPhase,
@@ -429,10 +431,7 @@ net.OnClientEvent:Connect(
                 left % 60,
                 alive
             )
-            header.TextColor3 = if (phase or currentPhase) >= 3
-                then crimson
-                elseif safe then cyan
-                else amber
+            header.TextColor3 = if (phase or currentPhase) >= 3 then crimson elseif safe then cyan else amber
             if danger then
                 warning.Visible = true
                 warning.Text = if safe
@@ -453,9 +452,7 @@ net.OnClientEvent:Connect(
                 cells[i].TextColor3 = if seconds > 0 then cyan else amber
             end
             for i, m in markers do
-                m.Parent.Enabled = if i == 5
-                    then (all and (phase or currentPhase) == 2)
-                    else b[i] <= 12
+                m.Parent.Enabled = if i == 5 then (all and (phase or currentPhase) == 2) else b[i] <= 12
                 if root then
                     m.Text = names[i] .. "  " .. math.floor((root.Position - m.Parent.Parent.Position).Magnitude)
                 end
@@ -471,7 +468,9 @@ net.OnClientEvent:Connect(
                 else "Flash automático ×1"
             hint.Text = if left <= 0
                 then "Sin energía. ¡Sobreviví hasta el final!"
-                elseif (phase or currentPhase) >= 3 and escapePos then "¡PORTÓN ABIERTO!  Corré al faro antes de que te atrape."
+                elseif
+                    (phase or currentPhase) >= 3 and escapePos
+                then "¡PORTÓN ABIERTO!  Corré al faro antes de que te atrape."
                 elseif repair then "Reconectando… " .. repair .. " s"
                 elseif all then string.format(
                     "SOBRECARGA • Sello rosa %d/3  (%.0f%%)\n¡Mantené A–D encendidos!",
