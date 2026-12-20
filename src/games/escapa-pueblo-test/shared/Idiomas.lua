@@ -687,6 +687,7 @@ Gana %s monedas jugando|Earn %s coins playing|Ganhe %s moedas jogando
 ¡Nivel 1 completado! +40 ◆ +1 🎡 • Nivel 2|Level 1 complete! +40 ◆ +1 🎡 • Level 2|Nível 1 concluído! +40 ◆ +1 🎡 • Nível 2
 ¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO|Level 2 complete! +80 ◆ +2 🎡 • Level 3 PRO|Nível 2 concluído! +80 ◆ +2 🎡 • Nível 3 PRO
 ¡Misiones PRO completadas! +120 ◆ +2 🎡|PRO quests complete! +120 ◆ +2 🎡|Missões PRO concluídas! +120 ◆ +2 🎡
+🔑 LLAVE DE ESCAPE|🔑 ESCAPE KEY|🔑 CHAVE DE FUGA
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

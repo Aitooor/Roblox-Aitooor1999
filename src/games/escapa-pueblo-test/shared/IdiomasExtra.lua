@@ -686,4 +686,5 @@ Gana %s monedas jugando|Gagne %s pièces en jouant|Verdiene %s Münzen beim Spie
 ¡Nivel 1 completado! +40 ◆ +1 🎡 • Nivel 2|Niveau 1 terminé ! +40 ◆ +1 🎡 • Niveau 2|Stufe 1 fertig! +40 ◆ +1 🎡 • Stufe 2|Level 1 selesai! +40 ◆ +1 🎡 • Level 2|レベル1完了！+40 ◆ +1 🎡 • レベル2|레벨 1 완료! +40 ◆ +1 🎡 • 레벨 2
 ¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO|Niveau 2 terminé ! +80 ◆ +2 🎡 • Niveau 3 PRO|Stufe 2 fertig! +80 ◆ +2 🎡 • Stufe 3 PRO|Level 2 selesai! +80 ◆ +2 🎡 • Level 3 PRO|レベル2完了！+80 ◆ +2 🎡 • レベル3 PRO|레벨 2 완료! +80 ◆ +2 🎡 • 레벨 3 PRO
 ¡Misiones PRO completadas! +120 ◆ +2 🎡|Missions PRO terminées ! +120 ◆ +2 🎡|PRO-Quests fertig! +120 ◆ +2 🎡|Misi PRO selesai! +120 ◆ +2 🎡|PROクエスト完了！+120 ◆ +2 🎡|PRO 퀘스트 완료! +120 ◆ +2 🎡
+🔑 LLAVE DE ESCAPE|🔑 CLÉ DE FUITE|🔑 FLUCHTSCHLÜSSEL|🔑 KUNCI KABUR|🔑 脱出の鍵|🔑 탈출 열쇠
 ]]

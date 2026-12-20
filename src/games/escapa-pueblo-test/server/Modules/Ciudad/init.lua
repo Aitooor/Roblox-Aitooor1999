@@ -610,6 +610,42 @@ return function(town, enter, leave, onEscape, registerReplay)
         keyLight.Brightness = 4
         keyLight.Enabled = false
         keyLight.Parent = keyPart
+        local keyBeam = Instance.new("Part")
+        keyBeam.Name = "HazLlave"
+        keyBeam.Shape = Enum.PartType.Cylinder
+        keyBeam.Size = V(24, 2.2, 2.2)
+        keyBeam.CFrame = C(keyPos + V(0, 10, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+        keyBeam.Anchored = true
+        keyBeam.CanCollide = false
+        keyBeam.CanTouch = false
+        keyBeam.CanQuery = false
+        keyBeam.Material = Enum.Material.Neon
+        keyBeam.Color = Color3.fromHex("ffd45a")
+        keyBeam.Transparency = 1
+        keyBeam.Parent = keyPart
+        local keyTag = Instance.new("BillboardGui")
+        keyTag.Name = "LlaveTag"
+        keyTag.Size = UDim2.fromOffset(180, 34)
+        keyTag.StudsOffset = V(0, 4.5, 0)
+        keyTag.AlwaysOnTop = true
+        keyTag.Enabled = false
+        keyTag.Parent = keyPart
+        local keyLbl = Instance.new("TextLabel")
+        keyLbl.Size = UDim2.fromScale(1, 1)
+        keyLbl.BackgroundColor3 = Color3.fromHex("16142c")
+        keyLbl.BackgroundTransparency = 0.1
+        keyLbl.BorderSizePixel = 0
+        keyLbl.TextColor3 = Color3.fromHex("ffd45a")
+        keyLbl.Font = Enum.Font.GothamBlack
+        keyLbl.TextSize = 14
+        keyLbl.Text = "🔑 LLAVE DE ESCAPE"
+        keyLbl.Parent = keyTag
+        Instance.new("UICorner", keyLbl).CornerRadius = UDim.new(0, 8)
+        local keyStroke = Instance.new("UIStroke")
+        keyStroke.Color = Color3.fromHex("ffd45a")
+        keyStroke.Thickness = 1.5
+        keyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        keyStroke.Parent = keyLbl
         keyPart.Parent = city
 
         local doorOpen = false
@@ -1595,6 +1631,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                 electricDoor.Transparency = 1
                 keyPart.Transparency = 0.05
                 keyLight.Enabled = true
+                keyBeam.Transparency = 0.52
+                keyTag.Enabled = true
                 alarmSound:Play()
                 distract(origin, 8)
                 vigiaTaunt("🚨 ¡ALARMAS ACTIVADAS!")
@@ -1608,6 +1646,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                         hasKey = true
                         keyPart.Transparency = 1
                         keyLight.Enabled = false
+                        keyBeam.Transparency = 1
+                        keyTag.Enabled = false
                         held = 15
                         Progreso.award(p, "Ciudad", "Sello")
                         pop(p, m, "🔑 ¡LLAVE OBTENIDA! ¡AL PORTÓN!", 300)
@@ -1773,39 +1813,12 @@ return function(town, enter, leave, onEscape, registerReplay)
                     end
                 end
             end
-            pad.Transparency = if currentPhase == 2 then 0.1 else 1
-            padBeam.Transparency = if currentPhase == 2 then 0.62 else 1
-            padTag.Enabled = currentPhase == 2
-            padLabel.Text = string.format("🎯 SELLO %d/3", math.min(3, math.floor(held / 5) + 1))
-            if currentPhase == 1 then
-                sealProgress = 0
-            elseif currentPhase == 2 and alive > 0 then
-                local onPad = nil
-                for p, m in members do
-                    if not m.down and (flat(m.r) - pad.Position).Magnitude <= 6.5 then
-                        onPad = { p = p, m = m }
-                        break
-                    end
-                end
-                if onPad then
-                    if onPad.m.role == 3 and onPad.m.battery then
-                        onPad.m.battery = false
-                        sealProgress = math.min(1, sealProgress + 0.5)
-                        pop(onPad.p, onPad.m, "🔋 ¡SELLO TURBO!", 150)
-                    else
-                        sealProgress = math.min(1, sealProgress + dt / cfg.sealTime)
-                    end
-                    if sealProgress >= 1 then
-                        sealProgress = 0
-                        held += 5
-                        Progreso.award(onPad.p, "Ciudad", "Sello")
-                        pop(onPad.p, onPad.m, "SELLO " .. tostring(held / 5) .. "/3", 300 * ohioMult)
-                        nextPad()
-                    end
-                else
-                    sealProgress = math.max(0, sealProgress - dt * 0.5)
-                end
-            end
+            pad.Transparency = 1
+            padBeam.Transparency = 1
+            padTag.Enabled = false
+            sealProgress = 0
+            local _ = padLabel
+            local _ = nextPad
             local crossed, remaining = 0, 0
             local trapped = {}
             local runners = {}
