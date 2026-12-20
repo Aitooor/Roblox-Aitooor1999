@@ -799,17 +799,19 @@ return function(town, enter, leave, onEscape, registerReplay)
                 return part
             end
             for _, side in { -1, 1 } do
-                addPart(gateModel, "Zocalo", V(3.4, 1.6, 3.6), gateCF * C(side * 7.4, 0.8, 0), "2d2536", Enum.Material.DiamondPlate, true)
-                addPart(gateModel, "Pilar", V(2.6, 16, 2.8), gateCF * C(side * 7.4, 8, 0), "242938", Enum.Material.Metal, true)
-                local lamp = addPart(gateModel, "FaroPilar", V(1.8, 1.4, 1.8), gateCF * C(side * 7.4, 16.6, 0), "ffd45a", Enum.Material.Neon, false)
+                addPart(gateModel, "Zocalo", V(4.0, 1.8, 4.0), gateCF * C(side * 7.6, 0.9, 0), "2d2536", Enum.Material.DiamondPlate, true)
+                addPart(gateModel, "Pilar", V(3.0, 16.0, 3.2), gateCF * C(side * 7.6, 8.2, 0), "363042", Enum.Material.Brick, true)
+                addPart(gateModel, "RematePilar", V(3.6, 1.0, 3.8), gateCF * C(side * 7.6, 16.5, 0), "242938", Enum.Material.Metal, true)
+                local lamp = addPart(gateModel, "FaroPilar", V(1.9, 1.6, 1.9), gateCF * C(side * 7.6, 17.8, 0), "ffd45a", Enum.Material.Neon, false)
+                lamp.Shape = Enum.PartType.Ball
                 local lgt = Instance.new("PointLight")
                 lgt.Color = Color3.fromHex("ffd45a")
-                lgt.Range = 22
-                lgt.Brightness = 2.4
+                lgt.Range = 24
+                lgt.Brightness = 2.6
                 lgt.Parent = lamp
             end
-            addPart(gateModel, "Dintel", V(17.6, 2.4, 3.0), gateCF * C(0, 15.2, 0), "1d2230", Enum.Material.Metal, true)
-            local signBoard = addPart(gateModel, "CartelPorton", V(13.6, 2.0, 0.35), gateCF * C(0, 15.2, -1.55), "101829", Enum.Material.SmoothPlastic, false)
+            addPart(gateModel, "Dintel", V(18.6, 2.6, 3.4), gateCF * C(0, 15.6, 0), "1d2230", Enum.Material.Metal, true)
+            local signBoard = addPart(gateModel, "CartelPorton", V(13.8, 2.1, 0.38), gateCF * C(0, 15.6, -1.78), "101829", Enum.Material.SmoothPlastic, false)
             for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
                 local sg = Instance.new("SurfaceGui")
                 sg.Face = face
@@ -825,57 +827,81 @@ return function(town, enter, leave, onEscape, registerReplay)
                 sl.Text = "SALIDA • PUEBLO"
                 sl.Parent = sg
             end
-            local leafLeft = addPart(gateModel, "HojaIzq", V(6.1, 13.4, 0.8), gateCF * C(-3.1, 6.8, 0), "1a1f2c", Enum.Material.CorrodedMetal, true)
-            local leafRight = addPart(gateModel, "HojaDer", V(6.1, 13.4, 0.8), gateCF * C(3.1, 6.8, 0), "1a1f2c", Enum.Material.CorrodedMetal, true)
+            -- Collect every sub-part of each iron door leaf so all bars & trim slide together with zero floating parts.
+            local leafLeftParts = {}
+            local leafRightParts = {}
+            local leafLeft = addPart(gateModel, "HojaIzq", V(6.1, 13.6, 0.85), gateCF * C(-3.1, 6.9, 0), "1a1f2c", Enum.Material.CorrodedMetal, true)
+            local leafRight = addPart(gateModel, "HojaDer", V(6.1, 13.6, 0.85), gateCF * C(3.1, 6.9, 0), "1a1f2c", Enum.Material.CorrodedMetal, true)
+            table.insert(leafLeftParts, leafLeft)
+            table.insert(leafRightParts, leafRight)
             local accents = {}
-            for _, info in { { leafLeft, 2.85 }, { leafRight, -2.85 } } do
-                local leaf, xEdge = info[1], info[2]
-                local acc = addPart(leaf, "BordeEstado", V(0.32, 13.2, 0.95), leaf.CFrame * C(xEdge, 0, 0), "ff3860", Enum.Material.Neon, false)
+            for _, info in { { leafLeft, 2.85, leafLeftParts }, { leafRight, -2.85, leafRightParts } } do
+                local leaf, xEdge, list = info[1], info[2], info[3]
+                local acc = addPart(leaf, "BordeEstado", V(0.34, 13.4, 0.98), leaf.CFrame * C(xEdge, 0, 0), "ff3860", Enum.Material.Neon, false)
                 table.insert(accents, acc)
-                addPart(leaf, "FranjaPeligro", V(5.9, 0.55, 0.92), leaf.CFrame * C(0, -1.2, 0), "ffd45a", Enum.Material.Neon, false, 0.15)
+                table.insert(list, acc)
+                local hazard = addPart(leaf, "FranjaPeligro", V(5.95, 0.58, 0.94), leaf.CFrame * C(0, -1.2, 0), "ffd45a", Enum.Material.Neon, false, 0.15)
+                table.insert(list, hazard)
+                local topRail = addPart(leaf, "TravesanoSup", V(6.0, 0.45, 0.96), leaf.CFrame * C(0, 5.9, 0), "121622", Enum.Material.Metal, false)
+                local botRail = addPart(leaf, "TravesanoInf", V(6.0, 0.55, 0.96), leaf.CFrame * C(0, -5.8, 0), "121622", Enum.Material.Metal, false)
+                table.insert(list, topRail)
+                table.insert(list, botRail)
                 for r = -2, 2 do
-                    addPart(leaf, "Barrote", V(0.28, 13.2, 1.0), leaf.CFrame * C(r * 1.15, 0, 0), "121622", Enum.Material.Metal, false)
+                    local bar = addPart(leaf, "Barrote", V(0.3, 13.4, 1.02), leaf.CFrame * C(r * 1.15, 0, 0), "121622", Enum.Material.Metal, false)
+                    table.insert(list, bar)
                 end
             end
-            escapeGate = addPart(gateModel, "PortonEscape", V(12.4, 13.6, 1.2), gateCF * C(0, 6.8, -0.6), "5ceeff", Enum.Material.Neon, false, 0.78)
-            local threshRing = addPart(gateModel, "AroSalida", V(0.14, 13, 13), gateCF * C(0, 0.14, 0) * CFrame.Angles(0, 0, math.pi / 2), "5ceeff", Enum.Material.Neon, false, 0.45)
+            -- Invisible while closed so there is NO blue light wall before opening the real iron gate.
+            escapeGate = addPart(gateModel, "PortonEscape", V(12.4, 13.6, 1.0), gateCF * C(0, 6.8, 0), "5ceeff", Enum.Material.Neon, false, 1)
+            local threshRing = addPart(gateModel, "AroSalida", V(0.14, 13, 13), gateCF * C(0, 0.14, 0) * CFrame.Angles(0, 0, math.pi / 2), "ff3860", Enum.Material.Neon, false, 0.55)
             threshRing.Shape = Enum.PartType.Cylinder
-            local lightBeam = addPart(gateModel, "FaroEscape", V(3.0, 90, 3.0), gateCF * C(0, 45, -0.6), "5ceeff", Enum.Material.Neon, false, 0.65)
-            lightBeam.Name = "FaroEscape"
+            addPart(gateModel, "FaroEscape", V(2.4, 90, 2.4), gateCF * C(0, 48, 0), "5ceeff", Enum.Material.Neon, false, 0.72)
             local glow = Instance.new("PointLight")
-            glow.Color = Color3.fromHex("5ceeff")
-            glow.Range = 56
-            glow.Brightness = 5
+            glow.Color = Color3.fromHex("5bffb0")
+            glow.Range = 52
+            glow.Brightness = 0
             glow.Parent = escapeGate
 
-            local consoleCF = gateCF * C(9.0, 0, -3.2)
+            -- Industrial visual lever console (Medianoche Palanca style) with glowing beacon & ground circle.
+            local consoleCF = gateCF * C(9.4, 0, -3.4)
             local console = Instance.new("Model")
             console.Name = "ConsolaPorton"
             console.Parent = gateModel
-            addPart(console, "Pedestal", V(2.2, 3.4, 2.2), consoleCF * C(0, 1.7, 0), "2a3042", Enum.Material.Metal, true)
-            local btnPart = addPart(console, "BotonPorton", V(0.5, 1.5, 1.5), consoleCF * C(0, 3.65, 0) * CFrame.Angles(0, 0, math.pi / 2), "ff3860", Enum.Material.Neon, false)
-            btnPart.Shape = Enum.PartType.Cylinder
+            local basePlate = addPart(console, "Base", V(0.42, 3.0, 3.0), consoleCF * C(0, 0.21, 0) * CFrame.Angles(0, 0, math.pi / 2), "2d2536", Enum.Material.DiamondPlate, true)
+            basePlate.Shape = Enum.PartType.Cylinder
+            addPart(console, "Motor", V(3.6, 3.0, 2.4), consoleCF * C(0, 1.9, 0), "364052", Enum.Material.CorrodedMetal, true)
+            local trims = {}
+            for _, s in { -1, 1 } do
+                local tr = addPart(console, "Laton", V(0.28, 3.2, 2.6), consoleCF * C(s * 1.75, 2.0, 0), "ff3860", Enum.Material.Metal, false)
+                table.insert(trims, tr)
+            end
+            local bulb = addPart(console, "LuzConsola", V(1.5, 2.2, 1.5), consoleCF * C(0, 4.5, 0), "ff3860", Enum.Material.Neon, false)
             local btnLight = Instance.new("PointLight")
             btnLight.Color = Color3.fromHex("ff3860")
-            btnLight.Range = 14
-            btnLight.Brightness = 2.6
-            btnLight.Parent = btnPart
-            local btnRing = addPart(console, "AroBoton", V(0.12, 7, 7), consoleCF * C(0, 0.14, 0) * CFrame.Angles(0, 0, math.pi / 2), "ff3860", Enum.Material.Neon, false, 0.45)
+            btnLight.Range = 18
+            btnLight.Brightness = 2.8
+            btnLight.Parent = bulb
+            local leverArmCF = consoleCF * C(0, 4.1, 1.55) * CFrame.Angles(0.45, 0, 0)
+            local leverArm = addPart(console, "Palanca", V(0.32, 3.2, 0.32), leverArmCF, "aca08f", Enum.Material.Metal, false)
+            local leverHandleCF = consoleCF * C(0, 5.55, 2.25)
+            local leverHandle = addPart(console, "Mango", V(2.2, 0.58, 0.62), leverHandleCF, "ff3860", Enum.Material.Neon, false)
+            local signalRay = addPart(console, "SenalConsola", V(0.24, 18, 0.24), consoleCF * C(0, 14.5, 0), "ff3860", Enum.Material.Neon, false, 0.5)
+            local btnRing = addPart(console, "AroBoton", V(0.12, 8.5, 8.5), consoleCF * C(0, 0.14, 0) * CFrame.Angles(0, 0, math.pi / 2), "ff3860", Enum.Material.Neon, false, 0.45)
             btnRing.Shape = Enum.PartType.Cylinder
             local openPrompt = Instance.new("ProximityPrompt")
             openPrompt.Name = "AbrirPorton"
             openPrompt.ObjectText = "PORTÓN DE ESCAPE"
             openPrompt.ActionText = "Abrir portón"
             openPrompt.HoldDuration = 0.35
-            openPrompt.MaxActivationDistance = 11
+            openPrompt.MaxActivationDistance = 12
             openPrompt.RequiresLineOfSight = false
-            openPrompt.Parent = btnPart
+            openPrompt.Parent = bulb
             local openSound = Instance.new("Sound")
             openSound.Name = "AbrirPortonSonido"
             openSound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
             openSound.PlaybackSpeed = 0.6
             openSound.Volume = 0.85
-            openSound.Parent = btnPart
+            openSound.Parent = bulb
             openPrompt.Triggered:Connect(function(triggerPlayer)
                 local tm = members[triggerPlayer]
                 if gateOpened or not tm or tm.down then
@@ -884,20 +910,34 @@ return function(town, enter, leave, onEscape, registerReplay)
                 gateOpened = true
                 openPrompt.Enabled = false
                 local green = Color3.fromHex("5bffb0")
-                btnPart.Color = green
+                bulb.Color = green
                 btnLight.Color = green
                 btnRing.Color = green
+                leverHandle.Color = green
+                signalRay.Color = green
+                threshRing.Color = green
+                for _, tr in trims do
+                    tr.Color = green
+                end
                 for _, acc in accents do
                     acc.Color = green
                 end
-                escapeGate.Transparency = 0.25
                 openSound:Play()
                 local tween = game:GetService("TweenService")
                 local ti = TweenInfo.new(1.1, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+                local leverTi = TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+                tween:Create(leverArm, leverTi, { CFrame = consoleCF * C(0, 3.6, 1.85) * CFrame.Angles(1.35, 0, 0) }):Play()
+                tween:Create(leverHandle, leverTi, { CFrame = consoleCF * C(0, 3.9, 3.15) }):Play()
                 leafLeft.CanCollide = false
                 leafRight.CanCollide = false
-                tween:Create(leafLeft, ti, { CFrame = leafLeft.CFrame * C(-5.6, 0, 0) }):Play()
-                tween:Create(leafRight, ti, { CFrame = leafRight.CFrame * C(5.6, 0, 0) }):Play()
+                for _, part in leafLeftParts do
+                    tween:Create(part, ti, { CFrame = part.CFrame * C(-5.6, 0, 0) }):Play()
+                end
+                for _, part in leafRightParts do
+                    tween:Create(part, ti, { CFrame = part.CFrame * C(5.6, 0, 0) }):Play()
+                end
+                tween:Create(escapeGate, ti, { Transparency = 0.58 }):Play()
+                tween:Create(glow, ti, { Brightness = 4.2 }):Play()
                 tm.score = (tm.score or 0) + 150
                 for p in members do
                     net:FireClient(p, "pop", "🚪 ¡PORTÓN ABIERTO! ¡CRUZA YA!", if p == triggerPlayer then 150 else 0)
