@@ -2,6 +2,8 @@ local Players = game.Players
 
 local catalog =
     require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Catalogo)
+local TagsCatalog =
+    require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").TagsCatalog)
 local ms = game:GetService("MarketplaceService")
 local BadgeService = game:GetService("BadgeService")
 local demo = game:GetService("RunService"):IsStudio() or game.GameId == 0
@@ -53,6 +55,10 @@ local fields = {
     "Mision2Reclamada",
     "Mision3Reclamada",
     "MisionesNivel",
+    "TagsOwned",
+    "EstadosOwned",
+    "TagActivo",
+    "EstadoActivo",
 }
 local PLAYTIME_TIERS = {
     { secs = 180, monedas = 15, xp = 20, giros = 0 },
@@ -462,6 +468,22 @@ local function init(p)
     if tab.Giros == nil then
         p:SetAttribute("Giros", 1)
     end
+    for _, attr in { "TagsOwned", "EstadosOwned", "TagActivo", "EstadoActivo" } do
+        if type(p:GetAttribute(attr)) ~= "string" then
+            p:SetAttribute(attr, "")
+        end
+    end
+    if catalog.ventas then
+        task.spawn(function()
+            for passId, entry in TagsCatalog.byPassId do
+                local ok, owns = pcall(ms.UserOwnsGamePassAsync, ms, p.UserId, passId)
+                if ok and owns and p.Parent == Players then
+                    local attr = if entry.kind == "tag" then "TagsOwned" else "EstadosOwned"
+                    p:SetAttribute(attr, TagsCatalog.addOwned(p:GetAttribute(attr), entry.item.id))
+                end
+            end
+        end)
+    end
     for _, slot in { "Espalda", "Cabeza", "Pet", "Vuelo" } do
         local item = p:GetAttribute(slot)
         if item and not p:GetAttribute(item) then
@@ -633,6 +655,58 @@ function P.start(state)
                 p:SetAttribute("CodigosCanjeados", nextRaw)
                 grantDirect(p, rew.monedas, rew.xp, rew.giros, "code_" .. code)
                 state.Aviso:FireClient(p, "¡Código canjeado!")
+            elseif action == "tag_buy" then
+                local item = TagsCatalog.getTag(arg1)
+                if not item then
+                    return
+                end
+                local owned = p:GetAttribute("TagsOwned") or ""
+                if TagsCatalog.hasOwned(owned, item.id) then
+                    p:SetAttribute("TagActivo", item.id)
+                    return
+                end
+                if catalog.simulacion then
+                    p:SetAttribute("TagsOwned", TagsCatalog.addOwned(owned, item.id))
+                    p:SetAttribute("TagActivo", item.id)
+                    celebrate(p)
+                    state.Aviso:FireClient(p, "¡Tag desbloqueado!")
+                elseif catalog.ventas and item.passId and item.passId > 0 then
+                    pcall(ms.PromptGamePassPurchase, ms, p, item.passId)
+                else
+                    state.Aviso:FireClient(p, "Próximamente")
+                end
+            elseif action == "tag_equip" then
+                if arg1 == "" or arg1 == nil or arg1 == p:GetAttribute("TagActivo") then
+                    p:SetAttribute("TagActivo", "")
+                elseif type(arg1) == "string" and TagsCatalog.getTag(arg1) and TagsCatalog.hasOwned(p:GetAttribute("TagsOwned"), arg1) then
+                    p:SetAttribute("TagActivo", arg1)
+                end
+            elseif action == "status_buy" then
+                local item = TagsCatalog.getStatus(arg1)
+                if not item then
+                    return
+                end
+                local owned = p:GetAttribute("EstadosOwned") or ""
+                if TagsCatalog.hasOwned(owned, item.id) then
+                    p:SetAttribute("EstadoActivo", item.id)
+                    return
+                end
+                if catalog.simulacion then
+                    p:SetAttribute("EstadosOwned", TagsCatalog.addOwned(owned, item.id))
+                    p:SetAttribute("EstadoActivo", item.id)
+                    celebrate(p)
+                    state.Aviso:FireClient(p, "¡Estado desbloqueado!")
+                elseif catalog.ventas and item.passId and item.passId > 0 then
+                    pcall(ms.PromptGamePassPurchase, ms, p, item.passId)
+                else
+                    state.Aviso:FireClient(p, "Próximamente")
+                end
+            elseif action == "status_equip" then
+                if arg1 == "" or arg1 == nil or arg1 == p:GetAttribute("EstadoActivo") then
+                    p:SetAttribute("EstadoActivo", "")
+                elseif type(arg1) == "string" and TagsCatalog.getStatus(arg1) and TagsCatalog.hasOwned(p:GetAttribute("EstadosOwned"), arg1) then
+                    p:SetAttribute("EstadoActivo", arg1)
+                end
             end
         end)
     end
@@ -686,8 +760,30 @@ function P.start(state)
         return
     end
     ms.PromptGamePassPurchaseFinished:Connect(function(p, id, ok)
-        if catalog.ventas and ok and id == catalog.paseId and id > 0 and p:GetAttribute("Perfil") then
+        if not ok or not p:GetAttribute("Perfil") then
+            return
+        end
+        if catalog.ventas and id == catalog.paseId and id > 0 then
             premium(p)
+            return
+        end
+        local tagEntry = TagsCatalog.byPassId[id]
+        if catalog.ventas and tagEntry then
+            if tagEntry.kind == "tag" then
+                p:SetAttribute("TagsOwned", TagsCatalog.addOwned(p:GetAttribute("TagsOwned"), tagEntry.item.id))
+                p:SetAttribute("TagActivo", tagEntry.item.id)
+                celebrate(p)
+                if state and state:FindFirstChild("Aviso") then
+                    state.Aviso:FireClient(p, "¡Tag desbloqueado!")
+                end
+            else
+                p:SetAttribute("EstadosOwned", TagsCatalog.addOwned(p:GetAttribute("EstadosOwned"), tagEntry.item.id))
+                p:SetAttribute("EstadoActivo", tagEntry.item.id)
+                celebrate(p)
+                if state and state:FindFirstChild("Aviso") then
+                    state.Aviso:FireClient(p, "¡Estado desbloqueado!")
+                end
+            end
         end
     end)
     task.spawn(function()

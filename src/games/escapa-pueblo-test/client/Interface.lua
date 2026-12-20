@@ -18,6 +18,8 @@ function Interface.start(apis)
             :WaitForChild("EscapaPuebloTest")
             :WaitForChild("Idiomas")
     )
+    local TagsCatalog = require(RS:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("TagsCatalog"))
+    local catalog = require(RS:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Catalogo"))
     if fwLocale then
         I.attach(fwLocale)
     end
@@ -51,6 +53,7 @@ function Interface.start(apis)
         Pista = { "ffe874", "ff9f17", "9d430b", "4a260d" },
         Tienda = { "63ffec", "0acaba", "035a75", "063249" },
         Premios = { "da83ff", "9b37ed", "521980", "ffffff" },
+        Tags = { "ffd859", "ff7b29", "7a3309", "3a1604" },
     }
     local function shortcut(parent, txt, name, y)
         local c = styles[name]
@@ -96,6 +99,12 @@ function Interface.start(apis)
             shape(0.5, 0.61, 0.86, 0.69, dark, 0.22)
             shape(0.5, 0.61, 0.73, 0.54, "fff9e7", 0.18)
             shape(0.5, 0.65, 0.26, 0.26, "ffac1d", 0.18, 45)
+        elseif name == "Tags" then
+            shape(0.5, 0.5, 0.78, 0.56, dark, 0.22, -20)
+            shape(0.5, 0.5, 0.66, 0.44, "fff6d8", 0.18, -20)
+            shape(0.28, 0.56, 0.14, 0.14, dark, 0.5)
+            shape(0.56, 0.46, 0.26, 0.26, "ff7b29", 0.2, 25)
+            shape(0.56, 0.46, 0.14, 0.14, "ffe874", 0.5)
         else
             for _, i in { -1, 1 } do
                 shape(0.5 + i * 0.14, 0.215, 0.32, 0.36, dark, 0.48, 35 * i)
@@ -2336,28 +2345,398 @@ function Interface.start(apis)
             playUiSound(1.22)
         end
     end)
+
+    -- Tags & Statuses button (right under PREMIOS) + shop/equip modal with live Minecraft-style 3-line preview.
+    local tagsHud, tagsHudText = shortcut(hud, T("TAGS"), "Tags", 0.749)
+    tagsHud.Visible = false
+    I.bind(tagsHudText, "TAGS")
+
+    local tagsModal = new("Frame", auraGui, {
+        Name = "TagsModal",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromScale(0.58, 0.68),
+        BackgroundColor3 = rgb(ink),
+        BackgroundTransparency = 0.03,
+        Visible = false,
+        ZIndex = 46,
+    })
+    round(tagsModal, 16)
+    new("UIStroke", tagsModal, {
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Thickness = 2.2,
+        Color = rgb(gold),
+        Transparency = 0.12,
+    })
+    new("UISizeConstraint", tagsModal, { MaxSize = Vector2.new(600, 440), MinSize = Vector2.new(340, 310) })
+    local tgTitle = new("TextLabel", tagsModal, {
+        Position = UDim2.fromOffset(18, 10),
+        Size = UDim2.new(1, -90, 0, 28),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBlack,
+        TextSize = 18,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextColor3 = rgb(gold),
+        Text = "🏷️ " .. T("TAGS Y ESTADOS"),
+        ZIndex = 47,
+    })
+    local tgClose = new("TextButton", tagsModal, {
+        Name = "CerrarTags",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -12, 0, 10),
+        Size = UDim2.fromOffset(32, 30),
+        BackgroundColor3 = rgb("2b2746"),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 15,
+        TextColor3 = rgb(white),
+        Text = "X",
+        AutoButtonColor = true,
+        ZIndex = 47,
+    })
+    round(tgClose, 8)
+
+    local tgDemoPill = new("TextLabel", tagsModal, {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -50, 0, 14),
+        Size = UDim2.fromOffset(230, 22),
+        BackgroundColor3 = rgb("1e3a32"),
+        BackgroundTransparency = 0.12,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        TextColor3 = rgb("7effd4"),
+        Text = T("PRUEBA GRATIS • En producción cuesta Robux"),
+        Visible = catalog.simulacion == true,
+        ZIndex = 47,
+    })
+    round(tgDemoPill, 999)
+    new("UIStroke", tgDemoPill, { Color = rgb("5bffb0"), Thickness = 1.1, Transparency = 0.35 })
+
+    -- Live Minecraft-style stacked preview banner
+    local tgPreview = new("Frame", tagsModal, {
+        Position = UDim2.fromOffset(16, 46),
+        Size = UDim2.new(1, -32, 0, 74),
+        BackgroundColor3 = rgb("141226"),
+        BorderSizePixel = 0,
+        ZIndex = 47,
+    })
+    round(tgPreview, 12)
+    new("UIStroke", tgPreview, { Color = rgb("393463"), Thickness = 1.3 })
+    local tgPrevTagCap = new("TextLabel", tgPreview, {
+        Position = UDim2.fromOffset(10, 4),
+        Size = UDim2.fromOffset(90, 14),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextColor3 = rgb("9ea2c7"),
+        Text = T("Vista previa"),
+        ZIndex = 48,
+    })
+    local tgPrevStack = new("Frame", tgPreview, {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.52),
+        Size = UDim2.new(0.92, 0, 0, 64),
+        BackgroundTransparency = 1,
+        ZIndex = 48,
+    })
+    new("UIListLayout", tgPrevStack, {
+        FillDirection = Enum.FillDirection.Vertical,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 3),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    local tgPrevLine1 = new("TextLabel", tgPrevStack, {
+        LayoutOrder = 1,
+        AutomaticSize = Enum.AutomaticSize.X,
+        Size = UDim2.fromOffset(0, 19),
+        BackgroundColor3 = rgb("382a10"),
+        BackgroundTransparency = 0.2,
+        Font = Enum.Font.GothamBlack,
+        TextSize = 11,
+        TextColor3 = rgb("ffd452"),
+        Text = "",
+        ZIndex = 49,
+    })
+    round(tgPrevLine1, 6)
+    new("UIPadding", tgPrevLine1, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+    local tgPrevLine1Stroke = new("UIStroke", tgPrevLine1, { Color = rgb("ffd452"), Thickness = 1.2, Transparency = 0.2 })
+    local tgPrevLine2 = new("TextLabel", tgPrevStack, {
+        LayoutOrder = 2,
+        AutomaticSize = Enum.AutomaticSize.X,
+        Size = UDim2.fromOffset(0, 21),
+        BackgroundColor3 = rgb("1b1836"),
+        BackgroundTransparency = 0.14,
+        Font = Enum.Font.GothamBlack,
+        TextSize = 11,
+        TextColor3 = rgb("5ceeff"),
+        Text = "NV 1 • EXPLORADOR",
+        ZIndex = 49,
+    })
+    round(tgPrevLine2, 999)
+    new("UIPadding", tgPrevLine2, { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9) })
+    new("UIStroke", tgPrevLine2, { Color = rgb("5ceeff"), Thickness = 1.2, Transparency = 0.2 })
+    local tgPrevLine3 = new("TextLabel", tgPrevStack, {
+        LayoutOrder = 3,
+        AutomaticSize = Enum.AutomaticSize.X,
+        Size = UDim2.fromOffset(0, 17),
+        BackgroundColor3 = rgb("0c0b18"),
+        BackgroundTransparency = 0.34,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        TextColor3 = rgb("7effd4"),
+        Text = "",
+        ZIndex = 49,
+    })
+    round(tgPrevLine3, 5)
+    new("UIPadding", tgPrevLine3, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+
+    local tgActiveTab = 1
+    local tgTabBtns = {}
+    local tgScroll = new("ScrollingFrame", tagsModal, {
+        Position = UDim2.fromOffset(16, 166),
+        Size = UDim2.new(1, -32, 1, -180),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 5,
+        ScrollBarImageColor3 = rgb(gold),
+        CanvasSize = UDim2.fromOffset(0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ZIndex = 47,
+    })
+    new("UIGridLayout", tgScroll, {
+        CellPadding = UDim2.fromOffset(10, 10),
+        CellSize = UDim2.new(0.485, 0, 0, 74),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    new("UIPadding", tgScroll, { PaddingBottom = UDim.new(0, 6), PaddingRight = UDim.new(0, 4) })
+
+    local function updateTagsPreview()
+        local lvl = 1 + math.floor(math.sqrt(math.max(0, p:GetAttribute("XP") or 0) / 25))
+        local stats = p:FindFirstChild("leaderstats")
+        local escapes = stats and stats:FindFirstChild("Escapes") and stats.Escapes.Value or 0
+        local effective = math.max(
+            lvl,
+            if escapes >= 7 then 15 elseif escapes >= 3 then 10 elseif escapes >= 1 then 3 else 1
+        )
+        local rIcon, rName = "⭐", "NOVATO"
+        if effective >= 15 then
+            rIcon, rName = "🔥", "LEYENDA 67"
+        elseif effective >= 10 then
+            rIcon, rName = "👑", "AURA 67"
+        elseif effective >= 6 then
+            rIcon, rName = "⚡", "CAZADOR"
+        elseif effective >= 3 then
+            rIcon, rName = "🧭", "EXPLORADOR"
+        end
+        tgPrevLine2.Text = T("NV %s", tostring(lvl)) .. "  " .. rIcon .. "  " .. T(rName)
+        local tagDef = TagsCatalog.getTag(p:GetAttribute("TagActivo"))
+        if tagDef then
+            tgPrevLine1.Visible = true
+            tgPrevLine1.Text = tagDef.icon .. " " .. T(tagDef.label)
+            tgPrevLine1.TextColor3 = rgb(tagDef.color)
+            tgPrevLine1.BackgroundColor3 = rgb(tagDef.bg)
+            tgPrevLine1Stroke.Color = rgb(tagDef.color)
+        else
+            tgPrevLine1.Visible = true
+            tgPrevLine1.Text = T("Sin tag")
+            tgPrevLine1.TextColor3 = rgb("7d81a8")
+            tgPrevLine1.BackgroundColor3 = rgb("1e1c33")
+            tgPrevLine1Stroke.Color = rgb("393463")
+        end
+        local stDef = TagsCatalog.getStatus(p:GetAttribute("EstadoActivo"))
+        if stDef then
+            tgPrevLine3.Visible = true
+            tgPrevLine3.Text = stDef.icon .. " " .. T(stDef.label)
+            tgPrevLine3.TextColor3 = rgb(stDef.color)
+        else
+            tgPrevLine3.Visible = true
+            tgPrevLine3.Text = T("Sin estado")
+            tgPrevLine3.TextColor3 = rgb("7d81a8")
+        end
+    end
+
+    local function renderTagsGrid()
+        tgTitle.Text = "🏷️ " .. T("TAGS Y ESTADOS")
+        tgPrevTagCap.Text = T("Vista previa")
+        tgDemoPill.Text = T("PRUEBA GRATIS • En producción cuesta Robux")
+        tgTabBtns[1].Text = "🏷️ " .. T("TAGS")
+        tgTabBtns[2].Text = "💬 " .. T("ESTADOS")
+        for i = 1, 2 do
+            local sel = i == tgActiveTab
+            tgTabBtns[i].BackgroundColor3 = rgb(sel and gold or "232040")
+            tgTabBtns[i].TextColor3 = rgb(sel and ink or white)
+        end
+        for _, child in tgScroll:GetChildren() do
+            if child:IsA("Frame") then
+                child:Destroy()
+            end
+        end
+        local isTag = tgActiveTab == 1
+        local list = if isTag then TagsCatalog.tags else TagsCatalog.statuses
+        local ownedRaw = p:GetAttribute(if isTag then "TagsOwned" else "EstadosOwned") or ""
+        local activeId = p:GetAttribute(if isTag then "TagActivo" else "EstadoActivo") or ""
+        for idx, item in list do
+            local owned = TagsCatalog.hasOwned(ownedRaw, item.id)
+            local equipped = owned and activeId == item.id
+            local card = new("Frame", tgScroll, {
+                LayoutOrder = idx,
+                BackgroundColor3 = rgb(equipped and "2b2554" or "1b1834"),
+                BorderSizePixel = 0,
+                ZIndex = 48,
+            })
+            round(card, 12)
+            new("UIStroke", card, {
+                Color = rgb(equipped and item.color or (owned and "5bffb0" or "393463")),
+                Thickness = equipped and 2 or 1.2,
+                Transparency = equipped and 0.05 or 0.25,
+            })
+            local badge = new("TextLabel", card, {
+                Position = UDim2.fromOffset(10, 8),
+                Size = UDim2.new(1, -92, 0, 24),
+                BackgroundColor3 = rgb(if isTag then item.bg else "121024"),
+                Font = Enum.Font.GothamBlack,
+                TextSize = 11,
+                TextColor3 = rgb(item.color),
+                Text = item.icon .. " " .. T(item.label),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                ZIndex = 49,
+            })
+            round(badge, 6)
+            if isTag then
+                new("UIStroke", badge, { Color = rgb(item.color), Thickness = 1.1, Transparency = 0.25 })
+            end
+            new("TextLabel", card, {
+                AnchorPoint = Vector2.new(1, 0),
+                Position = UDim2.new(1, -10, 0, 10),
+                Size = UDim2.fromOffset(74, 20),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBlack,
+                TextSize = 11,
+                TextXAlignment = Enum.TextXAlignment.Right,
+                TextColor3 = rgb(owned and "7effd4" or gold),
+                Text = if owned then T("✓ TUYO") else item.price .. " R$",
+                ZIndex = 49,
+            })
+            local actBtn = new("TextButton", card, {
+                AnchorPoint = Vector2.new(0.5, 1),
+                Position = UDim2.new(0.5, 0, 1, -8),
+                Size = UDim2.new(1, -20, 0, 28),
+                BackgroundColor3 = rgb(if equipped then "3a3561" elseif owned then "1bc98e" else "ffb627"),
+                Font = Enum.Font.GothamBlack,
+                TextSize = 11,
+                TextColor3 = rgb(if equipped then white else ink),
+                Text = if equipped
+                    then T("EQUIPADO ✓")
+                    elseif owned then T("EQUIPAR")
+                    else T("COMPRAR • %s R$", tostring(item.price)),
+                AutoButtonColor = true,
+                ZIndex = 49,
+            })
+            round(actBtn, 8)
+            actBtn.Activated:Connect(function()
+                if not retencion then
+                    return
+                end
+                if owned then
+                    local nextId = if equipped then "" else item.id
+                    retencion:FireServer(if isTag then "tag_equip" else "status_equip", nextId)
+                else
+                    retencion:FireServer(if isTag then "tag_buy" else "status_buy", item.id)
+                end
+                playUiSound(equipped and 0.92 or 1.28)
+            end)
+        end
+        updateTagsPreview()
+    end
+
+    for i = 1, 2 do
+        local tb = new("TextButton", tagsModal, {
+            Position = UDim2.fromOffset(16 + (i - 1) * 144, 128),
+            Size = UDim2.fromOffset(136, 30),
+            BackgroundColor3 = rgb(i == 1 and gold or "232040"),
+            Font = Enum.Font.GothamBlack,
+            TextSize = 12,
+            TextColor3 = rgb(i == 1 and ink or white),
+            Text = if i == 1 then "🏷️ " .. T("TAGS") else "💬 " .. T("ESTADOS"),
+            AutoButtonColor = true,
+            ZIndex = 47,
+        })
+        round(tb, 8)
+        tb.Activated:Connect(function()
+            tgActiveTab = i
+            renderTagsGrid()
+            playUiSound(1.1)
+        end)
+        tgTabBtns[i] = tb
+    end
+
+    tagsHud.Activated:Connect(function()
+        tagsModal.Visible = not tagsModal.Visible
+        if tagsModal.Visible then
+            regalosModal.Visible = false
+            local shopPanel = screen:FindFirstChild("Panel")
+            if shopPanel then
+                shopPanel.Visible = false
+            end
+            local voicesPanel = hud:FindFirstChild("Sonidos")
+            if voicesPanel then
+                voicesPanel.Visible = false
+            end
+            renderTagsGrid()
+            playUiSound(1.22)
+        end
+    end)
+    tgClose.Activated:Connect(function()
+        tagsModal.Visible = false
+    end)
+    for _, attr in { "TagsOwned", "EstadosOwned", "TagActivo", "EstadoActivo", "XP" } do
+        p:GetAttributeChangedSignal(attr):Connect(function()
+            if tagsModal.Visible then
+                renderTagsGrid()
+            end
+        end)
+    end
+    I.onChanged(function()
+        if tagsModal.Visible then
+            renderTagsGrid()
+        end
+    end)
     rgClose.Activated:Connect(function()
         regalosModal.Visible = false
     end)
     game:GetService("UserInputService").InputBegan:Connect(function(k, used)
-        if not regalosModal.Visible then
+        if not regalosModal.Visible and not tagsModal.Visible then
             return
         end
-        if (k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
+        if (k.KeyCode == Enum.KeyCode.Escape or k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
             regalosModal.Visible = false
+            tagsModal.Visible = false
         elseif k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch then
             local pos = k.Position
-            local ap, as = regalosModal.AbsolutePosition, regalosModal.AbsoluteSize
-            local inside = pos.X >= ap.X and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
-            local bp, bs = regalosHud.AbsolutePosition, regalosHud.AbsoluteSize
-            local onBtn = pos.X >= bp.X and pos.X <= bp.X + bs.X and pos.Y >= bp.Y and pos.Y <= bp.Y + bs.Y
-            if not inside and not onBtn then
-                regalosModal.Visible = false
+            if regalosModal.Visible then
+                local ap, as = regalosModal.AbsolutePosition, regalosModal.AbsoluteSize
+                local inside = pos.X >= ap.X and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
+                local bp, bs = regalosHud.AbsolutePosition, regalosHud.AbsoluteSize
+                local onBtn = pos.X >= bp.X and pos.X <= bp.X + bs.X and pos.Y >= bp.Y and pos.Y <= bp.Y + bs.Y
+                if not inside and not onBtn then
+                    regalosModal.Visible = false
+                end
+            end
+            if tagsModal.Visible then
+                local ap, as = tagsModal.AbsolutePosition, tagsModal.AbsoluteSize
+                local inside = pos.X >= ap.X and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
+                local bp, bs = tagsHud.AbsolutePosition, tagsHud.AbsoluteSize
+                local onBtn = pos.X >= bp.X and pos.X <= bp.X + bs.X and pos.Y >= bp.Y and pos.Y <= bp.Y + bs.Y
+                if not inside and not onBtn then
+                    tagsModal.Visible = false
+                end
             end
         end
     end)
     game:GetService("GuiService").MenuOpened:Connect(function()
         regalosModal.Visible = false
+        tagsModal.Visible = false
     end)
     I.onChanged(refreshRetentionUi)
     local lastRetRefresh = 0
@@ -2543,9 +2922,13 @@ function Interface.start(apis)
         top.Visible = not victory.Visible and not inMini and (phase ~= "Plaza" or showPlazaBanner)
         helpHud.Visible = phase == "Plaza" and not inMini and not victory.Visible and not menu.Visible
         regalosHud.Visible = helpHud.Visible
+        tagsHud.Visible = helpHud.Visible
         streakPill.Visible = helpHud.Visible and (p:GetAttribute("RachaEscapes") or 0) > 0
         if not helpHud.Visible and regalosModal.Visible then
             regalosModal.Visible = false
+        end
+        if not helpHud.Visible and tagsModal.Visible then
+            tagsModal.Visible = false
         end
         if t - lastRetRefresh >= 0.5 then
             lastRetRefresh = t

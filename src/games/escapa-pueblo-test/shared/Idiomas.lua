@@ -836,6 +836,34 @@ Volvé con escudo • %s s|Return with shield • %s s|Volte com escudo • %s s
 Ciudadano %s|Citizen %s|Cidadão %s
 Monedas|Coins|Moedas
 RECIÉN LLEGADO|NEWCOMER|RECÉM-CHEGADO
+TAGS|TAGS|TAGS
+TAGS Y ESTADOS|TAGS & STATUSES|TAGS E STATUS
+ESTADOS|STATUSES|STATUS
+Vista previa|Preview|Prévia
+PRUEBA GRATIS • En producción cuesta Robux|FREE TEST • Costs Robux in live|TESTE GRÁTIS • Custa Robux ao vivo
+COMPRAR • %s R$|BUY • %s R$|COMPRAR • %s R$
+EQUIPAR|EQUIP|EQUIPAR
+EQUIPADO ✓|EQUIPPED ✓|EQUIPADO ✓
+✓ TUYO|✓ OWNED|✓ SEU
+¡Tag desbloqueado!|Tag unlocked!|Tag desbloqueada!
+¡Estado desbloqueado!|Status unlocked!|Status desbloqueado!
+Próximamente|Coming soon|Em breve
+Sin tag|No tag|Sem tag
+Sin estado|No status|Sem status
+VIP|VIP|VIP
+PRO 67|PRO 67|PRO 67
+AURA MAX|AURA MAX|AURA MAX
+FANTASMA|GHOST|FANTASMA
+MILLONARIO|MILLIONAIRE|MILIONÁRIO
+SUPREMO|SUPREME|SUPREMO
+Buscando equipo|Looking for team|Procurando equipe
+Modo Chill|Chill Mode|Modo Chill
+AFK|AFK|AFK
+En racha|On a streak|Em sequência
+Sin miedo|Fearless|Sem medo
+Cazando al Vigía|Hunting the Watcher|Caçando o Vigia
+Imparable|Unstoppable|Imparável
+Top del servidor|Server top|Top do servidor
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

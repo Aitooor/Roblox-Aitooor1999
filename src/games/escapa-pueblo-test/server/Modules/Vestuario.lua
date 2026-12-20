@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TagsCatalog =
+    require(ReplicatedStorage:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("TagsCatalog"))
 local A = require(
     game:GetService("ServerScriptService")
         :WaitForChild("Games")
@@ -48,29 +50,96 @@ local function updateTitle(p)
         return
     end
     local gui = head:FindFirstChild("TituloAura")
-    if not gui or not gui:FindFirstChild("Placa") then
+    if not gui or not gui:FindFirstChild("Stack") then
         if gui then
             gui:Destroy()
         end
         gui = Instance.new("BillboardGui")
         gui.Name = "TituloAura"
-        gui.Size = UDim2.fromOffset(204, 30)
-        gui.StudsOffset = Vector3.new(0, 2.15, 0)
+        gui.Size = UDim2.fromOffset(260, 74)
+        gui.StudsOffset = Vector3.new(0, 2.35, 0)
         gui.MaxDistance = 42
         gui.AlwaysOnTop = false
         gui.LightInfluence = 0
         gui.Adornee = head
 
+        local stack = Instance.new("Frame")
+        stack.Name = "Stack"
+        stack.AutomaticSize = Enum.AutomaticSize.XY
+        stack.Size = UDim2.fromOffset(0, 0)
+        stack.AnchorPoint = Vector2.new(0.5, 1)
+        stack.Position = UDim2.fromScale(0.5, 1)
+        stack.BackgroundTransparency = 1
+        stack.BorderSizePixel = 0
+        stack.Parent = gui
+
+        local vLayout = Instance.new("UIListLayout")
+        vLayout.FillDirection = Enum.FillDirection.Vertical
+        vLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        vLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+        vLayout.Padding = UDim.new(0, 3)
+        vLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        vLayout.Parent = stack
+
+        -- Line 1: Minecraft-style custom Robux Tag
+        local tagLine = Instance.new("Frame")
+        tagLine.Name = "LineaTag"
+        tagLine.LayoutOrder = 1
+        tagLine.AutomaticSize = Enum.AutomaticSize.X
+        tagLine.Size = UDim2.fromOffset(0, 20)
+        tagLine.BackgroundColor3 = Color3.fromRGB(36, 28, 16)
+        tagLine.BackgroundTransparency = 0.2
+        tagLine.BorderSizePixel = 0
+        tagLine.Visible = false
+        tagLine.Parent = stack
+        Instance.new("UICorner", tagLine).CornerRadius = UDim.new(0, 6)
+        local tagStroke = Instance.new("UIStroke")
+        tagStroke.Name = "BordeTag"
+        tagStroke.Thickness = 1.3
+        tagStroke.Transparency = 0.12
+        tagStroke.Parent = tagLine
+        local tagPad = Instance.new("UIPadding")
+        tagPad.PaddingLeft = UDim.new(0, 7)
+        tagPad.PaddingRight = UDim.new(0, 7)
+        tagPad.Parent = tagLine
+        local tagH = Instance.new("UIListLayout")
+        tagH.FillDirection = Enum.FillDirection.Horizontal
+        tagH.VerticalAlignment = Enum.VerticalAlignment.Center
+        tagH.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        tagH.Padding = UDim.new(0, 4)
+        tagH.SortOrder = Enum.SortOrder.LayoutOrder
+        tagH.Parent = tagLine
+        local tagIcon = Instance.new("TextLabel")
+        tagIcon.Name = "IconoTag"
+        tagIcon.LayoutOrder = 1
+        tagIcon.BackgroundTransparency = 1
+        tagIcon.Size = UDim2.fromOffset(14, 16)
+        tagIcon.Font = Enum.Font.GothamBold
+        tagIcon.TextSize = 11
+        tagIcon:SetAttribute("NoAutoI18n", true)
+        tagIcon.Parent = tagLine
+        local tagText = Instance.new("TextLabel")
+        tagText.Name = "TextoTag"
+        tagText.LayoutOrder = 2
+        tagText.BackgroundTransparency = 1
+        tagText.AutomaticSize = Enum.AutomaticSize.X
+        tagText.Size = UDim2.fromOffset(0, 16)
+        tagText.Font = Enum.Font.GothamBlack
+        tagText.TextSize = 11
+        tagText.TextStrokeTransparency = 0.35
+        tagText.TextStrokeColor3 = Color3.fromRGB(10, 8, 22)
+        tagText.Parent = tagLine
+
+        -- Line 2: Compact [NV X] + Icono + Rango + Extra
         local pill = Instance.new("Frame")
         pill.Name = "Placa"
+        pill.LayoutOrder = 2
         pill.AutomaticSize = Enum.AutomaticSize.X
-        pill.Size = UDim2.fromOffset(0, 28)
-        pill.AnchorPoint = Vector2.new(0.5, 0.5)
-        pill.Position = UDim2.fromScale(0.5, 0.5)
+        pill.Size = UDim2.fromOffset(0, 24)
         pill.BackgroundColor3 = Color3.fromRGB(18, 16, 36)
         pill.BackgroundTransparency = 0.16
         pill.BorderSizePixel = 0
-        pill.Parent = gui
+        pill.Parent = stack
 
         local corner = Instance.new("UICorner")
         corner.CornerRadius = UDim.new(1, 0)
@@ -78,15 +147,15 @@ local function updateTitle(p)
 
         local stroke = Instance.new("UIStroke")
         stroke.Name = "Borde"
-        stroke.Thickness = 1.6
+        stroke.Thickness = 1.5
         stroke.Transparency = 0.15
         stroke.Parent = pill
 
         local pad = Instance.new("UIPadding")
-        pad.PaddingLeft = UDim.new(0, 8)
-        pad.PaddingRight = UDim.new(0, 8)
-        pad.PaddingTop = UDim.new(0, 3)
-        pad.PaddingBottom = UDim.new(0, 3)
+        pad.PaddingLeft = UDim.new(0, 7)
+        pad.PaddingRight = UDim.new(0, 7)
+        pad.PaddingTop = UDim.new(0, 2)
+        pad.PaddingBottom = UDim.new(0, 2)
         pad.Parent = pill
 
         local layout = Instance.new("UIListLayout")
@@ -101,27 +170,27 @@ local function updateTitle(p)
         levelLabel.Name = "Nivel"
         levelLabel.LayoutOrder = 1
         levelLabel.AutomaticSize = Enum.AutomaticSize.X
-        levelLabel.Size = UDim2.fromOffset(0, 20)
+        levelLabel.Size = UDim2.fromOffset(0, 18)
         levelLabel.BackgroundColor3 = Color3.fromRGB(36, 32, 66)
         levelLabel.BackgroundTransparency = 0.1
         levelLabel.BorderSizePixel = 0
         levelLabel.Font = Enum.Font.GothamBlack
-        levelLabel.TextSize = 11
+        levelLabel.TextSize = 10
         levelLabel.TextColor3 = Color3.fromRGB(255, 245, 220)
         levelLabel.Parent = pill
         Instance.new("UICorner", levelLabel).CornerRadius = UDim.new(1, 0)
         local levelPad = Instance.new("UIPadding")
-        levelPad.PaddingLeft = UDim.new(0, 6)
-        levelPad.PaddingRight = UDim.new(0, 6)
+        levelPad.PaddingLeft = UDim.new(0, 5)
+        levelPad.PaddingRight = UDim.new(0, 5)
         levelPad.Parent = levelLabel
 
         local iconLabel = Instance.new("TextLabel")
         iconLabel.Name = "Icono"
         iconLabel.LayoutOrder = 2
         iconLabel.BackgroundTransparency = 1
-        iconLabel.Size = UDim2.fromOffset(16, 20)
+        iconLabel.Size = UDim2.fromOffset(15, 18)
         iconLabel.Font = Enum.Font.GothamBold
-        iconLabel.TextSize = 13
+        iconLabel.TextSize = 12
         iconLabel:SetAttribute("NoAutoI18n", true)
         iconLabel.Parent = pill
 
@@ -130,9 +199,9 @@ local function updateTitle(p)
         rankLabel.LayoutOrder = 3
         rankLabel.BackgroundTransparency = 1
         rankLabel.AutomaticSize = Enum.AutomaticSize.X
-        rankLabel.Size = UDim2.fromOffset(0, 20)
+        rankLabel.Size = UDim2.fromOffset(0, 18)
         rankLabel.Font = Enum.Font.GothamBlack
-        rankLabel.TextSize = 13
+        rankLabel.TextSize = 12
         rankLabel.TextStrokeTransparency = 0.35
         rankLabel.TextStrokeColor3 = Color3.fromRGB(10, 8, 22)
         rankLabel.Parent = pill
@@ -141,19 +210,63 @@ local function updateTitle(p)
         extraLabel.Name = "Extra"
         extraLabel.LayoutOrder = 4
         extraLabel.AutomaticSize = Enum.AutomaticSize.X
-        extraLabel.Size = UDim2.fromOffset(0, 20)
+        extraLabel.Size = UDim2.fromOffset(0, 18)
         extraLabel.BackgroundColor3 = Color3.fromRGB(48, 28, 22)
         extraLabel.BackgroundTransparency = 0.15
         extraLabel.BorderSizePixel = 0
         extraLabel.Font = Enum.Font.GothamBlack
-        extraLabel.TextSize = 11
+        extraLabel.TextSize = 10
         extraLabel:SetAttribute("NoAutoI18n", true)
         extraLabel.Parent = pill
         Instance.new("UICorner", extraLabel).CornerRadius = UDim.new(1, 0)
         local extraPad = Instance.new("UIPadding")
-        extraPad.PaddingLeft = UDim.new(0, 6)
-        extraPad.PaddingRight = UDim.new(0, 6)
+        extraPad.PaddingLeft = UDim.new(0, 5)
+        extraPad.PaddingRight = UDim.new(0, 5)
         extraPad.Parent = extraLabel
+
+        -- Line 3: Minecraft-style slim Status subtitle
+        local statusLine = Instance.new("Frame")
+        statusLine.Name = "LineaEstado"
+        statusLine.LayoutOrder = 3
+        statusLine.AutomaticSize = Enum.AutomaticSize.X
+        statusLine.Size = UDim2.fromOffset(0, 18)
+        statusLine.BackgroundColor3 = Color3.fromRGB(12, 11, 24)
+        statusLine.BackgroundTransparency = 0.34
+        statusLine.BorderSizePixel = 0
+        statusLine.Visible = false
+        statusLine.Parent = stack
+        Instance.new("UICorner", statusLine).CornerRadius = UDim.new(0, 5)
+        local statusPad = Instance.new("UIPadding")
+        statusPad.PaddingLeft = UDim.new(0, 7)
+        statusPad.PaddingRight = UDim.new(0, 7)
+        statusPad.Parent = statusLine
+        local statusH = Instance.new("UIListLayout")
+        statusH.FillDirection = Enum.FillDirection.Horizontal
+        statusH.VerticalAlignment = Enum.VerticalAlignment.Center
+        statusH.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        statusH.Padding = UDim.new(0, 4)
+        statusH.SortOrder = Enum.SortOrder.LayoutOrder
+        statusH.Parent = statusLine
+        local statusIcon = Instance.new("TextLabel")
+        statusIcon.Name = "IconoEstado"
+        statusIcon.LayoutOrder = 1
+        statusIcon.BackgroundTransparency = 1
+        statusIcon.Size = UDim2.fromOffset(14, 15)
+        statusIcon.Font = Enum.Font.GothamBold
+        statusIcon.TextSize = 11
+        statusIcon:SetAttribute("NoAutoI18n", true)
+        statusIcon.Parent = statusLine
+        local statusText = Instance.new("TextLabel")
+        statusText.Name = "TextoEstado"
+        statusText.LayoutOrder = 2
+        statusText.BackgroundTransparency = 1
+        statusText.AutomaticSize = Enum.AutomaticSize.X
+        statusText.Size = UDim2.fromOffset(0, 15)
+        statusText.Font = Enum.Font.GothamBold
+        statusText.TextSize = 11
+        statusText.TextStrokeTransparency = 0.45
+        statusText.TextStrokeColor3 = Color3.fromRGB(8, 6, 18)
+        statusText.Parent = statusLine
 
         gui.Parent = head
     end
@@ -164,39 +277,85 @@ local function updateTitle(p)
     local lvl = levelFromXp(p:GetAttribute("XP") or 0)
     local icon, title, color = rankInfo(lvl, escapes)
 
-    local pill = gui:FindFirstChild("Placa")
-    if pill then
-        local stroke = pill:FindFirstChild("Borde")
-        if stroke then
-            stroke.Color = color
-        end
-        local levelLabel = pill:FindFirstChild("Nivel")
-        if levelLabel then
-            levelLabel.Text = "NV " .. tostring(lvl)
-        end
-        local iconLabel = pill:FindFirstChild("Icono")
-        if iconLabel then
-            iconLabel.Text = icon
-        end
-        local rankLabel = pill:FindFirstChild("Rango")
-        if rankLabel then
-            rankLabel.Text = title
-            rankLabel.TextColor3 = color
-        end
-        local extraLabel = pill:FindFirstChild("Extra")
-        if extraLabel then
-            if streak >= 2 then
-                extraLabel.Visible = true
-                extraLabel.Text = "🔥×" .. streak
-                extraLabel.TextColor3 = Color3.fromRGB(255, 178, 78)
-                extraLabel.BackgroundColor3 = Color3.fromRGB(58, 30, 18)
-            elseif escapes >= 1 then
-                extraLabel.Visible = true
-                extraLabel.Text = "🏆 " .. escapes
-                extraLabel.TextColor3 = Color3.fromRGB(255, 224, 118)
-                extraLabel.BackgroundColor3 = Color3.fromRGB(44, 36, 20)
+    local stack = gui:FindFirstChild("Stack")
+    if stack then
+        local tagLine = stack:FindFirstChild("LineaTag")
+        local tagDef = TagsCatalog.getTag(p:GetAttribute("TagActivo"))
+        if tagLine then
+            if tagDef then
+                tagLine.Visible = true
+                tagLine.BackgroundColor3 = Color3.fromHex(tagDef.bg)
+                local b = tagLine:FindFirstChild("BordeTag")
+                if b then
+                    b.Color = Color3.fromHex(tagDef.color)
+                end
+                local ti = tagLine:FindFirstChild("IconoTag")
+                if ti then
+                    ti.Text = tagDef.icon
+                end
+                local tt = tagLine:FindFirstChild("TextoTag")
+                if tt then
+                    tt.Text = tagDef.label
+                    tt.TextColor3 = Color3.fromHex(tagDef.color)
+                end
             else
-                extraLabel.Visible = false
+                tagLine.Visible = false
+            end
+        end
+
+        local pill = stack:FindFirstChild("Placa")
+        if pill then
+            local stroke = pill:FindFirstChild("Borde")
+            if stroke then
+                stroke.Color = color
+            end
+            local levelLabel = pill:FindFirstChild("Nivel")
+            if levelLabel then
+                levelLabel.Text = "NV " .. tostring(lvl)
+            end
+            local iconLabel = pill:FindFirstChild("Icono")
+            if iconLabel then
+                iconLabel.Text = icon
+            end
+            local rankLabel = pill:FindFirstChild("Rango")
+            if rankLabel then
+                rankLabel.Text = title
+                rankLabel.TextColor3 = color
+            end
+            local extraLabel = pill:FindFirstChild("Extra")
+            if extraLabel then
+                if streak >= 2 then
+                    extraLabel.Visible = true
+                    extraLabel.Text = "🔥×" .. streak
+                    extraLabel.TextColor3 = Color3.fromRGB(255, 178, 78)
+                    extraLabel.BackgroundColor3 = Color3.fromRGB(58, 30, 18)
+                elseif escapes >= 1 then
+                    extraLabel.Visible = true
+                    extraLabel.Text = "🏆 " .. escapes
+                    extraLabel.TextColor3 = Color3.fromRGB(255, 224, 118)
+                    extraLabel.BackgroundColor3 = Color3.fromRGB(44, 36, 20)
+                else
+                    extraLabel.Visible = false
+                end
+            end
+        end
+
+        local statusLine = stack:FindFirstChild("LineaEstado")
+        local statusDef = TagsCatalog.getStatus(p:GetAttribute("EstadoActivo"))
+        if statusLine then
+            if statusDef then
+                statusLine.Visible = true
+                local si = statusLine:FindFirstChild("IconoEstado")
+                if si then
+                    si.Text = statusDef.icon
+                end
+                local st = statusLine:FindFirstChild("TextoEstado")
+                if st then
+                    st.Text = statusDef.label
+                    st.TextColor3 = Color3.fromHex(statusDef.color)
+                end
+            else
+                statusLine.Visible = false
             end
         end
     end
@@ -212,7 +371,7 @@ local function watchPlayer(p)
             updateTitle(p)
         end
     end)
-    for _, attr in { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto" } do
+    for _, attr in { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto", "TagActivo", "EstadoActivo" } do
         p:GetAttributeChangedSignal(attr):Connect(function()
             updateTitle(p)
         end)

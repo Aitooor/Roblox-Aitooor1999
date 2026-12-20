@@ -835,4 +835,32 @@ Volvé con escudo • %s s|Reviens avec bouclier • %s s|Zurück mit Schild •
 Ciudadano %s|Citoyen %s|Bürger %s|Warga %s|市民 %s|시민 %s
 Monedas|Pièces|Münzen|Koin|コイン|코인
 RECIÉN LLEGADO|NOUVEAU|NEULING|PENDATANG|新人|신규
+TAGS|TAGS|TAGS|TAG|タグ|태그
+TAGS Y ESTADOS|TAGS ET STATUTS|TAGS & STATUS|TAG & STATUS|タグ＆ステータス|태그 및 상태
+ESTADOS|STATUTS|STATUS|STATUS|ステータス|상태
+Vista previa|Aperçu|Vorschau|Pratinjau|プレビュー|미리보기
+PRUEBA GRATIS • En producción cuesta Robux|ESSAI GRATUIT • Coûte des Robux en jeu|GRATIS-TEST • Kostet live Robux|UJI GRATIS • Pakai Robux di rilis|無料お試し • 本番はRobux|무료 체험 • 본서버는 Robux
+COMPRAR • %s R$|ACHETER • %s R$|KAUFEN • %s R$|BELI • %s R$|購入 • %s R$|구매 • %s R$
+EQUIPAR|ÉQUIPER|AUSRÜSTEN|PAKAI|装備|장착
+EQUIPADO ✓|ÉQUIPÉ ✓|AUSGERÜSTET ✓|DIPAKAI ✓|装備中 ✓|장착됨 ✓
+✓ TUYO|✓ ACQUIS|✓ BESITZ|✓ DIMILIKI|✓ 所有済|✓ 보유
+¡Tag desbloqueado!|Tag débloqué !|Tag freigeschaltet!|Tag terbuka!|タグ解放！|태그 해제!
+¡Estado desbloqueado!|Statut débloqué !|Status freigeschaltet!|Status terbuka!|ステータス解放！|상태 해제!
+Próximamente|Bientôt|Demnächst|Segera hadir|近日公開|출시 예정
+Sin tag|Sans tag|Kein Tag|Tanpa tag|タグなし|태그 없음
+Sin estado|Sans statut|Kein Status|Tanpa status|ステータスなし|상태 없음
+VIP|VIP|VIP|VIP|VIP|VIP
+PRO 67|PRO 67|PRO 67|PRO 67|PRO 67|PRO 67
+AURA MAX|AURA MAX|AURA MAX|AURA MAX|オーラMAX|오라 MAX
+FANTASMA|FANTÔME|GEIST|HANTU|ゴースト|유령
+MILLONARIO|MILLIONNAIRE|MILLIONÄR|JUTAWAN|大富豪|백만장자
+SUPREMO|SUPRÊME|SUPREME|TERTINGGI|至高|최강
+Buscando equipo|Cherche équipe|Suche Team|Cari tim|チーム募集中|팀 구하는 중
+Modo Chill|Mode Chill|Chill-Modus|Mode Santai|チルモード|힐링 모드
+AFK|AFK|AFK|AFK|離席中|자리비움
+En racha|En série|Auf Serie|Lagi win streak|連勝中|연승 중
+Sin miedo|Sans peur|Furchtlos|Tanpa takut|恐れ知らず|두려움 없음
+Cazando al Vigía|Chasse le Veilleur|Jagt den Wächter|Memburu Pengawas|見張り役を狩る|감시자 사냥 중
+Imparable|Inarrêtable|Unaufhaltsam|Tak terhentikan|無敵モード|멈출 수 없음
+Top del servidor|Top du serveur|Server-Top|Top server|サーバーTOP|서버 톱
 ]]
