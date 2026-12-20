@@ -1010,7 +1010,7 @@ function Interface.start(apis)
     local helpHud = new("TextButton", hud, {
         Name = "AyudaPlaza",
         Text = "",
-        Position = u(0.018, 0.318),
+        Position = u(0.018, 0.340),
         Size = u(0.136, 0.064),
         BackgroundColor3 = rgb("2a2752"),
         AutoButtonColor = false,
@@ -2012,7 +2012,7 @@ function Interface.start(apis)
     local regalosHud = new("TextButton", hud, {
         Name = "RegalosPlaza",
         Text = "",
-        Position = u(0.018, 0.392),
+        Position = u(0.018, 0.432),
         Size = u(0.136, 0.064),
         BackgroundColor3 = rgb("2b2350"),
         AutoButtonColor = false,
@@ -2027,7 +2027,8 @@ function Interface.start(apis)
     local regalosLbl = left(label(regalosHud, T("REGALOS"), 0.35, 0.16, 0.58, 0.68, white, Enum.Font.GothamBlack))
     regalosLbl.TextScaled = true
     I.bind(regalosLbl, "REGALOS")
-    local regalosDot = round(frame(regalosHud, 0.88, -0.06, 0.13, 0.34, "ff3b5c"), 999)
+    local regalosDot = round(frame(regalosHud, 0.96, 0.04, 0.11, 0.30, "ff3b5c"), 999)
+    regalosDot.AnchorPoint = Vector2.new(0.5, 0.5)
     regalosDot.Name = "PuntoRegalos"
     new("UIAspectRatioConstraint", regalosDot, { AspectRatio = 1 })
     new("UIStroke", regalosDot, { Color = rgb(white), Thickness = 1.4 })
