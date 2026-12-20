@@ -556,7 +556,7 @@
     try {
       const [ov, msgs, provs, audit] = await Promise.all([
         api("/v1/overview"),
-        ["board","ideas"].includes(S.tab) ? api("/v1/messages?limit=120") : null,
+        api("/v1/messages?limit=120"),
         S.tab === "handoff" ? api("/v1/providers") : null,
         S.tab === "logs" ? api("/v1/audit?limit=80") : null
       ]);
