@@ -31,7 +31,49 @@ local function panel(parent, name, x, y, w, h, size, button)
     return t
 end
 local arcade = require(script.Parent:WaitForChild("CiudadArcade"))(gui, panel, net)
-local district = require(script.Parent:WaitForChild("DistritoHUD"))(gui, panel, net, theme)
+local queueBox = Instance.new("Frame")
+queueBox.Name = "Dificultad"
+queueBox.AnchorPoint = Vector2.new(0.5, 0.5)
+queueBox.Position = UDim2.fromScale(0.5, 0.72)
+queueBox.Size = UDim2.fromScale(0.54, 0.255)
+queueBox.BackgroundColor3 = Color3.fromHex("16142c")
+queueBox.BackgroundTransparency = 0.04
+queueBox.BorderSizePixel = 0
+queueBox.Visible = false
+queueBox.Parent = gui
+local queueCorner = Instance.new("UICorner")
+queueCorner.CornerRadius = UDim.new(0, 14)
+queueCorner.Parent = queueBox
+local queueStroke = Instance.new("UIStroke")
+queueStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+queueStroke.Color = Color3.fromHex("4be8ff")
+queueStroke.Thickness = 2
+queueStroke.Transparency = 0.15
+queueStroke.Parent = queueBox
+local queueConstraint = Instance.new("UISizeConstraint")
+queueConstraint.MinSize = Vector2.new(330, 152)
+queueConstraint.MaxSize = Vector2.new(540, 192)
+queueConstraint.Parent = queueBox
+local queueTitle = Instance.new("TextLabel")
+queueTitle.Name = "Titulo"
+queueTitle.Position = UDim2.fromScale(0.035, 0.06)
+queueTitle.Size = UDim2.fromScale(0.93, 0.18)
+queueTitle.BackgroundTransparency = 1
+queueTitle.TextColor3 = Color3.fromHex("fff5dc")
+queueTitle.Font = Enum.Font.GothamBlack
+queueTitle.TextScaled = true
+queueTitle.Text = ""
+queueTitle.Parent = queueBox
+local queueTitleMax = Instance.new("UITextSizeConstraint")
+queueTitleMax.MaxTextSize = 15
+queueTitleMax.Parent = queueTitle
+local roleRow = Instance.new("Frame")
+roleRow.Name = "Roles"
+roleRow.Position = UDim2.fromScale(0.027, 0.64)
+roleRow.Size = UDim2.fromScale(0.946, 0.28)
+roleRow.BackgroundTransparency = 1
+roleRow.Parent = queueBox
+local district = require(script.Parent:WaitForChild("DistritoHUD"))(gui, panel, net, theme, roleRow)
 local stunned = false
 local charging = false
 local header = panel(gui, "Estado", 0, 6, 336, 31, 14)
@@ -61,17 +103,21 @@ local voteOutlines = {}
 local activeLevel = 2
 local myVote = nil
 local voteButtons = {}
-local voteRow = Instance.new("Frame")
-voteRow.Name = "Dificultad"
-voteRow.Size = UDim2.fromOffset(336, 36)
-voteRow.AnchorPoint = Vector2.new(0.5, 0)
-voteRow.Position = UDim2.new(0.5, 0, 0, 156)
-voteRow.BackgroundTransparency = 1
-voteRow.Visible = false
-voteRow.Parent = gui
 for i = 1, 3 do
-    local b = panel(voteRow, "Voto" .. i, (i - 2) * 114, 0, 108, 34, 13, true)
+    local b = Instance.new("TextButton")
+    b.Name = "Voto" .. i
+    b.Position = UDim2.fromScale(0.027 + (i - 1) * 0.32, 0.28)
+    b.Size = UDim2.fromScale(0.304, 0.30)
+    b.BackgroundColor3 = Color3.fromHex(theme.LevelColors[i])
+    b.TextColor3 = Color3.fromHex(theme.Ink)
+    b.Font = Enum.Font.GothamBlack
+    b.TextSize = 14
+    b.BorderSizePixel = 0
     b.Text = levelNames[i]
+    b.Parent = queueBox
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 10)
+    c.Parent = b
     voteOutlines[i] = theme.voteOutline(b)
     b.Activated:Connect(function()
         myVote = i
@@ -450,7 +496,8 @@ net.OnClientEvent:Connect(
             saved.gui.Enabled = down
         end
         quit.Visible = cmd ~= "exit" and cmd ~= "seal"
-        voteRow.Visible = cmd == "queue"
+        queueBox.Visible = cmd == "queue"
+        hint.Visible = cmd ~= "queue"
         warning.Visible = false
         for _, cell in cells do
             cell.Visible = cmd == "tick"
@@ -477,16 +524,16 @@ net.OnClientEvent:Connect(
             activeLevel = b or 2
             local votes = left or { 0, 0, 0 }
             header.Text = "CIUDAD   /   " .. levelNames[activeLevel] .. "   •   " .. a .. " s"
-            hint.Text = I.t("Elige dificultad y tu rol, y espera en la puerta")
+            queueTitle.Text = I.t("Elige dificultad y tu rol, y espera en la puerta")
             for i = 1, 3 do
                 local btn = voteButtons[i]
                 local count = votes[i] or 0
                 local isWinner = i == activeLevel
                 local isMine = i == myVote
-                btn.Text = (if isMine then "✓ " else "") .. I.t(levelNames[i]) .. " (" .. count .. ")"
+                btn.Text = (if isMine then "✓ " else "") .. I.t(levelNames[i]) .. "  ·  " .. count
                 btn.BackgroundColor3 = Color3.fromHex(theme.LevelColors[i])
                 btn.TextColor3 = Color3.fromHex(theme.Ink)
-                voteOutlines[i].Enabled = isWinner
+                voteOutlines[i].Enabled = isWinner or isMine
             end
         elseif cmd == "seal" and active then
             header.Text = "FASE 1 COMPLETADA • ¡AL PUEBLO!"

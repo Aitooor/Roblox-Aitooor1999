@@ -5,9 +5,11 @@ local I = require(
         :WaitForChild("EscapaPuebloTest")
         :WaitForChild("Idiomas")
 )
-return function(gui, panel, net, theme)
+return function(gui, panel, net, theme, roleRow)
     local roleKeys = { { "🔧 ", "Ingeniería" }, { "🛡️ ", "Guardia" }, { "⚡ ", "Mensajero" } }
     local buttons = {}
+    local roleButtons = {}
+    local roleStrokes = {}
     local choice = 3
     local target = 1
     local handlers = {}
@@ -54,7 +56,59 @@ return function(gui, panel, net, theme)
             net:FireServer("support", value)
         end
     end
+    local function refreshRoles()
+        for i, item in roleKeys do
+            local selected = i == choice
+            local label = (if selected then "✓ " else "") .. item[1] .. I.t(item[2])
+            local rb = roleButtons[i]
+            if rb then
+                rb.Text = label
+                rb.BackgroundColor3 = Color3.fromHex(if selected then "1d465e" else "23213e")
+                rb.TextColor3 = Color3.fromHex(if selected then "ffffff" else "d6daff")
+                local st = roleStrokes[i]
+                if st then
+                    st.Color = Color3.fromHex(if selected then "65ffda" else "4b4870")
+                    st.Thickness = if selected then 2.4 else 1.2
+                end
+            end
+        end
+    end
+    if roleRow then
+        for i, item in roleKeys do
+            local rb = Instance.new("TextButton")
+            rb.Name = "Rol" .. i
+            rb.Position = UDim2.fromScale((i - 1) * 0.338, 0)
+            rb.Size = UDim2.fromScale(0.324, 1)
+            rb.Font = Enum.Font.GothamBlack
+            rb.TextSize = 13
+            rb.TextWrapped = true
+            rb.BorderSizePixel = 0
+            rb.Text = item[1] .. I.t(item[2])
+            rb.Parent = roleRow
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 10)
+            corner.Parent = rb
+            local stroke = Instance.new("UIStroke")
+            stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            stroke.Color = Color3.fromHex("4b4870")
+            stroke.Thickness = 1.2
+            stroke.Parent = rb
+            roleButtons[i] = rb
+            roleStrokes[i] = stroke
+            rb.Activated:Connect(function()
+                choice = i
+                net:FireServer("role", i)
+                refreshRoles()
+            end)
+        end
+        refreshRoles()
+        I.onChanged(refreshRoles)
+    end
     local function queue()
+        if roleRow then
+            refreshRoles()
+            return
+        end
         for i, item in roleKeys do
             local name = item[1] .. I.t(item[2])
             button(i, (if i == choice then "✓ " else "") .. name, function()
