@@ -15,12 +15,9 @@ type StatueEye = {
     glintColor: Color3,
     glintCF: CFrame,
     glintSize: Vector3,
-    baseCF: CFrame,
-    diam: number,
-    lidTop: Part,
-    lidBot: Part,
-    starA: Part,
-    starB: Part,
+    sheen: Frame,
+    lid: Frame,
+    iris: Frame,
 }
 
 type NpcAgent = {
@@ -871,7 +868,7 @@ local function setupStatueWink(town: Instance): (number) -> ()
     end
 
     for _, child in statue:GetChildren() do
-        if child.Name == "StatueWinkPart" then
+        if child.Name == "StatueWinkPart" or child.Name == "StatueGlassFx" then
             child:Destroy()
         end
     end
@@ -888,20 +885,88 @@ local function setupStatueWink(town: Instance): (number) -> ()
         end
     end
 
-    local function makeOverlay(size: Vector3, hex: string, mat: Enum.Material): Part
-        local p = Instance.new("Part")
-        p.Name = "StatueWinkPart"
-        p.Anchored = true
-        p.CanCollide = false
-        p.CanTouch = false
-        p.CanQuery = false
-        p.CastShadow = false
-        p.Size = size
-        p.Color = Color3.fromHex(hex)
-        p.Material = mat
-        p.Transparency = 1
-        p.Parent = statue
-        return p
+    local function makeLensFx(lens: BasePart, glint: BasePart): (Frame, Frame, Frame)
+        local rawFront = v(glint.Position.X - lens.Position.X, 0, glint.Position.Z - lens.Position.Z)
+        local front = if rawFront.Magnitude > 0.01 then rawFront.Unit else v(0, 0, 1)
+        local diam = math.min(lens.Size.Y, lens.Size.Z)
+
+        local fxPart = Instance.new("Part")
+        fxPart.Name = "StatueGlassFx"
+        fxPart.Anchored = true
+        fxPart.CanCollide = false
+        fxPart.CanTouch = false
+        fxPart.CanQuery = false
+        fxPart.CastShadow = false
+        fxPart.Transparency = 1
+        fxPart.Size = v(diam, diam, 0.02)
+        fxPart.CFrame = CFrame.lookAt(lens.Position + front * 0.12, lens.Position + front * 1.12)
+        fxPart.Parent = statue
+
+        local gui = Instance.new("SurfaceGui")
+        gui.Name = "GlassFxGui"
+        gui.Face = Enum.NormalId.Front
+        gui.LightInfluence = 0
+        gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+        gui.PixelsPerStud = 100
+        gui.ClipsDescendants = true
+        gui.Parent = fxPart
+
+        local mask = Instance.new("Frame")
+        mask.Name = "Mask"
+        mask.Size = UDim2.fromScale(1, 1)
+        mask.BackgroundTransparency = 1
+        mask.BorderSizePixel = 0
+        mask.ClipsDescendants = true
+        mask.Parent = gui
+        local maskCorner = Instance.new("UICorner")
+        maskCorner.CornerRadius = UDim.new(1, 0)
+        maskCorner.Parent = mask
+
+        local sheen = Instance.new("Frame")
+        sheen.Name = "Sheen"
+        sheen.Size = UDim2.fromScale(0.36, 1.8)
+        sheen.AnchorPoint = Vector2.new(0.5, 0.5)
+        sheen.Position = UDim2.fromScale(-0.35, 0.5)
+        sheen.Rotation = 28
+        sheen.BackgroundColor3 = Color3.fromHex("fffdf0")
+        sheen.BackgroundTransparency = 1
+        sheen.BorderSizePixel = 0
+        sheen.Parent = mask
+        local grad = Instance.new("UIGradient")
+        grad.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.5, 0),
+            NumberSequenceKeypoint.new(1, 1),
+        })
+        grad.Parent = sheen
+
+        local lid = Instance.new("Frame")
+        lid.Name = "Lid"
+        lid.Size = UDim2.fromScale(1.15, 1.05)
+        lid.AnchorPoint = Vector2.new(0.5, 1)
+        lid.Position = UDim2.fromScale(0.5, 0)
+        lid.BackgroundColor3 = Color3.fromHex("20182a")
+        lid.BackgroundTransparency = 1
+        lid.BorderSizePixel = 0
+        lid.Parent = mask
+        local lidCorner = Instance.new("UICorner")
+        lidCorner.CornerRadius = UDim.new(0.35, 0)
+        lidCorner.Parent = lid
+
+        local iris = Instance.new("Frame")
+        iris.Name = "Iris"
+        iris.Size = UDim2.fromScale(0.34, 0.34)
+        iris.AnchorPoint = Vector2.new(0.5, 0.5)
+        iris.Position = UDim2.fromScale(0.5, 0.5)
+        iris.BackgroundColor3 = Color3.fromHex("3b240c")
+        iris.BackgroundTransparency = 1
+        iris.BorderSizePixel = 0
+        iris.Parent = mask
+        local irisCorner = Instance.new("UICorner")
+        irisCorner.CornerRadius = UDim.new(1, 0)
+        irisCorner.Parent = iris
+
+        return sheen, lid, iris
     end
 
     local eyes: { StatueEye } = {}
@@ -916,10 +981,7 @@ local function setupStatueWink(town: Instance): (number) -> ()
             end
         end
         if bestGlint then
-            local rawFront = v(bestGlint.Position.X - lens.Position.X, 0, bestGlint.Position.Z - lens.Position.Z)
-            local front = if rawFront.Magnitude > 0.01 then rawFront.Unit else v(0, 0, 1)
-            local baseCF = CFrame.lookAt(lens.Position + front * 0.14, lens.Position + front * 1.14)
-            local diam = math.min(lens.Size.Y, lens.Size.Z)
+            local sheen, lid, iris = makeLensFx(lens, bestGlint)
             table.insert(eyes, {
                 lens = lens,
                 glint = bestGlint,
@@ -927,12 +989,9 @@ local function setupStatueWink(town: Instance): (number) -> ()
                 glintColor = bestGlint.Color,
                 glintCF = bestGlint.CFrame,
                 glintSize = bestGlint.Size,
-                baseCF = baseCF,
-                diam = diam,
-                lidTop = makeOverlay(v(diam * 0.8, 0.05, 0.07), "20182a", Enum.Material.SmoothPlastic),
-                lidBot = makeOverlay(v(diam * 0.78, 0.05, 0.07), "20182a", Enum.Material.SmoothPlastic),
-                starA = makeOverlay(v(0.05, 0.05, 0.05), "fffef2", Enum.Material.Neon),
-                starB = makeOverlay(v(0.05, 0.05, 0.05), "fffef2", Enum.Material.Neon),
+                sheen = sheen,
+                lid = lid,
+                iris = iris,
             })
         end
     end
@@ -941,79 +1000,97 @@ local function setupStatueWink(town: Instance): (number) -> ()
         return function(_t: number) end
     end
 
-    local WINK_DIM = Color3.fromHex("6e4a14")
-    local WINK_FLASH = Color3.fromHex("fffde6")
-    local GLINT_BRIGHT = Color3.fromHex("ffffff")
-    local WINK_DUR = 0.56
-    local nextWink = os.clock() + math.random(10, 18)
-    local winkStart = 0
-    local activeEye = 0
+    local WARM_TINT = Color3.fromHex("fff8d0")
+    local MODE_DURS = { 0.58, 0.48, 0.76, 0.68 }
+    local nextFx = os.clock() + math.random(14, 24)
+    local fxStart = 0
+    local activeMode = 0
+    local lastMode = 0
+    local activeEye = 1
+    local peekDir = 1
+
+    local function resetEye(eye: StatueEye)
+        eye.lens.Color = eye.lensColor
+        eye.glint.Color = eye.glintColor
+        eye.glint.CFrame = eye.glintCF
+        eye.glint.Size = eye.glintSize
+        eye.sheen.BackgroundTransparency = 1
+        eye.lid.BackgroundTransparency = 1
+        eye.iris.BackgroundTransparency = 1
+    end
+
+    local function applySheen(eye: StatueEye, p: number, minAlpha: number, warmAmount: number)
+        local eased = math.sin(p * math.pi)
+        eye.sheen.Position = UDim2.fromScale(-0.35 + p * 1.7, 0.5)
+        eye.sheen.BackgroundTransparency = 1 - eased * (1 - minAlpha)
+        eye.lens.Color = eye.lensColor:Lerp(WARM_TINT, eased * warmAmount)
+        eye.glint.Size = eye.glintSize:Lerp(
+            v(eye.glintSize.X * 1.18, eye.glintSize.Y * 1.03, eye.glintSize.Z),
+            eased * 0.6
+        )
+    end
 
     return function(t: number)
-        if activeEye == 0 then
-            if t >= nextWink then
+        if activeMode == 0 then
+            if t >= nextFx then
+                local mode = math.random(1, 4)
+                if mode == lastMode then
+                    mode = (mode % 4) + 1
+                end
+                activeMode = mode
+                lastMode = mode
                 activeEye = math.random(1, #eyes)
-                winkStart = t
-                nextWink = t + math.random(16, 28)
+                peekDir = if math.random(1, 2) == 1 then 1 else -1
+                fxStart = t
+                nextFx = t + math.random(20, 36)
             end
+            return
         end
-        if activeEye > 0 then
-            local eye = eyes[activeEye]
-            local u = (t - winkStart) / WINK_DUR
-            local diam = eye.diam
-            if u >= 1 then
-                eye.lens.Color = eye.lensColor
-                eye.glint.Color = eye.glintColor
-                eye.glint.CFrame = eye.glintCF
-                eye.glint.Size = eye.glintSize
-                eye.lidTop.Transparency = 1
-                eye.lidBot.Transparency = 1
-                eye.starA.Transparency = 1
-                eye.starB.Transparency = 1
-                activeEye = 0
-            else
-                if u < 0.58 then
-                    local p = u / 0.58
-                    local s = math.sin(p * math.pi)
-                    local lidAlpha = 1 - math.min(1, s * 2.2)
-                    eye.lidTop.Transparency = lidAlpha
-                    eye.lidTop.Size = v(diam * 0.8, math.max(0.05, diam * 0.44 * s), 0.08)
-                    eye.lidTop.CFrame = eye.baseCF * frame(0, diam * (0.45 - 0.22 * s), -0.02)
-                    eye.lidBot.Transparency = lidAlpha
-                    eye.lidBot.Size = v(diam * 0.78, math.max(0.05, diam * 0.30 * s), 0.08)
-                    eye.lidBot.CFrame = eye.baseCF * frame(0, -diam * (0.45 - 0.15 * s), -0.02)
-                    eye.lens.Color = eye.lensColor:Lerp(WINK_DIM, s * 0.55)
-                else
-                    eye.lidTop.Transparency = 1
-                    eye.lidBot.Transparency = 1
-                end
 
-                if u < 0.46 then
-                    eye.starA.Transparency = 1
-                    eye.starB.Transparency = 1
+        local dur = MODE_DURS[activeMode]
+        local elapsed = t - fxStart
+        local u = elapsed / dur
+        if u >= 1 then
+            for _, eye in eyes do
+                resetEye(eye)
+            end
+            activeMode = 0
+            return
+        end
+
+        local eye = eyes[activeEye]
+        if activeMode == 1 then
+            -- 1: silky diagonal glass sheen on one eye
+            applySheen(eye, u, 0.38, 0.18)
+        elseif activeMode == 2 then
+            -- 2: circularly-clipped smooth eyelid wink + faint sheen on reopen
+            local ease = math.sin(u * math.pi) ^ 1.5
+            eye.lid.Position = UDim2.fromScale(0.5, ease * 0.82)
+            eye.lid.BackgroundTransparency = 1 - math.min(1, ease * 1.65) * 0.92
+            if u > 0.55 then
+                local sp = (u - 0.55) / 0.45
+                applySheen(eye, sp, 0.52, 0.14)
+            end
+        elseif activeMode == 3 then
+            -- 3: double staggered sheen across both eyes
+            local span = dur - 0.16
+            for i, e in eyes do
+                local localT = elapsed - (i - 1) * 0.16
+                if localT >= 0 and localT <= span then
+                    applySheen(e, localT / span, 0.45, 0.12)
                 else
-                    local q = (u - 0.46) / 0.54
-                    local flash = math.sin(q * math.pi)
-                    eye.lens.Color = eye.lensColor:Lerp(WINK_FLASH, flash * 0.78)
-                    eye.glint.Color = eye.glintColor:Lerp(GLINT_BRIGHT, flash)
-                    eye.glint.CFrame = eye.glintCF * frame((q - 0.5) * 0.85, 0, 0.03 * flash)
-                    eye.glint.Size = eye.glintSize:Lerp(
-                        v(eye.glintSize.X * 1.85, eye.glintSize.Y * 1.06, eye.glintSize.Z),
-                        flash
-                    )
-                    local starCF = eye.baseCF
-                        * frame(diam * 0.24, diam * 0.24, -0.06)
-                        * rotate(0, 0, q * 0.65)
-                    local starLen = math.max(0.06, diam * 0.52 * flash)
-                    local starThick = math.max(0.04, 0.095 * flash)
-                    eye.starA.Size = v(starLen, starThick, 0.05)
-                    eye.starB.Size = v(starThick, starLen, 0.05)
-                    eye.starA.CFrame = starCF
-                    eye.starB.CFrame = starCF
-                    eye.starA.Transparency = 1 - flash
-                    eye.starB.Transparency = 1 - flash
+                    e.sheen.BackgroundTransparency = 1
+                    e.lens.Color = e.lensColor
+                    e.glint.Size = e.glintSize
                 end
             end
+        else
+            -- 4: faint eerie pupil peek drifting sideways
+            local fade = math.sin(u * math.pi)
+            local xStart = if peekDir > 0 then 0.44 else 0.58
+            local xEnd = if peekDir > 0 then 0.58 else 0.44
+            eye.iris.Position = UDim2.fromScale(xStart + (xEnd - xStart) * u, 0.5)
+            eye.iris.BackgroundTransparency = 1 - fade * 0.44
         end
     end
 end
