@@ -4,6 +4,7 @@ local Chance = require(RS.Framework.Capability.ReceiptLedger.SecondChance)
 local Grid = require(script.Grid)
 local District = require(script.District)
 local build = require(script.City)
+local Progreso = require(script.Parent.Progreso)
 local V, C = Vector3.new, CFrame.new
 local roles = { "Ingeniería", "Guardia", "Mensajero" }
 local colors = { "ffc352", "59cdfc", "ce94ff" }
@@ -184,7 +185,7 @@ return function(town, enter, leave, onEscape, registerReplay)
         end
     end
     local action, previousPlan
-    local function remove(p, result, rank, toPueblo)
+    local function remove(p, result, rank, toPueblo, mvpSummary)
         local m = members[p]
         if not m then
             return
@@ -201,8 +202,13 @@ return function(town, enter, leave, onEscape, registerReplay)
         end
         if m.h.Parent then
             m.h.WalkSpeed = m.speed
+            m.h.UseJumpPower = true
+            m.h.JumpPower = 50
         end
         if p.Parent == Players then
+            if rank == "S" or rank == "S+" then
+                Progreso.award(p, "Ciudad", "RangoS")
+            end
             p:SetAttribute("EnCiudad", nil)
             leave(p, m.data, toPueblo == true)
             net:FireClient(
@@ -214,7 +220,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                 toPueblo == true,
                 m.repairs or 0,
                 m.rescues or 0,
-                m.dodges or 0
+                m.dodges or 0,
+                mvpSummary
             )
         end
     end
@@ -258,7 +265,7 @@ return function(town, enter, leave, onEscape, registerReplay)
         currentLevel = if level == 1 or level == 3 then level else 2
         local plan = District.generate(math.random(1, 1000000000), previousPlan, Grid)
         previousPlan = plan
-        local city, nodes, stations, blocks, shelters, venues = build(plan, cfg)
+        local city, nodes, stations, blocks, shelters, venues, boostPads = build(plan, cfg)
         local points = {}
         for i, s in stations do
             points[i] = s.pos - stations[5].pos
@@ -301,7 +308,17 @@ return function(town, enter, leave, onEscape, registerReplay)
             m.role = role
             m.score = 0
             m.combo = 0
+            m.streak = 0
+            m.breadsTotal = 0
             m.frenzy = 0
+            m.frenzyBumpUsed = false
+            m.speedBoost = 0
+            m.magnet = 0
+            m.padCd = 0
+            m.padBoost = 0
+            m.bountyCur = 0
+            m.bountyDone = false
+            m.runSec = 0
             m.last = 0
             m.dash = 0
             m.ready = 0
@@ -309,6 +326,8 @@ return function(town, enter, leave, onEscape, registerReplay)
             m.taken = {}
             m.kit = outfit(p.Character, role)
             m.h.WalkSpeed = if role == 3 then 23 else 19
+            m.h.UseJumpPower = true
+            m.h.JumpPower = 50
             local a = initial * 2.4
             p.Character:PivotTo(C(origin + V(9 * math.sin(a), 4, 9 * math.cos(a))))
             m.r.AssemblyLinearVelocity = V(0, 0, 0)
@@ -354,6 +373,34 @@ return function(town, enter, leave, onEscape, registerReplay)
         local goldId = nil
         local goldPos = nil
         local nextGold = start + 6
+        local powerup = nil
+        local nextPowerup = start + 14
+        local bounty = nil
+        local nextBounty = start + 24
+        local bountyIndex = 0
+        local lastTauntAt = 0
+        local function vigiaTaunt(text)
+            local nowT = time()
+            if nowT - lastTauntAt < 2.2 then
+                return
+            end
+            lastTauntAt = nowT
+            for member in members do
+                net:FireClient(member, "taunt", text)
+            end
+        end
+        local function streakMult(streak)
+            if streak >= 10 then
+                return 6.7
+            elseif streak >= 7 then
+                return 5
+            elseif streak >= 5 then
+                return 3
+            elseif streak >= 3 then
+                return 2
+            end
+            return 1
+        end
 
         local escapePos = nil
         local escapeGate = nil
@@ -468,6 +515,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             net:FireClient(p, "pop", what, value)
         end
         local function caught(p, m)
+            vigiaTaunt("¡AURA -1000! 💀")
             if m.noSale and not deadline then
                 remove(p, "EL VIGÍA TE ATRAPÓ", Grid.rank(m.score or 0, lastPhase, false))
                 return
@@ -486,6 +534,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             m.r.Anchored = true
             m.station = nil
             m.combo = 0
+            m.streak = 0
             m.restore = function()
                 if members[p] ~= m or not m.down or m.h.Health <= 0 or p.Character ~= m.r.Parent or not p.Character then
                     return false
@@ -614,7 +663,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                         t.r.Anchored = false
                         q.Character:PivotTo(C(escapePos + side * 35 + V(0, 4, 0)))
                         t.immune = now + 2
-                        m.rescues = 1
+                        m.rescues = (m.rescues or 0) + 1
                         pop(p, m, "¡RESCATE!", 0)
                         pop(q, t, "¡CORRE AL PORTÓN!", 0)
                         break
@@ -840,7 +889,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                 if waveEvent == 0 then
                     if elapsed >= nextWaveAt - 3 and not waveAnnounced then
                         waveAnnounced = true
-                        local nextKind = ((plan.event - 1 + waveIndex) % 3) + 1
+                        local nextKind = ((plan.event - 1 + waveIndex) % 6) + 1
                         for p in members do
                             net:FireClient(
                                 p,
@@ -849,16 +898,19 @@ return function(town, enter, leave, onEscape, registerReplay)
                                     "🚋 TRANVÍA FANTASMA",
                                     "🍞 ¡LLUVIA DE PANES ×2!",
                                     "⚡ ¡APAGÓN RELÁMPAGO ×2!",
+                                    "🌧️ ¡LLUVIA DE PANES 67!",
+                                    "🤸 ¡GRAVEDAD LUNAR!",
+                                    "🔥 ¡MODO OHIO ×3 PTS!",
                                 })[nextKind],
                                 0
                             )
                         end
                     end
                     if elapsed >= nextWaveAt then
-                        waveEvent = ((plan.event - 1 + waveIndex) % 3) + 1
-                        waveEnd = elapsed + 10
+                        waveEvent = ((plan.event - 1 + waveIndex) % 6) + 1
+                        waveEnd = elapsed + (if waveEvent == 5 then 14 elseif waveEvent == 4 then 12 else 10)
                         waveIndex += 1
-                        nextWaveAt = elapsed + 45
+                        nextWaveAt = elapsed + 35
                         waveAnnounced = false
                         if waveEvent == 2 and not goldId and #drops > 0 then
                             goldId = math.random(#drops)
@@ -866,6 +918,19 @@ return function(town, enter, leave, onEscape, registerReplay)
                             for p in members do
                                 net:FireClient(p, "gold", goldId, goldPos)
                             end
+                        elseif waveEvent == 4 and #drops > 0 then
+                            for _, m in members do
+                                local resetCount = 0
+                                for id in m.taken do
+                                    if resetCount >= 8 then
+                                        break
+                                    end
+                                    m.taken[id] = nil
+                                    resetCount += 1
+                                end
+                            end
+                        elseif waveEvent == 6 then
+                            vigiaTaunt("¡6-7 DENEGADO! 👁️")
                         end
                     end
                 elseif elapsed >= waveEnd then
@@ -873,6 +938,34 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
             end
             local event = if canWave then waveEvent else 0
+            local ohioMult = if event == 6 then 3 else 1
+            if canWave and not bounty and now >= nextBounty then
+                bountyIndex = bountyIndex % 3 + 1
+                local defs = {
+                    { kind = 1, text = "🍞 Pilla 3 panes", goal = 3, reward = 250 },
+                    { kind = 2, text = "⚡ Esquiva al Vigía", goal = 1, reward = 300 },
+                    { kind = 3, text = "🏃 Corre 10s seguidos", goal = 10, reward = 200 },
+                }
+                local d = defs[bountyIndex]
+                bounty = { kind = d.kind, text = d.text, goal = d.goal, reward = d.reward, untilAt = now + 15 }
+                for p, m in members do
+                    m.bountyCur = 0
+                    m.bountyDone = false
+                    m.runSec = 0
+                    net:FireClient(p, "pop", "🎯 RETO: " .. d.text, 0)
+                end
+            elseif bounty and (now >= bounty.untilAt or not canWave) then
+                bounty = nil
+                nextBounty = now + 26
+            end
+            if not powerup and canWave and now >= nextPowerup and #drops > 0 then
+                local kind = if math.random(2) == 1 then "turbo" else "magnet"
+                local pos = drops[math.random(#drops)]
+                powerup = { kind = kind, pos = pos }
+                for p in members do
+                    net:FireClient(p, "powerup", kind, pos)
+                end
+            end
             beam.Position = cinema.base * V(0, 0.2, math.sin(elapsed * (if event == 3 then 3 else 1)) * 15)
             train.Position = if event == 1
                 then origin + V((elapsed - (waveEnd - 10) - 5) * 44, 0.25, 34)
@@ -922,14 +1015,55 @@ return function(town, enter, leave, onEscape, registerReplay)
                         end
                     end
                 end
-                if now - m.last > 3.6 then
+                if now - m.last > 4.5 then
                     m.combo = 0
+                    m.streak = 0
+                end
+                if boostPads and now >= (m.padCd or 0) then
+                    for _, padPos in boostPads do
+                        if (pos - padPos).Magnitude < 5.5 then
+                            m.padCd = now + 3.0
+                            m.padBoost = now + 1.5
+                            pop(p, m, "🚀 ¡IMPULSO NEÓN!", 50 * ohioMult)
+                            break
+                        end
+                    end
+                end
+                if powerup and (pos - powerup.pos).Magnitude < 7.5 then
+                    if powerup.kind == "turbo" then
+                        m.ready = 0
+                        m.speedBoost = math.max(m.speedBoost or 0, now + 4.5)
+                        pop(p, m, "☕ ¡TURBO AURA 67!", 120 * ohioMult)
+                    else
+                        m.magnet = math.max(m.magnet or 0, now + 6.5)
+                        pop(p, m, "🧲 ¡IMÁN DE PANES!", 120 * ohioMult)
+                    end
+                    powerup = nil
+                    nextPowerup = now + math.random(18, 24)
+                    for member in members do
+                        net:FireClient(member, "powerup", nil, nil)
+                    end
+                end
+                if bounty and bounty.kind == 3 and not m.bountyDone then
+                    if m.r.AssemblyLinearVelocity.Magnitude > 5 then
+                        m.runSec = (m.runSec or 0) + dt
+                        m.bountyCur = math.floor(m.runSec)
+                        if m.runSec >= bounty.goal then
+                            m.bountyDone = true
+                            m.ready = 0
+                            pop(p, m, "🎯 ¡RETO COMPLETADO!", bounty.reward * ohioMult)
+                        end
+                    end
                 end
                 if goldId and goldPos and (pos - goldPos).Magnitude < 7.5 then
-                    local reward = if event == 2 or event == 1 then 500 else 250
+                    local baseReward = if event == 2 or event == 1 or event == 4 then 500 else 250
                     m.combo = math.min(7, m.combo + 2)
+                    m.streak = (m.streak or 0) + 1
+                    m.breadsTotal = (m.breadsTotal or 0) + 2
+                    local reward = math.floor(baseReward * streakMult(m.streak) * ohioMult)
                     m.last = now
                     m.ready = math.max(0, m.ready - 1.5)
+                    Progreso.award(p, "Ciudad", "PanDorado")
                     if m.role == 3 and not m.battery then
                         m.battery = true
                         pop(p, m, "🔋 ¡BATERÍA LISTA!", 100)
@@ -938,7 +1072,9 @@ return function(town, enter, leave, onEscape, registerReplay)
                     if m.combo >= 7 then
                         m.combo = 0
                         m.frenzy = now + 6.7
-                        pop(p, m, "¡SIX SEVEN!  6.7 s", 670)
+                        m.frenzyBumpUsed = false
+                        vigiaTaunt("¡BAJA ESE AURA! ⚡")
+                        pop(p, m, "¡SIX SEVEN!  6.7 s", 670 * ohioMult)
                     end
                     goldId = nil
                     goldPos = nil
@@ -947,11 +1083,22 @@ return function(town, enter, leave, onEscape, registerReplay)
                         net:FireClient(member, "gold", nil, nil)
                     end
                 end
+                local pickupR = if now < (m.magnet or 0) then 22 else 7
                 for id, v in drops do
-                    if (pos - v).Magnitude < 7 and now >= (m.taken[id] or 0) then
+                    if (pos - v).Magnitude < pickupR and now >= (m.taken[id] or 0) then
                         m.taken[id] = now + 14
                         m.last = now
                         m.combo += 1
+                        m.streak = (m.streak or 0) + 1
+                        m.breadsTotal = (m.breadsTotal or 0) + 1
+                        if bounty and bounty.kind == 1 and not m.bountyDone then
+                            m.bountyCur = (m.bountyCur or 0) + 1
+                            if m.bountyCur >= bounty.goal then
+                                m.bountyDone = true
+                                m.ready = 0
+                                pop(p, m, "🎯 ¡RETO COMPLETADO!", bounty.reward * ohioMult)
+                            end
+                        end
                         if m.role == 3 and not m.battery then
                             m.toasts = (m.toasts or 0) + 1
                             if m.toasts >= 3 then
@@ -960,23 +1107,28 @@ return function(town, enter, leave, onEscape, registerReplay)
                                 pop(p, m, "🔋 ¡BATERÍA LISTA!", 100)
                             end
                         end
-                        local reward = m.combo * (if event == 2 or event == 1 then 20 else 10)
+                        local basePts = m.combo * (if event == 2 or event == 1 or event == 4 then 20 else 10)
+                        local reward = math.floor(basePts * streakMult(m.streak) * ohioMult)
                         m.score += reward
                         net:FireClient(p, "bite", id, reward, m.combo)
                         if m.combo == 7 then
                             m.combo = 0
                             m.frenzy = now + 6.7
-                            pop(p, m, "¡SIX SEVEN!  6.7 s", 670)
+                            m.frenzyBumpUsed = false
+                            vigiaTaunt("¡BAJA ESE AURA! ⚡")
+                            pop(p, m, "¡SIX SEVEN!  6.7 s", 670 * ohioMult)
                         end
                         break
                     end
                 end
+                m.h.JumpPower = if event == 5 then 78 else 50
                 m.h.WalkSpeed = if now < m.dash
                     then 48
-                    elseif now < m.frenzy then 33
-                    elseif event == 2 then 28.5
-                    elseif m.role == 3 then 25.5
-                    else 22
+                    elseif now < (m.padBoost or 0) then 46
+                    elseif now < m.frenzy then 33 + (if now < (m.speedBoost or 0) then 6 else 0)
+                    elseif event == 2 then 28.5 + (if now < (m.speedBoost or 0) then 6 else 0)
+                    elseif m.role == 3 then 25.5 + (if now < (m.speedBoost or 0) then 6 else 0)
+                    else 22 + (if now < (m.speedBoost or 0) then 6 else 0)
             end
             local left = if deadline then deadline - now else ROUND_TIME - elapsed
             local powered = 0
@@ -1027,12 +1179,14 @@ return function(town, enter, leave, onEscape, registerReplay)
                         local repairTime = if m.role == 1 then 1.1 else 2.2
                         if usedBattery or usedFast or m.combo >= 4 or now < m.frenzy or now - m.since >= repairTime then
                             m.repairs = (m.repairs or 0) + 1
+                            local firstOn = s.expires == 0
+                            Progreso.award(p, "Ciudad", "Generador")
                             if usedBattery then
                                 m.battery = false
-                                pop(p, m, "🔋 ¡CARGA INSTANTÁNEA!", 250)
+                                pop(p, m, "🔋 ¡CARGA INSTANTÁNEA!", 250 * ohioMult)
                             elseif usedFast then
                                 m.fastNext = false
-                                pop(p, m, "⚡ ¡LUZ INSTANTÁNEA!", 250)
+                                pop(p, m, "⚡ ¡LUZ INSTANTÁNEA!", 250 * ohioMult)
                             else
                                 pop(
                                     p,
@@ -1042,8 +1196,47 @@ return function(town, enter, leave, onEscape, registerReplay)
                                             and s.expires < now
                                         then "¡A TIEMPO!"
                                         else "¡GENERADOR ON!",
-                                    if s.expires == 0 then (if event == 3 then 500 else 250) else 0
+                                    if firstOn then (if event == 3 then 500 else 250) * ohioMult else 0
                                 )
+                            end
+                            if firstOn then
+                                local vKind = plan.order[i]
+                                if vKind == 1 then
+                                    local freed = 0
+                                    for id in m.taken do
+                                        if freed >= 3 then
+                                            break
+                                        end
+                                        m.taken[id] = nil
+                                        freed += 1
+                                    end
+                                    pop(p, m, "🎬 ¡CINE AURORA! +PANES", 150 * ohioMult)
+                                elseif vKind == 2 then
+                                    for q, other in members do
+                                        if not other.down and not other.crossed then
+                                            other.speedBoost = math.max(other.speedBoost or 0, now + 4.5)
+                                            pop(q, other, "🛒 ¡MERCADO! VELOCIDAD", 100 * ohioMult)
+                                        end
+                                    end
+                                elseif vKind == 3 then
+                                    for q, other in members do
+                                        if not other.down and not other.crossed then
+                                            other.ready = 0
+                                            other.boostReady = 0
+                                            other.whistleReady = 0
+                                            other.markReady = 0
+                                            pop(q, other, "🔧 ¡TALLER 67! SKILLS LISTAS", 100 * ohioMult)
+                                        end
+                                    end
+                                elseif vKind == 4 then
+                                    stun = math.max(stun, now + 2.5)
+                                    vigiaTaunt("¡CORTOCIRCUITO! ⚡")
+                                    for q, other in members do
+                                        if not other.down and not other.crossed then
+                                            pop(q, other, "🚇 ¡METRO 67! VIGÍA PARALIZADO", 150 * ohioMult)
+                                        end
+                                    end
+                                end
                             end
                             m.combo = 0
                             local bonus = if m.role == 1 then 25 elseif usedBattery then 12 elseif m.role == 3 then 6 else 0
@@ -1096,7 +1289,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                     elseif now < recoverUntil then 11
                     elseif chasing or now < decoyUntil then 23
                     else 16
-                local waveBonus = if event == 3 then 2 else 0
+                local waveBonus = if event == 3 or event == 6 then 2 else 0
                 move(dt, (speed + waveBonus + (if currentPhase >= 3 then 4 else 0)) * cfg.speedMult)
             end
             -- Resolve the entire gate snapshot before contact, independent of dictionary order.
@@ -1117,7 +1310,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                             m.r.Anchored = true
                             m.r.CFrame =
                                 CFrame.lookAt(escapePos + (escapePos - origin).Unit * 13 + V(0, 7, 0), escapePos)
-                            pop(p, m, if deadline - now < 2 then "¡POR UN PELO!" else "¡ESCAPE 10/10!", 1000)
+                            Progreso.award(p, "Ciudad", "Escape")
+                            pop(p, m, if deadline - now < 2 then "¡POR UN PELO!" else "¡ESCAPE 10/10!", 1000 * ohioMult)
                         end
                     end
                 end
@@ -1134,15 +1328,45 @@ return function(town, enter, leave, onEscape, registerReplay)
                 local distance = (monster - pos).Magnitude
                 if
                     now >= stun
+                    and now < m.frenzy
+                    and not m.frenzyBumpUsed
+                    and now < m.dash
+                    and distance < 8.5
+                    and clear(monster, pos)
+                then
+                    m.frenzyBumpUsed = true
+                    stun = now + 2.2
+                    m.immune = math.max(m.immune, now + 1.2)
+                    pop(p, m, "💥 ¡SIGMA BUMP!", 300 * ohioMult)
+                    vigiaTaunt("¡ESO DOLIÓ BRO! 💥")
+                elseif
+                    now >= stun
                     and distance >= 7.2
                     and distance < 14
                     and not safe(pos)
                     and clear(monster, pos)
                     and now >= (m.nearMissCd or 0)
                 then
-                    m.nearMissCd = now + 4.5
+                    m.nearMissCd = now + 4.0
                     m.dodges = (m.dodges or 0) + 1
-                    pop(p, m, "⚡ ¡POR LOS PELOS!", 150)
+                    m.ready = math.max(0, m.ready - 1.5)
+                    Progreso.award(p, "Ciudad", "Esquive")
+                    local isAnkle = now < m.dash
+                    pop(
+                        p,
+                        m,
+                        if isAnkle then "⚡ ¡ROMPETOBILLOS!" else "⚡ ¡POR LOS PELOS!",
+                        (if isAnkle then 200 else 150) * ohioMult
+                    )
+                    vigiaTaunt("¡MIS TOBILLOS! 😭")
+                    if bounty and bounty.kind == 2 and not m.bountyDone then
+                        m.bountyCur = (m.bountyCur or 0) + 1
+                        if m.bountyCur >= bounty.goal then
+                            m.bountyDone = true
+                            m.ready = 0
+                            pop(p, m, "🎯 ¡RETO COMPLETADO!", bounty.reward * ohioMult)
+                        end
+                    end
                 end
                 if
                     m.h.Health <= 0
@@ -1215,7 +1439,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                     if sealProgress >= 1 then
                         sealProgress = 0
                         held += 5
-                        pop(onPad.p, onPad.m, "SELLO " .. tostring(held / 5) .. "/3", 300)
+                        Progreso.award(onPad.p, "Ciudad", "Sello")
+                        pop(onPad.p, onPad.m, "SELLO " .. tostring(held / 5) .. "/3", 300 * ohioMult)
                         nextPad()
                     end
                 else
@@ -1308,6 +1533,15 @@ return function(town, enter, leave, onEscape, registerReplay)
                         mark = if now < markUntil then mark else nil,
                         label = markName,
                         battery = m.battery == true,
+                        streak = streakMult(m.streak or 0),
+                        bounty = if bounty and not m.bountyDone
+                            then {
+                                text = bounty.text,
+                                cur = m.bountyCur or 0,
+                                goal = bounty.goal,
+                                left = math.max(0, math.ceil(bounty.untilAt - now)),
+                            }
+                            else nil,
                         skill = if currentPhase >= 3
                             then false
                             elseif m.role == 1 then now >= (m.boostReady or 0)
@@ -1371,8 +1605,37 @@ return function(town, enter, leave, onEscape, registerReplay)
                 table.insert(squad, player)
             end
         end
+        local bestAura, bestBread, bestDodge, bestRescue
         for player, m in members do
-            remove(player, result, Grid.rank(m.score or 0, finalPhase or 1, won == true), won == true)
+            if not bestAura or (m.score or 0) > (bestAura.v or -1) then
+                bestAura = { name = player.DisplayName, v = m.score or 0 }
+            end
+            if not bestBread or (m.breadsTotal or 0) > (bestBread.v or -1) then
+                bestBread = { name = player.DisplayName, v = m.breadsTotal or 0 }
+            end
+            if not bestDodge or (m.dodges or 0) > (bestDodge.v or -1) then
+                bestDodge = { name = player.DisplayName, v = m.dodges or 0 }
+            end
+            if (m.rescues or 0) > 0 and (not bestRescue or (m.rescues or 0) > (bestRescue.v or -1)) then
+                bestRescue = { name = player.DisplayName, v = m.rescues or 0 }
+            end
+        end
+        local mvpParts = {}
+        if bestAura then
+            table.insert(mvpParts, "🥇 MVP: " .. bestAura.name)
+        end
+        if bestBread and bestBread.v > 0 then
+            table.insert(mvpParts, "🍞 PAN: " .. bestBread.name .. " (" .. bestBread.v .. ")")
+        end
+        if bestDodge and bestDodge.v > 0 then
+            table.insert(mvpParts, "⚡ ESQUIVE: " .. bestDodge.name .. " (" .. bestDodge.v .. ")")
+        end
+        if bestRescue and bestRescue.v > 0 then
+            table.insert(mvpParts, "🆘 ÁNGEL: " .. bestRescue.name)
+        end
+        local mvpSummary = if #mvpParts > 0 then table.concat(mvpParts, "  •  ") else nil
+        for player, m in members do
+            remove(player, result, Grid.rank(m.score or 0, finalPhase or 1, won == true), won == true, mvpSummary)
         end
         if arena then
             arena:Destroy()

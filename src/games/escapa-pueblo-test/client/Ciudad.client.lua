@@ -88,6 +88,10 @@ local crimson = Color3.fromHex("ff3658")
 local sealed = false
 local escapeMarker = nil
 local escapePos = nil
+local tauntAnchor = nil
+local tauntGui = nil
+local tauntLabel = nil
+local tauntUntil = 0
 local currentPhase = 1
 local phaseLighting = {
     [1] = { Ambient = Color3.fromHex("323047"), OutdoorAmbient = Color3.fromHex("424969"), Brightness = 0.76 },
@@ -243,6 +247,26 @@ local function start(job, center, points, order)
     pulse.SoundId = "rbxasset://sounds/volume_slider.ogg"
     pulse.Volume = 0.17
     pulse.Parent = world
+    tauntAnchor = Instance.new("Part")
+    tauntAnchor.Name = "VigiaTaunt"
+    tauntAnchor.Size = V(1, 1, 1)
+    tauntAnchor.Anchored = true
+    tauntAnchor.CanCollide = false
+    tauntAnchor.CanTouch = false
+    tauntAnchor.CanQuery = false
+    tauntAnchor.Transparency = 1
+    tauntAnchor.Parent = world
+    tauntGui = Instance.new("BillboardGui")
+    tauntGui.Size = UDim2.fromOffset(220, 42)
+    tauntGui.AlwaysOnTop = true
+    tauntGui.MaxDistance = 140
+    tauntGui.Enabled = false
+    tauntGui.Parent = tauntAnchor
+    tauntLabel = panel(tauntGui, "TauntText", 0, 0, 220, 42, 15)
+    tauntLabel.TextColor3 = Color3.fromHex("ffeb70")
+    tauntLabel.BackgroundColor3 = Color3.fromHex("260f36")
+    tauntLabel.Font = Enum.Font.GothamBlack
+    Instance.new("UIStroke", tauntLabel).Color = crimson
     run:BindToRenderStep("CiudadVigia", Enum.RenderPriority.Camera.Value + 2, function(dt)
         local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
         if not latest or not root then
@@ -272,6 +296,13 @@ local function start(job, center, points, order)
             pulse:Play()
         end
         draw(CFrame.lookAt(pos, pos + direction) * R(0, 0, if stunned then 1.18 else 0), phase, charging)
+        if tauntAnchor and tauntGui then
+            local showTaunt = time() < tauntUntil
+            tauntGui.Enabled = showTaunt
+            if showTaunt then
+                tauntAnchor.Position = pos + V(0, 12.5, 0)
+            end
+        end
         track.PlaybackSpeed = 0.72 + 0.43 * math.clamp(1 - (root.Position - pos).Magnitude / 85, 0, 1)
     end)
 end
@@ -306,6 +337,10 @@ local function stop(deferGui)
     table.clear(markers)
     escapeMarker = nil
     escapePos = nil
+    tauntAnchor = nil
+    tauntGui = nil
+    tauntLabel = nil
+    tauntUntil = 0
     currentPhase = 1
     pos = nil
     latest = nil
@@ -354,6 +389,18 @@ net.OnClientEvent:Connect(
         end
         if cmd == "gold" then
             arcade.gold(b)
+            return
+        end
+        if cmd == "powerup" then
+            arcade.powerup(a, b)
+            return
+        end
+        if cmd == "taunt" then
+            if tauntLabel and tauntGui then
+                tauntLabel.Text = tostring(a or "")
+                tauntUntil = time() + 2.6
+                tauntGui.Enabled = true
+            end
             return
         end
         if cmd == "phase" and active then
@@ -408,6 +455,7 @@ net.OnClientEvent:Connect(
                 .. "    •    Récord de sesión  "
                 .. arcade.stop(b)
                 .. string.format("\n%d reparaciones • %d rescates • %d esquivas", held or 0, repair or 0, safe or 0)
+                .. (if used and used ~= "" then "\n" .. tostring(used) else "")
             local id = version
             task.delay(if alive then 1.5 else 4.5, function()
                 if version == id then
@@ -445,7 +493,18 @@ net.OnClientEvent:Connect(
             local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
             charging = status.burst
             local danger = root ~= nil and (root.Position - a).Magnitude < 58
-            arcade.tick(score, combo, cd, frenzy, mode, phase or currentPhase, danger, safe)
+            arcade.tick(
+                score,
+                combo,
+                cd,
+                frenzy,
+                mode,
+                phase or currentPhase,
+                danger,
+                safe,
+                status.streak,
+                status.bounty
+            )
             if gatePos and not escapePos then
                 escapePos = gatePos
             end

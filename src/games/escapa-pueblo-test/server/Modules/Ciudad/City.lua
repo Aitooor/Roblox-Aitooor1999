@@ -264,8 +264,28 @@ local function build(plan, cfg)
             )
         end
     end
+    local boostPads = {}
+    for _, nodeIdx in { 9, 10, 27, 28 } do
+        local pos = streets[nodeIdx]
+        if pos then
+            local base = add("ImpulsoNeon", pos + V(0, 0.14, 0), V(0.32, 9.2, 9.2), "141c30", Enum.Material.SmoothPlastic)
+            base.Shape = Enum.PartType.Cylinder
+            base.CFrame = C(pos + V(0, 0.14, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+            base.CastShadow = false
+            local rim = add("ImpulsoAro", pos + V(0, 0.18, 0), V(0.36, 10.2, 10.2), "72fff0", neon)
+            rim.Shape = Enum.PartType.Cylinder
+            rim.CFrame = base.CFrame
+            rim.CastShadow = false
+            for _, s in { -1, 1 } do
+                local wing = add("ImpulsoFlecha", pos + V(s * 1.4, 0.34, 0), V(0.85, 0.12, 3.8), "c4ff47", neon)
+                wing.CFrame = C(pos + V(s * 1.4, 0.34, 0)) * CFrame.Angles(0, s * 0.55, 0)
+                wing.CastShadow = false
+            end
+            table.insert(boostPads, pos)
+        end
+    end
     city:SetAttribute("Semilla", plan.seed)
     city.Parent = workspace
-    return city, streets, stations, blocks, shelters, interiors
+    return city, streets, stations, blocks, shelters, interiors, boostPads
 end
 return build

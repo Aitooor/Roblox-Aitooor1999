@@ -40,6 +40,18 @@ local modos = {
             Escape = { monedas = 12, xp = 20, giros = 1, escape = true },
         },
     },
+    Ciudad = {
+        fases = {},
+        equipo = {},
+        premios = {
+            Generador = { monedas = 4, xp = 8 },
+            Sello = { monedas = 5, xp = 8 },
+            PanDorado = { monedas = 5, xp = 8 },
+            Esquive = { monedas = 2, xp = 4 },
+            Escape = { monedas = 18, xp = 30, giros = 1, escape = true },
+            RangoS = { monedas = 15, xp = 25, giros = 1 },
+        },
+    },
 }
 local function permite(state, key, enPlaza)
     local modo = modos[state:GetAttribute("Modo")]

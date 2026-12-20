@@ -110,12 +110,30 @@ return function(gui, panel, net)
     local event = panel(controls, "Evento", 0, 0, 218, 25, 13)
     event.Position = UDim2.new(0.5, 0, 1, -86)
     event.BackgroundColor3 = Color3.fromHex("6227ba")
+    local bountyLabel = panel(controls, "Reto", 0, 120, 268, 26, 12)
+    bountyLabel.Position = UDim2.new(0.5, 0, 0, 120)
+    bountyLabel.BackgroundColor3 = Color3.fromHex("182442")
+    bountyLabel.TextColor3 = yellow
+    bountyLabel.Visible = false
+    local bountyStroke = Instance.new("UIStroke")
+    bountyStroke.Color = yellow
+    bountyStroke.Thickness = 1.5
+    bountyStroke.Transparency = 0.25
+    bountyStroke.Parent = bountyLabel
+    local streakBadge = panel(controls, "Mult", 0, 0, 62, 28, 14)
+    streakBadge.Position = UDim2.new(0.5, 142, 1, -53)
+    streakBadge.BackgroundColor3 = pink
+    streakBadge.TextColor3 = Color3.new(1, 1, 1)
+    streakBadge.Font = Enum.Font.GothamBlack
+    streakBadge.Visible = false
     local proto = toast()
     local api = {}
     local models, spawns, taken = {}, {}, {}
     local world, last, boost, original, fx
     local shakeMag, shakeEnd = 0, 0
     local goldModel, goldTarget = nil, nil
+    local powerModel, powerTarget = nil, nil
+    local frenzyHighlight = nil
     local best = 0
     local phaseTitles = {
         { "PASO 1 • ENCIENDE 4 LUCES", "Acércate a los 4 generadores de los barrios", "76fff1" },
@@ -192,6 +210,53 @@ return function(gui, panel, net)
             goldModel.Parent = world
         end
     end
+    function api.powerup(kind, pos)
+        powerTarget = pos
+        if powerModel then
+            powerModel:Destroy()
+            powerModel = nil
+        end
+        if kind and pos and world then
+            local m = Instance.new("Model")
+            m.Name = if kind == "turbo" then "TurboAura67" else "ImanPanes"
+            local tint = if kind == "turbo" then Color3.fromHex("49f8ff") else Color3.fromHex("c173ff")
+            local core = Instance.new("Part")
+            core.Anchored = true
+            core.CanCollide = false
+            core.CanTouch = false
+            core.CanQuery = false
+            core.CastShadow = false
+            core.Material = Enum.Material.Neon
+            core.Color = tint
+            core.Size = if kind == "turbo" then V(1.6, 2.8, 1.6) else V(2.4, 2.2, 0.9)
+            core.Shape = if kind == "turbo" then Enum.PartType.Cylinder else Enum.PartType.Block
+            core.CFrame = C(pos)
+            core.Parent = m
+            m.PrimaryPart = core
+            local glow = Instance.new("PointLight")
+            glow.Color = tint
+            glow.Range = 18
+            glow.Brightness = 3.5
+            glow.Parent = core
+            local tag = Instance.new("BillboardGui")
+            tag.Size = UDim2.fromOffset(92, 24)
+            tag.StudsOffset = V(0, 2.4, 0)
+            tag.AlwaysOnTop = false
+            tag.MaxDistance = 85
+            tag.Parent = core
+            local lbl = Instance.new("TextLabel")
+            lbl.Size = UDim2.fromScale(1, 1)
+            lbl.BackgroundTransparency = 1
+            lbl.Font = Enum.Font.GothamBlack
+            lbl.TextSize = 16
+            lbl.TextColor3 = tint
+            lbl.TextStrokeTransparency = 0.2
+            lbl.Text = if kind == "turbo" then "☕ TURBO" else "🧲 IMÁN"
+            lbl.Parent = tag
+            m.Parent = world
+            powerModel = m
+        end
+    end
     function api.start(parent, list)
         world = parent
         spawns = list
@@ -199,6 +264,10 @@ return function(gui, panel, net)
         models = {}
         goldTarget = nil
         goldModel = nil
+        powerTarget = nil
+        powerModel = nil
+        bountyLabel.Visible = false
+        streakBadge.Visible = false
         shakeMag = 0
         shakeEnd = 0
         phaseBanner.Visible = false
@@ -264,11 +333,49 @@ return function(gui, panel, net)
             end
         end
     end
-    function api.tick(score, combo, cd, frenzy, mode, phase, danger, safe)
+    function api.tick(score, combo, cd, frenzy, mode, phase, danger, safe, streak, bounty)
         stats.Text = string.format("%05d   •   PAN  %d/7", score, combo)
+        if streak and streak > 1 then
+            streakBadge.Visible = true
+            streakBadge.Text = if streak == 6.7 then "×6.7" else "×" .. tostring(streak)
+            streakBadge.BackgroundColor3 = if streak >= 6.7 then yellow elseif streak >= 5 then pink else lime
+            streakBadge.TextColor3 = Color3.fromHex("101829")
+        else
+            streakBadge.Visible = false
+        end
+        if bounty and bounty.text then
+            bountyLabel.Visible = true
+            bountyLabel.Text = string.format(
+                "🎯 %s  %d/%d  (%ds)",
+                bounty.text,
+                bounty.cur or 0,
+                bounty.goal or 1,
+                bounty.left or 0
+            )
+        else
+            bountyLabel.Visible = false
+        end
         local ratio = if frenzy > 0 then math.clamp(frenzy / 6.7, 0, 1) else math.clamp((combo or 0) / 7, 0, 1)
         streakFill.Size = UDim2.fromScale(ratio, 1)
         streakFill.BackgroundColor3 = if frenzy > 0 then yellow elseif ratio >= 0.7 then pink else lime
+        local ch = game.Players.LocalPlayer.Character
+        if frenzy > 0 and ch then
+            if not frenzyHighlight or frenzyHighlight.Parent ~= ch then
+                if frenzyHighlight then
+                    frenzyHighlight:Destroy()
+                end
+                frenzyHighlight = Instance.new("Highlight")
+                frenzyHighlight.Name = "SixSevenAura"
+                frenzyHighlight.FillColor = yellow
+                frenzyHighlight.FillTransparency = 0.72
+                frenzyHighlight.OutlineColor = lime
+                frenzyHighlight.OutlineTransparency = 0.1
+                frenzyHighlight.Parent = ch
+            end
+        elseif frenzyHighlight then
+            frenzyHighlight:Destroy()
+            frenzyHighlight = nil
+        end
         surge.Active = cd <= 0
         surge.BackgroundColor3 = if cd <= 0 then lime else Color3.fromHex("34354f")
         surge.TextColor3 = if cd <= 0 then Color3.fromHex("18233b") else Color3.new(1, 1, 1)
@@ -281,9 +388,17 @@ return function(gui, panel, net)
             then string.format("SIX SEVEN  •  %.1f s", frenzy)
             elseif phase == 3 then "¡CORRE AL PORTÓN!"
             elseif phase == 4 then "¡APAGÓN TOTAL!"
-            else ({ "🚋 TRANVÍA FANTASMA", "🍞 PAN DOBLE ×2", "⚡ APAGÓN ×2 PTS" })[mode] or "7 PANES = SUPERPODER"
+            else ({
+                "🚋 TRANVÍA FANTASMA",
+                "🍞 PAN DOBLE ×2",
+                "⚡ APAGÓN ×2 PTS",
+                "🌧️ LLUVIA PANES 67",
+                "🤸 GRAVEDAD LUNAR",
+                "🔥 MODO OHIO ×3 PTS",
+            })[mode] or "7 PANES = SUPERPODER"
         event.BackgroundColor3 = if frenzy > 0
                 or mode == 3
+                or mode == 6
                 or (phase and phase >= 3)
             then pink
             else Color3.fromHex("6227ba")
@@ -317,6 +432,13 @@ return function(gui, panel, net)
             local p = goldTarget + V(0, 3.4 + 0.65 * math.sin(now * 8), 0)
             goldModel:PivotTo(C(p) * R(0, now * 3.5, 0.22 * math.cos(now * 7)))
         end
+        if powerModel and powerTarget then
+            local p = powerTarget + V(0, 3.2 + 0.55 * math.sin(now * 7), 0)
+            local rot = if powerModel.Name == "TurboAura67"
+                then R(0, now * 3.2, math.pi / 2)
+                else R(0, now * 3.8, 0.2 * math.sin(now * 5))
+            powerModel:PivotTo(C(p) * rot)
+        end
         if now - last < 0.045 then
             return
         end
@@ -344,12 +466,23 @@ return function(gui, panel, net)
     function api.stop(score)
         controls.Visible = false
         phaseBanner.Visible = false
+        bountyLabel.Visible = false
+        streakBadge.Visible = false
         vStroke.Transparency = 1
+        if frenzyHighlight then
+            frenzyHighlight:Destroy()
+            frenzyHighlight = nil
+        end
         if goldModel then
             goldModel:Destroy()
             goldModel = nil
         end
         goldTarget = nil
+        if powerModel then
+            powerModel:Destroy()
+            powerModel = nil
+        end
+        powerTarget = nil
         if world then
             workspace.CurrentCamera.FieldOfView = original
         end

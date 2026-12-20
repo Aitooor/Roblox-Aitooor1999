@@ -110,7 +110,7 @@ function Grid.levelConfig(level)
 end
 function Grid.vigiaSpeed(phase, elapsed, event, level)
     local burst = elapsed % 9 < 3
-    local enraged = event == 3
+    local enraged = event == 3 or event == 6
     local base
     if phase == 4 then
         base = 37 + (if enraged then 3 else 0)
