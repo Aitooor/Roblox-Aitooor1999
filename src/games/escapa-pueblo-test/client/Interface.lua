@@ -1360,6 +1360,34 @@ function Interface.start(apis)
                 closeOpenModal(false)
                 return
             end
+            if
+                key.UserInputType == Enum.UserInputType.MouseButton1
+                or key.UserInputType == Enum.UserInputType.Touch
+            then
+                local modal = (rules.Visible and rules)
+                    or (panel.Visible and panel)
+                    or (voices.Visible and voices)
+                if modal then
+                    local pos = key.Position
+                    local ap, as = modal.AbsolutePosition, modal.AbsoluteSize
+                    local inside = pos.X >= ap.X
+                        and pos.X <= ap.X + as.X
+                        and pos.Y >= ap.Y
+                        and pos.Y <= ap.Y + as.Y
+                    if not inside then
+                        for _, hit in p.PlayerGui:GetGuiObjectsAtPosition(pos.X, pos.Y) do
+                            if hit == modal or hit:IsDescendantOf(modal) or hit:IsA("GuiButton") then
+                                inside = true
+                                break
+                            end
+                        end
+                    end
+                    if not inside then
+                        closeOpenModal(false)
+                    end
+                end
+                return
+            end
             if not pad() or gui.MenuIsOpen then
                 return
             end
