@@ -1246,10 +1246,10 @@ function Interface.start(apis)
             if caught.Visible then
                 return caught, caught:FindFirstChild("Continuar", true)
             end
+            if rules.Visible then
+                return rules, rules.VolverReglas
+            end
             if menu.Visible then
-                if rules.Visible then
-                    return rules, rules.VolverReglas
-                end
                 return menu, play
             end
             if panel.Visible then
@@ -1330,8 +1330,43 @@ function Interface.start(apis)
         input.WindowFocusReleased:Connect(function()
             accept = nil
         end)
+        local function closeOpenModal(fromConsole)
+            if rules.Visible then
+                rules.Visible = false
+                if menu.Visible then
+                    menu.Portada.Visible = true
+                end
+                return true
+            elseif panel.Visible then
+                panel.Visible = false
+                return true
+            elseif voices.Visible then
+                voices.Visible = false
+                return true
+            elseif fromConsole and hud.Salir.Visible then
+                state.Salir:FireServer()
+                return true
+            end
+            return false
+        end
+        gui.MenuOpened:Connect(function()
+            closeOpenModal(false)
+        end)
         input.InputBegan:Connect(function(key, used)
-            if not pad() or gui.MenuIsOpen or input:GetFocusedTextBox() then
+            if input:GetFocusedTextBox() then
+                return
+            end
+            if key.KeyCode == Enum.KeyCode.Escape or (key.KeyCode == Enum.KeyCode.Backspace and not used) then
+                closeOpenModal(false)
+                return
+            end
+            if not pad() or gui.MenuIsOpen then
+                return
+            end
+            if key.KeyCode == Enum.KeyCode.ButtonB then
+                if not closeOpenModal(true) then
+                    gui.SelectedObject = nil
+                end
                 return
             end
             local obj = gui.SelectedObject
@@ -1341,19 +1376,6 @@ function Interface.start(apis)
             local w = window()
             if key.KeyCode == Enum.KeyCode.ButtonA and w == menu and (not obj or obj == play) and not used then
                 accept = key
-            elseif key.KeyCode == Enum.KeyCode.ButtonB then
-                if w == panel then
-                    panel.Visible = false
-                elseif w == voices then
-                    voices.Visible = false
-                elseif w == rules then
-                    rules.Visible = false
-                    menu.Portada.Visible = true
-                elseif w == hud.Salir then
-                    state.Salir:FireServer()
-                elseif not w then
-                    gui.SelectedObject = nil
-                end
             elseif key.KeyCode == Enum.KeyCode.DPadUp and not w and not obj and visible(shop) then
                 gui.SelectedObject = shop
             end
@@ -1410,22 +1432,22 @@ function Interface.start(apis)
         {
             name = "RULETA",
             title = "RULETA GRATIS",
-            tip = "Pisá el círculo violeta o tocá [E] para girar y ganar skins",
+            tip = "Tocá [E] para girar la ruleta y ganar skins",
         },
         {
             name = "DISFRACES",
             title = "TIENDA DE DISFRACES",
-            tip = "Pisá el círculo rosa o tocá [E] para comprar skins con monedas",
+            tip = "Tocá [E] para comprar skins con monedas",
         },
         {
             name = "HUEVOS Y COFRES",
             title = "HUEVOS Y COFRES",
-            tip = "Pisá el círculo turquesa o tocá [E] para abrir mascotas y alas",
+            tip = "Tocá [E] para abrir mascotas y alas",
         },
         {
             name = "PASE DE BATALLA",
             title = "PASE DE BATALLA",
-            tip = "Pisá el círculo naranja o tocá [E] para ver tus premios y XP",
+            tip = "Tocá [E] para ver tus premios y XP",
         },
     }
     p:SetAttribute("MenuPreparado", true)
