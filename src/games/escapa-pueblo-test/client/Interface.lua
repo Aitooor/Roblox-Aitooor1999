@@ -256,62 +256,77 @@ function Interface.start(apis)
         helpText.Size = u(0.88, 0.52)
         helpText.Position = u(0.06, 0.24)
         new("UIStroke", help, { Color = rgb("958aa8"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-        rules = round(frame(screen, 0.045, 0.12, 0.555, 0.81, "100f23", 0.035), 16)
+        rules = round(frame(screen, 0.04, 0.07, 0.60, 0.86, "12112a", 0.02), 18)
         rules.Name = "Reglas"
         rules.Visible = false
         rules.ZIndex = 12
-        new("UIStroke", rules, { Color = rgb("514960"), Thickness = 1.4 })
-        left(label(rules, "REGLAS DEL PUEBLO", 0.053, 0.032, 0.89, 0.072, gold))
+        new("UIStroke", rules, { Color = rgb("7c69c9"), Thickness = 2.2 })
+        local headerBar = frame(rules, 0.04, 0.028, 0.92, 0.088, ink, 1)
+        local headerBadge = round(frame(headerBar, 0, 0.06, 0.088, 0.88, gold), 999)
+        new("UIAspectRatioConstraint", headerBadge, { AspectRatio = 1 })
+        new("UIStroke", headerBadge, { Color = rgb("8c5200"), Thickness = 2 })
+        local headerQ = label(headerBadge, "?", 0.1, 0.06, 0.8, 0.88, ink, Enum.Font.GothamBlack)
+        headerQ.TextScaled = true
+        local headerTitle = left(label(headerBar, "¿CÓMO SE JUEGA?", 0.085, 0.08, 0.9, 0.84, gold, Enum.Font.GothamBlack))
+        headerTitle.TextScaled = true
         local RULE_TABS = {
             {
-                label = "GENERAL",
+                label = "★ GENERAL",
                 accent = gold,
                 steps = {
                     {
                         gold,
-                        "Elegí una puerta en la plaza",
-                        "Cada puerta tiene su propio modo, reglas y monstruo. ¡Nuevas puertas llegarán pronto!",
+                        "ELEGÍ UNA PUERTA",
+                        "Entrá por la 03, 02 o 07",
+                        "doors3",
                     },
                     {
-                        "ff6775",
-                        "Jugá solo o en grupo",
-                        "Acercate a cualquier puerta activa, votá la dificultad y esperá la cuenta regresiva.",
+                        "ff5c6c",
+                        "JUGÁ EN GRUPO",
+                        "Solo o con tus amigos",
+                        "group",
                     },
                     {
-                        "62f2ff",
-                        "Sobreviví y escapá del pueblo",
-                        "Al superar una puerta, completá el escape nocturno por el portón norte.",
+                        "4be8ff",
+                        "ESCAPÁ DE NOCHE",
+                        "Cruzá el portón norte",
+                        "nightgate",
                     },
                     {
                         mint,
-                        "Ganá monedas y premios",
-                        "Desbloqueá disfraces, emotes y giros gratis en la tienda de la plaza.",
+                        "GANÁ PREMIOS",
+                        "Monedas, skins y giros",
+                        "rewards",
                     },
                 },
             },
             {
                 label = "03 ROJA",
-                accent = "ff6775",
+                accent = "ff5c6c",
                 steps = {
                     {
-                        "ff6775",
+                        "ff5c6c",
+                        "PUERTA ROJA 03",
                         "Seguí las flechas rojas",
-                        "Quedate junto a la puerta roja. Votá la dificultad y esperá a tu grupo.",
+                        "door03",
                     },
                     {
                         gold,
-                        "Encontrá las 3 llaves",
-                        "Revisá cajones y armarios. Con las 3, salí por la puerta turquesa.",
+                        "BUSCÁ 3 LLAVES",
+                        "Revisá muebles brillantes",
+                        "keys3",
                     },
                     {
                         "d1b0ff",
-                        "¿Oís pasos? Escondete",
-                        "Metete en un armario o debajo de una cama hasta que pase el monstruo.",
+                        "ESCONDETE",
+                        "Metete en armarios o camas",
+                        "hide",
                     },
                     {
                         mint,
-                        "Escapá por el portón norte",
-                        "Quedate junto a la palanca roja hasta oír la alarma. Cuando abra el portón, ¡cruzá!",
+                        "PORTÓN NORTE",
+                        "Tocá la palanca y corré",
+                        "lever",
                     },
                 },
             },
@@ -321,120 +336,303 @@ function Interface.start(apis)
                 steps = {
                     {
                         "b485ff",
-                        "Entrá por la puerta violeta",
-                        "Acercate a la Casa 2 para entrar en la arena de los Juegos de Ceredy.",
+                        "PUERTA VIOLETA 02",
+                        "Entrá a la arena de Ceredy",
+                        "door02",
                     },
                     {
                         gold,
-                        "Superá cada prueba",
-                        "Completá los minijuegos antes de que termine el tiempo de cada ronda.",
+                        "GANÁ PRUEBAS",
+                        "Superá cada minijuego",
+                        "star_timer",
                     },
                     {
-                        "ff6775",
-                        "Esquivá a Ceredy",
-                        "Mantenete en movimiento y usá el entorno para no quedar eliminado.",
+                        "ff5c6c",
+                        "ESQUIVÁ A CEREDY",
+                        "¡No pares de moverte!",
+                        "dodge",
                     },
                     {
                         mint,
-                        "Reclamá tus recompensas",
-                        "Ganar suma monedas y progreso para tus disfraces y premios de la plaza.",
+                        "MUCHOS PREMIOS",
+                        "Sumá monedas y disfraces",
+                        "crown_coins",
                     },
                 },
             },
             {
                 label = "07 CIUDAD",
-                accent = "62f2ff",
+                accent = "4be8ff",
                 steps = {
                     {
-                        "62f2ff",
+                        "4be8ff",
+                        "PUERTA AZUL 07",
                         "Elegí tu rol y dificultad",
-                        "Entrá por la puerta azul (Casa 7) como Ingeniería, Guardia o Mensajero.",
+                        "door07",
                     },
                     {
                         gold,
-                        "Encendé 4 luces y pisá 3 sellos",
-                        "Repará los 4 generadores de los barrios y luego pisá los 3 discos rosas del centro.",
+                        "4 LUCES Y 3 SELLOS",
+                        "Repará luces y pisá discos",
+                        "lights_seals",
                     },
                     {
                         "d1b0ff",
-                        "Usá Turbo [Q] y tu poder [F]",
-                        "Escapá de El Vigía usando refugios y agarrá 7 panes para activar SIX SEVEN.",
+                        "TURBO [Q] Y PODER [F]",
+                        "7 panes = modo SIX SEVEN",
+                        "keys_qf",
                     },
                     {
                         mint,
-                        "Cruzá el portón y escapá de noche",
-                        "Al cruzar el portón azul, El Vigía te perseguirá en el escape final del pueblo.",
+                        "ESCAPE FINAL",
+                        "Cruzá el portón azul",
+                        "blue_escape",
                     },
                 },
             },
         }
-        local function symbol(row, k, col)
-            local box = frame(row, 0, 0.155, 0.102, 0.69, ink, 1)
-            new("UIAspectRatioConstraint", box, { AspectRatio = 1 })
-            local function bar(x, y, w, h, color, angle)
-                local b = round(frame(box, x, y, w, h, color or col), 2)
-                b.Rotation = angle or 0
-                return b
+        local function drawIllustration(canvas, iconId, col)
+            for _, child in canvas:GetChildren() do
+                child:Destroy()
             end
-            if k == 1 then
-                bar(0.17, 0.02, 0.66, 0.96)
-                bar(0.25, 0.11, 0.5, 0.87, "871834")
-                bar(0.33, 0.19, 0.34, 0.32, "b22641")
-                bar(0.57, 0.58, 0.122, 0.122, gold)
-            elseif k == 2 then
-                box.Rotation = -38
-                round(bar(0.01, 0.215, 0.53, 0.53), 50)
-                round(bar(0.135, 0.34, 0.28, 0.28, ink), 50)
-                bar(0.49, 0.4, 0.49, 0.15)
-                bar(0.824, 0.51, 0.145, 0.212)
-                bar(0.61, 0.51, 0.123, 0.157)
-            elseif k == 3 then
-                bar(0.099, 0.05, 0.802, 0.9)
-                bar(0.16, 0.122, 0.313, 0.76, "554068")
-                bar(0.527, 0.122, 0.313, 0.76, "554068")
-                bar(0.345, 0.448, 0.072, 0.17)
-                bar(0.58, 0.448, 0.072, 0.17)
+            local function box(x, y, w, h, color, r, rot, strokeCol)
+                local f = frame(canvas, x, y, w, h, color)
+                f.AnchorPoint = Vector2.new(0.5, 0.5)
+                f.Rotation = rot or 0
+                round(f, r or 6)
+                if strokeCol then
+                    new("UIStroke", f, { Color = rgb(strokeCol), Thickness = 1.6 })
+                end
+                return f
+            end
+            local function txt(parent, str, x, y, w, h, color)
+                local t = new("TextLabel", parent, {
+                    Text = str,
+                    Position = u(x, y),
+                    Size = u(w, h),
+                    BackgroundTransparency = 1,
+                    TextColor3 = rgb(color),
+                    Font = Enum.Font.GothamBlack,
+                    TextScaled = true,
+                })
+                return t
+            end
+            local function badgePill(str, x, y, w, h, bg, fg)
+                local pill = box(x, y, w, h, bg, 999, 0, "12112a")
+                txt(pill, str, 0.08, 0.08, 0.84, 0.84, fg)
+                return pill
+            end
+            local function miniDoor(x, y, w, h, color, numStr)
+                local d = box(x, y, w, h, color, 6, 0, "0d0b1a")
+                local inner = box(x, y + 0.01, w * 0.72, h * 0.76, "121024", 4, 0)
+                inner.ZIndex = 2
+                local knob = box(x + w * 0.22, y + h * 0.05, w * 0.16, w * 0.16, gold, 999)
+                knob.ZIndex = 4
+                local num = txt(inner, numStr, 0.06, 0.18, 0.88, 0.64, white)
+                num.ZIndex = 3
+                return d
+            end
+            if iconId == "doors3" then
+                miniDoor(0.24, 0.54, 0.24, 0.68, "e63946", "03")
+                miniDoor(0.50, 0.48, 0.26, 0.76, "8c4dff", "02")
+                miniDoor(0.76, 0.54, 0.24, 0.68, "1ea8e8", "07")
+            elseif iconId == "group" then
+                box(0.36, 0.72, 0.26, 0.36, "4be8ff", 10, 0, "0d0b1a")
+                box(0.36, 0.38, 0.24, 0.36, "ffe1b8", 999, 0, "0d0b1a")
+                box(0.32, 0.36, 0.05, 0.09, ink, 999)
+                box(0.40, 0.36, 0.05, 0.09, ink, 999)
+                box(0.64, 0.72, 0.26, 0.36, "ff5c6c", 10, 0, "0d0b1a")
+                box(0.64, 0.38, 0.24, 0.36, "ffd29d", 999, 0, "0d0b1a")
+                box(0.60, 0.36, 0.05, 0.09, ink, 999)
+                box(0.68, 0.36, 0.05, 0.09, ink, 999)
+                badgePill("▶", 0.50, 0.80, 0.24, 0.30, mint, ink)
+            elseif iconId == "nightgate" then
+                box(0.26, 0.28, 0.26, 0.40, gold, 999)
+                box(0.32, 0.24, 0.22, 0.36, "1b1936", 999)
+                box(0.56, 0.56, 0.56, 0.62, "2a3552", 6, 0, "4be8ff")
+                for i = -1, 1 do
+                    box(0.56 + i * 0.14, 0.56, 0.05, 0.56, "4be8ff", 4)
+                end
+                badgePill("▶", 0.76, 0.72, 0.28, 0.30, mint, ink)
+            elseif iconId == "rewards" then
+                local c = box(0.34, 0.52, 0.36, 0.56, gold, 999, 0, "915600")
+                txt(c, "$", 0.16, 0.10, 0.68, 0.80, "6e3d00")
+                box(0.68, 0.62, 0.34, 0.46, "ff4d8d", 6, 0, "0d0b1a")
+                box(0.68, 0.40, 0.40, 0.16, "ff80b0", 5, 0, "0d0b1a")
+                box(0.68, 0.58, 0.08, 0.50, gold, 2)
+                box(0.68, 0.28, 0.18, 0.14, gold, 999, -20)
+            elseif iconId == "door03" then
+                miniDoor(0.42, 0.50, 0.38, 0.78, "ff4558", "03")
+                badgePill("▶", 0.76, 0.62, 0.28, 0.32, "ff5c6c", white)
+            elseif iconId == "keys3" then
+                local k = frame(canvas, 0.44, 0.52, 0.66, 0.66, ink, 1)
+                k.AnchorPoint = Vector2.new(0.5, 0.5)
+                k.Rotation = -28
+                local head = frame(k, 0.24, 0.50, 0.42, 0.42, gold)
+                head.AnchorPoint = Vector2.new(0.5, 0.5)
+                round(head, 999)
+                new("UIStroke", head, { Color = rgb("8c5200"), Thickness = 2 })
+                local hole = frame(head, 0.50, 0.50, 0.42, 0.42, "1b1936")
+                hole.AnchorPoint = Vector2.new(0.5, 0.5)
+                round(hole, 999)
+                local stem = frame(k, 0.64, 0.50, 0.50, 0.16, gold)
+                stem.AnchorPoint = Vector2.new(0.5, 0.5)
+                round(stem, 4)
+                local t1 = frame(k, 0.78, 0.64, 0.12, 0.22, gold)
+                t1.AnchorPoint = Vector2.new(0.5, 0.5)
+                round(t1, 3)
+                local t2 = frame(k, 0.64, 0.62, 0.10, 0.16, gold)
+                t2.AnchorPoint = Vector2.new(0.5, 0.5)
+                round(t2, 3)
+                badgePill("×3", 0.76, 0.30, 0.28, 0.30, gold, ink)
+            elseif iconId == "hide" then
+                box(0.46, 0.54, 0.54, 0.78, "6e478a", 6, 0, "0d0b1a")
+                box(0.32, 0.54, 0.22, 0.66, "55346d", 4)
+                box(0.60, 0.54, 0.22, 0.66, "55346d", 4)
+                box(0.39, 0.56, 0.06, 0.14, gold, 999)
+                box(0.53, 0.56, 0.06, 0.14, gold, 999)
+                box(0.40, 0.42, 0.07, 0.11, "ff3820", 999)
+                box(0.52, 0.42, 0.07, 0.11, "ff3820", 999)
+                badgePill("!", 0.78, 0.30, 0.22, 0.32, "ff4558", white)
+            elseif iconId == "lever" then
+                box(0.26, 0.72, 0.24, 0.24, "42425e", 5, 0, "0d0b1a")
+                box(0.30, 0.48, 0.08, 0.42, "cfd6e6", 4, 24)
+                box(0.36, 0.30, 0.16, 0.24, "ff3b5c", 999, 0, "0d0b1a")
+                box(0.66, 0.56, 0.34, 0.60, "17535a", 6, 0, mint)
+                badgePill("▶", 0.72, 0.60, 0.26, 0.30, mint, ink)
+            elseif iconId == "door02" then
+                miniDoor(0.44, 0.52, 0.38, 0.78, "8c4dff", "02")
+                badgePill("♠", 0.75, 0.34, 0.26, 0.34, "d1b0ff", ink)
+            elseif iconId == "star_timer" then
+                local st = badgePill("★", 0.40, 0.50, 0.42, 0.66, gold, "6e3d00")
+                st.Rotation = -8
+                badgePill("!", 0.74, 0.64, 0.28, 0.38, "ff5c6c", white)
+            elseif iconId == "dodge" then
+                box(0.24, 0.70, 0.22, 0.14, "4be8ff", 999, -24)
+                box(0.38, 0.52, 0.22, 0.14, "4be8ff", 999, 24)
+                box(0.52, 0.36, 0.22, 0.14, "4be8ff", 999, -24)
+                box(0.76, 0.54, 0.28, 0.42, "5a228c", 999, 0, "ff5c6c")
+                box(0.71, 0.50, 0.06, 0.10, "ffef96", 999)
+                box(0.81, 0.50, 0.06, 0.10, "ffef96", 999)
+            elseif iconId == "crown_coins" then
+                box(0.50, 0.36, 0.46, 0.32, gold, 6, 0, "915600")
+                badgePill("★", 0.50, 0.34, 0.40, 0.44, gold, "6e3d00")
+                box(0.34, 0.72, 0.22, 0.30, "ffbe2e", 999, 0, "915600")
+                box(0.50, 0.76, 0.22, 0.30, gold, 999, 0, "915600")
+                box(0.66, 0.72, 0.22, 0.30, "ffbe2e", 999, 0, "915600")
+            elseif iconId == "door07" then
+                miniDoor(0.42, 0.52, 0.38, 0.78, "1ea8e8", "07")
+                box(0.74, 0.32, 0.14, 0.22, "ff9f1c", 999, 0, "0d0b1a")
+                box(0.74, 0.54, 0.14, 0.22, "4be8ff", 999, 0, "0d0b1a")
+                box(0.74, 0.76, 0.14, 0.22, "ff69b4", 999, 0, "0d0b1a")
+            elseif iconId == "lights_seals" then
+                local gen = box(0.34, 0.50, 0.34, 0.58, "165c7d", 8, 0, "4be8ff")
+                txt(gen, "★", 0.12, 0.12, 0.76, 0.76, "72fff0")
+                badgePill("×4", 0.46, 0.26, 0.24, 0.28, "4be8ff", ink)
+                local ring = box(0.70, 0.60, 0.32, 0.48, "1b1936", 999, 0, "ff66c4")
+                new("UIStroke", ring, { Color = rgb("ff66c4"), Thickness = 4 })
+                badgePill("×3", 0.76, 0.30, 0.24, 0.28, "ff66c4", ink)
+            elseif iconId == "keys_qf" then
+                badgePill("Q", 0.30, 0.56, 0.30, 0.52, "4be8ff", ink)
+                badgePill("F", 0.64, 0.56, 0.30, 0.52, gold, ink)
+                badgePill("×7", 0.80, 0.26, 0.24, 0.28, "ff9f1c", ink)
+            elseif iconId == "blue_escape" then
+                box(0.36, 0.54, 0.38, 0.68, "104b69", 6, 0, "4be8ff")
+                box(0.36, 0.54, 0.22, 0.46, "0c2a3d", 4)
+                box(0.54, 0.34, 0.20, 0.28, "ff385c", 999, 0, "0d0b1a")
+                box(0.54, 0.34, 0.08, 0.12, "ffef96", 999)
+                badgePill("▶", 0.72, 0.66, 0.30, 0.34, mint, ink)
             else
-                bar(0.09, 0.045, 0.58, 0.91)
-                bar(0.18, 0.14, 0.49, 0.73, "17535a")
-                bar(0.32, 0.42, 0.62, 0.14, white)
-                bar(0.67, 0.31, 0.34, 0.135, white, 45)
-                bar(0.67, 0.54, 0.34, 0.135, white, -45)
+                badgePill("?", 0.50, 0.50, 0.42, 0.64, col, ink)
             end
         end
-        local tabButtons, ruleRows = {}, {}
-        local tabBar = frame(rules, 0.05, 0.115, 0.90, 0.068, ink, 1)
+        local tabButtons, ruleCards = {}, {}
+        local tabBar = frame(rules, 0.04, 0.128, 0.92, 0.072, ink, 1)
         tabBar.Name = "PestanasReglas"
+        local cardGrid = frame(rules, 0.04, 0.22, 0.92, 0.525, ink, 1)
+        cardGrid.Name = "CuadriculaReglas"
+        local cardPositions = {
+            { 0, 0 },
+            { 0.52, 0 },
+            { 0, 0.525 },
+            { 0.52, 0.525 },
+        }
         for k = 1, 4 do
-            local row = frame(rules, 0.05, 0.205 + (k - 1) * 0.16, 0.90, 0.148, ink, 1)
-            row.Name = "Paso" .. k
-            symbol(row, k, RULE_TABS[1].steps[k][1])
-            local heading = left(label(row, RULE_TABS[1].steps[k][2], 0.135, 0.04, 0.865, 0.36, RULE_TABS[1].steps[k][1]))
-            local body = left(
-                label(row, RULE_TABS[1].steps[k][3], 0.135, 0.43, 0.865, 0.52, "f3eefb", Enum.Font.GothamMedium)
-            )
+            local pos = cardPositions[k]
+            local card = round(frame(cardGrid, pos[1], pos[2], 0.48, 0.475, "1b1936"), 14)
+            card.Name = "Paso" .. k
+            local stroke = new("UIStroke", card, { Color = rgb(gold), Thickness = 2 })
+            local topBar = round(frame(card, 0.08, 0, 0.84, 0.032, gold), 999)
+            local numBadge = round(frame(card, 0.035, 0.06, 0.11, 0.20, gold), 999)
+            new("UIAspectRatioConstraint", numBadge, { AspectRatio = 1 })
+            local numText = label(numBadge, tostring(k), 0.1, 0.08, 0.8, 0.84, ink, Enum.Font.GothamBlack)
+            numText.TextScaled = true
+            local canvas = frame(card, 0.5, 0.33, 0.72, 0.54, ink, 1)
+            canvas.AnchorPoint = Vector2.new(0.5, 0.5)
+            canvas.Name = "Ilustracion"
+            new("UIAspectRatioConstraint", canvas, { AspectRatio = 1.55 })
+            local heading = label(card, "", 0.05, 0.62, 0.90, 0.17, gold, Enum.Font.GothamBlack)
+            heading.TextScaled = true
+            local body = label(card, "", 0.06, 0.79, 0.88, 0.17, "f4f0ff", Enum.Font.GothamBold)
+            body.TextScaled = true
             body.TextWrapped = true
-            frame(row, 0, -0.045, 1, 0.011, "49425d", 0.2)
-            ruleRows[k] = { heading = heading, body = body }
+            ruleCards[k] = {
+                stroke = stroke,
+                topBar = topBar,
+                numBadge = numBadge,
+                canvas = canvas,
+                heading = heading,
+                body = body,
+            }
+        end
+        local controlsBar = round(frame(rules, 0.04, 0.765, 0.92, 0.086, "1a1834"), 12)
+        controlsBar.Name = "ControlesReglas"
+        new("UIStroke", controlsBar, { Color = rgb("494270"), Thickness = 1.4 })
+        local controlItems = {
+            { "WASD", "MOVER", "4be8ff" },
+            { "E", "USAR", gold },
+            { "Q", "TURBO", "72fff0" },
+            { "F", "PODER", "d1b0ff" },
+        }
+        for i, item in controlItems do
+            local chip = frame(controlsBar, 0.02 + (i - 1) * 0.245, 0.14, 0.23, 0.72, ink, 1)
+            local keyCap = round(frame(chip, 0.02, 0.06, 0.42, 0.88, "2c2952"), 8)
+            new("UIStroke", keyCap, { Color = rgb(item[3]), Thickness = 1.8 })
+            local keyTxt = label(keyCap, item[1], 0.06, 0.10, 0.88, 0.80, item[3], Enum.Font.GothamBlack)
+            keyTxt.TextScaled = true
+            local lblTxt = left(label(chip, item[2], 0.48, 0.14, 0.50, 0.72, white, Enum.Font.GothamBlack))
+            lblTxt.TextScaled = true
         end
         selectRuleTab = function(idx)
             local tab = RULE_TABS[idx] or RULE_TABS[1]
             for i, btn in tabButtons do
                 local active = i == idx
-                btn.BackgroundColor3 = rgb(active and RULE_TABS[i].accent or "1d1b34")
+                btn.BackgroundColor3 = rgb(active and RULE_TABS[i].accent or "1f1d3a")
                 btn.TextLabel.TextColor3 = rgb(active and ink or white)
+                local st = btn:FindFirstChildOfClass("UIStroke")
+                if st then
+                    st.Color = rgb(active and white or "494270")
+                    st.Thickness = active and 2.2 or 1.2
+                end
             end
             for k, step in tab.steps do
-                ruleRows[k].heading.TextColor3 = rgb(step[1])
-                I.bind(ruleRows[k].heading, step[2])
-                I.bind(ruleRows[k].body, step[3])
+                local card = ruleCards[k]
+                card.stroke.Color = rgb(step[1])
+                card.topBar.BackgroundColor3 = rgb(step[1])
+                card.numBadge.BackgroundColor3 = rgb(step[1])
+                card.heading.TextColor3 = rgb(step[1])
+                I.bind(card.heading, step[2])
+                I.bind(card.body, step[3])
+                drawIllustration(card.canvas, step[4], step[1])
             end
         end
         local tabW = 0.238
         local tabGap = (1 - tabW * #RULE_TABS) / (#RULE_TABS - 1)
         for i, tab in RULE_TABS do
-            local b = button(tabBar, tab.label, (i - 1) * (tabW + tabGap), 0, tabW, 1, "1d1b34", white)
+            local b = button(tabBar, tab.label, (i - 1) * (tabW + tabGap), 0, tabW, 1, "1f1d3a", white)
             b.Name = "TabReglas" .. i
+            round(b, 10)
+            new("UIStroke", b, { Color = rgb("494270"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
             b.TextLabel.Size = u(0.92, 0.68)
             b.TextLabel.Position = u(0.04, 0.16)
             tabButtons[i] = b
@@ -443,7 +641,7 @@ function Interface.start(apis)
             end)
         end
         selectRuleTab(1)
-        local back = button(rules, "VOLVER", 0.05, 0.866, 0.9, 0.101, gold, ink)
+        local back = button(rules, "¡ENTENDIDO!", 0.04, 0.872, 0.92, 0.098, gold, ink)
         back.Name = "VolverReglas"
         help.Activated:Connect(function()
             selectRuleTab(1)
@@ -463,13 +661,13 @@ function Interface.start(apis)
             local size = menu.AbsoluteSize
             local ratio = size.X / math.max(size.Y, 1)
             if ratio < 1.12 then
-                rules.Position = u(0.04, 0.153)
-                rules.Size = u(0.92, 0.794)
+                rules.Position = u(0.03, 0.08)
+                rules.Size = u(0.94, 0.86)
             else
                 local wide = ratio > 1.75
-                local w = wide and 0.6 or 0.555
-                rules.Size = u(w, 0.822)
-                rules.Position = menu.Visible and u(0.045, 0.115) or u((1 - w) * 0.5, 0.095)
+                local w = wide and 0.64 or 0.60
+                rules.Size = u(w, 0.86)
+                rules.Position = menu.Visible and u(0.04, 0.07) or u((1 - w) * 0.5, 0.07)
             end
         end
         local function resize()
@@ -495,9 +693,39 @@ function Interface.start(apis)
     local status = label(top, "PLAZA", 0.04, 0.11, 0.92, 0.28, gold)
     local taskLabel = label(top, "Elegí una puerta para jugar", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
     local hint, hintText = shortcut(hud, "PISTA", "Pista", 0.435)
-    local helpHud = button(hud, "?  AYUDA", 0.018, 0.318, 0.132, 0.062, "24223e", white)
-    helpHud.Name = "AyudaPlaza"
-    new("UIStroke", helpHud, { Color = rgb("958aa8"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local helpHud = new("TextButton", hud, {
+        Name = "AyudaPlaza",
+        Text = "",
+        Position = u(0.018, 0.318),
+        Size = u(0.136, 0.064),
+        BackgroundColor3 = rgb("2a2752"),
+        AutoButtonColor = false,
+        BorderSizePixel = 0,
+    })
+    round(helpHud, 999)
+    new("UIStroke", helpHud, { Color = rgb("4be8ff"), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local helpHudScale = new("UIScale", helpHud, { Scale = 1 })
+    local helpBadge = round(frame(helpHud, 0.05, 0.12, 0.28, 0.76, gold), 999)
+    new("UIAspectRatioConstraint", helpBadge, { AspectRatio = 1 })
+    local helpQ = label(helpBadge, "?", 0.1, 0.08, 0.8, 0.84, ink, Enum.Font.GothamBlack)
+    helpQ.TextScaled = true
+    local helpLbl = left(label(helpHud, "AYUDA", 0.35, 0.16, 0.58, 0.68, white, Enum.Font.GothamBlack))
+    helpLbl.TextScaled = true
+    local helpOver = false
+    helpHud.MouseEnter:Connect(function()
+        helpOver = true
+        tween(helpHudScale, 0.12, { Scale = 1.05 })
+    end)
+    helpHud.MouseLeave:Connect(function()
+        helpOver = false
+        tween(helpHudScale, 0.12, { Scale = 1 })
+    end)
+    helpHud.MouseButton1Down:Connect(function()
+        tween(helpHudScale, 0.07, { Scale = 0.94 })
+    end)
+    helpHud.MouseButton1Up:Connect(function()
+        tween(helpHudScale, 0.12, { Scale = helpOver and 1.05 or 1 })
+    end)
     helpHud.Activated:Connect(function()
         local tabIdx = 1
         local rr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")

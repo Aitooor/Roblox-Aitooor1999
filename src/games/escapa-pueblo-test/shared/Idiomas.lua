@@ -274,6 +274,45 @@ Elegí rol, encendé 4 luces y escapá de El Vigía|Pick a role, power 4 lights 
 💡 Revisá muebles con brillo para hallar 3 llaves. Si oís pasos, escondete.|💡 Search sparkling furniture for 3 keys. Hide if you hear footsteps.|💡 Procure móveis brilhantes para achar 3 chaves. Se ouvir passos, esconda-se.
 💡 Llevá los fusibles naranjas al generador celeste y escondete en arbustos.|💡 Carry orange fuses to the blue generator and hide in bushes.|💡 Leve os fusíveis laranja ao gerador azul e esconda-se nos arbustos.
 💡 ¡Generador listo! Quedate junto a la palanca roja al norte para abrir el portón.|💡 Generator ready! Stay by the red north lever to open the gate.|💡 Gerador pronto! Fique junto à alavanca vermelha ao norte para abrir o portão.
+¿CÓMO SE JUEGA?|HOW TO PLAY|COMO JOGAR
+¡ENTENDIDO!|GOT IT!|ENTENDI!
+★ GENERAL|★ GENERAL|★ GERAL
+AYUDA|HELP|AJUDA
+MOVER|MOVE|MOVER
+USAR|USE|USAR
+TURBO|TURBO|TURBO
+PODER|SKILL|PODER
+ELEGÍ UNA PUERTA|PICK A DOOR|ESCOLHA UMA PORTA
+Entrá por la 03, 02 o 07|Enter door 03, 02 or 07|Entre na 03, 02 ou 07
+JUGÁ EN GRUPO|PLAY TOGETHER|JOGUE EM GRUPO
+Solo o con tus amigos|Solo or with friends|Só ou com amigos
+ESCAPÁ DE NOCHE|NIGHT ESCAPE|FUJA À NOITE
+Cruzá el portón norte|Cross the north gate|Atravesse o portão norte
+GANÁ PREMIOS|WIN REWARDS|GANHE PRÊMIOS
+Monedas, skins y giros|Coins, skins & spins|Moedas, skins e giros
+PUERTA ROJA 03|RED DOOR 03|PORTA VERMELHA 03
+BUSCÁ 3 LLAVES|FIND 3 KEYS|ACHE 3 CHAVES
+Revisá muebles brillantes|Search glowing furniture|Procure móveis brilhantes
+ESCONDETE|HIDE QUICK!|ESCONDA-SE
+Metete en armarios o camas|Hide in wardrobes or beds|Fique em armários ou camas
+PORTÓN NORTE|NORTH GATE|PORTÃO NORTE
+Tocá la palanca y corré|Hit the lever and run|Ative a alavanca e corra
+PUERTA VIOLETA 02|VIOLET DOOR 02|PORTA ROXA 02
+Entrá a la arena de Ceredy|Enter Ceredy's arena|Entre na arena do Ceredy
+GANÁ PRUEBAS|BEAT GAMES|VENÇA PROVAS
+Superá cada minijuego|Clear each minigame|Vença cada minijogo
+ESQUIVÁ A CEREDY|DODGE CEREDY|DESVIE DO CEREDY
+¡No pares de moverte!|Never stop moving!|Não pare de se mexer!
+MUCHOS PREMIOS|BIG REWARDS|BONS PRÊMIOS
+Sumá monedas y disfraces|Earn coins and outfits|Ganhe moedas e fantasias
+PUERTA AZUL 07|BLUE DOOR 07|PORTA AZUL 07
+Elegí tu rol y dificultad|Pick role & difficulty|Escolha papel e modo
+4 LUCES Y 3 SELLOS|4 LIGHTS & 3 SEALS|4 LUZES E 3 SELOS
+Repará luces y pisá discos|Fix lights & step on seals|Conserte luzes e pise selos
+TURBO [Q] Y PODER [F]|TURBO [Q] & SKILL [F]|TURBO [Q] E PODER [F]
+7 panes = modo SIX SEVEN|7 toasts = SIX SEVEN|7 pães = modo SIX SEVEN
+ESCAPE FINAL|FINAL ESCAPE|FUGA FINAL
+Cruzá el portón azul|Cross the blue gate|Atravesse o portão azul
 ]]
 local Translator = require(
     game:GetService("ReplicatedStorage")
