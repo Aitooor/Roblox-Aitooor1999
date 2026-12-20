@@ -395,53 +395,156 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
         return p
     end
 
-    -- Torso: hoodie/varsity jacket + neon stripe + backpack
-    addBody(v(1.96, 1.98, 1.02), cfg.coat, frame())
-    addBody(v(0.84, 1.76, 0.14), cfg.vest, frame(0, -0.02, -0.49))
-    addBody(v(1.98, 0.2, 1.06), cfg.accent, frame(0, 0.18, 0), Enum.Material.Neon)
-    addBody(v(1.38, 1.42, 0.56), "1b1a30", frame(0, 0.08, 0.74))
-    addBody(v(0.9, 0.22, 0.12), cfg.accent, frame(0, 0.36, 1.04), Enum.Material.Neon)
-
-    -- Head + face
-    local head = addHead(v(1.58, 1.3, 1.28), cfg.skin, frame(0, 1.62, 0))
-    for _, side in { -1, 1 } do
-        addHead(v(0.18, 0.22, 0.1), "18142a", frame(side * 0.32, 1.74, -0.66))
-        addHead(v(0.22, 0.1, 0.06), "ff948a", frame(side * 0.54, 1.5, -0.64))
-    end
-    addHead(v(0.46, 0.12, 0.08), "5a3228", frame(0, 1.42, -0.66))
+    local head: Part
+    local arms: { [number]: ArmRig } = {}
+    local legs: { [number]: LegRig } = {}
 
     if cfg.style == "cap" then
-        -- Backwards neon cap + sunglasses
-        addHead(v(1.66, 0.62, 1.38), cfg.hat, frame(0, 2.24, 0))
-        addHead(v(1.6, 0.14, 0.86), cfg.hatTop, frame(0, 2.04, 0.94))
-        addHead(v(1.44, 0.28, 0.14), cfg.accent, frame(0, 1.76, -0.7), Enum.Material.Neon)
-    else
-        -- Beanie with pom-pom + neon headphones
-        addHead(v(1.68, 0.72, 1.4), cfg.hat, frame(0, 2.26, 0))
-        addHead(v(0.46, 0.46, 0.46), cfg.hatTop, frame(0, 2.74, 0), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-        addHead(v(1.78, 0.22, 0.28), "24223e", frame(0, 2.3, 0))
+        -- Aura67 Neon Festival Explorer
+        local indigo, darkVest, cream, cyan, pink, pack =
+            "3d1e78", "1f143d", "fff5e4", "65ffda", "ff497e", "18172b"
+        addBody(v(1.98, 2.0, 1.04), indigo, frame())
+        addBody(v(0.92, 1.82, 0.14), darkVest, frame(0, -0.02, -0.5))
+        addBody(v(1.94, 0.34, 1.18), cream, frame(0, 0.92, -0.02), Enum.Material.Fabric)
+        addBody(v(0.14, 1.78, 0.1), cyan, frame(0, -0.02, -0.58), Enum.Material.Neon)
+        addBody(v(2.04, 0.2, 1.12), pack, frame(0, -0.82, 0))
+        addBody(v(0.4, 0.24, 0.12), "ffc949", frame(0, -0.82, -0.58), Enum.Material.Metal)
         for _, side in { -1, 1 } do
-            addHead(v(0.24, 0.56, 0.56), cfg.hat, frame(side * 0.9, 1.74, 0), Enum.Material.Neon, Enum.PartType.Ball)
+            addBody(v(0.56, 0.44, 0.12), darkVest, frame(side * 0.58, -0.34, -0.54))
+            addBody(v(0.12, 0.12, 0.08), "ffc949", frame(side * 0.58, -0.22, -0.6), Enum.Material.Metal, Enum.PartType.Ball)
+        end
+        local badge = addBody(v(0.44, 0.3, 0.09), cyan, frame(-0.56, 0.44, -0.56), Enum.Material.Neon)
+        local badgeGui = Instance.new("BillboardGui")
+        badgeGui.Size = UDim2.fromOffset(26, 16)
+        badgeGui.MaxDistance = 24
+        badgeGui.Parent = badge
+        local badgeLbl = Instance.new("TextLabel")
+        badgeLbl.Size = UDim2.fromScale(1, 1)
+        badgeLbl.BackgroundTransparency = 1
+        badgeLbl.Font = Enum.Font.GothamBlack
+        badgeLbl.TextSize = 11
+        badgeLbl.Text = "67"
+        badgeLbl.TextColor3 = Color3.fromHex(pack)
+        badgeLbl.Parent = badgeGui
+
+        -- Cyber-explorer backpack with twin glowing energy tubes
+        addBody(v(1.42, 1.44, 0.56), pack, frame(0, 0.08, 0.78))
+        addBody(v(0.68, 0.14, 0.14), pack, frame(0, 0.88, 0.76))
+        addBody(v(0.32, 0.94, 0.12), pink, frame(0, 0.08, 1.07), Enum.Material.Neon)
+        for _, side in { -1, 1 } do
+            addBody(
+                v(0.28, 1.12, 0.28),
+                cyan,
+                frame(side * 0.5, 0.12, 1.08),
+                Enum.Material.Neon,
+                Enum.PartType.Cylinder
+            )
+            addBody(v(0.34, 0.16, 0.34), "ffc949", frame(side * 0.5, 0.68, 1.08), Enum.Material.Metal)
+        end
+
+        -- Head + detailed hyped face
+        head = addHead(v(1.62, 1.32, 1.3), cfg.skin, frame(0, 1.64, 0))
+        for _, side in { -1, 1 } do
+            addHead(v(0.18, 0.24, 0.1), "18142a", frame(side * 0.32, 1.76, -0.66))
+            addHead(v(0.07, 0.07, 0.06), "ffffff", frame(side * 0.36, 1.82, -0.71))
+            addHead(v(0.3, 0.07, 0.09), "2b1b42", frame(side * 0.32, 1.98, -0.67) * rotate(0, 0, -side * 0.16))
+            addHead(v(0.22, 0.1, 0.06), "ff948a", frame(side * 0.56, 1.52, -0.64))
+        end
+        addHead(v(0.5, 0.16, 0.08), "4a2520", frame(0, 1.4, -0.66))
+        addHead(v(0.38, 0.07, 0.07), "ffffff", frame(0, 1.44, -0.68))
+
+        -- Futuristic cyan visor shades
+        addHead(v(1.52, 0.36, 0.14), pack, frame(0, 1.78, -0.7))
+        local visor = addHead(v(1.4, 0.26, 0.1), cyan, frame(0, 1.78, -0.74), Enum.Material.Glass)
+        visor.Transparency = 0.35
+        for _, side in { -1, 1 } do
+            addHead(v(0.08, 0.12, 0.96), pack, frame(side * 0.82, 1.78, -0.22))
+        end
+
+        -- Layered backwards snapback cap + front hair tuft
+        addHead(v(1.68, 0.62, 1.4), pink, frame(0, 2.26, 0))
+        addHead(v(0.92, 0.44, 0.12), cyan, frame(0, 2.26, -0.68))
+        addHead(v(0.24, 0.16, 0.24), cyan, frame(0, 2.6, 0), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+        addHead(v(1.62, 0.14, 0.92), cyan, frame(0, 2.06, 0.94) * rotate(-0.14, 0, 0))
+        addHead(v(0.78, 0.26, 0.26), "2b1b42", frame(-0.16, 2.04, -0.68) * rotate(0, 0, 0.22))
+
+        for _, side in { -1, 1 } do
+            arms[side] = {
+                sleeve = makePart(model, v(0.76, 1.34, 0.78), indigo),
+                cuff = makePart(model, v(0.82, 0.18, 0.84), cyan, Enum.Material.Neon),
+                glove = makePart(model, v(0.78, 0.46, 0.78), cfg.skin),
+            }
+            legs[side] = {
+                leg = makePart(model, v(0.84, 1.5, 0.92), "1e1836"),
+                boot = makePart(model, v(0.9, 0.48, 1.16), pink),
+                buckle = makePart(model, v(0.86, 0.14, 0.12), cyan, Enum.Material.Neon),
+            }
+        end
+    else
+        -- Cozy Winter-Festival Townsperson (CiudadanoSigma)
+        local teal, deepTeal, cream, crimson, gold, leather, bootBrown =
+            "145b68", "0f3e48", "f7ebd4", "c92a42", "ffc949", "6e4228", "5a3520"
+        addBody(v(1.98, 2.02, 1.04), teal, frame(), Enum.Material.Fabric)
+        addBody(v(2.04, 0.24, 1.1), cream, frame(0, -0.92, 0), Enum.Material.Fabric)
+        addBody(v(0.84, 1.76, 0.14), deepTeal, frame(0, -0.02, -0.5), Enum.Material.Fabric)
+        for _, ty in { 0.42, -0.04, -0.48 } do
+            addBody(v(0.48, 0.12, 0.12), gold, frame(0, ty, -0.57), Enum.Material.Metal)
+        end
+
+        -- Cozy crimson & gold striped scarf + dangling tail
+        addBody(v(2.1, 0.36, 1.24), crimson, frame(0, 0.88, -0.02), Enum.Material.Fabric)
+        addBody(v(2.14, 0.12, 1.28), gold, frame(0, 0.82, -0.02), Enum.Material.Fabric)
+        addBody(v(0.46, 0.96, 0.14), crimson, frame(0.42, 0.34, -0.62) * rotate(0, 0, -0.1), Enum.Material.Fabric)
+        addBody(v(0.48, 0.14, 0.15), gold, frame(0.45, -0.04, -0.63) * rotate(0, 0, -0.1), Enum.Material.Fabric)
+
+        -- Diagonal leather satchel strap + back/side pouch + warm hip mini-lantern
+        addBody(v(0.24, 2.38, 1.14), leather, rotate(0, 0, -0.62) * frame(0, 0, 0.02))
+        addBody(v(1.18, 0.98, 0.44), leather, frame(-0.18, -0.24, 0.72))
+        addBody(v(0.24, 0.22, 0.1), gold, frame(-0.18, -0.06, 0.96), Enum.Material.Metal)
+        addBody(v(0.32, 0.44, 0.32), "ffd24d", frame(0.86, -0.66, 0.56), Enum.Material.Neon)
+        addBody(v(0.38, 0.1, 0.38), "24223e", frame(0.86, -0.42, 0.56), Enum.Material.Metal)
+        addBody(v(0.38, 0.1, 0.38), "24223e", frame(0.86, -0.9, 0.56), Enum.Material.Metal)
+
+        -- Head + warm winter face
+        head = addHead(v(1.62, 1.32, 1.3), cfg.skin, frame(0, 1.64, 0))
+        for _, side in { -1, 1 } do
+            addHead(v(0.18, 0.22, 0.1), "18142a", frame(side * 0.32, 1.74, -0.66))
+            addHead(v(0.07, 0.07, 0.06), "ffffff", frame(side * 0.36, 1.8, -0.71))
+            addHead(v(0.28, 0.07, 0.08), "5a3228", frame(side * 0.32, 1.94, -0.67) * rotate(0, 0, side * 0.08))
+            addHead(v(0.24, 0.12, 0.06), "ff8c82", frame(side * 0.54, 1.5, -0.64))
+        end
+        addHead(v(0.42, 0.11, 0.08), "5a3228", frame(0, 1.4, -0.66))
+
+        -- Knitted crimson winter beanie with cream ribbed cuff, gold band & pom-pom
+        addHead(v(1.7, 0.76, 1.42), crimson, frame(0, 2.32, 0), Enum.Material.Fabric)
+        addHead(v(1.78, 0.28, 1.5), cream, frame(0, 2.04, 0), Enum.Material.Fabric)
+        addHead(v(1.74, 0.1, 1.46), gold, frame(0, 2.22, 0), Enum.Material.Fabric)
+        addHead(v(0.5, 0.5, 0.5), "ffd24d", frame(0, 2.82, 0), Enum.Material.Fabric, Enum.PartType.Ball)
+
+        -- Chunky retro headphones/earmuffs with glowing gold rings
+        addHead(v(1.82, 0.18, 0.24), "24223e", frame(0, 2.4, 0))
+        for _, side in { -1, 1 } do
+            addHead(v(0.26, 0.58, 0.58), crimson, frame(side * 0.9, 1.72, 0), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+            addHead(v(0.12, 0.34, 0.34), "ffd24d", frame(side * 1.0, 1.72, 0), Enum.Material.Neon, Enum.PartType.Ball)
+        end
+
+        for _, side in { -1, 1 } do
+            arms[side] = {
+                sleeve = makePart(model, v(0.76, 1.34, 0.78), teal, Enum.Material.Fabric),
+                cuff = makePart(model, v(0.84, 0.22, 0.86), cream, Enum.Material.Fabric),
+                glove = makePart(model, v(0.78, 0.46, 0.78), crimson, Enum.Material.Fabric),
+            }
+            legs[side] = {
+                leg = makePart(model, v(0.84, 1.5, 0.92), "1b2236"),
+                boot = makePart(model, v(0.9, 0.48, 1.16), bootBrown),
+                buckle = makePart(model, v(0.32, 0.16, 0.1), gold, Enum.Material.Metal),
+            }
         end
     end
 
     local bubble, bubbleLabel, bubbleStroke = makeBubble(head, "NpcBubble", cfg.bubbleColor)
     local displayName = string.gsub(cfg.name, "Ciudadano", "Ciudadano ")
     local prompt = makeTalkPrompt(bodyParts[1].part, displayName)
-    local arms: { [number]: ArmRig } = {}
-    local legs: { [number]: LegRig } = {}
-    for _, side in { -1, 1 } do
-        arms[side] = {
-            sleeve = makePart(model, v(0.76, 1.34, 0.78), cfg.sleeve),
-            cuff = makePart(model, v(0.8, 0.18, 0.82), cfg.accent, Enum.Material.Neon),
-            glove = makePart(model, v(0.78, 0.46, 0.78), cfg.skin),
-        }
-        legs[side] = {
-            leg = makePart(model, v(0.84, 1.5, 0.92), cfg.pants),
-            boot = makePart(model, v(0.88, 0.46, 1.12), cfg.shoe),
-            buckle = makePart(model, v(0.32, 0.14, 0.08), cfg.accent, Enum.Material.Neon),
-        }
-    end
     model.Parent = parent
 
     local nextIdx = ((cfg.startIdx - 1 + cfg.dirStep) % #WAYPOINTS) + 1
