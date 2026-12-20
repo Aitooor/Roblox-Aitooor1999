@@ -1669,8 +1669,6 @@ return function(town, enter, leave, onEscape, registerReplay)
                             m.crossed = true
                             m.station = nil
                             m.r.Anchored = true
-                            m.r.CFrame =
-                                CFrame.lookAt(escapePos + (escapePos - origin).Unit * 13 + V(0, 7, 0), escapePos)
                             Progreso.award(p, "Ciudad", "Escape")
                             pop(p, m, if deadline - now < 2 then "¡POR UN PELO!" else "¡ESCAPE 10/10!", 1000 * ohioMult)
                         end
@@ -1845,10 +1843,11 @@ return function(town, enter, leave, onEscape, registerReplay)
                             remove(p, "PORTÓN CERRADO", Grid.rank(m.score or 0, lastPhase, false))
                         end
                     end
-                    for p in members do
-                        net:FireClient(p, "seal", escapePos or origin)
+                    for p, m in members do
+                        local targetPos = if m.r and m.r.Parent then m.r.Position else (escapePos or origin)
+                        net:FireClient(p, "seal", targetPos)
                     end
-                    task.wait(3.2)
+                    task.wait(2.2)
                 end
                 return result, win, lastPhase, currentLevel
             end

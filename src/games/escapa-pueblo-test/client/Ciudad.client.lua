@@ -13,6 +13,15 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 55
 gui.Enabled = false
 gui.Parent = player.PlayerGui
+local portalFade = Instance.new("Frame")
+portalFade.Name = "PortalFade"
+portalFade.Size = UDim2.fromScale(1, 1)
+portalFade.BackgroundColor3 = Color3.fromHex("090c1a")
+portalFade.BackgroundTransparency = 1
+portalFade.BorderSizePixel = 0
+portalFade.ZIndex = 40
+portalFade.Visible = false
+portalFade.Parent = gui
 local function panel(parent, name, x, y, w, h, size, button)
     local t = Instance.new(if button then "TextButton" else "TextLabel")
     t.Name = name
@@ -153,8 +162,6 @@ local function applyPhaseLight(phase)
 end
 local function seal(center)
     sealed = true
-    latest = center + V(0, 5, 0)
-    pos = latest
     for _, marker in markers do
         marker.Parent.Enabled = false
     end
@@ -162,28 +169,79 @@ local function seal(center)
         escapeMarker.Parent.Enabled = false
     end
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-    if root then
-        local away = V(root.Position.X - center.X, 0, root.Position.Z - center.Z)
-        if away.Magnitude > 0.01 then
-            direction = away.Unit
-        end
-    end
+    local anchorPos = if root then root.Position else center
     local tween = game:GetService("TweenService")
-    for j = 1, 16 do
+    local whoosh = Instance.new("Sound")
+    whoosh.Name = "PortalWhoosh"
+    whoosh.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+    whoosh.PlaybackSpeed = 0.5
+    whoosh.Volume = 0.5
+    whoosh.Parent = world
+    whoosh:Play()
+    local indigo = Color3.fromHex("7b6dff")
+    local brightCyan = Color3.fromHex("5ceeff")
+    for k = 1, 3 do
+        local ring = Instance.new("Part")
+        ring.Name = "PortalAro"
+        ring.Shape = Enum.PartType.Cylinder
+        ring.Anchored = true
+        ring.CanCollide = false
+        ring.CanTouch = false
+        ring.CanQuery = false
+        ring.Material = Enum.Material.Neon
+        ring.Color = if k % 2 == 0 then indigo else brightCyan
+        ring.Transparency = 0.25
+        ring.Size = V(0.25, 4, 4)
+        ring.CFrame = C(anchorPos - V(0, 2.5, 0)) * R(0, 0, math.pi / 2)
+        ring.Parent = world
+        local delaySec = (k - 1) * 0.22
+        task.delay(delaySec, function()
+            if ring.Parent then
+                tween:Create(
+                    ring,
+                    TweenInfo.new(1.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+                    {
+                        Size = V(0.18, 16, 16),
+                        CFrame = C(anchorPos + V(0, 8, 0)) * R(0, 0, math.pi / 2),
+                        Transparency = 0.9,
+                    }
+                ):Play()
+            end
+        end)
+    end
+    for j = 1, 12 do
         local beam = Instance.new("Part")
-        beam.Name = "Prisión de luz"
+        beam.Name = "PortalHaz"
         beam.Anchored = true
         beam.CanCollide = false
         beam.CanTouch = false
         beam.CanQuery = false
-        beam.Size = V(0.25, 30, 0.25)
+        beam.Size = V(0.22, 16, 0.22)
         beam.Material = Enum.Material.Neon
-        beam.Color = cyan
-        local cf = C(center) * R(0, j * math.pi / 8, 0)
-        beam.CFrame = cf * C(0, 15, 20)
+        beam.Color = if j % 2 == 0 then indigo else brightCyan
+        beam.Transparency = 0.15
+        local angle = j * (math.pi * 2 / 12)
+        local cfStart = C(anchorPos) * R(0, angle, 0) * C(0, 0, 9)
+        local cfEnd = C(anchorPos + V(0, 5, 0)) * R(0, angle + 1.4, 0) * C(0, 0, 2.2)
+        beam.CFrame = cfStart
         beam.Parent = world
-        tween:Create(beam, TweenInfo.new(1.8, Enum.EasingStyle.Quint), { CFrame = cf * C(0, 15, 7) }):Play()
+        tween:Create(
+            beam,
+            TweenInfo.new(1.6, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut),
+            { CFrame = cfEnd, Transparency = 0.85 }
+        ):Play()
     end
+    task.delay(1.2, function()
+        if active and sealed then
+            portalFade.Visible = true
+            portalFade.BackgroundTransparency = 1
+            tween:Create(
+                portalFade,
+                TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+                { BackgroundTransparency = 0 }
+            ):Play()
+        end
+    end)
 end
 local deferredGui = nil
 local deferredEnabled = true
@@ -196,6 +254,8 @@ local function restoreDeferredGui()
 end
 local function start(job, center, points, order)
     restoreDeferredGui()
+    portalFade.Visible = false
+    portalFade.BackgroundTransparency = 1
     sealed = false
     active = true
     role = job
@@ -526,9 +586,28 @@ net.OnClientEvent:Connect(
                 .. string.format("\n%d reparaciones • %d rescates • %d esquivas", held or 0, repair or 0, safe or 0)
                 .. (if used and used ~= "" then "\n" .. tostring(used) else "")
             local id = version
+            if alive and portalFade.Visible then
+                local tween = game:GetService("TweenService")
+                local fadeOut = tween:Create(
+                    portalFade,
+                    TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                    { BackgroundTransparency = 1 }
+                )
+                fadeOut:Play()
+                fadeOut.Completed:Once(function()
+                    if version == id then
+                        portalFade.Visible = false
+                    end
+                end)
+            else
+                portalFade.Visible = false
+                portalFade.BackgroundTransparency = 1
+            end
             task.delay(if alive then 1.5 else 4.5, function()
                 if version == id then
                     gui.Enabled = false
+                    portalFade.Visible = false
+                    portalFade.BackgroundTransparency = 1
                     restoreDeferredGui()
                 end
             end)
