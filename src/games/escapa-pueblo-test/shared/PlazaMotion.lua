@@ -15,6 +15,12 @@ type StatueEye = {
     glintColor: Color3,
     glintCF: CFrame,
     glintSize: Vector3,
+    baseCF: CFrame,
+    diam: number,
+    lidTop: Part,
+    lidBot: Part,
+    starA: Part,
+    starB: Part,
 }
 
 type NpcAgent = {
@@ -858,6 +864,12 @@ local function setupStatueWink(town: Instance): (number) -> ()
         return function(_t: number) end
     end
 
+    for _, child in statue:GetChildren() do
+        if child.Name == "StatueWinkPart" then
+            child:Destroy()
+        end
+    end
+
     local lenses: { BasePart } = {}
     local glints: { BasePart } = {}
     for _, d in statue:GetDescendants() do
@@ -868,6 +880,22 @@ local function setupStatueWink(town: Instance): (number) -> ()
                 table.insert(glints, d)
             end
         end
+    end
+
+    local function makeOverlay(size: Vector3, hex: string, mat: Enum.Material): Part
+        local p = Instance.new("Part")
+        p.Name = "StatueWinkPart"
+        p.Anchored = true
+        p.CanCollide = false
+        p.CanTouch = false
+        p.CanQuery = false
+        p.CastShadow = false
+        p.Size = size
+        p.Color = Color3.fromHex(hex)
+        p.Material = mat
+        p.Transparency = 1
+        p.Parent = statue
+        return p
     end
 
     local eyes: { StatueEye } = {}
@@ -882,6 +910,10 @@ local function setupStatueWink(town: Instance): (number) -> ()
             end
         end
         if bestGlint then
+            local rawFront = v(bestGlint.Position.X - lens.Position.X, 0, bestGlint.Position.Z - lens.Position.Z)
+            local front = if rawFront.Magnitude > 0.01 then rawFront.Unit else v(0, 0, 1)
+            local baseCF = CFrame.lookAt(lens.Position + front * 0.14, lens.Position + front * 1.14)
+            local diam = math.min(lens.Size.Y, lens.Size.Z)
             table.insert(eyes, {
                 lens = lens,
                 glint = bestGlint,
@@ -889,6 +921,12 @@ local function setupStatueWink(town: Instance): (number) -> ()
                 glintColor = bestGlint.Color,
                 glintCF = bestGlint.CFrame,
                 glintSize = bestGlint.Size,
+                baseCF = baseCF,
+                diam = diam,
+                lidTop = makeOverlay(v(diam * 0.8, 0.05, 0.07), "20182a", Enum.Material.SmoothPlastic),
+                lidBot = makeOverlay(v(diam * 0.78, 0.05, 0.07), "20182a", Enum.Material.SmoothPlastic),
+                starA = makeOverlay(v(0.05, 0.05, 0.05), "fffef2", Enum.Material.Neon),
+                starB = makeOverlay(v(0.05, 0.05, 0.05), "fffef2", Enum.Material.Neon),
             })
         end
     end
@@ -900,8 +938,8 @@ local function setupStatueWink(town: Instance): (number) -> ()
     local WINK_DIM = Color3.fromHex("6e4a14")
     local WINK_FLASH = Color3.fromHex("fffde6")
     local GLINT_BRIGHT = Color3.fromHex("ffffff")
-    local WINK_DUR = 0.42
-    local nextWink = os.clock() + math.random(12, 20)
+    local WINK_DUR = 0.56
+    local nextWink = os.clock() + math.random(10, 18)
     local winkStart = 0
     local activeEye = 0
 
@@ -910,39 +948,65 @@ local function setupStatueWink(town: Instance): (number) -> ()
             if t >= nextWink then
                 activeEye = math.random(1, #eyes)
                 winkStart = t
-                nextWink = t + math.random(18, 32)
+                nextWink = t + math.random(16, 28)
             end
         end
         if activeEye > 0 then
             local eye = eyes[activeEye]
             local u = (t - winkStart) / WINK_DUR
+            local diam = eye.diam
             if u >= 1 then
                 eye.lens.Color = eye.lensColor
                 eye.glint.Color = eye.glintColor
                 eye.glint.CFrame = eye.glintCF
                 eye.glint.Size = eye.glintSize
+                eye.lidTop.Transparency = 1
+                eye.lidBot.Transparency = 1
+                eye.starA.Transparency = 1
+                eye.starB.Transparency = 1
                 activeEye = 0
-            elseif u < 0.52 then
-                local p = u / 0.52
-                local s = math.sin(p * math.pi)
-                eye.lens.Color = eye.lensColor:Lerp(WINK_DIM, s)
-                eye.glint.Color = GLINT_BRIGHT
-                eye.glint.Size = v(
-                    eye.glintSize.X * (1 + 0.45 * s),
-                    eye.glintSize.Y * (1 + 0.08 * s),
-                    eye.glintSize.Z
-                )
-                eye.glint.CFrame = eye.glintCF * frame((p - 0.5) * 0.72, 0, 0.02)
             else
-                local p = (u - 0.52) / 0.48
-                local flash = math.sin(p * math.pi)
-                eye.lens.Color = eye.lensColor:Lerp(WINK_FLASH, flash * 0.85)
-                eye.glint.Color = eye.glintColor:Lerp(GLINT_BRIGHT, flash)
-                eye.glint.Size = eye.glintSize:Lerp(
-                    v(eye.glintSize.X * 1.9, eye.glintSize.Y * 1.12, eye.glintSize.Z),
-                    flash
-                )
-                eye.glint.CFrame = eye.glintCF * frame(0, 0, 0.02 * flash)
+                if u < 0.58 then
+                    local p = u / 0.58
+                    local s = math.sin(p * math.pi)
+                    local lidAlpha = 1 - math.min(1, s * 2.2)
+                    eye.lidTop.Transparency = lidAlpha
+                    eye.lidTop.Size = v(diam * 0.8, math.max(0.05, diam * 0.44 * s), 0.08)
+                    eye.lidTop.CFrame = eye.baseCF * frame(0, diam * (0.45 - 0.22 * s), -0.02)
+                    eye.lidBot.Transparency = lidAlpha
+                    eye.lidBot.Size = v(diam * 0.78, math.max(0.05, diam * 0.30 * s), 0.08)
+                    eye.lidBot.CFrame = eye.baseCF * frame(0, -diam * (0.45 - 0.15 * s), -0.02)
+                    eye.lens.Color = eye.lensColor:Lerp(WINK_DIM, s * 0.55)
+                else
+                    eye.lidTop.Transparency = 1
+                    eye.lidBot.Transparency = 1
+                end
+
+                if u < 0.46 then
+                    eye.starA.Transparency = 1
+                    eye.starB.Transparency = 1
+                else
+                    local q = (u - 0.46) / 0.54
+                    local flash = math.sin(q * math.pi)
+                    eye.lens.Color = eye.lensColor:Lerp(WINK_FLASH, flash * 0.78)
+                    eye.glint.Color = eye.glintColor:Lerp(GLINT_BRIGHT, flash)
+                    eye.glint.CFrame = eye.glintCF * frame((q - 0.5) * 0.85, 0, 0.03 * flash)
+                    eye.glint.Size = eye.glintSize:Lerp(
+                        v(eye.glintSize.X * 1.85, eye.glintSize.Y * 1.06, eye.glintSize.Z),
+                        flash
+                    )
+                    local starCF = eye.baseCF
+                        * frame(diam * 0.24, diam * 0.24, -0.06)
+                        * rotate(0, 0, q * 0.65)
+                    local starLen = math.max(0.06, diam * 0.52 * flash)
+                    local starThick = math.max(0.04, 0.095 * flash)
+                    eye.starA.Size = v(starLen, starThick, 0.05)
+                    eye.starB.Size = v(starThick, starLen, 0.05)
+                    eye.starA.CFrame = starCF
+                    eye.starB.CFrame = starCF
+                    eye.starA.Transparency = 1 - flash
+                    eye.starB.Transparency = 1 - flash
+                end
             end
         end
     end
