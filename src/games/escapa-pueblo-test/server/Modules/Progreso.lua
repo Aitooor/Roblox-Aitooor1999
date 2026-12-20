@@ -38,6 +38,58 @@ local fields = {
     "EmoteHush",
     "Emote67",
     "EmoteSalto",
+    "Idioma",
+    "MusicaSilenciada",
+    "RachaEscapes",
+    "DiaLogin",
+    "RachaDiaria",
+    "CodigosCanjeados",
+    "MisionesDia",
+    "Mision1",
+    "Mision2",
+    "Mision3",
+    "Mision1Reclamada",
+    "Mision2Reclamada",
+    "Mision3Reclamada",
+}
+local PLAYTIME_TIERS = {
+    { secs = 180, monedas = 15, xp = 20, giros = 0 },
+    { secs = 480, monedas = 25, xp = 35, giros = 0 },
+    { secs = 900, monedas = 40, xp = 50, giros = 1 },
+    { secs = 1500, monedas = 65, xp = 80, giros = 1 },
+}
+local DAILY_REWARDS = {
+    { monedas = 15, xp = 20, giros = 0 },
+    { monedas = 20, xp = 25, giros = 0 },
+    { monedas = 30, xp = 35, giros = 1 },
+    { monedas = 35, xp = 40, giros = 0 },
+    { monedas = 45, xp = 55, giros = 1 },
+    { monedas = 55, xp = 65, giros = 1 },
+    { monedas = 80, xp = 100, giros = 3 },
+}
+local QUEST_DEFS = {
+    { goal = 1, monedas = 25, xp = 30, giros = 0 },
+    { goal = 3, monedas = 20, xp = 25, giros = 0 },
+    { goal = 40, monedas = 30, xp = 40, giros = 1 },
+}
+local CODES = {
+    AURA67 = { monedas = 35, xp = 40, giros = 1 },
+    SIXSEVEN = { monedas = 25, xp = 30, giros = 1 },
+    CIUDAD67 = { monedas = 40, xp = 50, giros = 0 },
+}
+local ALLOWED_LANGS = {
+    ["es-es"] = true,
+    ["es-ar"] = true,
+    ["es-mx"] = true,
+    ["en-us"] = true,
+    ["en-gb"] = true,
+    ["pt-br"] = true,
+    ["pt-pt"] = true,
+    fr = true,
+    de = true,
+    id = true,
+    ja = true,
+    ko = true,
 }
 -- Los exclusivos se derivan de la titularidad vigente, nunca del saldo ni del guardado.
 local function levels(p)
@@ -49,6 +101,69 @@ local function levels(p)
         if xp >= catalog.niveles[i] then
             p:SetAttribute(item, true)
         end
+    end
+end
+local function grantDirect(p, monedas, xp, giros, reason)
+    if not p:GetAttribute("Perfil") then
+        return false
+    end
+    monedas = monedas or 0
+    xp = xp or 0
+    giros = giros or 0
+    if monedas ~= 0 then
+        p:SetAttribute("Monedas", (p:GetAttribute("Monedas") or 0) + monedas)
+        if monedas > 0 then
+            p.leaderstats.Ganadas.Value += monedas
+        end
+        if fwEconomy then
+            pcall(fwEconomy.add, p, monedas, reason or "reward")
+        end
+    end
+    if xp ~= 0 then
+        p:SetAttribute("XP", (p:GetAttribute("XP") or 0) + xp)
+        if fwProgress then
+            pcall(fwProgress.add, p, "xp", xp)
+        end
+    end
+    if giros ~= 0 then
+        p:SetAttribute("Giros", (p:GetAttribute("Giros") or 0) + giros)
+    end
+    levels(p)
+    return true
+end
+local function syncDailyState(p)
+    local today = math.floor(os.time() / 86400)
+    p:SetAttribute("DiarioDisponible", p:GetAttribute("DiaLogin") ~= today)
+    if p:GetAttribute("MisionesDia") ~= today then
+        p:SetAttribute("MisionesDia", today)
+        p:SetAttribute("Mision1", 0)
+        p:SetAttribute("Mision2", 0)
+        p:SetAttribute("Mision3", 0)
+        p:SetAttribute("Mision1Reclamada", false)
+        p:SetAttribute("Mision2Reclamada", false)
+        p:SetAttribute("Mision3Reclamada", false)
+    end
+    p:SetAttribute("SesionInicio", workspace:GetServerTimeNow())
+    p:SetAttribute("PlaytimeMask", 0)
+    if sessions[p] then
+        sessions[p].joinedAt = os.clock()
+        sessions[p].playtimeMask = 0
+    end
+end
+function P.resetStreak(p)
+    if p and p:GetAttribute("Perfil") and (p:GetAttribute("RachaEscapes") or 0) > 0 then
+        p:SetAttribute("RachaEscapes", 0)
+    end
+end
+local function addQuestProgress(p, slot, amount)
+    local def = QUEST_DEFS[slot]
+    if not def or p:GetAttribute("Mision" .. slot .. "Reclamada") then
+        return
+    end
+    local keyAttr = "Mision" .. slot
+    local cur = p:GetAttribute(keyAttr) or 0
+    if cur < def.goal then
+        p:SetAttribute(keyAttr, math.min(def.goal, cur + amount))
     end
 end
 -- Solo los controladores del servidor otorgan premios. Nunca se recibe un importe del cliente.
@@ -63,6 +178,20 @@ function P.award(p, mode, reason)
     local xp = prize.xp or 0
     if prize.escape then
         p.leaderstats.Escapes.Value += 1
+        if mode ~= "Ciudad" then
+            local streak = (p:GetAttribute("RachaEscapes") or 0) + 1
+            p:SetAttribute("RachaEscapes", streak)
+            if streak > 1 and coins > 0 then
+                coins += math.floor(coins * math.min(streak - 1, 5) * 0.10)
+            end
+        end
+        addQuestProgress(p, 1, 1)
+    end
+    if reason == "Esquive" or reason == "Llave" or reason == "Generador" or reason == "Sello" then
+        addQuestProgress(p, 2, 1)
+    end
+    if coins > 0 then
+        addQuestProgress(p, 3, coins)
     end
     if prize.giros then
         p:SetAttribute("Giros", (p:GetAttribute("Giros") or 0) + prize.giros)
@@ -254,7 +383,17 @@ local function init(p)
     if tab.TrajeActivo == 5 then
         p:SetAttribute("TrajeActivo", 0)
     end
+    if tab.RachaEscapes == nil then
+        p:SetAttribute("RachaEscapes", 0)
+    end
+    if tab.RachaDiaria == nil then
+        p:SetAttribute("RachaDiaria", 0)
+    end
+    if tab.CodigosCanjeados == nil then
+        p:SetAttribute("CodigosCanjeados", "")
+    end
     p:SetAttribute("Perfil", true)
+    syncDailyState(p)
     if not p.Parent then
         save(p, true)
         return
@@ -286,7 +425,95 @@ local function init(p)
         p:SetAttribute("PaseVerificado", true)
     end
 end
-function P.start(_state)
+function P.start(state)
+    if state then
+        local retRemote = state:FindFirstChild("Retencion")
+        if not retRemote then
+            retRemote = Instance.new("RemoteEvent")
+            retRemote.Name = "Retencion"
+            retRemote.Parent = state
+        end
+        retRemote.OnServerEvent:Connect(function(p, action, arg1, arg2)
+            local s = sessions[p]
+            if not s or not p:GetAttribute("Perfil") or type(action) ~= "string" then
+                return
+            end
+            if action == "pref" then
+                if type(arg1) == "string" and ALLOWED_LANGS[arg1] then
+                    p:SetAttribute("Idioma", arg1)
+                end
+                if type(arg2) == "boolean" then
+                    p:SetAttribute("MusicaSilenciada", arg2)
+                end
+            elseif action == "playtime" then
+                local tier = tonumber(arg1)
+                if not tier or tier % 1 ~= 0 or tier < 1 or tier > #PLAYTIME_TIERS then
+                    return
+                end
+                local def = PLAYTIME_TIERS[tier]
+                local bit = bit32.lshift(1, tier - 1)
+                if bit32.band(s.playtimeMask or 0, bit) ~= 0 then
+                    return
+                end
+                if os.clock() - (s.joinedAt or os.clock()) < def.secs then
+                    return
+                end
+                s.playtimeMask = bit32.bor(s.playtimeMask or 0, bit)
+                p:SetAttribute("PlaytimeMask", s.playtimeMask)
+                grantDirect(p, def.monedas, def.xp, def.giros, "playtime_" .. tier)
+                state.Aviso:FireClient(p, "¡Recompensa reclamada!")
+            elseif action == "daily" then
+                local today = math.floor(os.time() / 86400)
+                local lastDay = p:GetAttribute("DiaLogin")
+                if lastDay == today then
+                    return
+                end
+                local prevStreak = p:GetAttribute("RachaDiaria") or 0
+                local newStreak = if lastDay == today - 1 then (prevStreak % #DAILY_REWARDS) + 1 else 1
+                p:SetAttribute("DiaLogin", today)
+                p:SetAttribute("RachaDiaria", newStreak)
+                p:SetAttribute("DiarioDisponible", false)
+                local rew = DAILY_REWARDS[newStreak]
+                grantDirect(p, rew.monedas, rew.xp, rew.giros, "daily_" .. newStreak)
+                state.Aviso:FireClient(p, "¡Racha diaria reclamada!")
+            elseif action == "quest" then
+                local slot = tonumber(arg1)
+                if not slot or slot % 1 ~= 0 or slot < 1 or slot > #QUEST_DEFS then
+                    return
+                end
+                local def = QUEST_DEFS[slot]
+                if p:GetAttribute("Mision" .. slot .. "Reclamada") then
+                    return
+                end
+                if (p:GetAttribute("Mision" .. slot) or 0) < def.goal then
+                    return
+                end
+                p:SetAttribute("Mision" .. slot .. "Reclamada", true)
+                grantDirect(p, def.monedas, def.xp, def.giros, "quest_" .. slot)
+                state.Aviso:FireClient(p, "¡Misión completada!")
+            elseif action == "code" then
+                if type(arg1) ~= "string" then
+                    return
+                end
+                local code = string.upper(string.match(arg1, "^%s*(.-)%s*$") or "")
+                local rew = CODES[code]
+                if not rew then
+                    state.Aviso:FireClient(p, "Código inválido.")
+                    return
+                end
+                local raw = tostring(p:GetAttribute("CodigosCanjeados") or "")
+                local usedList = "|" .. raw .. "|"
+                if string.find(usedList, "|" .. code .. "|", 1, true) then
+                    state.Aviso:FireClient(p, "Ya usaste ese código.")
+                    return
+                end
+                local nextRaw = if raw == "" then code else raw .. "|" .. code
+                p:SetAttribute("CodigosCanjeados", nextRaw)
+                grantDirect(p, rew.monedas, rew.xp, rew.giros, "code_" .. code)
+                state.Aviso:FireClient(p, "¡Código canjeado!")
+            end
+        end)
+    end
     local town = workspace:FindFirstChild("Pueblo")
     local fair = town and town:FindFirstChild("Feria")
     if fair then

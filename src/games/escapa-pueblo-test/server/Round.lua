@@ -667,6 +667,13 @@ function Round.start(apis)
         say("Escondete en los arbustos para evitar a los monstruos.")
     end
     local function reset()
+        if phase == "Casa" or phase == "Noche" then
+            for p, d in players do
+                if not d.won then
+                    P.resetStreak(p)
+                end
+            end
+        end
         nightMonster = "Cosechador"
         attr("Monstruo", nightMonster)
         table.clear(replayVotes)

@@ -184,6 +184,37 @@ return function(town, enter, leave, onEscape, registerReplay)
             net:FireClient(p, "queue", queueSec, lvl, counts)
         end
     end
+    local function buildMvpSummary()
+        local bestAura, bestBread, bestDodge, bestRescue
+        for player, m in members do
+            if not bestAura or (m.score or 0) > (bestAura.v or -1) then
+                bestAura = { name = player.DisplayName, v = m.score or 0 }
+            end
+            if not bestBread or (m.breadsTotal or 0) > (bestBread.v or -1) then
+                bestBread = { name = player.DisplayName, v = m.breadsTotal or 0 }
+            end
+            if not bestDodge or (m.dodges or 0) > (bestDodge.v or -1) then
+                bestDodge = { name = player.DisplayName, v = m.dodges or 0 }
+            end
+            if (m.rescues or 0) > 0 and (not bestRescue or (m.rescues or 0) > (bestRescue.v or -1)) then
+                bestRescue = { name = player.DisplayName, v = m.rescues or 0 }
+            end
+        end
+        local mvpParts = {}
+        if bestAura then
+            table.insert(mvpParts, "🥇 MVP: " .. bestAura.name)
+        end
+        if bestBread and bestBread.v > 0 then
+            table.insert(mvpParts, "🍞 PAN: " .. bestBread.name .. " (" .. bestBread.v .. ")")
+        end
+        if bestDodge and bestDodge.v > 0 then
+            table.insert(mvpParts, "⚡ ESQUIVE: " .. bestDodge.name .. " (" .. bestDodge.v .. ")")
+        end
+        if bestRescue and bestRescue.v > 0 then
+            table.insert(mvpParts, "🆘 ÁNGEL: " .. bestRescue.name)
+        end
+        return if #mvpParts > 0 then table.concat(mvpParts, "  •  ") else nil
+    end
     local action, previousPlan
     local function remove(p, result, rank, toPueblo, mvpSummary)
         local m = members[p]
@@ -859,7 +890,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                         or not p.Character
                         or m.r.Parent ~= p.Character
                     then
-                        remove(p, "FIN DE LA RONDA")
+                        Progreso.resetStreak(p)
+                        remove(p, "FIN DE LA RONDA", Grid.rank(m.score or 0, lastPhase, false), false, buildMvpSummary())
                     else
                         pending += 1
                     end
@@ -1605,36 +1637,11 @@ return function(town, enter, leave, onEscape, registerReplay)
                 table.insert(squad, player)
             end
         end
-        local bestAura, bestBread, bestDodge, bestRescue
+        local mvpSummary = buildMvpSummary()
         for player, m in members do
-            if not bestAura or (m.score or 0) > (bestAura.v or -1) then
-                bestAura = { name = player.DisplayName, v = m.score or 0 }
+            if won ~= true then
+                Progreso.resetStreak(player)
             end
-            if not bestBread or (m.breadsTotal or 0) > (bestBread.v or -1) then
-                bestBread = { name = player.DisplayName, v = m.breadsTotal or 0 }
-            end
-            if not bestDodge or (m.dodges or 0) > (bestDodge.v or -1) then
-                bestDodge = { name = player.DisplayName, v = m.dodges or 0 }
-            end
-            if (m.rescues or 0) > 0 and (not bestRescue or (m.rescues or 0) > (bestRescue.v or -1)) then
-                bestRescue = { name = player.DisplayName, v = m.rescues or 0 }
-            end
-        end
-        local mvpParts = {}
-        if bestAura then
-            table.insert(mvpParts, "🥇 MVP: " .. bestAura.name)
-        end
-        if bestBread and bestBread.v > 0 then
-            table.insert(mvpParts, "🍞 PAN: " .. bestBread.name .. " (" .. bestBread.v .. ")")
-        end
-        if bestDodge and bestDodge.v > 0 then
-            table.insert(mvpParts, "⚡ ESQUIVE: " .. bestDodge.name .. " (" .. bestDodge.v .. ")")
-        end
-        if bestRescue and bestRescue.v > 0 then
-            table.insert(mvpParts, "🆘 ÁNGEL: " .. bestRescue.name)
-        end
-        local mvpSummary = if #mvpParts > 0 then table.concat(mvpParts, "  •  ") else nil
-        for player, m in members do
             remove(player, result, Grid.rank(m.score or 0, finalPhase or 1, won == true), won == true, mvpSummary)
         end
         if arena then

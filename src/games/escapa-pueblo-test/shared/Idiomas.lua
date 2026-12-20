@@ -347,6 +347,37 @@ Mensajero|Runner|Mensageiro
 Reforzar|Boost|Reforçar
 Atraer|Lure|Atrair
 Ver luz|Find light|Ver luz
+¡ROMPETOBILLOS!|ANKLE BREAKER!|QUEBRA-TORNOZELOS!
+¡POR LOS PELOS!|SO CLOSE!|POR UM TRIZ!
+¡SIGMA BUMP!|SIGMA BUMP!|SIGMA BUMP!
+¡TURBO AURA 67!|TURBO AURA 67!|TURBO AURA 67!
+¡IMÁN DE PANES!|BREAD MAGNET!|ÍMÃ DE PÃES!
+🌧️ Lluvia de Panes 67|🌧️ Bread Rain 67|🌧️ Chuva de Pães 67
+🤸 Gravedad Lunar|🤸 Moon Gravity|🤸 Gravidade Lunar
+🔥 Modo Ohio ×3 PTS|🔥 Ohio Mode ×3 PTS|🔥 Modo Ohio ×3 PTS
+FIN DE LA RONDA|ROUND OVER|FIM DA RODADA
+FUERA DE SERVICIO|OUT OF SERVICE|FORA DE SERVIÇO
+RETO|BOUNTY|DESAFIO
+MULT|MULTI|MULT
+REGALOS|REWARDS|PRÊMIOS
+TIEMPO|PLAYTIME|TEMPO
+MISIONES|QUESTS|MISSÕES
+CÓDIGOS|CODES|CÓDIGOS
+RECLAMAR|CLAIM|RESGATAR
+RECLAMADO|CLAIMED|RESGATADO
+CANJEAR|REDEEM|RESGATAR
+RACHA DIARIA|DAILY STREAK|SEQUÊNCIA DIÁRIA
+DÍA %s|DAY %s|DIA %s
+Escapa 1 vez|Escape 1 time|Escape 1 vez
+3 esquives, llaves o luces|3 dodges, keys or lights|3 desvios, chaves ou luzes
+Gana 40 monedas jugando|Earn 40 coins playing|Ganhe 40 moedas jogando
+Ingresá tu código|Enter your code|Digite seu código
+Código inválido.|Invalid code.|Código inválido.
+Ya usaste ese código.|Code already redeemed.|Código já utilizado.
+¡Código canjeado!|Code redeemed!|Código resgatado!
+¡Recompensa reclamada!|Reward claimed!|Recompensa resgatada!
+¡Racha diaria reclamada!|Daily streak claimed!|Sequência diária resgatada!
+¡Misión completada!|Quest completed!|Missão concluída!
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

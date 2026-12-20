@@ -23,6 +23,9 @@ function Interface.start(apis)
     end
     local T = I.t
     local world = workspace:WaitForChild("Ronda")
+    local retencion = state:WaitForChild("Retencion", 10)
+    local menuHouseName = "Casa 2"
+    local playUiSound = nil
     local V, C, R = Vector3.new, CFrame.new, CFrame.Angles
     local hudKit = apis and apis.CustomHudKit
     local rgb = hudKit and hudKit.rgb or Color3.fromHex
@@ -152,6 +155,7 @@ function Interface.start(apis)
         local DOORS = {
             {
                 door = 2,
+                house = "Casa 2",
                 pill = "02    /    JUEGOS DE CEREDY",
                 accent = "8c4dff",
                 glow = "d1b0ff",
@@ -162,6 +166,7 @@ function Interface.start(apis)
             },
             {
                 door = 3,
+                house = "Casa 3",
                 pill = "03    /    LA PUERTA ROJA",
                 accent = red,
                 glow = "ff727b",
@@ -172,6 +177,7 @@ function Interface.start(apis)
             },
             {
                 door = 7,
+                house = "Casa 7",
                 pill = "07    /    CIUDAD • APAGÓN",
                 accent = "1ea8e8",
                 glow = "72fff0",
@@ -298,10 +304,11 @@ function Interface.start(apis)
                 dropdown.Visible = false
             end
         end
-        local function showDoor(idx)
+        local function showDoor(idx, silent)
             doorIndex = ((idx - 1) % #DOORS) + 1
             lastDoorSwitch = os.clock()
             local d = DOORS[doorIndex]
+            menuHouseName = d.house or "Casa 2"
             Tween:Create(chapter, TweenInfo.new(0.28), { BackgroundColor3 = rgb(d.accent) }):Play()
             Tween:Create(copyBar, TweenInfo.new(0.28), { BackgroundColor3 = rgb(d.accent) }):Play()
             second.TextColor3 = rgb(d.glow)
@@ -311,6 +318,9 @@ function Interface.start(apis)
             I.bind(second, d.line3)
             eyes.Visible = d.showEyes
             refreshDropdownRows()
+            if not silent and playUiSound then
+                playUiSound(1.32)
+            end
         end
         for idx, d in DOORS do
             local row = new("TextButton", dropdown, {
@@ -362,9 +372,12 @@ function Interface.start(apis)
             dropdownRows[idx] = { btn = row, stroke = rStroke, check = check }
         end
         refreshDropdownRows()
-        showDoor(1)
+        showDoor(1, true)
         chapterBtn.Activated:Connect(function()
             setDropdownOpen(not dropdownOpen)
+            if playUiSound then
+                playUiSound(1.18)
+            end
         end)
         game:GetService("UserInputService").InputBegan:Connect(function(k, used)
             if not dropdownOpen then
@@ -402,7 +415,7 @@ function Interface.start(apis)
             while menu.Parent do
                 task.wait(0.5)
                 if menu.Visible and group.Visible and not dropdownOpen and (os.clock() - lastDoorSwitch) >= 4.5 then
-                    showDoor(doorIndex + 1)
+                    showDoor(doorIndex + 1, true)
                 end
             end
         end)
@@ -473,41 +486,6 @@ function Interface.start(apis)
                 },
             },
             {
-                label = "03 ROJA",
-                accent = "ff5c6c",
-                controls = {
-                    { "WASD", "MOVER", "4be8ff" },
-                    { "E", "REVISAR / ESCONDER", gold },
-                    { "SPACE", "SALTAR", mint },
-                },
-                steps = {
-                    {
-                        "ff5c6c",
-                        "PUERTA ROJA 03",
-                        "Seguí las flechas rojas",
-                        "door03",
-                    },
-                    {
-                        gold,
-                        "BUSCÁ 3 LLAVES",
-                        "Revisá muebles brillantes",
-                        "keys3",
-                    },
-                    {
-                        "d1b0ff",
-                        "ESCONDETE",
-                        "Metete en armarios o camas",
-                        "hide",
-                    },
-                    {
-                        mint,
-                        "PORTÓN NORTE",
-                        "Tocá la palanca y corré",
-                        "lever",
-                    },
-                },
-            },
-            {
                 label = "02 CEREDY",
                 accent = "b485ff",
                 controls = {
@@ -539,6 +517,41 @@ function Interface.start(apis)
                         "MUCHOS PREMIOS",
                         "Sumá monedas y disfraces",
                         "crown_coins",
+                    },
+                },
+            },
+            {
+                label = "03 ROJA",
+                accent = "ff5c6c",
+                controls = {
+                    { "WASD", "MOVER", "4be8ff" },
+                    { "E", "REVISAR / ESCONDER", gold },
+                    { "SPACE", "SALTAR", mint },
+                },
+                steps = {
+                    {
+                        "ff5c6c",
+                        "PUERTA ROJA 03",
+                        "Seguí las flechas rojas",
+                        "door03",
+                    },
+                    {
+                        gold,
+                        "BUSCÁ 3 LLAVES",
+                        "Revisá muebles brillantes",
+                        "keys3",
+                    },
+                    {
+                        "d1b0ff",
+                        "ESCONDETE",
+                        "Metete en armarios o camas",
+                        "hide",
+                    },
+                    {
+                        mint,
+                        "PORTÓN NORTE",
+                        "Tocá la palanca y corré",
+                        "lever",
                     },
                 },
             },
@@ -931,7 +944,7 @@ function Interface.start(apis)
         local rr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
         local houses = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Casas")
         if rr and houses then
-            local map = { { "Casa 3", 2 }, { "Casa 2", 3 }, { "Casa 7", 4 } }
+            local map = { { "Casa 2", 2 }, { "Casa 3", 3 }, { "Casa 7", 4 } }
             local best = 26
             for _, item in map do
                 local house = houses:FindFirstChild(item[1])
@@ -967,6 +980,12 @@ function Interface.start(apis)
         Size = UDim2.fromOffset(122, 34),
         BackgroundTransparency = 1,
     })
+    local function layoutAuraBar()
+        local compact = game:GetService("UserInputService").TouchEnabled or cam.ViewportSize.X < 900
+        topBar.Position = UDim2.new(1, -12, 0, compact and 56 or 12)
+    end
+    cam:GetPropertyChangedSignal("ViewportSize"):Connect(layoutAuraBar)
+    layoutAuraBar()
     local mute = new("TextButton", topBar, {
         Name = "Musica",
         Position = UDim2.fromOffset(0, 0),
@@ -1114,6 +1133,12 @@ function Interface.start(apis)
         cardBtn.Activated:Connect(function()
             I.setLanguage(opt.id, true)
             langModal.Visible = false
+            if playUiSound then
+                playUiSound(1.24)
+            end
+            if retencion then
+                retencion:FireServer("pref", opt.code, p:GetAttribute("MusicaSilenciada") == true)
+            end
         end)
     end
     langClose.Activated:Connect(function()
@@ -1231,6 +1256,10 @@ function Interface.start(apis)
         muted = not muted
         p:SetAttribute("MusicaSilenciada", muted)
         music()
+        if retencion then
+            local curOpt = I.options[I.id]
+            retencion:FireServer("pref", curOpt and curOpt.code or nil, muted)
+        end
     end)
     local function ding(a, speed)
         a:Stop()
@@ -1238,6 +1267,35 @@ function Interface.start(apis)
         a.PlaybackSpeed = speed
         a:Play()
     end
+    playUiSound = function(speed)
+        if not muted then
+            ding(bell, speed or 1.2)
+        end
+    end
+    local function applySavedPrefs()
+        local savedLang = p:GetAttribute("Idioma")
+        if type(savedLang) == "string" then
+            for idx, opt in I.options do
+                if opt.code == savedLang and I.id ~= idx then
+                    I.setLanguage(idx, true)
+                    break
+                end
+            end
+        end
+        local savedMute = p:GetAttribute("MusicaSilenciada")
+        if type(savedMute) == "boolean" and savedMute ~= muted then
+            muted = savedMute
+            music()
+        end
+    end
+    if p:GetAttribute("Perfil") then
+        applySavedPrefs()
+    end
+    p:GetAttributeChangedSignal("Perfil"):Connect(function()
+        if p:GetAttribute("Perfil") then
+            applySavedPrefs()
+        end
+    end)
     local function onLangUpdated()
         refreshLangCards()
         music()
@@ -1822,19 +1880,422 @@ function Interface.start(apis)
             tip = "Tocá [E] para ver tus premios y XP",
         },
     }
+    -- Retention UI: escape streak pill + REGALOS button with red badge + modal (Playtime / Quests+Daily / Codes).
+    local streakPill = round(frame(hud, 0.162, 0.242, 0.072, 0.056, "ff6a2b", 0.06), 999)
+    streakPill.Name = "RachaPlaza"
+    streakPill.Visible = false
+    new("UIStroke", streakPill, { Color = rgb("ffd86b"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local streakLbl = label(streakPill, "🔥 x1", 0.06, 0.12, 0.88, 0.76, white, Enum.Font.GothamBlack)
+    streakLbl.TextScaled = true
+
+    local regalosHud = new("TextButton", hud, {
+        Name = "RegalosPlaza",
+        Text = "",
+        Position = u(0.018, 0.392),
+        Size = u(0.136, 0.064),
+        BackgroundColor3 = rgb("2b2350"),
+        AutoButtonColor = false,
+        BorderSizePixel = 0,
+    })
+    round(regalosHud, 999)
+    new("UIStroke", regalosHud, { Color = rgb(gold), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local regalosBadge = round(frame(regalosHud, 0.05, 0.12, 0.28, 0.76, "ff62a5"), 999)
+    new("UIAspectRatioConstraint", regalosBadge, { AspectRatio = 1 })
+    local regalosIcon = label(regalosBadge, "🎁", 0.08, 0.06, 0.84, 0.88, white, Enum.Font.GothamBlack)
+    regalosIcon.TextScaled = true
+    local regalosLbl = left(label(regalosHud, T("REGALOS"), 0.35, 0.16, 0.58, 0.68, white, Enum.Font.GothamBlack))
+    regalosLbl.TextScaled = true
+    I.bind(regalosLbl, "REGALOS")
+    local regalosDot = round(frame(regalosHud, 0.88, -0.06, 0.13, 0.34, "ff3b5c"), 999)
+    regalosDot.Name = "PuntoRegalos"
+    new("UIAspectRatioConstraint", regalosDot, { AspectRatio = 1 })
+    new("UIStroke", regalosDot, { Color = rgb(white), Thickness = 1.4 })
+    regalosDot.Visible = false
+
+    local regalosModal = new("Frame", auraGui, {
+        Name = "RegalosModal",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromScale(0.56, 0.64),
+        BackgroundColor3 = rgb(ink),
+        BackgroundTransparency = 0.03,
+        Visible = false,
+        ZIndex = 45,
+    })
+    round(regalosModal, 16)
+    new("UIStroke", regalosModal, {
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Thickness = 2.2,
+        Color = rgb(gold),
+        Transparency = 0.12,
+    })
+    new("UISizeConstraint", regalosModal, { MaxSize = Vector2.new(580, 420), MinSize = Vector2.new(330, 300) })
+    local rgTitle = new("TextLabel", regalosModal, {
+        Position = UDim2.fromOffset(18, 12),
+        Size = UDim2.new(1, -68, 0, 28),
+        BackgroundTransparency = 1,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Font = Enum.Font.GothamBlack,
+        TextSize = 18,
+        TextColor3 = rgb(gold),
+        Text = "🎁 " .. T("REGALOS"),
+        ZIndex = 46,
+    })
+    local rgClose = new("TextButton", regalosModal, {
+        Name = "CerrarRegalos",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -14, 0, 10),
+        Size = UDim2.fromOffset(32, 32),
+        BackgroundColor3 = rgb("302e49"),
+        TextColor3 = rgb(white),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 15,
+        Text = "X",
+        BorderSizePixel = 0,
+        ZIndex = 46,
+    })
+    round(rgClose, 8)
+    local rgTabs = {}
+    local rgPages = {}
+    local rgActiveTab = 1
+    local rgTabNames = { "TIEMPO", "MISIONES", "CÓDIGOS" }
+    local function setRgTab(idx)
+        rgActiveTab = idx
+        for i, b in rgTabs do
+            local on = i == idx
+            b.BackgroundColor3 = rgb(on and gold or "26243d")
+            b.TextColor3 = rgb(on and ink or white)
+        end
+        for i, pgFrame in rgPages do
+            pgFrame.Visible = i == idx
+        end
+    end
+    for i, key in rgTabNames do
+        local tb = new("TextButton", regalosModal, {
+            Name = "TabRegalos" .. i,
+            Position = UDim2.new(0.035 + (i - 1) * 0.315, 0, 0, 48),
+            Size = UDim2.new(0.30, 0, 0, 32),
+            BackgroundColor3 = rgb("26243d"),
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextSize = 12,
+            Text = T(key),
+            BorderSizePixel = 0,
+            ZIndex = 46,
+        })
+        round(tb, 8)
+        rgTabs[i] = tb
+        tb.Activated:Connect(function()
+            setRgTab(i)
+            playUiSound(1.25)
+        end)
+        local pgFrame = new("Frame", regalosModal, {
+            Name = "PaginaRegalos" .. i,
+            Position = UDim2.new(0.035, 0, 0, 90),
+            Size = UDim2.new(0.93, 0, 1, -104),
+            BackgroundTransparency = 1,
+            Visible = i == 1,
+            ZIndex = 46,
+        })
+        rgPages[i] = pgFrame
+    end
+    -- Tab 1: Playtime Rewards (4 tiers)
+    local PT_TIERS = {
+        { secs = 180, label = "3m", rew = "+15 ◆  +20 XP" },
+        { secs = 480, label = "8m", rew = "+25 ◆  +35 XP" },
+        { secs = 900, label = "15m", rew = "+40 ◆  +1 🎡" },
+        { secs = 1500, label = "25m", rew = "+65 ◆  +1 🎡" },
+    }
+    local ptCards = {}
+    new("UIGridLayout", rgPages[1], {
+        CellSize = UDim2.fromScale(0.48, 0.46),
+        CellPadding = UDim2.fromScale(0.04, 0.08),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    for i, def in PT_TIERS do
+        local c = new("Frame", rgPages[1], {
+            LayoutOrder = i,
+            BackgroundColor3 = rgb("1e1c36"),
+            BorderSizePixel = 0,
+            ZIndex = 46,
+        })
+        round(c, 12)
+        local cStroke = new("UIStroke", c, { Color = rgb("433f73"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        local tLbl = label(c, "⏱ " .. def.label, 0.06, 0.10, 0.88, 0.24, gold, Enum.Font.GothamBlack)
+        tLbl.ZIndex = 47
+        local rLbl = label(c, def.rew, 0.06, 0.36, 0.88, 0.22, white, Enum.Font.GothamBold)
+        rLbl.ZIndex = 47
+        local btn = new("TextButton", c, {
+            Position = UDim2.fromScale(0.10, 0.64),
+            Size = UDim2.fromScale(0.80, 0.26),
+            BackgroundColor3 = rgb("343154"),
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextSize = 12,
+            Text = def.label,
+            BorderSizePixel = 0,
+            ZIndex = 47,
+        })
+        round(btn, 8)
+        btn.Activated:Connect(function()
+            if retencion then
+                retencion:FireServer("playtime", i)
+                playUiSound(1.45)
+            end
+        end)
+        ptCards[i] = { stroke = cStroke, btn = btn, def = def }
+    end
+    -- Tab 2: Daily Streak + 3 Quests
+    local dailyCard = new("Frame", rgPages[2], {
+        Position = UDim2.fromScale(0, 0),
+        Size = UDim2.fromScale(1, 0.26),
+        BackgroundColor3 = rgb("261d4a"),
+        BorderSizePixel = 0,
+        ZIndex = 46,
+    })
+    round(dailyCard, 12)
+    new("UIStroke", dailyCard, { Color = rgb("b485ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local dailyTitle = left(label(dailyCard, T("RACHA DIARIA"), 0.04, 0.14, 0.56, 0.34, gold, Enum.Font.GothamBlack))
+    dailyTitle.ZIndex = 47
+    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.04, 0.52, 0.56, 0.32, white, Enum.Font.GothamBold))
+    dailySub.ZIndex = 47
+    local dailyBtn = new("TextButton", dailyCard, {
+        Name = "ReclamarDiario",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.fromScale(0.96, 0.5),
+        Size = UDim2.fromScale(0.32, 0.62),
+        BackgroundColor3 = rgb(mint),
+        TextColor3 = rgb(ink),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 13,
+        Text = T("RECLAMAR"),
+        BorderSizePixel = 0,
+        ZIndex = 47,
+    })
+    round(dailyBtn, 8)
+    dailyBtn.Activated:Connect(function()
+        if retencion then
+            retencion:FireServer("daily")
+            playUiSound(1.45)
+        end
+    end)
+    local QUEST_UI = {
+        { key = "Escapa 1 vez", goal = 1, rew = "+25 ◆" },
+        { key = "3 esquives, llaves o luces", goal = 3, rew = "+20 ◆" },
+        { key = "Gana 40 monedas jugando", goal = 40, rew = "+30 ◆ +1 🎡" },
+    }
+    local qCards = {}
+    for i, qd in QUEST_UI do
+        local qc = new("Frame", rgPages[2], {
+            Position = UDim2.fromScale(0, 0.30 + (i - 1) * 0.235),
+            Size = UDim2.fromScale(1, 0.205),
+            BackgroundColor3 = rgb("1e1c36"),
+            BorderSizePixel = 0,
+            ZIndex = 46,
+        })
+        round(qc, 10)
+        local qStroke = new("UIStroke", qc, { Color = rgb("433f73"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        local qLbl = left(label(qc, T(qd.key), 0.03, 0.12, 0.60, 0.36, white, Enum.Font.GothamBold))
+        qLbl.ZIndex = 47
+        local barBg = round(frame(qc, 0.03, 0.58, 0.58, 0.22, "0e0d20"), 999)
+        barBg.ZIndex = 47
+        local barFill = round(frame(barBg, 0, 0, 0, 1, "4be8ff"), 999)
+        barFill.ZIndex = 48
+        local qBtn = new("TextButton", qc, {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.fromScale(0.97, 0.5),
+            Size = UDim2.fromScale(0.32, 0.66),
+            BackgroundColor3 = rgb("343154"),
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextSize = 11,
+            Text = "0/" .. qd.goal,
+            BorderSizePixel = 0,
+            ZIndex = 47,
+        })
+        round(qBtn, 8)
+        qBtn.Activated:Connect(function()
+            if retencion then
+                retencion:FireServer("quest", i)
+                playUiSound(1.45)
+            end
+        end)
+        qCards[i] = { lbl = qLbl, fill = barFill, btn = qBtn, stroke = qStroke, def = qd }
+    end
+    -- Tab 3: Codes
+    local codeBox = new("TextBox", rgPages[3], {
+        Name = "CajaCodigo",
+        Position = UDim2.fromScale(0.08, 0.18),
+        Size = UDim2.fromScale(0.84, 0.22),
+        BackgroundColor3 = rgb("1e1c36"),
+        TextColor3 = rgb(white),
+        PlaceholderText = T("Ingresá tu código"),
+        PlaceholderColor3 = rgb("8c87b5"),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 18,
+        ClearTextOnFocus = false,
+        Text = "",
+        BorderSizePixel = 0,
+        ZIndex = 47,
+    })
+    round(codeBox, 10)
+    new("UIStroke", codeBox, { Color = rgb("4be8ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local codeBtn = new("TextButton", rgPages[3], {
+        Name = "CanjearCodigo",
+        Position = UDim2.fromScale(0.22, 0.48),
+        Size = UDim2.fromScale(0.56, 0.22),
+        BackgroundColor3 = rgb(gold),
+        TextColor3 = rgb(ink),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 15,
+        Text = T("CANJEAR"),
+        BorderSizePixel = 0,
+        ZIndex = 47,
+    })
+    round(codeBtn, 10)
+    codeBtn.Activated:Connect(function()
+        if retencion and #codeBox.Text > 0 then
+            retencion:FireServer("code", codeBox.Text)
+            codeBox.Text = ""
+            playUiSound(1.45)
+        end
+    end)
+    local codeHint = label(rgPages[3], "AURA67  •  SIXSEVEN  •  CIUDAD67", 0.05, 0.78, 0.90, 0.14, "a8a4d1", Enum.Font.GothamBold)
+    codeHint.ZIndex = 47
+
+    local function refreshRetentionUi()
+        local hasReady = false
+        local nowSrv = workspace:GetServerTimeNow()
+        local joined = p:GetAttribute("SesionInicio") or nowSrv
+        local mask = p:GetAttribute("PlaytimeMask") or 0
+        local elapsed = math.max(0, nowSrv - joined)
+        for i, pc in ptCards do
+            local claimed = bit32.band(mask, bit32.lshift(1, i - 1)) ~= 0
+            local rem = math.max(0, math.ceil(pc.def.secs - elapsed))
+            if claimed then
+                pc.btn.Text = T("RECLAMADO")
+                pc.btn.BackgroundColor3 = rgb("26243d")
+                pc.btn.TextColor3 = rgb("9e9ab8")
+                pc.stroke.Color = rgb("39365a")
+            elseif rem == 0 then
+                hasReady = true
+                pc.btn.Text = T("RECLAMAR")
+                pc.btn.BackgroundColor3 = rgb(mint)
+                pc.btn.TextColor3 = rgb(ink)
+                pc.stroke.Color = rgb(mint)
+            else
+                local mm = math.floor(rem / 60)
+                local ss = rem % 60
+                pc.btn.Text = string.format("%d:%02d", mm, ss)
+                pc.btn.BackgroundColor3 = rgb("343154")
+                pc.btn.TextColor3 = rgb(white)
+                pc.stroke.Color = rgb("433f73")
+            end
+        end
+        local dailyReady = p:GetAttribute("DiarioDisponible") == true
+        local dayNum = math.max(1, (p:GetAttribute("RachaDiaria") or 0) + (dailyReady and 1 or 0))
+        if dayNum > 7 then
+            dayNum = 1
+        end
+        dailyTitle.Text = T("RACHA DIARIA")
+        dailySub.Text = T("DÍA %s", dayNum)
+        if dailyReady then
+            hasReady = true
+            dailyBtn.Text = T("RECLAMAR")
+            dailyBtn.BackgroundColor3 = rgb(mint)
+            dailyBtn.TextColor3 = rgb(ink)
+        else
+            dailyBtn.Text = T("RECLAMADO")
+            dailyBtn.BackgroundColor3 = rgb("26243d")
+            dailyBtn.TextColor3 = rgb("9e9ab8")
+        end
+        for i, qc in qCards do
+            local cur = p:GetAttribute("Mision" .. i) or 0
+            local claimed = p:GetAttribute("Mision" .. i .. "Reclamada") == true
+            local pct = math.clamp(cur / qc.def.goal, 0, 1)
+            qc.lbl.Text = T(qc.def.key)
+            qc.fill.Size = UDim2.fromScale(pct, 1)
+            if claimed then
+                qc.btn.Text = T("RECLAMADO")
+                qc.btn.BackgroundColor3 = rgb("26243d")
+                qc.btn.TextColor3 = rgb("9e9ab8")
+                qc.stroke.Color = rgb("39365a")
+            elseif cur >= qc.def.goal then
+                hasReady = true
+                qc.btn.Text = T("RECLAMAR")
+                qc.btn.BackgroundColor3 = rgb(mint)
+                qc.btn.TextColor3 = rgb(ink)
+                qc.stroke.Color = rgb(mint)
+            else
+                qc.btn.Text = cur .. "/" .. qc.def.goal .. " • " .. qc.def.rew
+                qc.btn.BackgroundColor3 = rgb("343154")
+                qc.btn.TextColor3 = rgb(white)
+                qc.stroke.Color = rgb("433f73")
+            end
+        end
+        rgTitle.Text = "🎁 " .. T("REGALOS")
+        codeBox.PlaceholderText = T("Ingresá tu código")
+        codeBtn.Text = T("CANJEAR")
+        for i, key in rgTabNames do
+            rgTabs[i].Text = T(key)
+        end
+        regalosDot.Visible = hasReady
+        local sr = p:GetAttribute("RachaEscapes") or 0
+        streakLbl.Text = "🔥 x" .. sr
+    end
+    regalosHud.Activated:Connect(function()
+        regalosModal.Visible = not regalosModal.Visible
+        if regalosModal.Visible then
+            setRgTab(rgActiveTab)
+            refreshRetentionUi()
+            playUiSound(1.22)
+        end
+    end)
+    rgClose.Activated:Connect(function()
+        regalosModal.Visible = false
+    end)
+    game:GetService("UserInputService").InputBegan:Connect(function(k, used)
+        if not regalosModal.Visible then
+            return
+        end
+        if (k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
+            regalosModal.Visible = false
+        elseif k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch then
+            local pos = k.Position
+            local ap, as = regalosModal.AbsolutePosition, regalosModal.AbsoluteSize
+            local inside = pos.X >= ap.X and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
+            local bp, bs = regalosHud.AbsolutePosition, regalosHud.AbsoluteSize
+            local onBtn = pos.X >= bp.X and pos.X <= bp.X + bs.X and pos.Y >= bp.Y and pos.Y <= bp.Y + bs.Y
+            if not inside and not onBtn then
+                regalosModal.Visible = false
+            end
+        end
+    end)
+    game:GetService("GuiService").MenuOpened:Connect(function()
+        regalosModal.Visible = false
+    end)
+    I.onChanged(refreshRetentionUi)
+    local lastRetRefresh = 0
+
+    local menuTargetPos = V(0, 15.2, 0)
     p:SetAttribute("MenuPreparado", true)
     Run.RenderStepped:Connect(function(dt)
         local t = os.clock()
         if menu.Visible then
             cam.CameraType = Enum.CameraType.Scriptable
-            -- Enfocar al Señor Rojo en el espacio libre entre la guía y los botones.
+            -- Enfocar al Señor Rojo con paneo sutil hacia la casa elegida en el desplegable.
             pan += ((rules.Visible and 1 or 0) - pan) * (1 - math.exp(-dt * 8))
             local aspect = cam.ViewportSize.X / math.max(cam.ViewportSize.Y, 1)
             local offset = 0.15 + pan * (aspect > 1.75 and 0.091 or 0.068)
             local angle = math.atan(2 * offset * math.tan(math.rad(cam.FieldOfView / 2)) * math.clamp(aspect, 1, 2.5))
-            local target = V(0, 15.2, 0)
-            cam.Focus = C(target)
-            cam.CFrame = CFrame.lookAt(V(14 + math.cos(t * 0.21) * 2, 14, 34 + pan * 1.35), target) * R(0, angle, 0)
+            local baseTarget = V(0, 15.2, 0)
+            local houses = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Casas")
+            local selHouse = houses and houses:FindFirstChild(menuHouseName)
+            local selEntry = selHouse and selHouse:FindFirstChild("Entrada")
+            local desiredTarget = selEntry and baseTarget:Lerp(selEntry.Position + V(0, 6, 0), 0.25) or baseTarget
+            menuTargetPos = menuTargetPos:Lerp(desiredTarget, 1 - math.exp(-dt * 3.5))
+            cam.Focus = C(menuTargetPos)
+            cam.CFrame = CFrame.lookAt(V(14 + math.cos(t * 0.21) * 2, 14, 34 + pan * 1.35), menuTargetPos) * R(0, angle, 0)
         end
         hand:PivotTo(start * C(0, 0.55 * math.sin(t * 2.4), 0) * R(0, math.sin(t * 1.9) * 0.53, math.sin(t * 3) * 0.19))
         if t - last < 0.055 then
@@ -1996,6 +2457,15 @@ function Interface.start(apis)
         local inMini = theme.inMinigame(p)
         top.Visible = not victory.Visible and not inMini and (phase ~= "Plaza" or showPlazaBanner)
         helpHud.Visible = phase == "Plaza" and not inMini and not victory.Visible and not menu.Visible
+        regalosHud.Visible = helpHud.Visible
+        streakPill.Visible = helpHud.Visible and (p:GetAttribute("RachaEscapes") or 0) > 0
+        if not helpHud.Visible and regalosModal.Visible then
+            regalosModal.Visible = false
+        end
+        if t - lastRetRefresh >= 0.5 then
+            lastRetRefresh = t
+            refreshRetentionUi()
+        end
         if phase ~= "Plaza" and not menu.Visible and rules.Visible then
             rules.Visible = false
         end
