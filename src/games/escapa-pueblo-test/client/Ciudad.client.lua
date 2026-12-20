@@ -30,7 +30,9 @@ local function panel(parent, name, x, y, w, h, size, button)
     return t
 end
 local arcade = require(script.Parent:WaitForChild("CiudadArcade"))(gui, panel, net)
+local district = require(script.Parent:WaitForChild("DistritoHUD"))(gui, panel, net, theme)
 local stunned = false
+local charging = false
 local header = panel(gui, "Estado", 0, 6, 336, 31, 14)
 local hint = panel(gui, "Objetivo", 0, 74, 336, 40, 13)
 hint.TextWrapped = true
@@ -38,7 +40,8 @@ local cells = {}
 for i = 1, 4 do
     cells[i] = panel(gui, "Circuito", (i - 2.5) * 85, 41, 81, 29, 13)
 end
-local quit = panel(gui, "Salir", 132, 119, 72, 30, 12, true)
+local quit = panel(gui, "Salir", 0, 10, 76, 30, 12, true)
+quit.Position = UDim2.new(1, -48, 0, 10)
 quit.Text = theme.Exit
 quit.BackgroundColor3 = Color3.fromHex(theme.Mint)
 quit.TextColor3 = Color3.fromHex(theme.Ink)
@@ -78,7 +81,7 @@ local markers = {}
 local saved = {}
 local muted = {}
 local version = 0
-local names = { "A", "B", "C", "D", "NÚCLEO" }
+local names = { "Cine", "Mercado", "Taller", "Metro", "NÚCLEO" }
 local cyan = Color3.fromHex("78ffee")
 local amber = Color3.fromHex("ffb472")
 local crimson = Color3.fromHex("ff3658")
@@ -134,7 +137,17 @@ local function seal(center)
         tween:Create(beam, TweenInfo.new(1.8, Enum.EasingStyle.Quint), { CFrame = cf * C(0, 15, 7) }):Play()
     end
 end
-local function start(job, center)
+local deferredGui = nil
+local deferredEnabled = true
+local function restoreDeferredGui()
+    if deferredGui and deferredGui.Parent then
+        deferredGui.Enabled = deferredEnabled
+    end
+    deferredGui = nil
+    deferredEnabled = true
+end
+local function start(job, center, points, order)
+    restoreDeferredGui()
     sealed = false
     active = true
     role = job
@@ -204,7 +217,10 @@ local function start(job, center)
     rain.Squash = NumberSequence.new(-0.85)
     rain.Transparency = NumberSequence.new(0.38)
     rain.Parent = cloud
-    for i, v in { V(-170, 0, -170), V(170, 0, -170), V(170, 0, 170), V(-170, 0, 170), V(0, 0, 0) } do
+    for i, k in order do
+        names[i] = ({ "Cine", "Merc.", "Taller", "Metro" })[k]
+    end
+    for i, v in points do
         local anchor = cloud:Clone()
         anchor:ClearAllChildren()
         anchor.Size = V(1, 1, 1)
@@ -255,11 +271,11 @@ local function start(job, center)
             pulse.PlaybackSpeed = ({ 0.28, 0.42, 0.33, 0.31 })[math.floor(time() / 4) % 4 + 1]
             pulse:Play()
         end
-        draw(CFrame.lookAt(pos, pos + direction) * R(0, 0, if stunned then 1.18 else 0), phase)
+        draw(CFrame.lookAt(pos, pos + direction) * R(0, 0, if stunned then 1.18 else 0), phase, charging)
         track.PlaybackSpeed = 0.72 + 0.43 * math.clamp(1 - (root.Position - pos).Magnitude / 85, 0, 1)
     end)
 end
-local function stop()
+local function stop(deferGui)
     if not active then
         return
     end
@@ -272,7 +288,13 @@ local function stop()
         end
     end
     if saved.gui then
-        saved.gui.Enabled = saved.enabled
+        if deferGui then
+            deferredGui = saved.gui
+            deferredEnabled = saved.enabled
+            saved.gui.Enabled = false
+        else
+            saved.gui.Enabled = saved.enabled
+        end
     end
     for a, vol in muted do
         if a.Parent then
@@ -319,7 +341,8 @@ net.OnClientEvent:Connect(
         sealProg,
         _goldId,
         _goldPos,
-        gatePos
+        gatePos,
+        status
     )
         if cmd == "pop" then
             arcade.pop(a, b)
@@ -359,6 +382,10 @@ net.OnClientEvent:Connect(
             end
             return
         end
+        if cmd ~= "exit" then
+            restoreDeferredGui()
+        end
+        district.reset(cmd)
         version += 1
         local down = active and player:GetAttribute("Fuera") == true
         gui.Enabled = not down or cmd == "exit"
@@ -372,26 +399,27 @@ net.OnClientEvent:Connect(
             cell.Visible = cmd == "tick"
         end
         if cmd == "exit" then
-            stop()
+            stop(true)
             myVote = nil
             header.Text = a .. (if left then "   •   RANGO " .. left else "")
-            hint.Text = (if alive then "¡Fase 2! Escapá del pueblo de noche.\n" else "")
+            hint.Text = (if alive then "¡ESCAPASTE! Ahora escapa del pueblo de noche…\n" else "")
                 .. "Puntos  "
                 .. (b or 0)
                 .. "    •    Récord de sesión  "
                 .. arcade.stop(b)
+                .. string.format("\n%d reparaciones • %d rescates • %d esquivas", held or 0, repair or 0, safe or 0)
             local id = version
-            task.delay(4.5, function()
+            task.delay(if alive then 1.5 else 4.5, function()
                 if version == id then
                     gui.Enabled = false
+                    restoreDeferredGui()
                 end
             end)
         elseif cmd == "queue" then
             activeLevel = b or 2
             local votes = left or { 0, 0, 0 }
             header.Text = "CIUDAD   /   " .. levelNames[activeLevel] .. "   •   " .. a .. " s"
-            hint.Text =
-                "Elegí dificultad y esperá en la puerta.\nFase 1: A–D → 3 sellos → Portón  •  Fase 2: ¡Pueblo de noche!"
+            hint.Text = "Elige dificultad y tu rol, y espera en la puerta"
             for i = 1, 3 do
                 local btn = voteButtons[i]
                 local count = votes[i] or 0
@@ -409,75 +437,86 @@ net.OnClientEvent:Connect(
         elseif cmd == "start" then
             activeLevel = alive or 2
             myVote = nil
-            start(a, b)
+            start(a, b, held, repair)
             arcade.start(world, left)
         elseif cmd == "tick" and active then
             latest = a
             stunned = bonk
             local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            charging = status.burst
             local danger = root ~= nil and (root.Position - a).Magnitude < 58
             arcade.tick(score, combo, cd, frenzy, mode, phase or currentPhase, danger, safe)
             if gatePos and not escapePos then
                 escapePos = gatePos
             end
-            local phaseName = ({ "APAGÓN", "SOBRECARGA", "CAOS 67", "APAGÓN TOTAL" })[phase or currentPhase]
-                or "APAGÓN"
-            header.Text = string.format(
-                "F%d %s • %s  %d:%02d • %d",
-                phase or currentPhase,
-                phaseName,
-                levelNames[activeLevel] or "Normal",
-                math.floor(left / 60),
-                left % 60,
-                alive
-            )
-            header.TextColor3 = if (phase or currentPhase) >= 3 then crimson elseif safe then cyan else amber
+            local mins = math.floor(left / 60)
+            local secs = left % 60
+            local pNum = phase or currentPhase
+            if pNum == 1 then
+                header.Text = string.format("PASO 1/3 • ENCIENDE 4 LUCES   %d:%02d", mins, secs)
+            elseif pNum == 2 then
+                header.Text = string.format("PASO 2/3 • PISA 3 SELLOS   %d:%02d", mins, secs)
+            else
+                header.Text = string.format("PASO 3/3 • ¡CORRE AL PORTÓN!   %d:%02d", mins, secs)
+            end
+            header.TextColor3 = if pNum >= 3 then crimson elseif safe then cyan else amber
             if danger then
                 warning.Visible = true
                 warning.Text = if safe
-                    then "REFUGIO ACTIVO"
-                    elseif (phase or currentPhase) >= 3 then "¡CORRE BRO!"
-                    else "¡TURBO PARA BONK!"
+                    then "✓ A SALVO"
+                    elseif pNum >= 3 then "¡CORRE!"
+                    else "¡CORRE! USA TURBO (Q)"
             end
             if left <= 0 then
-                header.Text = "APAGÓN TOTAL   •   " .. alive .. " en pie"
+                header.Text = "SIN TIEMPO • " .. alive .. " en pie"
                 header.TextColor3 = crimson
             end
             local all = true
+            local low
             for i, seconds in b do
                 if seconds == 0 then
                     all = false
                 end
-                cells[i].Text = names[i] .. "  " .. (if seconds > 0 then seconds .. " s" else "OFF")
+                if seconds == 10 or seconds == 3 then
+                    low = names[i] .. " • " .. seconds .. " s"
+                end
+                cells[i].Text = names[i] .. "  " .. (if seconds > 0 then "✓ " .. seconds .. "s" else "❌ OFF")
                 cells[i].TextColor3 = if seconds > 0 then cyan else amber
             end
             for i, m in markers do
-                m.Parent.Enabled = if i == 5 then (all and (phase or currentPhase) == 2) else b[i] <= 12
+                m.Parent.Enabled = if i == 5
+                    then (all and pNum == 2)
+                    else currentPhase < 3 and b[i] <= 12
                 if root then
                     m.Text = names[i] .. "  " .. math.floor((root.Position - m.Parent.Parent.Position).Magnitude)
                 end
             end
             if escapeMarker and root and escapePos then
-                escapeMarker.Parent.Enabled = (phase or currentPhase) >= 3
-                escapeMarker.Text = "¡ESCAPE!  " .. math.floor((root.Position - escapePos).Magnitude) .. " m"
+                escapeMarker.Parent.Enabled = pNum >= 3
+                escapeMarker.Text = "🚪 PORTÓN • " .. math.floor((root.Position - escapePos).Magnitude) .. " m"
             end
             local perk = if role == "Ingeniería"
-                then "Reparación rápida"
-                elseif role == "Civil" then "Carrera rápida • +6 s"
-                elseif used then "Flash agotado"
-                else "Flash automático ×1"
+                then "🔧 Mecánico • Repara 2× rápido (+25s)"
+                elseif role == "Mensajero" then if status.battery
+                    then "🔋 ¡BATERÍA LISTA! Toca una luz para encenderla ya"
+                    else "⚡ Veloz • Agarra 3 panes = 🔋 Batería"
+                elseif used then "🛡️ Guardia • Escudo usado (usa 📣 Atraer)"
+                else "🛡️ Guardia • Escudo listo ×1"
             hint.Text = if left <= 0
-                then "Sin energía. ¡Sobreviví hasta el final!"
-                elseif
-                    (phase or currentPhase) >= 3 and escapePos
-                then "¡PORTÓN ABIERTO!  Corré al faro antes de que te atrape."
-                elseif repair then "Reconectando… " .. repair .. " s"
+                then "Sin energía. ¡Sobrevive hasta el final!"
+                elseif pNum >= 3 and escapePos
+                then "¡Corre al Portón azul! Sigue las flechas del suelo"
+                elseif repair then perk .. "\n⚡ Reconectando… " .. repair .. " s"
                 elseif all then string.format(
-                    "SOBRECARGA • Sello rosa %d/3  (%.0f%%)\n¡Mantené A–D encendidos!",
+                    "Pisa los 3 discos rosas del centro (%d/3 • %.0f%%)",
                     math.floor(held / 5),
                     (sealProg or 0) * 100
                 )
-                else perk .. "   •   Encendé A–D\n4 panes en racha = encendido instantáneo."
+                else perk .. "\nEnciende las 4 luces para abrir el centro"
+            status.low = low
+            district.update(status, role, hint, warning, root, left, header)
+            arcade.enableTurbo(not status.crossed and not status.trapped)
+            track.PlaybackSpeed = if frenzy > 0 then 1.28 elseif danger then 1.1 elseif currentPhase >= 3 then 1 else 0.72
         end
     end
 )

@@ -1026,22 +1026,37 @@ function Round.start(apis)
             players[p] = nil
             return d
         end, function(p, d, toPueblo)
-            if phase == "Plaza" or phase == "Grupo" then
+            if phase == "Plaza" or phase == "Grupo" or phase == "Final" then
                 players[p] = d
             else
                 waiting[p] = d
                 p:SetAttribute("EnEspera", true)
             end
-            if not toPueblo then
+            if not toPueblo or (phase ~= "Plaza" and phase ~= "Grupo" and phase ~= "Final") then
                 place(p, d)
             end
         end, function(squad, pickedLevel)
+            if phase == "Final" then
+                reset()
+            end
             if phase ~= "Plaza" and phase ~= "Grupo" then
                 return
             end
             local inSquad = {}
             for _, p in squad do
                 inSquad[p] = true
+                if waiting[p] then
+                    players[p] = waiting[p]
+                    waiting[p] = nil
+                end
+                local d = players[p]
+                if d then
+                    d.out = false
+                    d.lock = false
+                    d.hidden = false
+                end
+                p:SetAttribute("Fuera", false)
+                p:SetAttribute("EnEspera", false)
             end
             closeQueue(false)
             for p, d in players do

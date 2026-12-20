@@ -42,13 +42,15 @@ local function sign(p, text, face)
     t.Text = text
     t.Parent = s
 end
-local function build()
+local venue = require(script.Parent.Venues)
+local function build(plan, cfg)
+    local interiors = {}
     local city = Instance.new("Model")
     city.Name = "DistritoCero"
     local function add(...)
         return part(city, ...)
     end
-    local rng = Random.new(6741)
+    local rng = Random.new(plan.seed)
     local streets = {}
     local blocks = Instance.new("Folder")
     blocks.Name = "Buildings"
@@ -63,6 +65,39 @@ local function build()
             streets[Grid.node(x, z)] = v
             for _, axis in { V(1, 0, 0), V(0, 0, 1) } do
                 if (axis.X == 1 and x < 5) or (axis.Z == 1 and z < 5) then
+                    local from = Grid.node(x, z)
+                    if Grid.closed(plan.closures, from, from + (if axis.X == 1 then 1 else 6)) then
+                        local mid = v + axis * 34
+                        local side = V(axis.Z, 0, axis.X)
+                        part(
+                            blocks,
+                            "Obras",
+                            mid + V(0, 5, 0),
+                            side * 24 + V(1.3, 10, 1.3),
+                            "263046",
+                            Enum.Material.Metal,
+                            true
+                        )
+                        for j = -3, 3 do
+                            local tip = mid + side * j * 3.4
+                            add("BalizaObra", tip + V(0, 10.4, 0), V(1.2, 0.8, 1.2), "ff9735", neon)
+                            add(
+                                "CintaObra",
+                                tip + V(0, 4.5, 0),
+                                axis * 1.6 + V(1.3, 1.6, 1.3),
+                                if j % 2 == 0 then "fff2c0" else "ef6538",
+                                neon
+                            )
+                        end
+                        for _, dir in { -1, 1 } do
+                            local board =
+                                add("Desvío", mid + axis * dir + V(0, 7.6, 0), side * 18 + V(0.28, 3, 0.28), "262636")
+                            board.CFrame = CFrame.lookAt(board.Position, board.Position + axis * dir)
+                            board.Size = V(18, 3, 0.28)
+                            sign(board, "↔  DESVÍO  ↔", Enum.NormalId.Front)
+                        end
+                        continue
+                    end
                     for i = 1, 4 do
                         add(
                             "Lane",
@@ -101,6 +136,11 @@ local function build()
                 continue
             end
             local center = v + V(34, 0, 34)
+            local tile = plan.venues[Grid.node(x, z)]
+            if tile then
+                interiors[tile.kind] = venue(city, blocks, part, sign, lamp, center, tile)
+                continue
+            end
             local floors = rng:NextInteger(5, 12)
             local h = floors * 8 + 11
             add("Pavement", center, V(53, 0.65, 53), "53586a", nil, true)
@@ -152,7 +192,7 @@ local function build()
         end
     end
     local stations = {}
-    for index, i in { 1, 6, 36, 31, 15 } do
+    for index, i in plan.nodes do
         local pos = if index == 5 then origin else streets[i]
         local tower = pos + V(0, 0, -5)
         for _, s in { -1, 1 } do
@@ -171,7 +211,7 @@ local function build()
         local light = lamp(glow, 12, 1.4)
         local ring = {}
         for k = 1, 32 do
-            local cf = C(pos) * CFrame.Angles(0, k * math.pi / 16, 0) * C(0, 0.08, 26)
+            local cf = C(pos) * CFrame.Angles(0, k * math.pi / 16, 0) * C(0, 0.08, cfg.stationR)
             local line = add("Radius", cf.Position, V(5, 0.085, 0.29), "fdb046", neon)
             line.CFrame = cf
             ring[k] = line
@@ -180,7 +220,7 @@ local function build()
             { node = i, pos = pos, base = base, light = light, glow = glow, bulb = bulb, ring = ring, expires = 0 }
     end
     local shelters = {}
-    for index, node in { 8, 11, 29, 26 } do
+    for index, node in plan.shelters do
         local point = streets[node]
         local pole = point + V(7, 0, 6)
         add("Farola", pole + V(0, 8, 0), V(0.5, 16, 0.5), "687895", Enum.Material.Metal)
@@ -189,7 +229,7 @@ local function build()
         local light = lamp(bulb, 23, 3)
         local rim = {}
         for n = 1, 24 do
-            local cf = C(point) * CFrame.Angles(0, n * math.pi / 12, 0) * C(0, 0.1, 15)
+            local cf = C(point) * CFrame.Angles(0, n * math.pi / 12, 0) * C(0, 0.1, cfg.shelterR)
             local bar = add("Refugio", cf.Position, V(3.72, 0.1, 0.33), "83fff4", neon)
             bar.CFrame = cf
             rim[n] = bar
@@ -204,7 +244,28 @@ local function build()
             add("Anillo", post.Position + V(0, y - 0.4, 0), V(2, 0.18, 2), "75d9e7", neon)
         end
     end
+    local clock = add("Reloj", origin + V(0, 51, -5), V(14, 14, 14), "14213d")
+    for _, face in { Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right } do
+        sign(clock, "◷  67", face)
+    end
+    add("Aguja", origin + V(0, 40, -5), V(3, 24, 3), "88fbff", neon)
+    for _, tile in plan.venues do
+        local a = interiors[tile.kind].center
+        local b = stations[tile.index].pos
+        local mid = V(a.X, a.Y, b.Z)
+        for _, v in { a, b } do
+            local span = v - mid
+            add(
+                "Cable",
+                (v + mid) / 2 + V(0, 0.17, 0),
+                V(math.abs(span.X) + 0.4, 0.1, math.abs(span.Z) + 0.4),
+                "ffd14a",
+                neon
+            )
+        end
+    end
+    city:SetAttribute("Semilla", plan.seed)
     city.Parent = workspace
-    return city, streets, stations, blocks, shelters
+    return city, streets, stations, blocks, shelters, interiors
 end
 return build

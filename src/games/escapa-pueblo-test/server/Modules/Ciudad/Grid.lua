@@ -6,7 +6,10 @@ end
 function Grid.xy(i)
     return (i - 1) % 6, math.floor((i - 1) / 6)
 end
-function Grid.routes(start, lit)
+function Grid.closed(closures, a, b)
+    return closures and closures[math.min(a, b) * 64 + math.max(a, b)]
+end
+function Grid.routes(start, lit, closures)
     local queue = { start }
     local first = { [start] = start }
     local dist = { [start] = 0 }
@@ -18,7 +21,15 @@ function Grid.routes(start, lit)
         for _, step in { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } } do
             local a, b = x + step[1], z + step[2]
             local j = Grid.node(a, b)
-            if a >= 0 and a < 6 and b >= 0 and b < 6 and not first[j] and not lit[j] then
+            if
+                a >= 0
+                and a < 6
+                and b >= 0
+                and b < 6
+                and not first[j]
+                and not lit[j]
+                and not Grid.closed(closures, i, j)
+            then
                 first[j] = if i == start then j else first[i]
                 dist[j] = dist[i] + 1
                 table.insert(queue, j)

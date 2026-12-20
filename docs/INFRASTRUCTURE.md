@@ -16,6 +16,11 @@ Only Aitor or an agent explicitly acting for Aitor may modify the following area
 - `.github/`, `.gitignore`, `.local/`, `AGENTS.md`, this policy, `scripts/setup-hub.*`,
   `scripts/git-sync.py` and their tests. Installing the reviewed client on your own PC
   is permitted. Never distribute another person's token or SSH configuration.
+- Critical repository documentation: `README.md`, `AGENTS.md`, `CHANGELOG.md`, `MODULES.md`,
+  `docs/` and `hub/docs/` (all governance, onboarding, architecture and reference `.md`
+  files). Only Aitor (or an agent explicitly acting for Aitor) may update them when
+  features, workflows or architecture change; Aldo must never edit these files for
+  security and governance reasons.
 
 ## Required procedure for every agent and collaborator
 

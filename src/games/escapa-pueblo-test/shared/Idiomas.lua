@@ -225,6 +225,42 @@ GENERADOR|GENERATOR|GERADOR
 Volvé a la estatua|Return to the statue|Volte à estátua
 Fusibles|Fuses|Fusíveis
 Palanca roja al norte|Red switch to the north|Alavanca vermelha ao norte
+02    /    JUEGOS DE CEREDY|02    /    CEREDY'S GAMES|02    /    JOGOS DO CEREDY
+Superá sus desafíos|Beat his challenges|Supere seus desafios
+antes de que se apague|before the arena|antes que se apague
+LA ARENA.|GOES DARK.|A ARENA.
+03    /    CIUDAD • APAGÓN|03    /    CITY • BLACKOUT|03    /    CIDADE • APAGÃO
+Encendé las cuatro luces|Power up all four lights|Acenda as quatro luzes
+antes de que te atrape|before you get caught by|antes que te pegue
+EL VIGÍA.|THE WATCHER.|O VIGIA.
+GENERAL|GENERAL|GERAL
+01 ROJA|01 RED|01 VERM.
+02 CEREDY|02 CEREDY|02 CEREDY
+03 CIUDAD|03 CITY|03 CIDADE
+Elegí una puerta en la plaza|Pick a door in the square|Escolha uma porta na praça
+Cada puerta tiene su propio modo, reglas y monstruo. ¡Nuevas puertas llegarán pronto!|Each door has its own mode, rules, and monster. More doors coming soon!|Cada porta tem seu modo, regras e monstro. Novas portas em breve!
+Jugá solo o en grupo|Play solo or with a team|Jogue só ou em grupo
+Acercate a cualquier puerta activa, votá la dificultad y esperá la cuenta regresiva.|Walk up to any active door, vote on difficulty, and wait for the countdown.|Vá até qualquer porta ativa, vote na dificuldade e espere a contagem.
+Sobreviví y escapá del pueblo|Survive and escape the town|Sobreviva e fuja do vilarejo
+Al superar una puerta, completá el escape nocturno por el portón norte.|After clearing a door, finish the midnight escape through the north gate.|Ao vencer uma porta, termine a fuga noturna pelo portão norte.
+Ganá monedas y premios|Earn coins and rewards|Ganhe moedas e prêmios
+Desbloqueá disfraces, emotes y giros gratis en la tienda de la plaza.|Unlock outfits, emotes, and free spins in the square shop.|Desbloqueie fantasias, emotes e giros grátis na loja da praça.
+Entrá por la puerta violeta|Enter the violet door|Entre pela porta violeta
+Acercate a la Casa 2 para entrar en la arena de los Juegos de Ceredy.|Walk up to House 2 to enter the Ceredy's Games arena.|Vá até a Casa 2 para entrar na arena dos Jogos do Ceredy.
+Superá cada prueba|Clear every challenge|Vença cada desafio
+Completá los minijuegos antes de que termine el tiempo de cada ronda.|Complete the minigames before the round timer runs out.|Complete os minijogos antes que o tempo da rodada acabe.
+Esquivá a Ceredy|Dodge Ceredy|Desvie do Ceredy
+Mantenete en movimiento y usá el entorno para no quedar eliminado.|Keep moving and use the arena to avoid getting eliminated.|Continue se movendo e use a arena para não ser eliminado.
+Reclamá tus recompensas|Claim your rewards|Resgate seus prêmios
+Ganar suma monedas y progreso para tus disfraces y premios de la plaza.|Winning awards coins and progress toward your square outfits and rewards.|Vencer dá moedas e progresso para fantasias e prêmios na praça.
+Elegí tu rol y dificultad|Pick your role and difficulty|Escolha seu papel e dificuldade
+Entrá por la puerta azul (Casa 7) como Ingeniería, Guardia o Mensajero.|Enter the blue door (House 7) as Engineer, Guard, or Courier.|Entre pela porta azul (Casa 7) como Engenharia, Guarda ou Mensageiro.
+Encendé 4 luces y pisá 3 sellos|Power 4 lights and step on 3 seals|Acenda 4 luzes e pise 3 selos
+Repará los 4 generadores de los barrios y luego pisá los 3 discos rosas del centro.|Fix all 4 district generators, then step on the 3 pink disks in the center.|Conserte os 4 geradores dos bairros e pise nos 3 discos rosas no centro.
+Usá Turbo [Q] y tu poder [F]|Use Turbo [Q] and your skill [F]|Use Turbo [Q] e seu poder [F]
+Escapá de El Vigía usando refugios y agarrá 7 panes para activar SIX SEVEN.|Escape The Watcher using shelters and grab 7 toasts to trigger SIX SEVEN.|Fuja do Vigia usando abrigos e pegue 7 pães para ativar SIX SEVEN.
+Cruzá el portón y escapá de noche|Cross the gate and escape at night|Atravesse o portão e fuja à noite
+Al cruzar el portón azul, El Vigía te perseguirá en el escape final del pueblo.|After crossing the blue gate, The Watcher hunts you in the final town escape.|Ao cruzar o portão azul, o Vigia persegue você na fuga final do vilarejo.
 ]]
 local Translator = require(
     game:GetService("ReplicatedStorage")

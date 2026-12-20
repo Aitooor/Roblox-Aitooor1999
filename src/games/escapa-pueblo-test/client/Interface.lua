@@ -147,17 +147,55 @@ function Interface.start(apis)
         end
         local group = frame(menu, 0.065, 0.17, 0.445, 0.71, ink, 1)
         group.Name = "Portada"
-        local chapter = round(frame(group, 0, 0, 0.65, 0.077, red), 6)
-        label(chapter, "01    /    LA PUERTA ROJA", 0.04, 0.17, 0.92, 0.66)
+        local DOORS = {
+            {
+                pill = "01    /    LA PUERTA ROJA",
+                accent = red,
+                glow = "ff727b",
+                line1 = "Encontrá las tres llaves",
+                line2 = "antes de que él te encuentre",
+                line3 = "A VOS.",
+                showEyes = true,
+            },
+            {
+                pill = "02    /    JUEGOS DE CEREDY",
+                accent = "8c4dff",
+                glow = "d1b0ff",
+                line1 = "Superá sus desafíos",
+                line2 = "antes de que se apague",
+                line3 = "LA ARENA.",
+                showEyes = false,
+            },
+            {
+                pill = "03    /    CIUDAD • APAGÓN",
+                accent = "1ea8e8",
+                glow = "72fff0",
+                line1 = "Encendé las cuatro luces",
+                line2 = "antes de que te atrape",
+                line3 = "EL VIGÍA.",
+                showEyes = false,
+            },
+        }
+        local chapter = round(frame(group, 0, 0, 0.72, 0.077, red), 6)
+        chapter.Name = "Capitulo"
+        local chapterText = label(chapter, DOORS[1].pill, 0.04, 0.17, 0.92, 0.66)
+        local chapterBtn = new("TextButton", chapter, {
+            Name = "CambiarPuerta",
+            Text = "",
+            Size = u(1, 1),
+            BackgroundTransparency = 1,
+            AutoButtonColor = false,
+            ZIndex = 4,
+        })
         left(label(group, "EN ESTE", 0, 0.11, 0.95, 0.165, white))
         local title = left(label(group, "PUEBLO", -0.006, 0.242, 0.98, 0.221, gold))
         title.Rotation = -3
         new("UIStroke", title, { Color = rgb("582333"), Thickness = 2 })
         local copy = frame(group, 0, 0.473, 1, 0.241, ink, 1)
-        round(frame(copy, 0, 0.085, 0.009, 0.83, "ff4558"), 4)
-        left(label(copy, "Encontrá las tres llaves", 0.038, 0.01, 0.95, 0.286, white, Enum.Font.GothamBold))
-        left(label(copy, "antes de que él te encuentre", 0.038, 0.305, 0.95, 0.283, white, Enum.Font.GothamMedium))
-        local second = left(label(copy, "A VOS.", 0.036, 0.592, 0.40, 0.415, "ff727b"))
+        local copyBar = round(frame(copy, 0, 0.085, 0.009, 0.83, "ff4558"), 4)
+        local copyLine1 = left(label(copy, DOORS[1].line1, 0.038, 0.01, 0.95, 0.286, white, Enum.Font.GothamBold))
+        local copyLine2 = left(label(copy, DOORS[1].line2, 0.038, 0.305, 0.95, 0.283, white, Enum.Font.GothamMedium))
+        local second = left(label(copy, DOORS[1].line3, 0.036, 0.592, 0.62, 0.415, "ff727b"))
         new("UIStroke", second, { Color = rgb("300f25"), Thickness = 1.4 })
         -- Botones de tela con el brillo de los ojos del Cosechador.
         local eyes = frame(copy, 0.42, 0.642, 0.158, 0.34, ink, 1)
@@ -185,6 +223,30 @@ function Interface.start(apis)
                 { Transparency = 0.88 }
             ):Play()
         end
+        local doorIndex = 1
+        local function showDoor(idx)
+            doorIndex = ((idx - 1) % #DOORS) + 1
+            local d = DOORS[doorIndex]
+            Tween:Create(chapter, TweenInfo.new(0.28), { BackgroundColor3 = rgb(d.accent) }):Play()
+            Tween:Create(copyBar, TweenInfo.new(0.28), { BackgroundColor3 = rgb(d.accent) }):Play()
+            second.TextColor3 = rgb(d.glow)
+            I.bind(chapterText, d.pill)
+            I.bind(copyLine1, d.line1)
+            I.bind(copyLine2, d.line2)
+            I.bind(second, d.line3)
+            eyes.Visible = d.showEyes
+        end
+        chapterBtn.Activated:Connect(function()
+            showDoor(doorIndex + 1)
+        end)
+        task.spawn(function()
+            while menu.Parent do
+                task.wait(4.5)
+                if menu.Visible and group.Visible then
+                    showDoor(doorIndex + 1)
+                end
+            end
+        end)
         play, playText = button(group, "JUGAR    ›", 0, 0.762, 0.536, 0.143, gold, ink)
         play.Name = "Jugar"
         local help, helpText = button(group, "CÓMO JUGAR", 0.569, 0.762, 0.431, 0.143, "24223e", white)
@@ -196,28 +258,111 @@ function Interface.start(apis)
         rules.Name = "Reglas"
         rules.Visible = false
         new("UIStroke", rules, { Color = rgb("514960"), Thickness = 1.4 })
-        left(label(rules, "REGLAS DEL PUEBLO", 0.053, 0.032, 0.89, 0.076, gold))
-        local steps = {
+        left(label(rules, "REGLAS DEL PUEBLO", 0.053, 0.032, 0.89, 0.072, gold))
+        local RULE_TABS = {
             {
-                "ff6775",
-                "Seguí las flechas rojas",
-                "Quedate junto a la puerta roja. Votá la dificultad y esperá a tu grupo.",
+                label = "GENERAL",
+                accent = gold,
+                steps = {
+                    {
+                        gold,
+                        "Elegí una puerta en la plaza",
+                        "Cada puerta tiene su propio modo, reglas y monstruo. ¡Nuevas puertas llegarán pronto!",
+                    },
+                    {
+                        "ff6775",
+                        "Jugá solo o en grupo",
+                        "Acercate a cualquier puerta activa, votá la dificultad y esperá la cuenta regresiva.",
+                    },
+                    {
+                        "62f2ff",
+                        "Sobreviví y escapá del pueblo",
+                        "Al superar una puerta, completá el escape nocturno por el portón norte.",
+                    },
+                    {
+                        mint,
+                        "Ganá monedas y premios",
+                        "Desbloqueá disfraces, emotes y giros gratis en la tienda de la plaza.",
+                    },
+                },
             },
-            { gold, "Encontrá las 3 llaves", "Revisá cajones y armarios. Con las 3, salí por la puerta turquesa." },
             {
-                "d1b0ff",
-                "¿Oís pasos? Escondete",
-                "Metete en un armario o debajo de una cama hasta que pase el monstruo.",
+                label = "01 ROJA",
+                accent = "ff6775",
+                steps = {
+                    {
+                        "ff6775",
+                        "Seguí las flechas rojas",
+                        "Quedate junto a la puerta roja. Votá la dificultad y esperá a tu grupo.",
+                    },
+                    {
+                        gold,
+                        "Encontrá las 3 llaves",
+                        "Revisá cajones y armarios. Con las 3, salí por la puerta turquesa.",
+                    },
+                    {
+                        "d1b0ff",
+                        "¿Oís pasos? Escondete",
+                        "Metete en un armario o debajo de una cama hasta que pase el monstruo.",
+                    },
+                    {
+                        mint,
+                        "Escapá por el portón norte",
+                        "Quedate junto a la palanca roja hasta oír la alarma. Cuando abra el portón, ¡cruzá!",
+                    },
+                },
             },
             {
-                "62f2ff",
-                "Encendé el generador",
-                "Llevá cada fusible naranja al generador celeste. Escondete en los arbustos.",
+                label = "02 CEREDY",
+                accent = "b485ff",
+                steps = {
+                    {
+                        "b485ff",
+                        "Entrá por la puerta violeta",
+                        "Acercate a la Casa 2 para entrar en la arena de los Juegos de Ceredy.",
+                    },
+                    {
+                        gold,
+                        "Superá cada prueba",
+                        "Completá los minijuegos antes de que termine el tiempo de cada ronda.",
+                    },
+                    {
+                        "ff6775",
+                        "Esquivá a Ceredy",
+                        "Mantenete en movimiento y usá el entorno para no quedar eliminado.",
+                    },
+                    {
+                        mint,
+                        "Reclamá tus recompensas",
+                        "Ganar suma monedas y progreso para tus disfraces y premios de la plaza.",
+                    },
+                },
             },
             {
-                mint,
-                "Escapá por el portón norte",
-                "Quedate junto a la palanca roja hasta oír la alarma. Cuando abra el portón, ¡cruzá!",
+                label = "03 CIUDAD",
+                accent = "62f2ff",
+                steps = {
+                    {
+                        "62f2ff",
+                        "Elegí tu rol y dificultad",
+                        "Entrá por la puerta azul (Casa 7) como Ingeniería, Guardia o Mensajero.",
+                    },
+                    {
+                        gold,
+                        "Encendé 4 luces y pisá 3 sellos",
+                        "Repará los 4 generadores de los barrios y luego pisá los 3 discos rosas del centro.",
+                    },
+                    {
+                        "d1b0ff",
+                        "Usá Turbo [Q] y tu poder [F]",
+                        "Escapá de El Vigía usando refugios y agarrá 7 panes para activar SIX SEVEN.",
+                    },
+                    {
+                        mint,
+                        "Cruzá el portón y escapá de noche",
+                        "Al cruzar el portón azul, El Vigía te perseguirá en el escape final del pueblo.",
+                    },
+                },
             },
         }
         local function symbol(row, k, col)
@@ -246,13 +391,6 @@ function Interface.start(apis)
                 bar(0.527, 0.122, 0.313, 0.76, "554068")
                 bar(0.345, 0.448, 0.072, 0.17)
                 bar(0.58, 0.448, 0.072, 0.17)
-            elseif k == 4 then
-                box.Rotation = 20
-                bar(0.27, 0.18, 0.46, 0.64, "ff922a")
-                bar(0.34, 0.26, 0.105, 0.47, "ffdf76")
-                for _, y in { 0.08, 0.785 } do
-                    bar(0.204, y, 0.592, 0.141)
-                end
             else
                 bar(0.09, 0.045, 0.58, 0.91)
                 bar(0.18, 0.14, 0.49, 0.73, "17535a")
@@ -261,18 +399,51 @@ function Interface.start(apis)
                 bar(0.67, 0.54, 0.34, 0.135, white, -45)
             end
         end
-        for k, step in steps do
-            local row = frame(rules, 0.05, 0.132 + (k - 1) * 0.144, 0.90, 0.136, ink, 1)
+        local tabButtons, ruleRows = {}, {}
+        local tabBar = frame(rules, 0.05, 0.115, 0.90, 0.068, ink, 1)
+        tabBar.Name = "PestanasReglas"
+        for k = 1, 4 do
+            local row = frame(rules, 0.05, 0.205 + (k - 1) * 0.16, 0.90, 0.148, ink, 1)
             row.Name = "Paso" .. k
-            symbol(row, k, step[1])
-            left(label(row, step[2], 0.135, 0.02, 0.865, 0.365, step[1]))
-            local body = left(label(row, step[3], 0.135, 0.416, 0.865, 0.544, "f3eefb", Enum.Font.GothamMedium))
+            symbol(row, k, RULE_TABS[1].steps[k][1])
+            local heading = left(label(row, RULE_TABS[1].steps[k][2], 0.135, 0.04, 0.865, 0.36, RULE_TABS[1].steps[k][1]))
+            local body = left(
+                label(row, RULE_TABS[1].steps[k][3], 0.135, 0.43, 0.865, 0.52, "f3eefb", Enum.Font.GothamMedium)
+            )
             body.TextWrapped = true
-            frame(row, 0, -0.048, 1, 0.011, "49425d", 0.2)
+            frame(row, 0, -0.045, 1, 0.011, "49425d", 0.2)
+            ruleRows[k] = { heading = heading, body = body }
         end
+        local function selectRuleTab(idx)
+            local tab = RULE_TABS[idx] or RULE_TABS[1]
+            for i, btn in tabButtons do
+                local active = i == idx
+                btn.BackgroundColor3 = rgb(active and RULE_TABS[i].accent or "1d1b34")
+                btn.TextLabel.TextColor3 = rgb(active and ink or white)
+            end
+            for k, step in tab.steps do
+                ruleRows[k].heading.TextColor3 = rgb(step[1])
+                I.bind(ruleRows[k].heading, step[2])
+                I.bind(ruleRows[k].body, step[3])
+            end
+        end
+        local tabW = 0.238
+        local tabGap = (1 - tabW * #RULE_TABS) / (#RULE_TABS - 1)
+        for i, tab in RULE_TABS do
+            local b = button(tabBar, tab.label, (i - 1) * (tabW + tabGap), 0, tabW, 1, "1d1b34", white)
+            b.Name = "TabReglas" .. i
+            b.TextLabel.Size = u(0.92, 0.68)
+            b.TextLabel.Position = u(0.04, 0.16)
+            tabButtons[i] = b
+            b.Activated:Connect(function()
+                selectRuleTab(i)
+            end)
+        end
+        selectRuleTab(1)
         local back = button(rules, "VOLVER", 0.05, 0.866, 0.9, 0.101, gold, ink)
         back.Name = "VolverReglas"
         help.Activated:Connect(function()
+            selectRuleTab(1)
             rules.Visible = true
             group.Visible = false
         end)

@@ -70,6 +70,26 @@ return function(gui, panel, net)
     local stats = panel(controls, "Puntos", 0, 0, 212, 37, 17)
     stats.Position = UDim2.new(0.5, 0, 1, -57)
     stats.TextColor3 = yellow
+    local streakBg = Instance.new("Frame")
+    streakBg.Name = "StreakBg"
+    streakBg.Size = UDim2.fromOffset(212, 8)
+    streakBg.Position = UDim2.new(0.5, 0, 1, -33)
+    streakBg.AnchorPoint = Vector2.new(0.5, 0)
+    streakBg.BackgroundColor3 = Color3.fromHex("101829")
+    streakBg.BorderSizePixel = 0
+    streakBg.Parent = controls
+    local streakBgCorner = Instance.new("UICorner")
+    streakBgCorner.CornerRadius = UDim.new(0, 4)
+    streakBgCorner.Parent = streakBg
+    local streakFill = Instance.new("Frame")
+    streakFill.Name = "StreakFill"
+    streakFill.Size = UDim2.fromScale(0, 1)
+    streakFill.BackgroundColor3 = lime
+    streakFill.BorderSizePixel = 0
+    streakFill.Parent = streakBg
+    local streakFillCorner = Instance.new("UICorner")
+    streakFillCorner.CornerRadius = UDim.new(0, 4)
+    streakFillCorner.Parent = streakFill
     local surge = panel(controls, "Turbo", 0, 0, 122, 50, 16, true)
     surge.Position = UDim2.new(1, -80, 1, -159)
     surge.BackgroundTransparency = 0
@@ -98,12 +118,18 @@ return function(gui, panel, net)
     local goldModel, goldTarget = nil, nil
     local best = 0
     local phaseTitles = {
-        { "FASE 1  •  APAGÓN", "Encendé A–D  •  4 panes = combo ON", "76fff1" },
-        { "FASE 2  •  SOBRECARGA", "Defendé el núcleo  •  3 sellos rosas", "ffbe4f" },
-        { "FASE 3  •  CAOS 67", "¡CORRE AL PORTÓN DE ESCAPE!", "ff497e" },
-        { "FASE 4  •  APAGÓN TOTAL", "Sin refugios. Sobreviví o caé.", "ff1e3a" },
+        { "PASO 1 • ENCIENDE 4 LUCES", "Acércate a los 4 generadores de los barrios", "76fff1" },
+        { "PASO 2 • PISA 3 SELLOS", "Pisa los 3 discos rosas en el centro", "ffbe4f" },
+        { "PASO 3 • ¡CORRE AL PORTÓN!", "Sigue las flechas del suelo hasta la salida azul", "ff497e" },
+        { "¡ÚLTIMOS SEGUNDOS!", "¡Cruza el Portón antes de que cierre!", "ff1e3a" },
     }
+    function api.enableTurbo(on)
+        surge.Visible = on
+    end
     function api.shake(intensity, duration)
+        if gui:GetAttribute("Calma") then
+            return
+        end
         shakeMag = math.max(shakeMag, intensity or 0.45)
         shakeEnd = math.max(shakeEnd, time() + (duration or 0.25))
     end
@@ -240,6 +266,9 @@ return function(gui, panel, net)
     end
     function api.tick(score, combo, cd, frenzy, mode, phase, danger, safe)
         stats.Text = string.format("%05d   •   PAN  %d/7", score, combo)
+        local ratio = if frenzy > 0 then math.clamp(frenzy / 6.7, 0, 1) else math.clamp((combo or 0) / 7, 0, 1)
+        streakFill.Size = UDim2.fromScale(ratio, 1)
+        streakFill.BackgroundColor3 = if frenzy > 0 then yellow elseif ratio >= 0.7 then pink else lime
         surge.Active = cd <= 0
         surge.BackgroundColor3 = if cd <= 0 then lime else Color3.fromHex("34354f")
         surge.TextColor3 = if cd <= 0 then Color3.fromHex("18233b") else Color3.new(1, 1, 1)
@@ -252,7 +281,7 @@ return function(gui, panel, net)
             then string.format("SIX SEVEN  •  %.1f s", frenzy)
             elseif phase == 3 then "¡CORRE AL PORTÓN!"
             elseif phase == 4 then "¡APAGÓN TOTAL!"
-            else ({ "PAN DOBLE  ×2", "¡PIES DE COHETE!", "¡EL VIGÍA SE PICÓ!" })[mode] or "7 PANES = SUPERPODER"
+            else ({ "🚋 TRANVÍA FANTASMA", "🍞 PAN DOBLE ×2", "⚡ APAGÓN ×2 PTS" })[mode] or "7 PANES = SUPERPODER"
         event.BackgroundColor3 = if frenzy > 0
                 or mode == 3
                 or (phase and phase >= 3)
@@ -261,11 +290,11 @@ return function(gui, panel, net)
         if frenzy > 0 then
             vStroke.Color = yellow
             vStroke.Thickness = 10
-            vStroke.Transparency = 0.52 + 0.14 * math.sin(time() * 14)
+            vStroke.Transparency = if gui:GetAttribute("Calma") then 0.8 else 0.52 + 0.14 * math.sin(time() * 14)
         elseif danger and not safe then
             vStroke.Color = if phase and phase >= 3 then Color3.fromHex("ff1e3a") else pink
             vStroke.Thickness = 14
-            vStroke.Transparency = 0.45 + 0.2 * math.sin(time() * 12)
+            vStroke.Transparency = if gui:GetAttribute("Calma") then 0.8 else 0.45 + 0.2 * math.sin(time() * 12)
         elseif safe then
             vStroke.Color = Color3.fromHex("72fff0")
             vStroke.Thickness = 6

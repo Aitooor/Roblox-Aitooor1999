@@ -2,9 +2,10 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Chance = require(RS.Framework.Capability.ReceiptLedger.SecondChance)
 local Grid = require(script.Grid)
+local District = require(script.District)
 local build = require(script.City)
 local V, C = Vector3.new, CFrame.new
-local roles = { "Ingeniería", "Guardia", "Civil" }
+local roles = { "Ingeniería", "Guardia", "Mensajero" }
 local colors = { "ffc352", "59cdfc", "ce94ff" }
 local function outfit(char, role)
     local kit = Instance.new("Folder")
@@ -176,6 +177,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             net:FireClient(p, "queue", queueSec, lvl, counts)
         end
     end
+    local action, previousPlan
     local function remove(p, result, rank, toPueblo)
         local m = members[p]
         if not m then
@@ -183,7 +185,7 @@ return function(town, enter, leave, onEscape, registerReplay)
         end
         members[p] = nil
         Chance.cancel(p)
-        if m.down and m.r.Parent then
+        if (m.down or m.crossed) and m.r.Parent then
             m.r.Anchored = false
         end
         p:SetAttribute("ContinueLife", nil)
@@ -197,7 +199,17 @@ return function(town, enter, leave, onEscape, registerReplay)
         if p.Parent == Players then
             p:SetAttribute("EnCiudad", nil)
             leave(p, m.data, toPueblo == true)
-            net:FireClient(p, "exit", result, m.score or 0, rank, toPueblo == true)
+            net:FireClient(
+                p,
+                "exit",
+                result,
+                m.score or 0,
+                rank,
+                toPueblo == true,
+                m.repairs or 0,
+                m.rescues or 0,
+                m.dodges or 0
+            )
         end
     end
     Players.PlayerRemoving:Connect(function(p)
@@ -206,14 +218,26 @@ return function(town, enter, leave, onEscape, registerReplay)
     end)
     net.OnServerEvent:Connect(function(p, cmd, arg)
         local m = members[p]
-        if cmd == "dash" and m and m.ready and not m.down and time() >= m.ready then
+        if cmd == "role" and m and not running and (arg == 1 or arg == 2 or arg == 3) then
+            m.choice = arg
+        elseif cmd == "support" and m and action and time() >= (m.nextAction or 0) then
+            m.nextAction = time() + 0.3
+            action(p, m, arg)
+        elseif cmd == "dash" and not (m and m.crossed) and m and m.ready and not m.down and time() >= m.ready then
             m.ready = time() + Grid.levelConfig(currentLevel).turboCd
             m.dash = time() + 0.68
             net:FireClient(p, "pop", "¡TURBO!", 0)
         elseif cmd == "vote" and m and not running and (arg == 1 or arg == 2 or arg == 3) then
             m.vote = arg
             broadcastQueue()
-        elseif cmd == "checkout" and m and m.down and not m.waiting and workspace:GetServerTimeNow() < m.down then
+        elseif
+            cmd == "checkout"
+            and m
+            and m.down
+            and not m.noSale
+            and not m.waiting
+            and workspace:GetServerTimeNow() < m.down
+        then
             m.waiting = true
             m.down = workspace:GetServerTimeNow() + 55
             p:SetAttribute("ContinueUntil", m.down)
@@ -226,7 +250,13 @@ return function(town, enter, leave, onEscape, registerReplay)
     local function play(level)
         local cfg = Grid.levelConfig(level)
         currentLevel = if level == 1 or level == 3 then level else 2
-        local city, nodes, stations, blocks, shelters = build()
+        local plan = District.generate(math.random(1, 1000000000), previousPlan, Grid)
+        previousPlan = plan
+        local city, nodes, stations, blocks, shelters, venues = build(plan, cfg)
+        local points = {}
+        for i, s in stations do
+            points[i] = s.pos - stations[5].pos
+        end
         arena = city
         local params = RaycastParams.new()
         params.FilterType = Enum.RaycastFilterType.Include
@@ -243,6 +273,9 @@ return function(town, enter, leave, onEscape, registerReplay)
             local x, z = Grid.xy(i)
             for _, axis in { V(1, 0, 0), V(0, 0, 1) } do
                 if (axis.X == 1 and x < 5) or (axis.Z == 1 and z < 5) then
+                    if Grid.closed(plan.closures, i, i + (if axis.X == 1 then 1 else 6)) then
+                        continue
+                    end
                     for _, k in { 17, 34, 51 } do
                         table.insert(drops, v + axis * k)
                     end
@@ -255,10 +288,10 @@ return function(town, enter, leave, onEscape, registerReplay)
             table.insert(drops, origin + d * 28)
         end
         local initial = 0
-        local offset = math.random(0, 2)
+
         for p, m in members do
             initial += 1
-            local role = (initial + offset - 1) % 3 + 1
+            local role = m.choice or 3
             m.role = role
             m.score = 0
             m.combo = 0
@@ -273,22 +306,49 @@ return function(town, enter, leave, onEscape, registerReplay)
             local a = initial * 2.4
             p.Character:PivotTo(C(origin + V(9 * math.sin(a), 4, 9 * math.cos(a))))
             m.r.AssemblyLinearVelocity = V(0, 0, 0)
-            net:FireClient(p, "start", roles[role], origin, drops, currentLevel)
+            net:FireClient(p, "start", roles[role], origin, drops, currentLevel, points, plan.order)
         end
         local start = time()
         local ROUND_TIME = cfg.roundTime
-        local duration = math.max(40, (if initial == 1 then 90 elseif initial == 2 then 70 else 56) + cfg.genBoost)
+        local duration = District.duration(initial, cfg.genBoost)
         local lit = {}
         local held = 0
         local sealProgress = 0
         local currentPhase = 1
         local lastPhase = 1
-        local escaped = false
-        local parryImmunity = 0
+        local deadline
+        local charges = { focus = true, siren = true, rescue = true }
+        local focus, decoy, mark, markName, markOwner
+        local focusUntil, decoyUntil, markUntil = 0, 0, 0
+        local search, searchUntil, warningUntil, burstUntil, recoverUntil, nextBurst = nil, 0, 0, 0, 0, 0
+        local beam, train, shutter
+        local cinema = venues[1]
+        local function effect(name, color, width)
+            local p = Instance.new("Part")
+            p.Name = name
+            p.Color = Color3.fromHex(color)
+            p.Material = Enum.Material.Neon
+            p.Anchored = true
+            p.CanCollide = false
+            p.CanQuery = false
+            p.CanTouch = false
+            p.Size = V(width, 0.2, width)
+            p.Transparency = 0.55
+            p.Parent = city
+            return p
+        end
+        beam = effect("Proyector", "ce96ff", 12)
+        train = effect("Tranvía", "7effff", 22)
+        shutter = effect("Persiana", "ff9438", 1)
+        shutter.Size = V(16, 12, 1)
+        shutter.Parent = blocks
+        local spotlight = effect("Foco", "fff5a0", 34)
+        local siren = effect("Señuelo", "ff3820", 6)
+        siren.Size = V(3, 10, 3)
         local goldId = nil
         local goldPos = nil
         local nextGold = start + 6
-        local cornerNodes = { 1, 6, 31, 36 }
+
         local escapePos = nil
         local escapeGate = nil
         local pad = Instance.new("Part")
@@ -301,15 +361,72 @@ return function(town, enter, leave, onEscape, registerReplay)
         pad.Material = Enum.Material.Neon
         pad.Transparency = 1
         pad.Parent = city
+        local padBeam = Instance.new("Part")
+        padBeam.Name = "FaroSello"
+        padBeam.Size = V(2.2, 42, 2.2)
+        padBeam.Anchored = true
+        padBeam.CanCollide = false
+        padBeam.CanQuery = false
+        padBeam.Color = Color3.fromHex("ff298a")
+        padBeam.Material = Enum.Material.Neon
+        padBeam.Transparency = 1
+        padBeam.Parent = city
+        local padTag = Instance.new("BillboardGui")
+        padTag.Name = "SelloTag"
+        padTag.Size = UDim2.fromOffset(124, 28)
+        padTag.StudsOffsetWorldSpace = V(0, 8, 0)
+        padTag.AlwaysOnTop = true
+        padTag.Enabled = false
+        padTag.Parent = pad
+        local padLabel = Instance.new("TextLabel")
+        padLabel.Size = UDim2.fromScale(1, 1)
+        padLabel.BackgroundColor3 = Color3.fromHex("101829")
+        padLabel.TextColor3 = Color3.fromHex("ff62b0")
+        padLabel.Font = Enum.Font.GothamBlack
+        padLabel.TextSize = 14
+        padLabel.Text = "🎯 SELLO"
+        padLabel.Parent = padTag
         local sealAngle = math.random() * math.pi * 2
         local function nextPad()
             sealAngle += 2 * math.pi / 3
             pad.Position = origin + V(math.cos(sealAngle) * 13, 0.3, math.sin(sealAngle) * 13)
+            padBeam.Position = pad.Position + V(0, 21, 0)
         end
         nextPad()
         local function spawnEscapeGate()
-            local idx = cornerNodes[math.random(#cornerNodes)]
+            local idx = plan.gate
             escapePos = nodes[idx]
+            -- Show the shortest open street at every junction.
+            local _, dist = Grid.routes(idx, {}, plan.closures)
+            for i, d in dist do
+                if d == 0 then
+                    continue
+                end
+                for _, j in { i - 1, i + 1, i - 6, i + 6 } do
+                    if
+                        dist[j] == d - 1
+                        and (nodes[i] - nodes[j]).Magnitude < 70
+                        and not Grid.closed(plan.closures, i, j)
+                    then
+                        local cf = CFrame.lookAt(nodes[i] + V(0, 0.24, 0), nodes[j] + V(0, 0.24, 0)) * C(0, 0, -10)
+                        for _, sign in { -1, 1 } do
+                            local stripe = effect("Salida", "6dfff0", 1)
+                            stripe.Size = V(1, 0.15, 5)
+                            stripe.Transparency = 0.1
+                            stripe.CFrame = cf * C(sign * 1.6, 0, 0) * CFrame.Angles(0, sign * math.pi / 4, 0)
+                        end
+                        break
+                    end
+                end
+            end
+            for p, m in members do
+                m.noSale = true
+                if m.down and not m.waiting then
+                    Chance.cancel(p)
+                    p:SetAttribute("ContinueLife", nil)
+                    p:SetAttribute("ContinueUntil", nil)
+                end
+            end
             escapeGate = Instance.new("Part")
             escapeGate.Name = "PortonEscape"
             escapeGate.Size = V(13, 14, 1.8)
@@ -345,6 +462,18 @@ return function(town, enter, leave, onEscape, registerReplay)
             net:FireClient(p, "pop", what, value)
         end
         local function caught(p, m)
+            if m.noSale and not deadline then
+                remove(p, "EL VIGÍA TE ATRAPÓ", Grid.rank(m.score or 0, lastPhase, false))
+                return
+            end
+            if m.noSale then
+                m.down = workspace:GetServerTimeNow() + 16
+                m.trapped = true
+                m.r.Anchored = true
+                m.station = nil
+                net:FireClient(p, "pop", "¡ATRAPADO! • ESPERA RESCATE", 0)
+                return
+            end
             m.down = workspace:GetServerTimeNow() + 20
             m.waiting = false
             m.life = game.HttpService:GenerateGUID(false)
@@ -371,6 +500,122 @@ return function(town, enter, leave, onEscape, registerReplay)
             p:SetAttribute("ContinueUntil", m.down)
             p:SetAttribute("Fuera", true)
         end
+        local function nearestNode(point)
+            local best, id = math.huge, 1
+            for i, v in nodes do
+                local d = (v - point).Magnitude
+                if d < best and clear(v, point) then
+                    best, id = d, i
+                end
+            end
+            return id
+        end
+        local function distract(point, seconds)
+            decoy = point
+            decoyUntil = time() + seconds
+            siren.Position = point + V(0, 5, 0)
+            search = nil
+            burstUntil = 0
+            warningUntil = 0
+        end
+        action = function(p, m, arg)
+            local now = time()
+            if m.down or not m.r.Parent then
+                return
+            end
+            if not m.crossed then
+                if arg ~= "skill" or currentPhase >= 3 then
+                    return
+                end
+                if m.role == 1 and now >= (m.boostReady or 0) then
+                    m.boostReady = now + 18
+                    local targetStation = nil
+                    local lowest = math.huge
+                    for i = 1, 4 do
+                        local s = stations[i]
+                        if s.expires > now and s.expires < lowest then
+                            lowest = s.expires
+                            targetStation = s
+                        end
+                    end
+                    if targetStation then
+                        targetStation.expires = math.min(start + ROUND_TIME, targetStation.expires + 18)
+                        pop(p, m, "⚡ ¡RED REFORZADA! +18s", 150)
+                    else
+                        m.fastNext = true
+                        pop(p, m, "⚡ ¡PRÓXIMA LUZ INSTANTÁNEA!", 150)
+                    end
+                elseif m.role == 2 and now >= (m.whistleReady or 0) then
+                    m.whistleReady = now + 20
+                    distract(flat(m.r), 4)
+                    pop(p, m, "📣 ¡VEN AQUÍ, VIGÍA!", 120)
+                elseif m.role == 3 and now >= (m.markReady or 0) then
+                    local best = math.huge
+                    local labels = { "CINE", "MERCADO", "TALLER", "METRO" }
+                    for i = 1, 4 do
+                        local s = stations[i]
+                        if s.expires <= now then
+                            local gap = (s.pos - flat(m.r)).Magnitude
+                            if gap < best then
+                                best = gap
+                                mark = s.pos
+                                markName = labels[i]
+                            end
+                        end
+                    end
+                    if best == math.huge then
+                        for i, v in venues do
+                            local gap = (v.center - flat(m.r)).Magnitude
+                            if gap < best then
+                                best = gap
+                                mark = v.center
+                                markName = labels[i]
+                            end
+                        end
+                    end
+                    markOwner = m
+                    markUntil = now + 8
+                    m.markReady = now + 18
+                    pop(p, m, "🧭 ¡LUZ MARCADA!", 80)
+                end
+                return
+            end
+            if not deadline or now >= deadline then
+                return
+            end
+            local inward = V(-math.sign(escapePos.X - origin.X), 0, 0)
+            local side = V(0, 0, -math.sign(escapePos.Z - origin.Z))
+            if (arg == "left" or arg == "right") and charges.focus then
+                charges.focus = false
+                focus = escapePos + (if arg == "left" then inward else side) * 32
+                spotlight.Position = focus + V(0, 0.23, 0)
+                focusUntil = now + 4
+            elseif arg == "siren" and charges.siren then
+                charges.siren = false
+                distract(escapePos + (if focus and focus.X ~= escapePos.X then side else inward) * 68, 3)
+            elseif type(arg) == "number" and charges.rescue then
+                for q, t in members do
+                    if
+                        q.UserId == arg
+                        and District.canRescue(deadline, now, t)
+                        and q.Character
+                        and t.r.Parent == q.Character
+                        and t.h.Health > 0
+                    then
+                        charges.rescue = false
+                        t.trapped = nil
+                        t.down = nil
+                        t.r.Anchored = false
+                        q.Character:PivotTo(C(escapePos + side * 35 + V(0, 4, 0)))
+                        t.immune = now + 2
+                        m.rescues = 1
+                        pop(p, m, "¡RESCATE!", 0)
+                        pop(q, t, "¡CORRE AL PORTÓN!", 0)
+                        break
+                    end
+                end
+            end
+        end
         local dest = 9
         local previous = 9
         local function update(s, on)
@@ -386,6 +631,14 @@ return function(town, enter, leave, onEscape, registerReplay)
             s.on = on
         end
         local function safe(pos)
+            if time() < focusUntil and (pos - focus).Magnitude <= 17 then
+                return true
+            end
+            if
+                currentPhase < 3 and ((pos - beam.Position).Magnitude <= 6 or (pos - train.Position).Magnitude <= 11)
+            then
+                return true
+            end
             if currentPhase < 4 then
                 for _, s in shelters do
                     if s.on and (pos - s.pos).Magnitude <= cfg.shelterR then
@@ -403,11 +656,25 @@ return function(town, enter, leave, onEscape, registerReplay)
             return false
         end
         local function choose()
-            local first, dist = Grid.routes(dest, lit)
+            local first, dist = Grid.routes(dest, lit, plan.closures)
             local best, nextNode = math.huge, nil
+            local goal = if time() < decoyUntil then decoy elseif time() < searchUntil then search else nil
+            if goal then
+                local i = nearestNode(goal)
+                if first[i] then
+                    return if i == dest and clear(monster, goal) then goal else first[i]
+                end
+            end
             for _, m in members do
                 local pos = flat(m.r)
-                if m.down or time() < m.immune or safe(pos) then
+                if
+                    m.down
+                    or m.crossed
+                    or time() < m.immune
+                    or safe(pos)
+                    or not clear(monster, pos)
+                    or (monster - pos).Magnitude > 53
+                then
                     continue
                 end
                 for i, d in dist do
@@ -432,6 +699,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             end
             return if #choices > 0 then choices[math.random(#choices)] else dest
         end
+        local lockedDirection
         local function move(dt, speed)
             if safe(monster) then
                 local best = math.huge
@@ -457,12 +725,13 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
             else
                 -- Intercept a survivor on the current street instead of running past them.
-                local limit = 44
+                local limit = if time() < decoyUntil then 0 else 53
                 for _, m in members do
                     local pos = flat(m.r)
                     local d = (pos - monster).Magnitude
                     if
                         not m.down
+                        and not m.crossed
                         and time() >= m.immune
                         and not safe(monster)
                         and d < limit
@@ -471,10 +740,27 @@ return function(town, enter, leave, onEscape, registerReplay)
                     then
                         target = pos
                         limit = d
+                        search = pos
+                        searchUntil = time() + 3
                     end
                 end
             end
+            if time() < decoyUntil and clear(monster, decoy) then
+                target = decoy
+            end
             local delta = target - monster
+            local now = time()
+            if now >= warningUntil and now < burstUntil and not safe(monster) and delta.Magnitude > 0.01 then
+                lockedDirection = lockedDirection or delta.Unit
+                delta = lockedDirection * 6
+                if not clear(monster, monster + delta) or safe(monster + delta) then
+                    burstUntil = now
+                    lockedDirection = nil
+                    return
+                end
+            else
+                lockedDirection = nil
+            end
             if delta.Magnitude < 0.01 then
                 return
             end
@@ -494,6 +780,12 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
             end
         end
+        local nextWaveAt = 32
+        local waveIndex = 0
+        local waveEvent = 0
+        local waveEnd = 0
+        local waveAnnounced = false
+        local horn = false
         local last = start
         while next(members) do
             task.wait(0.075)
@@ -503,7 +795,9 @@ return function(town, enter, leave, onEscape, registerReplay)
             local standing = 0
             local pending = 0
             for p, m in members do
-                if m.down then
+                if m.crossed and (m.h.Health <= 0 or p.Character ~= m.r.Parent) then
+                    remove(p, "FUERA DE SERVICIO", Grid.rank(m.score, lastPhase, false))
+                elseif m.down then
                     if
                         workspace:GetServerTimeNow() >= m.down
                         or m.h.Health <= 0
@@ -518,7 +812,16 @@ return function(town, enter, leave, onEscape, registerReplay)
                     standing += 1
                 end
             end
-            if standing == 0 and pending > 0 then
+            local newDuration = District.duration(standing + pending, cfg.genBoost)
+            if newDuration > duration then
+                for _, s in stations do
+                    if s.expires > now then
+                        s.expires += newDuration - duration
+                    end
+                end
+                duration = newDuration
+            end
+            if standing == 0 and pending > 0 and not deadline and not escapePos then
                 start += dt
                 for _, station in stations do
                     station.expires += dt
@@ -526,8 +829,64 @@ return function(town, enter, leave, onEscape, registerReplay)
                 continue
             end
             local elapsed = now - start
-            local event = if elapsed % 22 < 7 then math.floor(elapsed / 22) % 3 + 1 else 0
-            if not goldId and now >= nextGold and #drops > 0 then
+            local canWave = currentPhase <= 2 and pending == 0
+            if canWave then
+                if waveEvent == 0 then
+                    if elapsed >= nextWaveAt - 3 and not waveAnnounced then
+                        waveAnnounced = true
+                        local nextKind = ((plan.event - 1 + waveIndex) % 3) + 1
+                        for p in members do
+                            net:FireClient(
+                                p,
+                                "pop",
+                                ({
+                                    "🚋 TRANVÍA FANTASMA",
+                                    "🍞 ¡LLUVIA DE PANES ×2!",
+                                    "⚡ ¡APAGÓN RELÁMPAGO ×2!",
+                                })[nextKind],
+                                0
+                            )
+                        end
+                    end
+                    if elapsed >= nextWaveAt then
+                        waveEvent = ((plan.event - 1 + waveIndex) % 3) + 1
+                        waveEnd = elapsed + 10
+                        waveIndex += 1
+                        nextWaveAt = elapsed + 45
+                        waveAnnounced = false
+                        if waveEvent == 2 and not goldId and #drops > 0 then
+                            goldId = math.random(#drops)
+                            goldPos = drops[goldId]
+                            for p in members do
+                                net:FireClient(p, "gold", goldId, goldPos)
+                            end
+                        end
+                    end
+                elseif elapsed >= waveEnd then
+                    waveEvent = 0
+                end
+            end
+            local event = if canWave then waveEvent else 0
+            beam.Position = cinema.base * V(0, 0.2, math.sin(elapsed * (if event == 3 then 3 else 1)) * 15)
+            train.Position = if event == 1
+                then origin + V((elapsed - (waveEnd - 10) - 5) * 44, 0.25, 34)
+                else origin - V(0, 30, 0)
+            local cycle = elapsed % 23
+            local marketDoor = venues[2].base * C(0, 6, -21)
+            local shut = cycle > 17 and event ~= 2 and (monster - marketDoor.Position).Magnitude > 12
+            for _, m in members do
+                if (m.r.Position - marketDoor.Position).Magnitude < 13 then
+                    shut = false
+                end
+            end
+            shutter.CFrame = if shut then marketDoor else marketDoor * C(0, 13, 0)
+            shutter.Transparency = if cycle > 15 and not shut then 0.1 else 0.4
+            shutter.CanCollide = shut
+            shutter.CanQuery = shut
+            spotlight.Transparency = if now < focusUntil then 0.45 else 1
+            siren.Transparency = if now < decoyUntil then 0.25 else 1
+            beam.Transparency = if currentPhase < 3 then 0.5 else 1
+            if not goldId and (now >= nextGold or event == 3) and #drops > 0 then
                 goldId = math.random(#drops)
                 goldPos = drops[goldId]
                 for p in members do
@@ -535,18 +894,40 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
             end
             for p, m in members do
-                if m.down then
+                if m.down or m.crossed then
                     continue
                 end
                 local pos = flat(m.r)
+                if
+                    not horn
+                    and currentPhase < 3
+                    and (pos - venues[3].center).Magnitude < 5
+                    and not clear(monster, pos)
+                then
+                    horn = true
+                    distract(pos, 3)
+                    pop(p, m, "¡BOCINAZO!", 0)
+                end
+                if now < markUntil and (pos - mark).Magnitude < 10 and (initial == 1 or m ~= markOwner) then
+                    markUntil = 0
+                    for owner, other in members do
+                        if other == markOwner then
+                            pop(owner, other, "GUÍA LOCAL", 0)
+                        end
+                    end
+                end
                 if now - m.last > 3.6 then
                     m.combo = 0
                 end
                 if goldId and goldPos and (pos - goldPos).Magnitude < 7.5 then
-                    local reward = if event == 1 then 500 else 250
+                    local reward = if event == 2 or event == 1 then 500 else 250
                     m.combo = math.min(7, m.combo + 2)
                     m.last = now
                     m.ready = math.max(0, m.ready - 1.5)
+                    if m.role == 3 and not m.battery then
+                        m.battery = true
+                        pop(p, m, "🔋 ¡BATERÍA LISTA!", 100)
+                    end
                     pop(p, m, if m.combo >= 7 then "¡AURA +670!" else "¡PAN DORADO 67!", reward)
                     if m.combo >= 7 then
                         m.combo = 0
@@ -565,7 +946,15 @@ return function(town, enter, leave, onEscape, registerReplay)
                         m.taken[id] = now + 14
                         m.last = now
                         m.combo += 1
-                        local reward = m.combo * (if event == 1 then 20 else 10)
+                        if m.role == 3 and not m.battery then
+                            m.toasts = (m.toasts or 0) + 1
+                            if m.toasts >= 3 then
+                                m.toasts = 0
+                                m.battery = true
+                                pop(p, m, "🔋 ¡BATERÍA LISTA!", 100)
+                            end
+                        end
+                        local reward = m.combo * (if event == 2 or event == 1 then 20 else 10)
                         m.score += reward
                         net:FireClient(p, "bite", id, reward, m.combo)
                         if m.combo == 7 then
@@ -580,10 +969,10 @@ return function(town, enter, leave, onEscape, registerReplay)
                     then 48
                     elseif now < m.frenzy then 33
                     elseif event == 2 then 28.5
-                    elseif m.role == 3 then 24.5
+                    elseif m.role == 3 then 25.5
                     else 22
             end
-            local left = ROUND_TIME - elapsed
+            local left = if deadline then deadline - now else ROUND_TIME - elapsed
             local powered = 0
             local timers = {}
             local atCore = 0
@@ -611,11 +1000,13 @@ return function(town, enter, leave, onEscape, registerReplay)
                 if i == 5 then
                     break
                 end
-                local on = s.expires > now and left > 0
+                local on = s.expires > now and left > 0 and currentPhase < 3
                 for p, m in members do
                     if
                         left > 0
                         and not m.down
+                        and not m.crossed
+                        and currentPhase < 3
                         and m.h.Health > 0
                         and m.r.Parent == p.Character
                         and (m.r.Position - s.pos).Magnitude <= 9
@@ -625,10 +1016,32 @@ return function(town, enter, leave, onEscape, registerReplay)
                             m.station = i
                             m.since = now
                         end
-                        if m.combo >= 4 or now < m.frenzy or now - m.since >= (if m.role == 1 then 1.5 else 2.2) then
-                            pop(p, m, "¡GENERADOR ON!", 250)
+                        local usedBattery = m.role == 3 and m.battery == true
+                        local usedFast = m.role == 1 and m.fastNext == true
+                        local repairTime = if m.role == 1 then 1.1 else 2.2
+                        if usedBattery or usedFast or m.combo >= 4 or now < m.frenzy or now - m.since >= repairTime then
+                            m.repairs = (m.repairs or 0) + 1
+                            if usedBattery then
+                                m.battery = false
+                                pop(p, m, "🔋 ¡CARGA INSTANTÁNEA!", 250)
+                            elseif usedFast then
+                                m.fastNext = false
+                                pop(p, m, "⚡ ¡LUZ INSTANTÁNEA!", 250)
+                            else
+                                pop(
+                                    p,
+                                    m,
+                                    if m.role == 1
+                                            and s.expires > 0
+                                            and s.expires < now
+                                        then "¡A TIEMPO!"
+                                        else "¡GENERADOR ON!",
+                                    if s.expires == 0 then (if event == 3 then 500 else 250) else 0
+                                )
+                            end
                             m.combo = 0
-                            s.expires = math.min(start + ROUND_TIME, now + duration + (if m.role == 3 then 6 else 0))
+                            local bonus = if m.role == 1 then 25 elseif usedBattery then 12 elseif m.role == 3 then 6 else 0
+                            s.expires = math.min(start + ROUND_TIME, now + duration + bonus)
                             on = true
                             m.station = nil
                         end
@@ -650,7 +1063,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             if core.on ~= active then
                 update(core, active)
             end
-            local newPhase = Grid.phase(powered, held, left)
+            local newPhase = if deadline and left <= 5 then 4 else Grid.phase(powered, held, left)
             if newPhase ~= currentPhase then
                 currentPhase = newPhase
                 if currentPhase > lastPhase then
@@ -664,15 +1077,67 @@ return function(town, enter, leave, onEscape, registerReplay)
                 end
             end
             if elapsed >= 3 and now >= stun then
-                move(dt, Grid.vigiaSpeed(currentPhase, elapsed, event, currentLevel))
+                local chasing = now < searchUntil and now >= decoyUntil
+                if chasing and now >= nextBurst and not safe(monster) then
+                    warningUntil = now + 0.8
+                    burstUntil = warningUntil + 1.6
+                    recoverUntil = burstUntil + 2
+                    nextBurst = now + 8
+                end
+                local speed = if now < warningUntil
+                    then 10
+                    elseif now < burstUntil then 33
+                    elseif now < recoverUntil then 11
+                    elseif chasing or now < decoyUntil then 23
+                    else 16
+                local waveBonus = if event == 3 then 2 else 0
+                move(dt, (speed + waveBonus + (if currentPhase >= 3 then 4 else 0)) * cfg.speedMult)
+            end
+            -- Resolve the entire gate snapshot before contact, independent of dictionary order.
+            if escapePos then
+                for p, m in members do
+                    if
+                        not m.down
+                        and not m.crossed
+                        and p.Character == m.r.Parent
+                        and m.h.Health > 0
+                        and math.abs(m.r.Position.Y - origin.Y) < 12
+                    then
+                        local entered
+                        deadline, entered = District.cross(deadline, now, left, (flat(m.r) - escapePos).Magnitude)
+                        if entered then
+                            m.crossed = true
+                            m.station = nil
+                            m.r.Anchored = true
+                            m.r.CFrame =
+                                CFrame.lookAt(escapePos + (escapePos - origin).Unit * 13 + V(0, 7, 0), escapePos)
+                            pop(p, m, if deadline - now < 2 then "¡POR UN PELO!" else "¡ESCAPE 10/10!", 1000)
+                        end
+                    end
+                end
             end
             local alive = 0
             for p, m in members do
                 local pos = flat(m.r)
-                if m.down then
+                if m.down or m.crossed then
                     continue
                 end
+                if safe(pos) then
+                    m.immune = math.max(m.immune, now + 1)
+                end
                 local distance = (monster - pos).Magnitude
+                if
+                    now >= stun
+                    and distance >= 7.2
+                    and distance < 14
+                    and not safe(pos)
+                    and clear(monster, pos)
+                    and now >= (m.nearMissCd or 0)
+                then
+                    m.nearMissCd = now + 4.5
+                    m.dodges = (m.dodges or 0) + 1
+                    pop(p, m, "⚡ ¡POR LOS PELOS!", 150)
+                end
                 if
                     m.h.Health <= 0
                     or p.Character ~= m.r.Parent
@@ -682,30 +1147,15 @@ return function(town, enter, leave, onEscape, registerReplay)
                     remove(p, "FUERA DE SERVICIO", Grid.rank(m.score or 0, lastPhase, false))
                 elseif
                     now >= stun
-                    and now >= parryImmunity
-                    and distance < 12
-                    and (now < m.dash or now < m.frenzy)
-                    and clear(monster, pos)
-                then
-                    stun = now + (if currentPhase >= 3 then cfg.stunLate else cfg.stun)
-                    parryImmunity = now + cfg.parryImm
-                    m.immune = now + 2.2
-                    pop(
-                        p,
-                        m,
-                        if currentPhase >= 3 then "¡NO TE REGALES!" else "¡BONK SIGMA!",
-                        if currentPhase >= 3 then 600 else 450
-                    )
-                elseif
-                    now >= stun
                     and now >= m.immune
-                    and distance < 6
+                    and distance < 6.8
                     and not safe(pos)
-                    and not safe(monster)
                     and clear(monster, pos)
                 then
                     if m.role == 2 and not m.shield then
                         m.shield = true
+                        m.immune = now + 2.0
+                        pop(p, m, "🛡️ ¡ESCUDO ACTIVADO!", 300)
                         local far = 0
                         for i, node in nodes do
                             local d = (node - pos).Magnitude
@@ -719,9 +1169,11 @@ return function(town, enter, leave, onEscape, registerReplay)
                     else
                         if left > 0 then
                             caught(p, m)
-                            pending += 1
+                            if members[p] and m.down then
+                                pending += 1
+                            end
                         else
-                            remove(p, "LA SOMBRA TE ATRAPÓ", Grid.rank(m.score or 0, lastPhase, false))
+                            remove(p, "EL VIGÍA TE ATRAPÓ", Grid.rank(m.score or 0, lastPhase, false))
                         end
                     end
                 end
@@ -730,15 +1182,13 @@ return function(town, enter, leave, onEscape, registerReplay)
                     if (pos - origin).Magnitude <= 18 then
                         atCore += 1
                     end
-                    if currentPhase >= 3 and escapePos and (pos - escapePos).Magnitude <= 11 then
-                        escaped = true
-                        pop(p, m, "¡ESCAPE 10/10!", 1000)
-                    end
                 end
             end
             pad.Transparency = if currentPhase == 2 then 0.1 else 1
+            padBeam.Transparency = if currentPhase == 2 then 0.62 else 1
+            padTag.Enabled = currentPhase == 2
+            padLabel.Text = string.format("🎯 SELLO %d/3", math.min(3, math.floor(held / 5) + 1))
             if currentPhase == 1 then
-                held = 0
                 sealProgress = 0
             elseif currentPhase == 2 and alive > 0 then
                 local onPad = nil
@@ -749,7 +1199,13 @@ return function(town, enter, leave, onEscape, registerReplay)
                     end
                 end
                 if onPad then
-                    sealProgress = math.min(1, sealProgress + dt / cfg.sealTime)
+                    if onPad.m.role == 3 and onPad.m.battery then
+                        onPad.m.battery = false
+                        sealProgress = math.min(1, sealProgress + 0.5)
+                        pop(onPad.p, onPad.m, "🔋 ¡SELLO TURBO!", 150)
+                    else
+                        sealProgress = math.min(1, sealProgress + dt / cfg.sealTime)
+                    end
                     if sealProgress >= 1 then
                         sealProgress = 0
                         held += 5
@@ -760,17 +1216,41 @@ return function(town, enter, leave, onEscape, registerReplay)
                     sealProgress = math.max(0, sealProgress - dt * 0.5)
                 end
             end
-            local result = if pending > 0
-                    and alive <= 1
-                    and not escaped
-                then nil
-                else Grid.result(initial, alive, powered, held, left, escaped)
+            local crossed, remaining = 0, 0
+            local trapped = {}
+            local runners = {}
+            for p, m in members do
+                if m.crossed then
+                    crossed += 1
+                else
+                    remaining += 1
+                end
+                if deadline and not m.crossed and not m.down then
+                    table.insert(runners, p.DisplayName .. " " .. math.ceil((flat(m.r) - escapePos).Magnitude))
+                end
+                if m.trapped then
+                    table.insert(trapped, { id = p.UserId, name = p.DisplayName })
+                end
+            end
+            local result
+            table.sort(trapped, function(a, b)
+                return a.id < b.id
+            end)
+            if deadline then
+                result = District.finish(deadline, now, crossed, remaining)
+                left = deadline - now
+            elseif left <= 0 then
+                result = "CIUDAD PERDIDA"
+            elseif pending == 0 then
+                result = Grid.result(initial, alive, powered, held, left, false)
+            end
             if result then
-                local win = escaped
+                action = nil
+                local win = deadline ~= nil and crossed > 0
                 if win then
                     for p, m in members do
-                        if m.down then
-                            remove(p, "TU EQUIPO ESCAPÓ", Grid.rank(m.score or 0, lastPhase, true))
+                        if not m.crossed then
+                            remove(p, "PORTÓN CERRADO", Grid.rank(m.score or 0, lastPhase, false))
                         end
                     end
                     for p in members do
@@ -781,6 +1261,12 @@ return function(town, enter, leave, onEscape, registerReplay)
                 return result, win, lastPhase, currentLevel
             end
             for p, m in members do
+                local skillReadyAt = if m.role == 1
+                    then m.boostReady
+                    elseif m.role == 2 then m.whistleReady
+                    elseif m.role == 3 then m.markReady
+                    else 0
+                local skillCd = if currentPhase >= 3 then 0 else math.max(0, (skillReadyAt or 0) - now)
                 net:FireClient(
                     p,
                     "tick",
@@ -789,7 +1275,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                     math.ceil(left),
                     alive,
                     math.floor(held),
-                    m.station and math.ceil((if m.role == 1 then 1.5 else 2.2) - (now - m.since)),
+                    m.station and math.max(1, math.ceil((if m.role == 1 then 1.1 else 2.2) - (now - m.since))),
                     safe(flat(m.r)),
                     m.shield,
                     atCore,
@@ -803,7 +1289,27 @@ return function(town, enter, leave, onEscape, registerReplay)
                     sealProgress,
                     goldId,
                     goldPos,
-                    escapePos
+                    escapePos,
+                    {
+                        crossed = m.crossed,
+                        trapped = m.trapped,
+                        targets = if m.crossed then trapped else nil,
+                        runners = if m.crossed then table.concat(runners, " • ") else nil,
+                        charges = charges,
+                        final = deadline ~= nil,
+                        warning = now < warningUntil,
+                        burst = now < burstUntil,
+                        mark = if now < markUntil then mark else nil,
+                        label = markName,
+                        battery = m.battery == true,
+                        skill = if currentPhase >= 3
+                            then false
+                            elseif m.role == 1 then now >= (m.boostReady or 0)
+                            elseif m.role == 2 then now >= (m.whistleReady or 0)
+                            elseif m.role == 3 then now >= (m.markReady or 0)
+                            else false,
+                        skillCd = skillCd,
+                    }
                 )
             end
         end
@@ -852,6 +1358,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             finalPhase = 1
             playedLevel = currentLevel
         end
+        action = nil
         local squad = {}
         if won == true then
             for player in members do

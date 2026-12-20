@@ -2,8 +2,10 @@
 
 > **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
 > Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
-> access controls and sync tooling. Never bypass this rule, even with an admin role.
-> Split mixed tasks and leave protected changes to Aitor. Read [the policy](INFRASTRUCTURE.md) first.
+> access controls, sync tooling, and **critical repository documentation** (`README.md`,
+> `AGENTS.md`, `CHANGELOG.md`, `MODULES.md`, `docs/`, `hub/docs/`). Never bypass this rule,
+> even with an admin role. Split mixed tasks and leave protected changes to Aitor. Read
+> [the policy](INFRASTRUCTURE.md) first.
 
 This repository is worked on at the same time by two people (Aitor and Aldo) and by
 several AI agents, possibly from different providers. Nothing here depends on one agent tool.
@@ -63,9 +65,9 @@ from an unexpired claim. Browser cursors are separate from agent reservations.
    Return fixes to `doing`, flag dependencies as `blocked` and mark `done` after acceptance.
    Existing human review and merge requirements still apply.
 
-On v3.9.4 the same account can silently reuse a claim. Until upgraded, check active claims
-even for your own username and keep same-account sessions on separate tasks and paths.
-On an older server use task-linked board notes if the latest handoff belongs to another task.
+Swarm Hub v3.10.x enforces session-scoped claims and per-task handoffs across REST, MCP,
+GPT Actions and the Web UI. Always pass your session's UUID and verify the returned handoff's
+`task_id` before editing.
 
 ## Git synchronization on workstations
 

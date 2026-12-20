@@ -2,15 +2,17 @@
 
 > **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
 > Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
-> access controls and sync tooling. Never bypass this rule, even with an admin role.
-> Split mixed tasks and leave protected changes to Aitor. Read [the policy](docs/INFRASTRUCTURE.md) first.
+> access controls, sync tooling, and **critical repository documentation** (`README.md`,
+> `AGENTS.md`, `CHANGELOG.md`, `MODULES.md`, `docs/`, `hub/docs/`). Never bypass this rule,
+> even with an admin role. Split mixed tasks and leave protected changes to Aitor. Read
+> [the policy](docs/INFRASTRUCTURE.md) first.
 
 Modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
 - **84 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`, `Mastery`, `AutoSell`)
 - **Roblox Community:** **`Aura67 Games`** (both Aitor & Aldo are administrators with full permissions)
 - **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
-- **12 playable games** under [`src/games/`](src/games)
+- **13 playable games** under [`src/games/`](src/games) (12 framework games + flagship multi-door experience **`escapa-pueblo-test`** — *En Este Pueblo*: `01 La Puerta Roja`, `02 Juegos de Ceredy`, `03 Ciudad • Apagón`; private Team Create `Pueblo DEV` `78512411467281`, official production `90894382439911`)
 - **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)
 - **Zero-dependency MCP server** ([`mcp/`](mcp)) and **AldoAitor Swarm Hub** ([`hub/`](hub) — Rust + PostgreSQL + Remote MCP + REST + Web UI `/ui` + Telegram bot)
 
@@ -93,7 +95,7 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 
 ---
 
-## Included Games (12)
+## Included Games (13)
 
 | Game | Project | Game | Project |
 | :--- | :--- | :--- | :--- |
@@ -102,7 +104,8 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 | `coin-rush` | [`projects/coin-rush.project.json`](projects/coin-rush.project.json) | `orb-rush` | [`projects/orb-rush.project.json`](projects/orb-rush.project.json) |
 | `collect-an-orb` | [`projects/collect-an-orb.project.json`](projects/collect-an-orb.project.json) | `party-royale` | [`projects/party-royale.project.json`](projects/party-royale.project.json) |
 | `cyber-defense` | [`projects/cyber-defense.project.json`](projects/cyber-defense.project.json) | `sky-tycoon` | [`projects/sky-tycoon.project.json`](projects/sky-tycoon.project.json) |
-| `lumen` | [`projects/lumen.project.json`](projects/lumen.project.json) | `sunset-haven` | [`projects/sunset-haven.project.json`](projects/sunset-haven.project.json) |
+| `escapa-pueblo-test` | [`docs/escapa-pueblo/CIUDAD.md`](docs/escapa-pueblo/CIUDAD.md) *(En Este Pueblo: 01 La Puerta Roja, 02 Ceredy, 03 Ciudad)* | `sunset-haven` | [`projects/sunset-haven.project.json`](projects/sunset-haven.project.json) |
+| `lumen` | [`projects/lumen.project.json`](projects/lumen.project.json) *(paused pending Aldo's update)* | | |
 
 ---
 
@@ -142,6 +145,8 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 - [`AGENTS.md`](AGENTS.md) — Agent & contributor entry point and core rules
 - [`MODULES.md`](MODULES.md) — Capability catalog and module reference
 - [`CHANGELOG.md`](CHANGELOG.md) — Release history (semantic versioning)
+- [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) — Aitor-only ownership policy for infrastructure and critical docs
+- [`docs/escapa-pueblo/CIUDAD.md`](docs/escapa-pueblo/CIUDAD.md) — *En Este Pueblo* / Ciudad (Puerta Azul) architecture, roles and DEV workflow
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — Coding style, `--!strict`, and commit conventions
 - [`docs/COLLABORATION.md`](docs/COLLABORATION.md) — Multi-agent / branch workflow
 - [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) — Step-by-step recipe for AI-assisted game creation

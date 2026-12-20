@@ -7,14 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+### Added
+- **Ciudad / Distrito 67 (`escapa-pueblo-test`, PR `#10`):**
+  - Distinct roles (**Ingeniería**, **Guardia**, **Mensajero**) with `[F]` / gamepad `Y` skill shortcut and always-visible cooldown pill (`⏳ Xs`).
+  - Guardia `1×` auto-shield feedback (`🛡️ ¡ESCUDO ACTIVADO! +300` pts + `2s` immunity).
+  - Recurring ~45s dynamic waves (`Tranvía Fantasma`, `Lluvia de Panes ×2`, `Apagón Relámpago ×2`), near-miss bonus (`+150` pts), and glowing `PAN 0/7` → `SIX SEVEN` streak bar.
+  - 3D neon `FaroSello` column + `🎯 SELLO 1/3` Billboard in Phase 2 and live `🚪 PORTÓN • X m` marker in Phase 3.
+  - Shuffled neighbourhood interiors and power routes, telegraphed Vigía charges, and 15-second team extraction into Phase 2 Pueblo `Noche` with El Vigía.
+- **Dynamic multi-door title screen & tabbed `CÓMO JUGAR`** (`Interface.lua`, `Idiomas.lua`): rotating `01 / 02 / 03` door pill and 4-tab rules guide (`GENERAL`, `01 ROJA`, `02 CEREDY`, `03 CIUDAD`) with full `ES`, `EN` and `PT` translations.
 
+### Changed
+- **Lethal Vigía collision:** removed the Turbo/Frenzy Bonk parry and wall-crash self-stun so colliding with El Vigía outside safe zones catches/eliminates the player (Guardia's `1×` auto-shield still saves once). Balanced base chase speeds (`16 / 23 / 33`).
 - Shared the Pueblo HUD palette and voting controls across all three doors.
+- Updated `docs/INFRASTRUCTURE.md`, `README.md`, `AGENTS.md`, `docs/COLLABORATION.md` and `docs/escapa-pueblo/CIUDAD.md`; marked critical repository documentation (`.md` governance/reference files) as Aitor-only.
 - Moved the Roblox flight sweep out of the pure Luau tree, keeping the runtime path.
   Typed continuation reservations and added replay group tests to RoomVote.
 
 ### Fixed
-
+- Deferred restoring `EnEstePueblo` until Ciudad's exit/defeat overlay closes (`1.5s` win / `4.5s` defeat) to eliminate banner overlap.
+- Fixed `Ciudad/init.lua` role label typo (`Civil` → `Mensajero`).
 - Pueblo waits up to 12 seconds for final choices and continues as soon as everyone responds.
   Replaying the Red Door keeps the previous difficulty. Votes during Night are ignored.
 

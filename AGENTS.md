@@ -2,8 +2,10 @@
 
 > **Mandatory ownership policy.** Aitor and Aldo are co-owners and game administrators.
 > Only Aitor may change infrastructure, Hub/backend code, the Telegram bot, deployment,
-> access controls and sync tooling. Never bypass this rule, even with an admin role.
-> Split mixed tasks and leave protected changes to Aitor. Read [the policy](docs/INFRASTRUCTURE.md) first.
+> access controls, sync tooling, and **critical repository documentation** (`README.md`,
+> `AGENTS.md`, `CHANGELOG.md`, `MODULES.md`, `docs/`, `hub/docs/`). Never bypass this rule,
+> even with an admin role. Split mixed tasks and leave protected changes to Aitor. Read
+> [the policy](docs/INFRASTRUCTURE.md) first.
 
 Self-contained instructions for any AI agent (or human) working in this repository.
 Do not depend on external agent-memory systems (OpenCode project memory, Engram) or on the
@@ -91,10 +93,15 @@ docs/                       guides, conventions, plans, specs
    reuse the pure `shared/` logic instead of duplicating rules.
 3. Make the smallest correct change, in small modules, with a spec when the logic is pure.
 4. Run the verify gate.
-5. Add the change under the next version in `CHANGELOG.md`.
-6. Commit with Conventional Commits (`feat(scope): ...`, `fix(scope): ...`,
+5. **Aitor only:** keep `README.md`, `CHANGELOG.md` and active `docs/*.md` in sync whenever
+   features, workflows or architecture change (Aldo's agents must never edit protected docs).
+6. **Live MCP verification:** after gameplay or UI changes in `escapa-pueblo-test`, test all
+   relevant combinations (roles × difficulties, menu doors × tabs × languages, and the full
+   finale) in `Pueblo DEV` (`78512411467281`) with 0 console script errors. Never overwrite
+   the official production place (`90894382439911`).
+7. Commit with Conventional Commits (`feat(scope): ...`, `fix(scope): ...`,
    `refactor(scope): ...`). Push to `origin/main` when the user asked for it.
-7. If the Swarm Hub MCP/API (`https://aldoaitor.casaarias.eu`) is configured, call `hub_overview`
+8. If the Swarm Hub MCP/API (`https://aldoaitor.casaarias.eu`) is configured, call `hub_overview`
    at session start, acquire locks with `claim_acquire` before editing hot files, and call
    `handoff_sync` + `board_post` before finishing or switching AI apps.
    Read `docs/COLLABORATION.md` before taking, reviewing or resuming a task. Fetch origin
@@ -116,6 +123,8 @@ docs/                       guides, conventions, plans, specs
 |---|---|
 | `README.md` | what the project is and everyday commands |
 | `MODULES.md` | one line per module: provides, realm, depends |
+| `docs/INFRASTRUCTURE.md` | Aitor-only ownership policy for infrastructure and critical docs |
+| `docs/escapa-pueblo/CIUDAD.md` | *En Este Pueblo* / Ciudad (Puerta Azul) mechanics, roles and DEV workflow |
 | `docs/CONVENTIONS.md` | code, architecture and testing conventions |
 | `docs/COLLABORATION.md` | two humans + many agents: worktrees, claims, PRs, Telegram topics |
 | `docs/AI-PLAYBOOK.md` | how an AI builds a game with the MCP server |

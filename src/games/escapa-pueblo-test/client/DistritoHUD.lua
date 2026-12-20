@@ -1,0 +1,149 @@
+local input = game:GetService("UserInputService")
+return function(gui, panel, net, theme)
+    local roles = { "🔧 Ingeniería", "🛡️ Guardia", "⚡ Mensajero" }
+    local buttons = {}
+    local choice = 3
+    local target = 1
+    local handlers = {}
+    input.InputBegan:Connect(function(key, used)
+        if used or not gui.Enabled then
+            return
+        end
+        if key.KeyCode == Enum.KeyCode.F or key.KeyCode == Enum.KeyCode.ButtonY then
+            local b = buttons[1]
+            if b and b.Visible and b.Active and handlers[1] then
+                handlers[1]()
+            end
+        end
+    end)
+    for i = 1, 5 do
+        local b = panel(gui, "Distrito" .. i, (i - 2.5) * 84, 154, 81, 36, 12, true)
+        b.TextWrapped = true
+        b.Visible = false
+        b.ZIndex = 7
+        b.Activated:Connect(function()
+            if handlers[i] then
+                handlers[i]()
+            end
+        end)
+        buttons[i] = b
+    end
+    local tone = Instance.new("Sound")
+    tone.SoundId = "rbxasset://sounds/volume_slider.ogg"
+    tone.Volume = 0.45
+    tone.Parent = gui
+    local last = ""
+    local function button(i, title, callback)
+        local b = buttons[i]
+        b.Visible = true
+        b.Text = title
+        b.Active = callback ~= nil
+        b.Selectable = b.Active
+        b.BackgroundColor3 = Color3.fromHex(if callback then theme.Mint else theme.Ink)
+        b.TextColor3 = Color3.fromHex(if callback then theme.Ink else theme.Cream)
+        handlers[i] = callback
+    end
+    local function send(value)
+        return function()
+            net:FireServer("support", value)
+        end
+    end
+    local function queue()
+        for i, name in roles do
+            button(i, (if i == choice then "✓ " else "") .. name, function()
+                choice = i
+                net:FireServer("role", i)
+                queue()
+            end)
+            buttons[i].Size = UDim2.fromOffset(108, 36)
+            buttons[i].Position = UDim2.new(0.5, (i - 2) * 114, 0, 198)
+        end
+        buttons[4].Visible = false
+    end
+    local function reset(cmd)
+        for i, b in buttons do
+            b.Visible = false
+            b.Size = UDim2.fromOffset(88, 36)
+            b.Position = UDim2.new(0.5, (i - 2.5) * 92, 0, 154)
+        end
+        table.clear(handlers)
+        if cmd == "queue" then
+            queue()
+        elseif cmd == "exit" then
+            choice = 3
+            target = 1
+            last = ""
+        end
+    end
+    local function update(s, role, hint, warning, root, seconds, header)
+        local alert = s.low or ""
+        if s.crossed then
+            local t = s.targets
+            if target > #t then
+                target = 1
+            end
+            local who = t[target]
+            header.Text = "A SALVO   •   " .. seconds .. " s"
+            hint.Text = if who then "Rescate • " .. who.name else "Faltan • " .. s.runners
+            if s.charges.focus then
+                button(1, "🔦 Luz Izq", send("left"))
+                button(2, "🔦 Luz Der", send("right"))
+            end
+            if s.charges.siren then
+                button(3, "📣 Sirena", send("siren"))
+            end
+            if s.charges.rescue and who and seconds > 2 then
+                button(4, "🆘 Salvar\n" .. who.name, send(who.id))
+                if #t > 1 then
+                    buttons[5].Position = UDim2.new(0.5, 126, 0, 194)
+                    button(5, "Otro ↻", function()
+                        target = target % #t + 1
+                    end)
+                end
+            end
+        elseif s.trapped then
+            hint.Text = if s.charges.rescue
+                then "ATRAPADO • Espera el rescate"
+                else "Rescate agotado • Fin de la huida"
+        else
+            if s.final then
+                header.Text = "¡ÚLTIMA SALIDA!   " .. seconds .. " s"
+            end
+            if s.skill then
+                local label = if role == "Ingeniería"
+                    then "[F] ⚡ Reforzar"
+                    elseif role == "Guardia" then "[F] 📣 Atraer"
+                    else "[F] 🧭 Ver luz"
+                buttons[1].Size = UDim2.fromOffset(146, 36)
+                buttons[1].Position = UDim2.new(0.5, 0, 0, 154)
+                button(1, label, send("skill"))
+            elseif (s.skillCd or 0) > 0 then
+                buttons[1].Size = UDim2.fromOffset(110, 36)
+                buttons[1].Position = UDim2.new(0.5, 0, 0, 154)
+                button(1, "⏳ " .. tostring(math.ceil(s.skillCd)) .. "s", nil)
+            end
+            if s.mark and root then
+                hint.Text = "🧭 LUZ: "
+                    .. s.label
+                    .. "  "
+                    .. math.floor((s.mark - root.Position).Magnitude)
+                    .. " m"
+            end
+            if s.warning then
+                alert = "⚠ ¡ESQUIVA LAS LLAVES!"
+            elseif s.burst then
+                alert = "⚠ ¡VIENE RÁPIDO!"
+            end
+        end
+        if alert ~= "" then
+            warning.Visible = true
+            warning.Text = alert
+            if alert ~= last then
+                tone.PlaybackSpeed = if s.burst then 0.6 else 1.8
+                tone:Play()
+            end
+        end
+        last = alert
+    end
+    return { reset = reset, update = update }
+end

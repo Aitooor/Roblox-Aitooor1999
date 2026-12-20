@@ -79,12 +79,21 @@ return function(parent)
     heart.Range = 11
     heart.Parent = bones.chest.part
     model.Parent = parent
-    local function draw(cf, t)
+    detail("head", C(0, 1.8, -0.5), V(5, 0.42, 4.2), "141828")
+    detail("head", C(0, 2.38, 0), V(4.2, 0.95, 3.2), "202035")
+    local visor = piece(V(3, 0.1, 0.2), "ff672f", true)
+    for i = -1, 1 do
+        detail("fore1", C(i * 0.42, -3.3, 1), V(0.18, 1.65 + i * 0.4, 0.2), "f2be5b")
+        detail("fore1", C(i * 0.42 + 0.12, -4 + i * -0.2, 1), V(0.45, 0.22, 0.2), "bf8837")
+    end
+    local function draw(cf, t, charging)
         heart.Brightness = 1.5 + math.sin(t * 1.6)
         local hip = cf * C(0, 10.85 + 0.22 * math.cos(2 * t), 0)
-        local chest = hip * R(-0.27, math.sin(t) * 0.18, 0) * C(0, 3, 0)
+        local chest = hip * R(if charging then -0.75 else -0.27, math.sin(t) * 0.18, 0) * C(0, 3, 0)
         pose("chest", chest)
         pose("head", chest * C(0, 5.36, -0.62) * R(0.08, 0, 0.24 * math.sin(t * 0.38)))
+        visor.Size = V(3, if charging then 0.6 else 0.1, 0.2)
+        visor.CFrame = bones.head.part.CFrame * C(0, 0.56, -1.7)
         for _, s in { -1, 1 } do
             local swing = s * math.sin(t)
             local thigh = hip * C(1.1 * s, 0, 0) * R(0.58 * swing + 0.15, 0, 0)
