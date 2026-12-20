@@ -151,15 +151,7 @@ function Interface.start(apis)
         group.Name = "Portada"
         local DOORS = {
             {
-                pill = "03    /    LA PUERTA ROJA",
-                accent = red,
-                glow = "ff727b",
-                line1 = "Encontrá las tres llaves",
-                line2 = "antes de que él te encuentre",
-                line3 = "A VOS.",
-                showEyes = true,
-            },
-            {
+                door = 2,
                 pill = "02    /    JUEGOS DE CEREDY",
                 accent = "8c4dff",
                 glow = "d1b0ff",
@@ -169,6 +161,17 @@ function Interface.start(apis)
                 showEyes = false,
             },
             {
+                door = 3,
+                pill = "03    /    LA PUERTA ROJA",
+                accent = red,
+                glow = "ff727b",
+                line1 = "Encontrá las tres llaves",
+                line2 = "antes de que él te encuentre",
+                line3 = "A VOS.",
+                showEyes = true,
+            },
+            {
+                door = 7,
                 pill = "07    /    CIUDAD • APAGÓN",
                 accent = "1ea8e8",
                 glow = "72fff0",
@@ -178,7 +181,10 @@ function Interface.start(apis)
                 showEyes = false,
             },
         }
-        local chapter = round(frame(group, 0, 0, 0.72, 0.077, red), 6)
+        table.sort(DOORS, function(a, b)
+            return (a.door or 999) < (b.door or 999)
+        end)
+        local chapter = round(frame(group, 0, 0, 0.72, 0.077, DOORS[1].accent), 6)
         chapter.Name = "Capitulo"
         chapter.ZIndex = 20
         new("UIStroke", chapter, {
@@ -204,13 +210,14 @@ function Interface.start(apis)
         title.Rotation = -3
         new("UIStroke", title, { Color = rgb("582333"), Thickness = 2 })
         local copy = frame(group, 0, 0.473, 1, 0.241, ink, 1)
-        local copyBar = round(frame(copy, 0, 0.085, 0.009, 0.83, "ff4558"), 4)
+        local copyBar = round(frame(copy, 0, 0.085, 0.009, 0.83, DOORS[1].accent), 4)
         local copyLine1 = left(label(copy, DOORS[1].line1, 0.038, 0.01, 0.95, 0.286, white, Enum.Font.GothamBold))
         local copyLine2 = left(label(copy, DOORS[1].line2, 0.038, 0.305, 0.95, 0.283, white, Enum.Font.GothamMedium))
-        local second = left(label(copy, DOORS[1].line3, 0.036, 0.592, 0.62, 0.415, "ff727b"))
+        local second = left(label(copy, DOORS[1].line3, 0.036, 0.592, 0.62, 0.415, DOORS[1].glow))
         new("UIStroke", second, { Color = rgb("300f25"), Thickness = 1.4 })
         -- Botones de tela con el brillo de los ojos del Cosechador.
         local eyes = frame(copy, 0.42, 0.642, 0.158, 0.34, ink, 1)
+        eyes.Visible = DOORS[1].showEyes
         local function followText()
             eyes.Position = UDim2.new(0.036, math.floor(second.TextBounds.X + copy.AbsoluteSize.X * 0.033), 0.642, 0)
         end
@@ -355,6 +362,7 @@ function Interface.start(apis)
             dropdownRows[idx] = { btn = row, stroke = rStroke, check = check }
         end
         refreshDropdownRows()
+        showDoor(1)
         chapterBtn.Activated:Connect(function()
             setDropdownOpen(not dropdownOpen)
         end)
