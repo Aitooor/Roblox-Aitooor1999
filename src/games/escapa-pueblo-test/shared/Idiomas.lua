@@ -221,7 +221,6 @@ Pistas activas • Ganá XP jugando|Hints active • Play to earn XP|Dicas ativa
 Incluye pistas y premios exclusivos|Includes hints and exclusive rewards|Inclui dicas e prêmios exclusivos
 Llevá los fusibles a la estatua y activá la palanca.|Bring fuses to the statue and activate the switch.|Leve os fusíveis à estátua e acione a alavanca.
 Llevá los fusibles naranjas a la estatua.|Bring orange fuses to the statue.|Leve os fusíveis laranja à estátua.
-GENERADOR|GENERATOR|GERADOR
 Volvé a la estatua|Return to the statue|Volte à estátua
 Fusibles|Fuses|Fusíveis
 Palanca roja al norte|Red switch to the north|Alavanca vermelha ao norte
@@ -306,7 +305,6 @@ ESQUIVÁ A CEREDY|DODGE CEREDY|DESVIE DO CEREDY
 MUCHOS PREMIOS|BIG REWARDS|BONS PRÊMIOS
 Sumá monedas y disfraces|Earn coins and outfits|Ganhe moedas e fantasias
 PUERTA AZUL 07|BLUE DOOR 07|PORTA AZUL 07
-Elegí tu rol y dificultad|Pick role & difficulty|Escolha papel e modo
 4 LUCES Y 3 SELLOS|4 LIGHTS & 3 SEALS|4 LUZES E 3 SELOS
 Repará luces y pisá discos|Fix lights & step on seals|Conserte luzes e pise selos
 TURBO [Q] Y PODER [F]|TURBO [Q] & SKILL [F]|TURBO [Q] E PODER [F]
@@ -386,9 +384,261 @@ AURA 67|AURA 67|AURA 67
 LEYENDA|LEGEND|LENDA
 🔑 %s encontró la llave %s/3|🔑 %s found key %s/3|🔑 %s encontrou a chave %s/3
 🔑 ¡3/3 LLAVES! ¡CORRÉ A LA SALIDA!|🔑 3/3 KEYS! RUN TO THE EXIT!|🔑 3/3 CHAVES! CORRA PARA A SAÍDA!
+Hablar|Talk|Falar
+Buscar|Search|Procurar
+JUEGOS DE CEREDY|CEREDY'S GAMES|JOGOS DA CEREDY
+Jugar contra Ceredy|Play vs Ceredy|Jogar contra Ceredy
+Puerta Violeta • Casa 2|Purple Door • House 2|Porta Roxa • Casa 2
+CIUDAD|CITY|CIDADE
+Entrar en la brigada|Join the squad|Entrar na brigada
+Alcalde 67|Mayor 67|Prefeito 67
+Casa 2|House 2|Casa 2
+Casa 3|House 3|Casa 3
+Casa 7|House 7|Casa 7
+Portón|Gate|Portão
+PUERTA ROJA|RED DOOR|PORTA VERMELHA
+OTRA RONDA|ANOTHER ROUND|OUTRA RODADA
+✓ PLAZA|✓ PLAZA|✓ PRAÇA
+CAFÉ LUNA|MOON CAFÉ|CAFÉ LUA
+HOTEL SUR|SOUTH HOTEL|HOTEL SUL
+METRO 67|METRO 67|METRÔ 67
+PANADERÍA|BAKERY|PADARIA
+CINE AURORA|AURORA CINEMA|CINE AURORA
+MERCADO DE NIEVE|SNOW MARKET|MERCADO DE NEVE
+METRO • LÍNEA 67|METRO • LINE 67|METRÔ • LINHA 67
+PAN Y FURIA 67|BREAD & FURY 67|PÃO E FÚRIA 67
+TALLER 67|WORKSHOP 67|OFICINA 67
+↔  DESVÍO  ↔|↔  DETOUR  ↔|↔  DESVIO  ↔
+◷  67|◷  67|◷  67
+CIUDAD   /|CITY   /|CIDADE   /
+CIUDAD   /   APAGÓN|CITY   /   BLACKOUT|CIDADE   /   APAGÃO
+CIUDAD  /  APAGÓN|CITY  /  BLACKOUT|CIDADE  /  APAGÃO
+CIUDAD   •|CITY   •|CIDADE   •
+CIUDAD PERDIDA|LOST CITY|CIDADE PERDIDA
+FASE 1 COMPLETADA • ¡AL PUEBLO!|STAGE 1 CLEAR • TO THE VILLAGE!|FASE 1 COMPLETA • PARA A VILA!
+Saliste de la Ciudad. Ahora escapá del pueblo de noche…|You escaped the City. Now escape the village at night…|Você saiu da Cidade. Agora escape da vila à noite…
+¡Saliste de la Ciudad! El Vigía te sigue… ¡escapá del pueblo!|You escaped the City! The Watcher follows… escape the village!|Você saiu da Cidade! O Vigia te segue… escape da vila!
+PASO 1/3 • ENCIENDE 4 LUCES   %s|STEP 1/3 • TURN ON 4 LIGHTS   %s|PASSO 1/3 • ACENDA 4 LUZES   %s
+PASO 2/3 • PISA 3 SELLOS   %s|STEP 2/3 • STEP ON 3 SEALS   %s|PASSO 2/3 • PISE EM 3 SELOS   %s
+PASO 3/3 • ¡CORRE AL PORTÓN!   %s|STEP 3/3 • RUN TO THE GATE!   %s|PASSO 3/3 • CORRA AO PORTÃO!   %s
+Pisa los 3 discos rosas del centro (%s/3 • %s%%)|Step on the 3 pink center discs (%s/3 • %s%%)|Pise nos 3 discos rosas do centro (%s/3 • %s%%)
+Sin energía. ¡Sobrevive hasta el final!|No power. Survive until the end!|Sem energia. Sobreviva até o final!
+¡Corre al Portón azul! Sigue las flechas del suelo|Run to the blue Gate! Follow the floor arrows|Corra ao Portão azul! Siga as setas do chão
+SIN TIEMPO •|TIME'S UP •|SEM TEMPO •
+🚪 PORTÓN •|🚪 GATE •|🚪 PORTÃO •
+A SALVO   •|SAFE   •|A SALVO   •
+•    Récord de sesión|•    Session best|•    Recorde da sessão
+•   RANGO|•   RANK|•   RANK
+en pie|standing|de pé
+NÚCLEO|CORE|NÚCLEO
+⚡ Veloz • Agarra 3 panes = 🔋 Batería|⚡ Sprinter • Grab 3 loaves = 🔋 Battery|⚡ Veloz • Pegue 3 pães = 🔋 Bateria
+🔋 ¡BATERÍA LISTA! Toca una luz para encenderla ya|🔋 BATTERY READY! Touch a light to power it now|🔋 BATERIA PRONTA! Toque numa luz para acender já
+🔧 Mecánico • Repara 2× rápido (+25s)|🔧 Mechanic • Repairs 2× faster (+25s)|🔧 Mecânico • Repara 2× rápido (+25s)
+🛡️ Guardia • Escudo listo ×1|🛡️ Guard • Shield ready ×1|🛡️ Guarda • Escudo pronto ×1
+🛡️ Guardia • Escudo usado (usa 📣 Atraer)|🛡️ Guard • Shield used (use 📣 Lure)|🛡️ Guarda • Escudo usado (use 📣 Atrair)
+Q   TURBO|Q   TURBO|Q   TURBO
+X   TURBO|X   TURBO|X   TURBO
+☕ TURBO|☕ TURBO|☕ TURBO
+⚡ APAGÓN ×2 PTS|⚡ BLACKOUT ×2 PTS|⚡ APAGÃO ×2 PTS
+🌧️ LLUVIA PANES 67|🌧️ BREAD RAIN 67|🌧️ CHUVA DE PÃES 67
+🍞 PAN DOBLE ×2|🍞 DOUBLE BREAD ×2|🍞 PÃO DUPLO ×2
+🔥 MODO OHIO ×3 PTS|🔥 OHIO MODE ×3 PTS|🔥 MODO OHIO ×3 PTS
+🚋 TRANVÍA FANTASMA|🚋 GHOST TRAM|🚋 BONDE FANTASMA
+🤸 GRAVEDAD LUNAR|🤸 MOON GRAVITY|🤸 GRAVIDADE LUNAR
+🧲 IMÁN|🧲 MAGNET|🧲 ÍMÃ
+¡APAGÓN TOTAL!|TOTAL BLACKOUT!|APAGÃO TOTAL!
+APAGÓN TOTAL|TOTAL BLACKOUT|APAGÃO TOTAL
+¡CORRE AL PORTÓN!|RUN TO THE GATE!|CORRA AO PORTÃO!
+ATRAPADO • Espera el rescate|CAUGHT • Wait for rescue|PEGO • Espere o resgate
+Rescate agotado • Fin de la huida|Rescue expired • Run ended|Resgate esgotado • Fim da fuga
+Rescate •|Rescue •|Resgate •
+Faltan •|Left •|Faltam •
+Otro ↻|Another ↻|Outro ↻
+¡ÚLTIMA SALIDA!|LAST EXIT!|ÚLTIMA SAÍDA!
+⚠ ¡ESQUIVA LAS LLAVES!|⚠ DODGE THE KEYS!|⚠ DESVIE DAS CHAVES!
+⚠ ¡VIENE RÁPIDO!|⚠ COMING FAST!|⚠ VEM RÁPIDO!
+📣 Sirena|📣 Siren|📣 Sirene
+🔦 Luz Der|🔦 Right Light|🔦 Luz Dir
+🔦 Luz Izq|🔦 Left Light|🔦 Luz Esq
+🧭 LUZ:|🧭 LIGHT:|🧭 LUZ:
+ABANDONASTE LA BRIGADA|YOU LEFT THE SQUAD|VOCÊ SAIU DA BRIGADA
+EL VIGÍA TE ATRAPÓ|THE WATCHER CAUGHT YOU|O VIGIA TE PEGOU
+PORTÓN CERRADO|GATE CLOSED|PORTÃO FECHADO
+RONDA INTERRUMPIDA|ROUND INTERRUPTED|RODADA INTERROMPIDA
+SALISTE DE LA COLA|LEFT THE QUEUE|SAIU DA FILA
+GUÍA LOCAL|LOCAL GUIDE|GUIA LOCAL
+ÚLTIMO EN PIE|LAST STANDING|ÚLTIMO DE PÉ
+ESCAPE • CONTENCIÓN|ESCAPE • CONTAINMENT|FUGA • CONTENÇÃO
+CONTENCIÓN • ESCAPE EN GRUPO|CONTAINMENT • GROUP ESCAPE|CONTENÇÃO • FUGA EM GRUPO
+ESCAPE 10/10 • CONTENCIÓN|ESCAPE 10/10 • CONTAINMENT|FUGA 10/10 • CONTENÇÃO
+¡6-7 DENEGADO! 👁️|6-7 DENIED! 👁️|6-7 NEGADO! 👁️
+¡A TIEMPO!|IN TIME!|A TEMPO!
+¡ATRAPADO! • ESPERA RESCATE|CAUGHT! • WAIT FOR RESCUE|PEGO! • ESPERE RESGATE
+¡AURA +670!|AURA +670!|AURA +670!
+¡AURA -1000! 💀|AURA -1000! 💀|AURA -1000! 💀
+¡BAJA ESE AURA! ⚡|DROP THAT AURA! ⚡|ABAIXA ESSA AURA! ⚡
+¡BOCINAZO!|HONK!|BUZINA!
+¡CORTOCIRCUITO! ⚡|SHORT CIRCUIT! ⚡|CURTO-CIRCUITO! ⚡
+¡ESCAPE 10/10!|10/10 ESCAPE!|FUGA 10/10!
+¡ESO DOLIÓ BRO! 💥|THAT HURT BRO! 💥|ISSO DOEU BRO! 💥
+¡GENERADOR ON!|GENERATOR ON!|GERADOR ON!
+¡MIS TOBILLOS! 😭|MY ANKLES! 😭|MEUS TORNOZELOS! 😭
+¡PAN DORADO 67!|GOLDEN BREAD 67!|PÃO DOURADO 67!
+¡POR UN PELO!|CLOSE CALL!|POR UM TRIZ!
+¡RESCATE!|RESCUE!|RESGATE!
+¡SIX SEVEN!  6.7 s|SIX SEVEN!  6.7 s|SIX SEVEN!  6.7 s
+¡VOLVISTE!  ESCUDO 5 s|YOU'RE BACK!  5 s SHIELD|VOLTOU!  ESCUDO 5 s
+☕ ¡TURBO AURA 67!|☕ TURBO AURA 67!|☕ TURBO AURA 67!
+⚡ ESQUIVE:|⚡ DODGE:|⚡ ESQUIVA:
+⚡ Esquiva al Vigía|⚡ Dodge the Watcher|⚡ Desvie do Vigia
+⚡ ¡APAGÓN RELÁMPAGO ×2!|⚡ FLASH BLACKOUT ×2!|⚡ APAGÃO RELÂMPAGO ×2!
+⚡ ¡LUZ INSTANTÁNEA!|⚡ INSTANT LIGHT!|⚡ LUZ INSTANTÂNEA!
+⚡ ¡POR LOS PELOS!|⚡ CLOSE CALL!|⚡ POR UM TRIZ!
+⚡ ¡PRÓXIMA LUZ INSTANTÁNEA!|⚡ NEXT LIGHT INSTANT!|⚡ PRÓXIMA LUZ INSTANTÂNEA!
+⚡ ¡RED REFORZADA! +18s|⚡ GRID BOOSTED! +18s|⚡ REDE REFORÇADA! +18s
+⚡ ¡ROMPETOBILLOS!|⚡ ANKLE BREAKER!|⚡ QUEBRA-TORNOZELO!
+🆘 ÁNGEL:|🆘 ANGEL:|🆘 ANJO:
+🌧️ ¡LLUVIA DE PANES 67!|🌧️ BREAD RAIN 67!|🌧️ CHUVA DE PÃES 67!
+🍞 PAN:|🍞 BREAD:|🍞 PÃO:
+🍞 Pilla 3 panes|🍞 Grab 3 loaves|🍞 Pegue 3 pães
+🍞 ¡LLUVIA DE PANES ×2!|🍞 BREAD RAIN ×2!|🍞 CHUVA DE PÃES ×2!
+🎬 ¡CINE AURORA! +PANES|🎬 AURORA CINEMA! +BREAD|🎬 CINE AURORA! +PÃES
+🎯 RETO:|🎯 CHALLENGE:|🎯 DESAFIO:
+🎯 SELLO|🎯 SEAL|🎯 SELO
+🎯 SELLO %s/3|🎯 SEAL %s/3|🎯 SELO %s/3
+🎯 ¡RETO COMPLETADO!|🎯 CHALLENGE COMPLETE!|🎯 DESAFIO COMPLETO!
+🏃 Corre 10s seguidos|🏃 Run 10s straight|🏃 Corra 10s seguidos
+💥 ¡SIGMA BUMP!|💥 SIGMA BUMP!|💥 SIGMA BUMP!
+📣 ¡VEN AQUÍ, VIGÍA!|📣 OVER HERE, WATCHER!|📣 VEM CÁ, VIGIA!
+🔋 ¡BATERÍA LISTA!|🔋 BATTERY READY!|🔋 BATERIA PRONTA!
+🔋 ¡CARGA INSTANTÁNEA!|🔋 INSTANT CHARGE!|🔋 CARGA INSTANTÂNEA!
+🔋 ¡SELLO TURBO!|🔋 TURBO SEAL!|🔋 SELO TURBO!
+🔥 ¡MODO OHIO ×3 PTS!|🔥 OHIO MODE ×3 PTS!|🔥 MODO OHIO ×3 PTS!
+🔧 ¡TALLER 67! SKILLS LISTAS|🔧 WORKSHOP 67! SKILLS READY|🔧 OFICINA 67! SKILLS PRONTAS
+🚀 ¡IMPULSO NEÓN!|🚀 NEON BOOST!|🚀 IMPULSO NEON!
+🚇 ¡METRO 67! VIGÍA PARALIZADO|🚇 METRO 67! WATCHER STUNNED|🚇 METRÔ 67! VIGIA PARALISADO
+🛒 ¡MERCADO! VELOCIDAD|🛒 MARKET! SPEED UP|🛒 MERCADO! VELOCIDADE
+🛡️ ¡ESCUDO ACTIVADO!|🛡️ SHIELD ACTIVATED!|🛡️ ESCUDO ATIVADO!
+🤸 ¡GRAVEDAD LUNAR!|🤸 MOON GRAVITY!|🤸 GRAVIDADE LUNAR!
+🥇 MVP:|🥇 MVP:|🥇 MVP:
+🧭 ¡LUZ MARCADA!|🧭 LIGHT MARKED!|🧭 LUZ MARCADA!
+🧲 ¡IMÁN DE PANES!|🧲 BREAD MAGNET!|🧲 ÍMÃ DE PÃES!
+ÑAM ×|NOM ×|NHAM ×
+¡CUIDADO CON EL AURA! 😤|WATCH THE AURA! 😤|CUIDADO COM A AURA! 😤
+¡EY! ¡QUE SOY DE AURA67! 🤬|HEY! I'M FROM AURA67! 🤬|EI! EU SOU DA AURA67! 🤬
+¡NO ME EMPUJES, BRO! 💢|DON'T PUSH ME, BRO! 💢|NÃO ME EMPURRA, BRO! 💢
+¡OYE! ¡-6700 AURA! 😡|HEY! -6700 AURA! 😡|EI! -6700 AURA! 😡
+¡PIERDES 67 DE AURA! 😠|YOU LOSE 67 AURA! 😠|VOCÊ PERDE 67 DE AURA! 😠
+¡PURO AURA 67!|PURE AURA 67!|PURA AURA 67!
+¡ZERO AURA, BRO! 💀😡|ZERO AURA, BRO! 💀😡|ZERO AURA, BRO! 💀😡
+¿6 7 O QUÉ? 😎|6 7 OR WHAT? 😎|6 7 OU O QUÊ? 😎
+NO TE REGALES 💀|DON'T SELL 💀|NÃO VACILA 💀
+SIEMPRE 6 7!! 🔥|ALWAYS 6 7!! 🔥|SEMPRE 6 7!! 🔥
+TU AURA: +6700 ✨|YOUR AURA: +6700 ✨|SUA AURA: +6700 ✨
+FULL AURA +6700 ✨|FULL AURA +6700 ✨|FULL AURA +6700 ✨
+SIGMA 6 7 😎|SIGMA 6 7 😎|SIGMA 6 7 😎
+AURA67 ON TOP 👑|AURA67 ON TOP 👑|AURA67 ON TOP 👑
+AURA67GAMES GOD!! ⚡|AURA67GAMES GOD!! ⚡|AURA67GAMES GOD!! ⚡
+Aura67Games GOD 🔥|Aura67Games GOD 🔥|Aura67Games GOD 🔥
+AURA 67!! ⚡|AURA 67!! ⚡|AURA 67!! ⚡
+AURA 67!! 🔥|AURA 67!! 🔥|AURA 67!! 🔥
+Adivinanza|Riddle|Charada
+Alterná los pies. Llegá a 18 pasos antes que la sombra.|Alternate steps. Reach 18 steps before the shadow.|Alterne os pés. Chegue a 18 passos antes da sombra.
+Carrera a la Meta|Race to the Finish|Corrida até a Chegada
+Ceredy descarta una jugada. Usá la pista para ganar o empatar.|Ceredy discards one move. Use the hint to win or draw.|Ceredy descarta uma jogada. Use a dica para vencer ou empatar.
+Dados del Pueblo|Village Dice|Dados da Vila
+Jugá 3 en línea contra Ceredy. Ganar o empatar te mantiene con vida.|Play Tic-Tac-Toe vs Ceredy. Win or draw to survive.|Jogue Jogo da Velha contra Ceredy. Vencer ou empatar te mantém vivo.
+No Parpadees|Don't Blink|Não Pisque
+Piedra, Papel o Tijera|Rock, Paper, Scissors|Pedra, Papel ou Tesoura
+Respondé el acertijo del pueblo antes de que termine el tiempo.|Answer the village riddle before time runs out.|Responda a charada da vila antes que o tempo acabe.
+Superá o igualá a Ceredy. Podés volver a tirar el dado menor una vez.|Beat or tie Ceredy. You can reroll the lower die once.|Supere ou empate com Ceredy. Você pode rolar o dado menor uma vez.
+Ta-Te-Ti|Tic-Tac-Toe|Jogo da Velha
+Tocá una vez por luz verde. Tres aciertos. El rojo te elimina.|Tap once per green light. Three hits. Red eliminates you.|Toque uma vez por luz verde. Três acertos. O vermelho elimina.
+BRÚJULA|COMPASS|BÚSSOLA
+Blanca por dentro, verde por fuera. Si querés que te lo diga, espera.|White inside, green outside. Wait if you want me to tell you.|Branca por dentro, verde por fora. Espere se quiser que eu diga.
+Cuanto más grande es, menos se ve. ¿Qué es?|The bigger it is, the less you see. What is it?|Quanto maior é, menos se vê. O que é?
+EL CABALLO|THE HORSE|O CAVALO
+EL RELOJ|THE CLOCK|O RELÓGIO
+EL RÍO|THE RIVER|O RIO
+EL SILENCIO|SILENCE|O SILÊNCIO
+EL TREN|THE TRAIN|O TREM
+EL VIENTO|THE WIND|O VENTO
+ESCORPIÓN|SCORPION|ESCORPIÃO
+LA NIEBLA|THE FOG|A NEBLINA
+LA OSCURIDAD|DARKNESS|A ESCURIDÃO
+LIMÓN|LEMON|LIMÃO
+MURCIÉLAGO|BAT|MORCEGO
+SANDÍA|WATERMELON|MELANCIA
+Siempre corro y nunca camino, tengo cama y nunca duermo.|I always run and never walk, I have a bed and never sleep.|Sempre corro e nunca caminho, tenho cama e nunca durmo.
+Tiene agujas pero no cose, tiene números pero no cuenta.|It has hands but cannot sew, numbers but cannot count.|Tem ponteiros mas não costura, números mas não conta.
+¿Qué palabra tiene las cinco vocales una sola vez?|Which word has all five vowels once?|Qual palavra tem as cinco vogais uma só vez?
+Ceredy ganó la partida.|Ceredy won the match.|Ceredy venceu a partida.
+No llegaste a responder.|You ran out of time.|O tempo acabou.
+Respuesta incorrecta.|Wrong answer.|Resposta incorreta.
+¡Cruzaste la meta!|You crossed the finish line!|Você cruzou a linha de chegada!
+¡Empate justo!|Fair draw!|Empate justo!
+¡Ganaste 3 en línea!|You won Tic-Tac-Toe!|Você venceu o Jogo da Velha!
+¡Parpadeaste en ROJO!|You blinked on RED!|Você piscou no VERMELHO!
+¡Respuesta correcta!|Correct answer!|Resposta correta!
+CARTA DEL PUEBLO    •    PARA|VILLAGE CARD    •    FOR|CARTA DA VILA    •    PARA
+CEREDY   /|CEREDY   /|CEREDY   /
+CEREDY ELIGIÓ A|CEREDY CHOSE|CEREDY ESCOLHEU
+Cada elección quema una carta.|Each choice burns a card.|Cada escolha queima uma carta.
+Cada juego se usa una sola vez. En el segundo turno todos juegan al escondite.|Each game is used once. Round 2 is hide and seek for all.|Cada jogo é usado uma vez. No 2º turno todos jogam esconde-esconde.
+Ceredy te encontró|Ceredy found you|Ceredy te encontrou
+DE  7|OF  7|DE  7
+EL TELÓN SE CIERRA|THE CURTAIN CLOSES|AS CORTINAS SE FECHAM
+EN JUEGO   •|IN PLAY   •|EM JOGO   •
+EN LA TRIBUNA   •|IN THE STANDS   •|NA ARQUIBANCADA   •
+EN PIE|STANDING|DE PÉ
+ES TU TURNO|YOUR TURN|SUA VEZ
+ESCONDITE   •|HIDE & SEEK   •|ESCONDE-ESCONDE   •
+Elegí tu juego|Choose your game|Escolha seu jogo
+Esperando al grupo…|Waiting for the group…|Esperando o grupo…
+Fin del escondite|Hide & seek over|Fim do esconde-esconde
+Ganó Ceredy|Ceredy wins|Ceredy venceu
+La carta de Ceredy|Ceredy's card|A carta de Ceredy
+Metete en un arbusto y frená|Hide in a bush and stop|Entre num arbusto e pare
+OCULTO   •   Quedate quieto|HIDDEN   •   Stay still|ESCONDIDO   •   Fique quieto
+PERDIÓ EL DUELO|LOST THE DUEL|PERDEU O DUELO
+PUESTO    /    DUELOS    /    PUNTOS|PLACE    /    DUELS    /    POINTS|LUGAR    /    DUELOS    /    PONTOS
+Pasás a la tribuna|Moving to the stands|Indo para a arquibancada
+Podés mirar desde la tribuna|You can watch from the stands|Você pode assistir da arquibancada
+SIGUEN EN PIE   •|STILL STANDING   •|AINDA DE PÉ   •
+Salió|Eliminated|Saiu
+Si pierde, se va del pueblo. Ganá más duelos o quedá último en pie.|If she loses, she leaves. Win more duels or be last standing.|Se ela perder, sai da vila. Vença mais duelos ou seja o último de pé.
+VER BOSQUE|WATCH FOREST|VER FLORESTA
+VER DUELO|WATCH DUEL|VER DUELO
+VER REGLAS|VIEW RULES|VER REGRAS
+Vos elegís el juego. Ella juega limpio.|You pick the game. She plays fair.|Você escolhe o jogo. Ela joga limpo.
+¡AHORA!|NOW!|AGORA!
+¡Ceredy perdió!|Ceredy lost!|Ceredy perdeu!
+¡ESCONDETE!|HIDE!|ESCONDA-SE!
+¡HUSS HUSS HUSS!|HUSS HUSS HUSS!|HUSS HUSS HUSS!
+¡Otra oportunidad en el bosque!|Another chance in the forest!|Outra chance na floresta!
+¡SOBREVIVIÓ!|SURVIVED!|SOBREVIVEU!
+¡Sobreviviste!|You survived!|Você sobreviveu!
+¡TE VIO!   Perdela entre los árboles|SPOTTED!   Lose her in the trees|TE VIU!   Despiste-a entre as árvores
+¡Te encontró! Mirá quién sobrevive|Found you! Watch who survives|Te encontrou! Veja quem sobrevive
+¿A QUIÉN LE TOCA?|WHO'S NEXT?|QUEM VAI AGORA?
+•   Ceredy la descartó|•   Ceredy discarded it|•   Ceredy descartou
+MOVERME|MOVE|MOVER
++10 monedas   +15 XP|+10 coins   +15 XP|+10 moedas   +15 XP
+Continuación|Continue|Continuação
+Volvé a la partida tras una captura. Un uso.|Return to the match after a capture. One use.|Volte à partida após uma captura. Um uso.
+Volvé con escudo •|Return with shield •|Volte com escudo •
+No se pudo abrir tu progreso. Volvé a entrar.|Could not load your progress. Please rejoin.|Não foi possível carregar seu progresso. Entre novamente.
+No se pudo guardar el perfil|Could not save profile|Não foi possível salvar o perfil
+Se interrumpió el guardado. Volvé a entrar.|Save was interrupted. Please rejoin.|O salvamento foi interrompido. Entre novamente.
+No se pudo aplicar el artículo|Could not apply the item|Não foi possível aplicar o item
+Se verificará la reserva pendiente|Pending reservation will be verified|A reserva pendente será verificada
+• Robux|• Robux|• Robux
+Ciudadano Aura|Citizen Aura|Cidadão Aura
+Ciudadano Sigma|Citizen Sigma|Cidadão Sigma
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local Translator = require(
     game:GetService("ReplicatedStorage")
         :WaitForChild("Framework")
@@ -752,11 +1002,80 @@ local lang = {
     id = detectInitialId(rawLocale, nil),
 }
 
+local translateAll -- forward declaration
+
+local function applyDialect(entry, key: string): string
+    local id = lang.id
+    if id == 1 then
+        return toSpainSpanish(if entry then entry[1] else key)
+    elseif id == 2 then
+        return if entry then entry[1] else key
+    elseif id == 3 then
+        return toLatamSpanish(if entry then entry[1] else key)
+    elseif id == 4 then
+        return if entry then entry[2] else key
+    elseif id == 5 then
+        return toBritishEnglish(if entry then entry[2] else key)
+    elseif id == 6 then
+        return if entry then entry[3] else key
+    elseif id == 7 then
+        return toPortugalPortuguese(if entry then entry[3] else key)
+    end
+    local code = OPTIONS[id] and OPTIONS[id].code
+    local tbl = code and EXTRA[code]
+    return (tbl and tbl[key]) or (if entry then entry[2] else key)
+end
+
+-- Precompile %s templates from the dictionary, longest static text first.
+local function escapeLuaPattern(s: string): string
+    return (string.gsub(s, "([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1"))
+end
+
+local templates = {}
+for key, entry in baseTbl.dict do
+    if string.find(key, "%s", 1, true) then
+        local staticLen = #string.gsub(key, "%%s", "")
+        local pat = "^" .. string.gsub(escapeLuaPattern(key), "%%%%s", "(.+)") .. "$"
+        table.insert(templates, { key = key, entry = entry, pattern = pat, weight = staticLen })
+    end
+end
+table.sort(templates, function(a, b)
+    if a.weight ~= b.weight then
+        return a.weight > b.weight
+    end
+    return #a.key > #b.key
+end)
+
+local function formatArgs(value: string, ...): string
+    local count = select("#", ...)
+    if count == 0 then
+        return value
+    end
+    local args = { ... }
+    if count == 1 then
+        if args[1] == nil then
+            return value
+        end
+        return (string.gsub(value, "%%s", function()
+            return tostring(args[1])
+        end))
+    end
+    local idx = 0
+    return (string.gsub(value, "%%s", function()
+        idx += 1
+        local v = args[idx]
+        return if v ~= nil then tostring(v) else ""
+    end))
+end
+
 local function notify()
     for lbl, key in lang.labels do
         if lbl.Parent then
             lbl.Text = lang.t(key)
         end
+    end
+    if translateAll then
+        translateAll()
     end
     for _, fn in listeners do
         task.spawn(fn, lang.id)
@@ -764,43 +1083,223 @@ local function notify()
 end
 
 function lang.attach(_api)
-    -- Kept for backwards compatibility with Interface.lua; 8-language engine stays active.
+    -- Kept for backwards compatibility with Interface.lua; 12-language engine stays active.
 end
 
 function lang.onChanged(fn)
     table.insert(listeners, fn)
 end
 
-function lang.t(key: string, arg: any?): string
-    local entry = baseTbl.dict[key]
-    local value = key
-    local id = lang.id
-    if id == 1 then
-        value = toSpainSpanish(if entry then entry[1] else key)
-    elseif id == 2 then
-        value = if entry then entry[1] else key
-    elseif id == 3 then
-        value = toLatamSpanish(if entry then entry[1] else key)
-    elseif id == 4 then
-        value = if entry then entry[2] else key
-    elseif id == 5 then
-        value = toBritishEnglish(if entry then entry[2] else key)
-    elseif id == 6 then
-        value = if entry then entry[3] else key
-    elseif id == 7 then
-        value = toPortugalPortuguese(if entry then entry[3] else key)
-    else
-        local code = OPTIONS[id] and OPTIONS[id].code
-        local tbl = code and EXTRA[code]
-        value = (tbl and tbl[key]) or (if entry then entry[2] else key)
+function lang.t(key: string, ...): string
+    local value = applyDialect(baseTbl.dict[key], key)
+    return formatArgs(value, ...)
+end
+
+local PREFIXES = {
+    "🎁 ", "🔑 ", "🚪 ", "✓ ", "⚡ ", "🔥 ", "🍞 ", "🎯 ", "🏃 ", "💥 ", "📣 ",
+    "🔋 ", "🔧 ", "🚀 ", "🚇 ", "🛒 ", "🛡️ ", "🤸 ", "🥇 ", "🧭 ", "🧲 ", "⚠ ",
+    "🆘 ", "🌧️ ", "🎬 ", "☕ ", "🔦 ", "🌐 ", "★ ",
+}
+
+local function translateSingle(raw: string): string
+    local entry = baseTbl.dict[raw]
+    if entry then
+        return applyDialect(entry, raw)
     end
-    if arg ~= nil then
-        local formatted = string.gsub(value, "%%s", function()
-            return tostring(arg)
+    for _, tpl in templates do
+        local caps = { string.match(raw, tpl.pattern) }
+        if #caps > 0 then
+            local translated = applyDialect(tpl.entry, tpl.key)
+            return formatArgs(translated, table.unpack(caps))
+        end
+    end
+    return raw
+end
+
+function lang.translateText(raw: string): string
+    if type(raw) ~= "string" or raw == "" then
+        return raw
+    end
+    -- Fast path: exact match
+    local direct = baseTbl.dict[raw]
+    if direct then
+        return applyDialect(direct, raw)
+    end
+    -- Leading/trailing whitespace preserved
+    local lead, core, trail = string.match(raw, "^(%s*)(.-)(%s*)$")
+    if core == "" then
+        return raw
+    end
+    if core ~= raw then
+        local t = lang.translateText(core)
+        return if t ~= core then lead .. t .. trail else raw
+    end
+    -- Template match (e.g. "🔑 Aitooor encontró la llave 2/3")
+    local tplHit = translateSingle(core)
+    if tplHit ~= core then
+        return tplHit
+    end
+    -- Prefix/icon fallback
+    for _, pref in PREFIXES do
+        if string.sub(core, 1, #pref) == pref then
+            local rest = string.sub(core, #pref + 1)
+            local t = lang.translateText(rest)
+            if t ~= rest then
+                return pref .. t
+            end
+        end
+    end
+    -- Separator fallback (e.g. "TOP • MONEDAS", "CIUDAD   /   APAGÓN", "🧭 LUZ: ...")
+    for _, sep in { "   •   ", "   /   ", "  •  ", "  /  ", " • ", " / ", ": " } do
+        if string.find(core, sep, 1, true) then
+            local parts = string.split(core, sep)
+            local changed = false
+            for i, part in parts do
+                local t = translateSingle(part)
+                if t ~= part then
+                    parts[i] = t
+                    changed = true
+                end
+            end
+            if changed then
+                return table.concat(parts, sep)
+            end
+        end
+    end
+    return raw
+end
+
+-- Client-side global live watcher: translates PlayerGui + Workspace labels, prompts and placeholders.
+local watcherStarted = false
+local originals = setmetatable({}, { __mode = "k" })
+local writing = setmetatable({}, { __mode = "k" })
+local tracked = setmetatable({}, { __mode = "k" })
+
+local function isSkipped(inst: Instance): boolean
+    local cur: Instance? = inst
+    while cur do
+        if cur:GetAttribute("NoAutoI18n") == true then
+            return true
+        end
+        cur = cur.Parent
+    end
+    return false
+end
+
+local function propsFor(inst: Instance): { string }?
+    if inst:IsA("TextLabel") or inst:IsA("TextButton") then
+        return { "Text" }
+    elseif inst:IsA("TextBox") then
+        return { "PlaceholderText" }
+    elseif inst:IsA("ProximityPrompt") then
+        return { "ActionText", "ObjectText" }
+    end
+    return nil
+end
+
+local function applyProp(inst: Instance, prop: string)
+    if writing[inst] or isSkipped(inst) then
+        return
+    end
+    local okGet, curVal = pcall(function()
+        return (inst :: any)[prop]
+    end)
+    if not okGet or type(curVal) ~= "string" then
+        return
+    end
+    local map = originals[inst]
+    if not map then
+        map = {}
+        originals[inst] = map
+    end
+    if map[prop] == nil then
+        map[prop] = curVal
+    end
+    local sourceVal = map[prop]
+    local targetVal = lang.translateText(sourceVal)
+    if targetVal ~= curVal then
+        writing[inst] = true
+        pcall(function()
+            (inst :: any)[prop] = targetVal
         end)
-        return formatted
+        writing[inst] = nil
     end
-    return value
+end
+
+local function watchInstance(inst: Instance)
+    if tracked[inst] then
+        return
+    end
+    local props = propsFor(inst)
+    if not props then
+        return
+    end
+    tracked[inst] = props
+    if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
+        (inst :: GuiObject).AutoLocalize = false
+    end
+    for _, prop in props do
+        applyProp(inst, prop)
+        inst:GetPropertyChangedSignal(prop):Connect(function()
+            if writing[inst] or isSkipped(inst) then
+                return
+            end
+            local okGet, curVal = pcall(function()
+                return (inst :: any)[prop]
+            end)
+            if not okGet or type(curVal) ~= "string" then
+                return
+            end
+            local map = originals[inst]
+            if not map then
+                map = {}
+                originals[inst] = map
+            end
+            map[prop] = curVal
+            applyProp(inst, prop)
+        end)
+    end
+    inst.Destroying:Once(function()
+        tracked[inst] = nil
+        originals[inst] = nil
+        writing[inst] = nil
+    end)
+end
+
+translateAll = function()
+    for inst, props in tracked do
+        if inst.Parent and not isSkipped(inst) then
+            for _, prop in props do
+                applyProp(inst, prop)
+            end
+        end
+    end
+end
+
+function lang.watchAll()
+    if watcherStarted or not RunService:IsClient() then
+        return
+    end
+    watcherStarted = true
+    local function attachRoot(root: Instance)
+        for _, desc in root:GetDescendants() do
+            watchInstance(desc)
+        end
+        root.DescendantAdded:Connect(watchInstance)
+    end
+    task.spawn(function()
+        attachRoot(workspace)
+    end)
+    task.spawn(function()
+        local lp = Players.LocalPlayer
+        if not lp then
+            return
+        end
+        local pg = lp:WaitForChild("PlayerGui", 15)
+        if pg then
+            attachRoot(pg)
+        end
+    end)
 end
 
 function lang.bind(label: TextLabel, key: string)
@@ -842,5 +1341,7 @@ task.spawn(function()
         end
     end
 end)
+
+lang.watchAll()
 
 return lang

@@ -1019,6 +1019,7 @@ function Interface.start(apis)
         BorderSizePixel = 0,
         AutoButtonColor = true,
     })
+    langBtn:SetAttribute("NoAutoI18n", true)
     round(langBtn, 10)
     new("UIStroke", langBtn, {
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -1091,6 +1092,7 @@ function Interface.start(apis)
         BackgroundTransparency = 1,
         ZIndex = 21,
     })
+    langGrid:SetAttribute("NoAutoI18n", true)
     new("UIGridLayout", langGrid, {
         CellSize = UDim2.fromScale(0.313, 0.22),
         CellPadding = UDim2.fromScale(0.03, 0.04),
