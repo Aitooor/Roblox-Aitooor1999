@@ -34,6 +34,13 @@ return function(gui, panel, net, theme, roleRow)
         b.TextWrapped = true
         b.Visible = false
         b.ZIndex = 7
+        if i == 1 or i == 2 then
+            local st = Instance.new("UIStroke")
+            st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            st.Thickness = 1.6
+            st.Color = Color3.fromHex("4be8ff")
+            st.Parent = b
+        end
         b.Activated:Connect(function()
             if handlers[i] then
                 handlers[i]()
@@ -176,16 +183,18 @@ return function(gui, panel, net, theme, roleRow)
             if s.hasFlashlight then
                 local pct = s.battery or 0
                 local onTag = if s.flashlightOn then "ON" else "OFF"
-                local xOff = if s.hasPistol then -82 else 0
-                buttons[1].Size = UDim2.fromOffset(154, 36)
-                buttons[1].Position = UDim2.new(0.5, xOff, 0, 154)
+                local xOff = if s.hasPistol then -80 else 0
+                buttons[1].AnchorPoint = Vector2.new(0.5, 1)
+                buttons[1].Size = UDim2.fromOffset(148, 38)
+                buttons[1].Position = UDim2.new(0.5, xOff, 1, -104)
                 button(1, string.format("[F] 🔦 %s %d%%", onTag, pct), send("flashlight"))
-                buttons[1].BackgroundColor3 = Color3.fromHex(if s.flashlightOn then "ffe169" elseif pct > 0 then theme.Mint else "3a364d")
-                buttons[1].TextColor3 = Color3.fromHex(if pct > 0 then theme.Ink else theme.Cream)
+                buttons[1].BackgroundColor3 = Color3.fromHex(if s.flashlightOn then "ffe169" elseif pct > 0 then theme.Mint else "242138")
+                buttons[1].TextColor3 = Color3.fromHex(if pct > 0 then theme.Ink else "b7b3d1")
             end
             if s.hasPistol then
-                buttons[2].Size = UDim2.fromOffset(144, 36)
-                buttons[2].Position = UDim2.new(0.5, 82, 0, 154)
+                buttons[2].AnchorPoint = Vector2.new(0.5, 1)
+                buttons[2].Size = UDim2.fromOffset(140, 38)
+                buttons[2].Position = UDim2.new(0.5, 80, 1, -104)
                 local pCd = s.pistolCd or 0
                 if pCd <= 0 then
                     button(2, "[G] 🔫 " .. I.t("Pistola"), send("pistol"))
@@ -201,7 +210,7 @@ return function(gui, panel, net, theme, roleRow)
                     .. " m"
             end
             if s.warning then
-                alert = "⚠ ¡ESQUIVA LAS LLAVES!"
+                alert = "⚠ ¡VIENE EL VIGÍA!"
             elseif s.burst then
                 alert = "⚠ ¡VIENE RÁPIDO!"
             end

@@ -687,4 +687,8 @@ Gana %s monedas jugando|Gagne %s pièces en jouant|Verdiene %s Münzen beim Spie
 ¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO|Niveau 2 terminé ! +80 ◆ +2 🎡 • Niveau 3 PRO|Stufe 2 fertig! +80 ◆ +2 🎡 • Stufe 3 PRO|Level 2 selesai! +80 ◆ +2 🎡 • Level 3 PRO|レベル2完了！+80 ◆ +2 🎡 • レベル3 PRO|레벨 2 완료! +80 ◆ +2 🎡 • 레벨 3 PRO
 ¡Misiones PRO completadas! +120 ◆ +2 🎡|Missions PRO terminées ! +120 ◆ +2 🎡|PRO-Quests fertig! +120 ◆ +2 🎡|Misi PRO selesai! +120 ◆ +2 🎡|PROクエスト完了！+120 ◆ +2 🎡|PRO 퀘스트 완료! +120 ◆ +2 🎡
 🔑 LLAVE DE ESCAPE|🔑 CLÉ DE FUITE|🔑 FLUCHTSCHLÜSSEL|🔑 KUNCI KABUR|🔑 脱出の鍵|🔑 탈출 열쇠
+⚡ GENERADORES %s/4   •   %s|⚡ GÉNÉRATEURS %s/4   •   %s|⚡ GENERATOREN %s/4   •   %s|⚡ GENERATOR %s/4   •   %s|⚡ 発電機 %s/4   •   %s|⚡ 발전기 %s/4   •   %s
+🔑 BUSCA LA LLAVE DORADA   •   %s|🔑 CHERCHE LA CLÉ D'OR   •   %s|🔑 FINDE DEN GOLDENEN SCHLÜSSEL   •   %s|🔑 CARI KUNCI EMAS   •   %s|🔑 黄金の鍵を探せ   •   %s|🔑 황금 열쇠를 찾으세요   •   %s
+🚪 ¡CORRE AL PORTÓN!   •   %s|🚪 COURS AU PORTAIL !   •   %s|🚪 LAUF ZUM TOR!   •   %s|🚪 LARI KE GERBANG!   •   %s|🚪 ゲートへ走れ！   •   %s|🚪 정문으로 달리세요!   •   %s
+⚠ ¡VIENE EL VIGÍA!|⚠ LE VEILLEUR ARRIVE !|⚠ DER WÄCHTER KOMMT!|⚠ PENGAWAS DATANG!|⚠ 監視者が来る！|⚠ 감시자가 옵니다!
 ]]

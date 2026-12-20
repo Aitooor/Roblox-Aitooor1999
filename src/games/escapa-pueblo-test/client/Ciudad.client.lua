@@ -79,15 +79,42 @@ queueTitleMax.Parent = queueTitle
 local district = require(script.Parent:WaitForChild("DistritoHUD"))(gui, panel, net, theme)
 local stunned = false
 local charging = false
-local header = panel(gui, "Estado", 0, 6, 336, 31, 14)
-local hint = panel(gui, "Objetivo", 0, 74, 336, 40, 13)
+local header = panel(gui, "Estado", 0, 10, 356, 38, 15)
+header.BackgroundColor3 = Color3.fromHex("131226")
+header.BackgroundTransparency = 0.08
+header.Font = Enum.Font.GothamBlack
+header:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
+local headerStroke = Instance.new("UIStroke")
+headerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+headerStroke.Thickness = 1.8
+headerStroke.Color = Color3.fromHex("4be8ff")
+headerStroke.Parent = header
+local hint = panel(gui, "Objetivo", 0, 88, 336, 30, 12)
+hint.BackgroundColor3 = Color3.fromHex("16142c")
+hint.BackgroundTransparency = 0.14
+hint:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 10)
+local hintStroke = Instance.new("UIStroke")
+hintStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+hintStroke.Thickness = 1.4
+hintStroke.Color = Color3.fromHex("433f73")
+hintStroke.Parent = hint
 hint.TextWrapped = true
 local cells = {}
+local cellStrokes = {}
 for i = 1, 4 do
-    cells[i] = panel(gui, "Circuito", (i - 2.5) * 85, 41, 81, 29, 13)
+    cells[i] = panel(gui, "Circuito", (i - 2.5) * 88, 54, 84, 28, 12)
+    cells[i].BackgroundColor3 = Color3.fromHex("16142c")
+    cells[i].BackgroundTransparency = 0.14
+    cells[i]:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 10)
+    local cs = Instance.new("UIStroke")
+    cs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    cs.Thickness = 1.4
+    cs.Color = Color3.fromHex("433f73")
+    cs.Parent = cells[i]
+    cellStrokes[i] = cs
 end
 local quit = panel(gui, "Salir", 0, 12, 72, 34, 12, true)
-quit.Position = UDim2.new(1, -178, 0, 12)
+quit.Position = UDim2.new(1, -220, 0, 12)
 quit.Text = I.t(theme.Exit)
 quit.BackgroundColor3 = Color3.fromHex(theme.Mint)
 quit.TextColor3 = Color3.fromHex(theme.Ink)
@@ -98,9 +125,17 @@ end)
 quit.Activated:Connect(function()
     net:FireServer("leave")
 end)
-local warning = panel(gui, "Alerta", 0, 119, 180, 30, 12)
+local warning = panel(gui, "Alerta", 0, 92, 210, 30, 13)
+warning.BackgroundColor3 = Color3.fromHex("3a1020")
+warning.BackgroundTransparency = 0.08
+warning:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 10)
+local warnStroke = Instance.new("UIStroke")
+warnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+warnStroke.Thickness = 1.6
+warnStroke.Color = Color3.fromHex("ff3860")
+warnStroke.Parent = warning
 warning.Visible = false
-warning.TextColor3 = Color3.fromHex("ffb57d")
+warning.TextColor3 = Color3.fromHex("ffe0e6")
 local levelNames = theme.Levels
 local voteOutlines = {}
 local activeLevel = 2
@@ -660,16 +695,46 @@ net.OnClientEvent:Connect(
             local mins = math.floor(left / 60)
             local secs = left % 60
             local pNum = phase or currentPhase
+            local litCount = 0
+            local all = true
+            local low
+            for i, seconds in b do
+                if seconds > 0 then
+                    litCount += 1
+                else
+                    all = false
+                end
+                if seconds == 10 or seconds == 3 then
+                    low = names[i] .. " • " .. seconds .. " s"
+                end
+                cells[i].Visible = pNum == 1
+                if seconds > 0 then
+                    cells[i].Text = "⚡ " .. names[i] .. " " .. seconds .. "s"
+                    cells[i].TextColor3 = cyan
+                    cells[i].BackgroundColor3 = Color3.fromHex("14263a")
+                    cellStrokes[i].Color = Color3.fromHex("4be8ff")
+                else
+                    cells[i].Text = "● " .. names[i]
+                    cells[i].TextColor3 = Color3.fromHex("ff8f8f")
+                    cells[i].BackgroundColor3 = Color3.fromHex("1e1426")
+                    cellStrokes[i].Color = Color3.fromHex("5c2436")
+                end
+            end
+            local timeStr = string.format("%d:%02d", mins, secs)
             if status.scanCountdown and status.scanCountdown > 0 then
                 header.Text = string.format("⚠ ESCANEO EN %d — ¡CORRE A UNA LUZ!", status.scanCountdown)
+                headerStroke.Color = Color3.fromHex("ff2a55")
             elseif pNum == 1 then
-                header.Text = string.format("PASO 1/3 • ENCIENDE 4 LUCES   %d:%02d", mins, secs)
+                header.Text = string.format("⚡ GENERADORES %d/4   •   %s", litCount, timeStr)
+                headerStroke.Color = Color3.fromHex("4be8ff")
             elseif pNum == 2 then
-                header.Text = string.format("PASO 2/3 • AGARRA LA LLAVE   %d:%02d", mins, secs)
+                header.Text = string.format("🔑 BUSCA LA LLAVE DORADA   •   %s", timeStr)
+                headerStroke.Color = Color3.fromHex("ffd45a")
             else
-                header.Text = string.format("PASO 3/3 • ¡CORRE AL PORTÓN!   %d:%02d", mins, secs)
+                header.Text = string.format("🚪 ¡CORRE AL PORTÓN!   •   %s", timeStr)
+                headerStroke.Color = Color3.fromHex("ff3860")
             end
-            header.TextColor3 = if pNum >= 3 then crimson elseif safe then cyan else amber
+            header.TextColor3 = if pNum >= 3 then crimson elseif pNum == 2 then Color3.fromHex("ffd45a") elseif safe then cyan else amber
             if danger then
                 warning.Visible = true
                 warning.Text = if safe
@@ -680,18 +745,7 @@ net.OnClientEvent:Connect(
             if left <= 0 then
                 header.Text = "SIN TIEMPO • " .. alive .. " en pie"
                 header.TextColor3 = crimson
-            end
-            local all = true
-            local low
-            for i, seconds in b do
-                if seconds == 0 then
-                    all = false
-                end
-                if seconds == 10 or seconds == 3 then
-                    low = names[i] .. " • " .. seconds .. " s"
-                end
-                cells[i].Text = names[i] .. "  " .. (if seconds > 0 then "✓ " .. seconds .. "s" else "❌ OFF")
-                cells[i].TextColor3 = if seconds > 0 then cyan else amber
+                headerStroke.Color = Color3.fromHex("ff2a55")
             end
             for i, m in markers do
                 m.Parent.Enabled = if i == 5
@@ -705,17 +759,27 @@ net.OnClientEvent:Connect(
                 escapeMarker.Parent.Enabled = pNum >= 3
                 escapeMarker.Text = "🚪 PORTÓN • " .. math.floor((root.Position - escapePos).Magnitude) .. " m"
             end
-            local perk = if role == "Guardia"
-                then "🔦 Guardia • [F] Linterna + [G] Pistola aturdidora"
-                elseif status.hasFlashlight then "🔦 Ciudadano • Enciende 4 generadores ([F] Linterna)"
-                else "⚡ Ciudadano • Enciende los 4 generadores"
-            hint.Text = if status.frozen
+            local urgentHint = if status.frozen
                 then "⚠ ¡PARALIZADO! Espera 2.5 s"
                 elseif left <= 0 then "Sin energía. ¡Sobrevive hasta el final!"
-                elseif pNum >= 3 and escapePos then "¡Corre al Portón azul! Sigue las flechas del suelo"
-                elseif status.doorOpen and not status.hasKey then "🚨 ¡PUERTA ABIERTA! Agarra la llave del centro"
-                elseif repair then perk .. "\n⚡ Reconectando… " .. repair .. " s"
-                else perk .. "\nEnciende las 4 luces para abrir la puerta eléctrica"
+                elseif repair then "⚡ Reconectando… " .. repair .. " s"
+                elseif status.crossed then "✓ ¡Saliste!"
+                elseif status.trapped then "ATRAPADO • Espera el rescate"
+                else nil
+            hint.Position = UDim2.new(0.5, 0, 0, if pNum == 1 then 88 else 54)
+            if urgentHint then
+                hint.Visible = true
+                hint.Text = urgentHint
+                hintStroke.Color = if status.frozen or left <= 0 then Color3.fromHex("ff3860") else Color3.fromHex("4be8ff")
+            else
+                hint.Visible = false
+            end
+            warning.Position = UDim2.new(
+                0.5,
+                0,
+                0,
+                if hint.Visible then (if pNum == 1 then 124 else 90) else (if pNum == 1 then 88 else 54)
+            )
             status.low = low
             district.update(status, role, hint, warning, root, left, header)
             arcade.enableTurbo(not status.crossed and not status.trapped)

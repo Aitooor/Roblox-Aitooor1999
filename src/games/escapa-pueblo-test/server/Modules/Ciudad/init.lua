@@ -595,7 +595,7 @@ return function(town, enter, leave, onEscape, registerReplay)
         local keyPart = Instance.new("Part")
         keyPart.Name = "LlaveEscape"
         keyPart.Shape = Enum.PartType.Ball
-        keyPart.Size = V(2.0, 2.0, 2.0)
+        keyPart.Size = V(1.1, 1.1, 1.1)
         keyPart.CFrame = C(keyPos)
         keyPart.Anchored = true
         keyPart.CanCollide = false
@@ -604,6 +604,27 @@ return function(town, enter, leave, onEscape, registerReplay)
         keyPart.Material = Enum.Material.Neon
         keyPart.Color = Color3.fromHex("ffd45a")
         keyPart.Transparency = 1
+        local keyParts = {}
+        local function addKeyPiece(name, size, offset, shape)
+            local piece = Instance.new("Part")
+            piece.Name = name
+            piece.Shape = shape or Enum.PartType.Block
+            piece.Size = size
+            piece.CFrame = C(keyPos + offset)
+            piece.Anchored = true
+            piece.CanCollide = false
+            piece.CanTouch = false
+            piece.CanQuery = false
+            piece.Material = Enum.Material.Neon
+            piece.Color = Color3.fromHex("ffd45a")
+            piece.Transparency = 1
+            piece.Parent = keyPart
+            table.insert(keyParts, piece)
+        end
+        addKeyPiece("Aro", V(0.45, 1.7, 1.7), V(-1.2, 0.2, 0), Enum.PartType.Cylinder)
+        addKeyPiece("Cuerpo", V(2.4, 0.36, 0.36), V(0.4, 0.2, 0))
+        addKeyPiece("Diente1", V(0.32, 0.7, 0.32), V(1.0, -0.25, 0))
+        addKeyPiece("Diente2", V(0.32, 0.9, 0.32), V(1.45, -0.35, 0))
         local keyLight = Instance.new("PointLight")
         keyLight.Color = Color3.fromHex("ffd45a")
         keyLight.Range = 22
@@ -1629,7 +1650,10 @@ return function(town, enter, leave, onEscape, registerReplay)
                 alarmActive = true
                 electricDoor.CanCollide = false
                 electricDoor.Transparency = 1
-                keyPart.Transparency = 0.05
+                keyPart.Transparency = 1
+                for _, kp in keyParts do
+                    kp.Transparency = 0
+                end
                 keyLight.Enabled = true
                 keyBeam.Transparency = 0.52
                 keyTag.Enabled = true
@@ -1645,6 +1669,9 @@ return function(town, enter, leave, onEscape, registerReplay)
                     if not m.down and not m.crossed and (flat(m.r) - keyPos).Magnitude <= 7.5 then
                         hasKey = true
                         keyPart.Transparency = 1
+                        for _, kp in keyParts do
+                            kp.Transparency = 1
+                        end
                         keyLight.Enabled = false
                         keyBeam.Transparency = 1
                         keyTag.Enabled = false

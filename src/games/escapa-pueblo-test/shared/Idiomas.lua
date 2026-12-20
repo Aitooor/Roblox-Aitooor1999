@@ -688,6 +688,10 @@ Gana %s monedas jugando|Earn %s coins playing|Ganhe %s moedas jogando
 ¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO|Level 2 complete! +80 ◆ +2 🎡 • Level 3 PRO|Nível 2 concluído! +80 ◆ +2 🎡 • Nível 3 PRO
 ¡Misiones PRO completadas! +120 ◆ +2 🎡|PRO quests complete! +120 ◆ +2 🎡|Missões PRO concluídas! +120 ◆ +2 🎡
 🔑 LLAVE DE ESCAPE|🔑 ESCAPE KEY|🔑 CHAVE DE FUGA
+⚡ GENERADORES %s/4   •   %s|⚡ GENERATORS %s/4   •   %s|⚡ GERADORES %s/4   •   %s
+🔑 BUSCA LA LLAVE DORADA   •   %s|🔑 FIND THE GOLDEN KEY   •   %s|🔑 PROCURE A CHAVE DOURADA   •   %s
+🚪 ¡CORRE AL PORTÓN!   •   %s|🚪 RUN TO THE GATE!   •   %s|🚪 CORRA AO PORTÃO!   •   %s
+⚠ ¡VIENE EL VIGÍA!|⚠ WATCHER INCOMING!|⚠ O VIGIA ESTÁ VINDO!
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
