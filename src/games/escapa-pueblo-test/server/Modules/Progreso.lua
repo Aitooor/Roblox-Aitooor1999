@@ -273,8 +273,10 @@ function P.award(p, mode, reason)
             if streak > 1 and coins > 0 then
                 local bonusPct = math.min(streak - 1, 5) * 10
                 coins += math.floor(coins * bonusPct / 100)
-                if roundState and roundState:FindFirstChild("Aviso") then
-                    roundState.Aviso:FireClient(p, string.format("🔥 ¡RACHA DE %d ESCAPES! +%d%% ◆", streak, bonusPct))
+                local partida = game:GetService("ReplicatedStorage"):FindFirstChild("Partida")
+                local av = (roundState and roundState:FindFirstChild("Aviso")) or (partida and partida:FindFirstChild("Aviso"))
+                if av then
+                    av:FireClient(p, string.format("🔥 ¡RACHA DE %d ESCAPES! +%d%% ◆", streak, bonusPct))
                 end
             end
         end

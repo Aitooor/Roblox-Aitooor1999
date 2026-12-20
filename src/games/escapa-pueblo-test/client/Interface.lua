@@ -2119,11 +2119,11 @@ function Interface.start(apis)
     })
     round(dailyCard, 12)
     new("UIStroke", dailyCard, { Color = rgb("b485ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local dailyTitle = left(label(dailyCard, T("RACHA DIARIA"), 0.04, 0.14, 0.56, 0.34, gold, Enum.Font.GothamBlack))
+    local dailyTitle = left(label(dailyCard, T("RACHA DIARIA"), 0.04, 0.14, 0.30, 0.34, gold, Enum.Font.GothamBlack))
     dailyTitle.ZIndex = 47
-    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.04, 0.52, 0.30, 0.32, white, Enum.Font.GothamBold))
+    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.04, 0.52, 0.58, 0.32, white, Enum.Font.GothamBold))
     dailySub.ZIndex = 47
-    local streakMissionsPill = round(frame(dailyCard, 0.35, 0.50, 0.27, 0.38, "ff6a2b", 0.08), 999)
+    local streakMissionsPill = round(frame(dailyCard, 0.35, 0.12, 0.27, 0.36, "ff6a2b", 0.08), 999)
     streakMissionsPill.Name = "RachaMisiones"
     streakMissionsPill.Visible = false
     streakMissionsPill.ZIndex = 47
