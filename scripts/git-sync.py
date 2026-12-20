@@ -127,12 +127,15 @@ def checkpoints(root, send=True):
     if not re.fullmatch("[a-f0-9]{10}", device):
         device = os.urandom(5).hex()
         git(root, "config", "--local", "aura67.device", device)
+    active_refs = set()
     for record in git(root, "worktree", "list", "--porcelain", "-z").split("\0\0"):
         lines = record.split("\0")
         path = Path(lines[0].removeprefix("worktree "))
         branch = next((v[18:] for v in lines if v.startswith("branch refs/heads/")), "")
         if not branch or not path.is_dir() or branch.startswith("backup/") or any(v.startswith("locked") for v in lines):
             continue
+        slot = hashlib.sha256(str(path).encode()).hexdigest()[:7]
+        active_refs.add(f"refs/aura67/{device}-{slot}/{branch}")
         try:
             gitdir = Path(git(path, "rev-parse", "--absolute-git-dir"))
             if any((gitdir / flag).exists() for flag in ("index.lock", "MERGE_HEAD", "rebase-apply", "rebase-merge", "CHERRY_PICK_HEAD")):
@@ -143,6 +146,8 @@ def checkpoints(root, send=True):
     if send:
         for line in git(root, "for-each-ref", "--format=%(refname) %(objectname)", "refs/aura67/").splitlines():
             ref, tip = line.split()
+            if ref not in active_refs:
+                continue
             dest = "backup/" + ref.removeprefix("refs/aura67/")
             remote = git(root, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/" + dest, optional=True)
             if remote != tip:
