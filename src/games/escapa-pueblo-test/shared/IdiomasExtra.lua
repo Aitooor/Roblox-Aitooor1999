@@ -692,4 +692,8 @@ Gana %s monedas jugando|Gagne %s pièces en jouant|Verdiene %s Münzen beim Spie
 🚪 ¡CORRE AL PORTÓN!   •   %s|🚪 COURS AU PORTAIL !   •   %s|🚪 LAUF ZUM TOR!   •   %s|🚪 LARI KE GERBANG!   •   %s|🚪 ゲートへ走れ！   •   %s|🚪 정문으로 달리세요!   •   %s
 ⚠ ¡VIENE EL VIGÍA!|⚠ LE VEILLEUR ARRIVE !|⚠ DER WÄCHTER KOMMT!|⚠ PENGAWAS DATANG!|⚠ 監視者が来る！|⚠ 감시자가 옵니다!
 ⚡ ¡SE APAGÓ UN GENERADOR! Vuelve a encender los 4|⚡ UN GÉNÉRATEUR S'EST ÉTEINT ! Rallume les 4|⚡ EIN GENERATOR IST AUS! Starte alle 4 neu|⚡ GENERATOR MATI! Nyalakan 4 lagi|⚡ 発電機が停止！4つ再起動せよ|⚡ 발전기가 꺼졌습니다! 4개를 다시 켜세요
+SALIDA • PUEBLO|SORTIE • VILLAGE|AUSGANG • DORF|KELUAR • DESA|出口・村へ|출구 • 마을로
+PORTÓN DE ESCAPE|PORTAIL DE FUITE|FLUCHTTOR|GERBANG KABUR|脱出ゲート|탈출 정문
+Abrir portón|Ouvrir le portail|Tor öffnen|Buka gerbang|ゲートを開ける|정문 열기
+🚪 ¡PORTÓN ABIERTO! ¡CRUZA YA!|🚪 PORTAIL OUVERT ! TRAVERSE !|🚪 TOR OFFEN! LAUF DURCH!|🚪 GERBANG TERBUKA! LEWAT SEKARANG!|🚪 ゲート開放！今すぐ抜けろ！|🚪 정문 개방! 지금 건너세요!
 ]]
