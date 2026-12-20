@@ -17,6 +17,9 @@ type NpcAgent = {
     legs: { [number]: LegRig },
     bubble: BillboardGui,
     bubbleLabel: TextLabel,
+    bubbleStroke: UIStroke,
+    bubbleColor: Color3,
+    prompt: ProximityPrompt,
     pos: Vector3,
     yaw: number,
     mode: string,
@@ -33,6 +36,10 @@ type NpcAgent = {
     turnBias: number,
     stuckTime: number,
     greetIdx: number,
+    pushVel: Vector3,
+    pushCooldown: number,
+    angryUntil: number,
+    angryIdx: number,
 }
 
 type CitizenCfg = {
@@ -73,6 +80,17 @@ local PLAYER_LINES: { string } = {
     "SIGMA 6 7 😎",
     "AURA67 ON TOP 👑",
 }
+
+local ANGRY_LINES: { string } = {
+    "¡OYE! ¡-6700 AURA! 😡",
+    "¡NO ME EMPUJES, BRO! 💢",
+    "¡CUIDADO CON EL AURA! 😤",
+    "¡ZERO AURA, BRO! 💀😡",
+    "¡EY! ¡QUE SOY DE AURA67! 🤬",
+    "¡PIERDES 67 DE AURA! 😠",
+}
+
+local ANGRY_COLOR = Color3.fromHex("ff3b5c")
 
 local NPC_CHATS: { { string } } = {
     { "AURA 67!! 🔥", "AURA67GAMES GOD!! ⚡" },
@@ -160,7 +178,7 @@ local function makeBubble(
     head: Part,
     name: string,
     strokeHex: string
-): (BillboardGui, TextLabel)
+): (BillboardGui, TextLabel, UIStroke)
     local bubble = Instance.new("BillboardGui")
     bubble.Name = name
     bubble.Size = UDim2.fromOffset(172, 40)
@@ -192,7 +210,20 @@ local function makeBubble(
     bLabel.Text = "6 7!! 🔥"
     bLabel.TextColor3 = Color3.fromHex(strokeHex)
     bLabel.Parent = bubbleBg
-    return bubble, bLabel
+    return bubble, bLabel, bStroke
+end
+
+local function makeTalkPrompt(torso: Part, objectText: string): ProximityPrompt
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name = "HablarPrompt"
+    prompt.ActionText = "Hablar"
+    prompt.ObjectText = objectText
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 0
+    prompt.MaxActivationDistance = 10
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = torso
+    return prompt
 end
 
 local function makePart(model: Model, size: Vector3, hex: string, mat: Enum.Material?, shape: Enum.PartType?): Part
@@ -281,7 +312,8 @@ local function buildMayor(parent: Instance): NpcAgent
     addHead(v(0.34, 0.28, 0.09), gold, frame(0, 2.52, -0.82), Enum.Material.Metal)
     addHead(v(0.18, 0.68, 0.1), "65ffda", frame(0.92, 2.86, 0.06) * rotate(0, 0, -0.35), Enum.Material.Neon)
 
-    local bubble, bubbleLabel = makeBubble(head, "MayorBubble", gold)
+    local bubble, bubbleLabel, bubbleStroke = makeBubble(head, "MayorBubble", gold)
+    local prompt = makeTalkPrompt(bodyParts[1].part, "Alcalde 67")
     local arms: { [number]: ArmRig } = {}
     local legs: { [number]: LegRig } = {}
     for _, side in { -1, 1 } do
@@ -306,6 +338,9 @@ local function buildMayor(parent: Instance): NpcAgent
         legs = legs,
         bubble = bubble,
         bubbleLabel = bubbleLabel,
+        bubbleStroke = bubbleStroke,
+        bubbleColor = Color3.fromHex(gold),
+        prompt = prompt,
         pos = WAYPOINTS[1],
         yaw = 0.62,
         mode = "patrol",
@@ -322,6 +357,10 @@ local function buildMayor(parent: Instance): NpcAgent
         turnBias = 1,
         stuckTime = 0,
         greetIdx = 0,
+        pushVel = Vector3.zero,
+        pushCooldown = 0,
+        angryUntil = 0,
+        angryIdx = 0,
     }
 end
 
@@ -372,7 +411,9 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
         end
     end
 
-    local bubble, bubbleLabel = makeBubble(head, "NpcBubble", cfg.bubbleColor)
+    local bubble, bubbleLabel, bubbleStroke = makeBubble(head, "NpcBubble", cfg.bubbleColor)
+    local displayName = string.gsub(cfg.name, "Ciudadano", "Ciudadano ")
+    local prompt = makeTalkPrompt(bodyParts[1].part, displayName)
     local arms: { [number]: ArmRig } = {}
     local legs: { [number]: LegRig } = {}
     for _, side in { -1, 1 } do
@@ -398,6 +439,9 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
         legs = legs,
         bubble = bubble,
         bubbleLabel = bubbleLabel,
+        bubbleStroke = bubbleStroke,
+        bubbleColor = Color3.fromHex(cfg.bubbleColor),
+        prompt = prompt,
         pos = WAYPOINTS[cfg.startIdx],
         yaw = 0,
         mode = "patrol",
@@ -414,6 +458,10 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
         turnBias = cfg.dirStep,
         stuckTime = 0,
         greetIdx = cfg.startIdx,
+        pushVel = Vector3.zero,
+        pushCooldown = 0,
+        angryUntil = 0,
+        angryIdx = cfg.startIdx,
     }
 end
 
@@ -495,6 +543,40 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
         a.waypointIdx = ((a.waypointIdx - 1 + a.dirStep) % #WAYPOINTS) + 1
     end
 
+    local function setBubbleColor(a: NpcAgent, color: Color3)
+        a.bubbleLabel.TextColor3 = color
+        a.bubbleStroke.Color = color
+    end
+
+    local function clearChat(a: NpcAgent, now: number)
+        local partner = a.chatPartner
+        a.chatPartner = nil
+        if partner then
+            partner.chatPartner = nil
+            partner.chatCooldown = now + 8
+            if partner.mode == "chat" then
+                setBubbleColor(partner, partner.bubbleColor)
+                partner.mode = "patrol"
+            end
+        end
+    end
+
+    for _, a in agents do
+        a.prompt.Triggered:Connect(function(pl: Player)
+            local now = os.clock()
+            clearChat(a, now)
+            a.pushVel = Vector3.zero
+            a.targetPlayer = pl
+            a.mode = "greet"
+            a.greetUntil = now + 4.8
+            a.greetIdx = (a.greetIdx % #PLAYER_LINES) + 1
+            a.bubbleLabel.Text = PLAYER_LINES[a.greetIdx]
+            setBubbleColor(a, a.bubbleColor)
+            a.bubble.Enabled = true
+            a.stuckTime = 0
+        end)
+    end
+
     return function(t: number, dt: number)
         local stepDt = math.min(dt, 0.1)
 
@@ -512,6 +594,8 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
                         a.greetUntil, b.greetUntil = t + 3.8, t + 3.8
                         a.bubbleLabel.Text = pair[1]
                         b.bubbleLabel.Text = pair[2]
+                        setBubbleColor(a, a.bubbleColor)
+                        setBubbleColor(b, b.bubbleColor)
                         break
                     end
                 end
@@ -521,6 +605,39 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
         for _, a in agents do
             local moving = false
             local moveSpeed = 0
+
+            if a.pushVel.Magnitude > 0.35 then
+                local newPos, _, moved = stepSafe(a, a.pushVel.Unit, a.pushVel.Magnitude * stepDt)
+                if moved then
+                    a.pos = newPos
+                else
+                    a.pushVel = Vector3.zero
+                end
+                a.pushVel *= math.max(0, 1 - stepDt * 6.5)
+            end
+
+            for _, pl in Players:GetPlayers() do
+                local ok, pPos = isEligible(pl)
+                if ok and pPos then
+                    local delta = v(a.pos.X - pPos.X, 0, a.pos.Z - pPos.Z)
+                    local dist = delta.Magnitude
+                    if dist < 3.0 then
+                        local away = if dist > 0.05 then delta.Unit else v(1, 0, 0)
+                        a.pushVel = away * 22
+                        if t >= a.pushCooldown then
+                            clearChat(a, t)
+                            a.mode = "angry"
+                            a.targetPlayer = pl
+                            a.angryUntil = t + 3.6
+                            a.pushCooldown = t + 0.85
+                            a.angryIdx = (a.angryIdx % #ANGRY_LINES) + 1
+                            a.bubbleLabel.Text = ANGRY_LINES[a.angryIdx]
+                            setBubbleColor(a, ANGRY_COLOR)
+                        end
+                        break
+                    end
+                end
+            end
 
             if a.mode == "patrol" then
                 if t >= a.nextScanAt then
@@ -573,6 +690,7 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
                         a.greetUntil = t + 4.5
                         a.greetIdx = (a.greetIdx % #PLAYER_LINES) + 1
                         a.bubbleLabel.Text = PLAYER_LINES[a.greetIdx]
+                        setBubbleColor(a, a.bubbleColor)
                         a.stuckTime = 0
                     else
                         moveSpeed = a.patrolSpeed + 3.0
@@ -651,21 +769,41 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
                     nextWaypoint(a)
                     a.mode = "patrol"
                 end
+            elseif a.mode == "angry" then
+                if a.targetPlayer and a.targetPlayer.Parent == Players then
+                    local ok, pPos = isEligible(a.targetPlayer)
+                    if ok and pPos then
+                        local delta = v(pPos.X - a.pos.X, 0, pPos.Z - a.pos.Z)
+                        if delta.Magnitude > 0.1 then
+                            local wantYaw = math.atan2(-delta.X, -delta.Z)
+                            a.yaw += angleDelta(a.yaw, wantYaw) * math.min(1, stepDt * 14)
+                        end
+                    end
+                end
+                if t >= a.angryUntil then
+                    setBubbleColor(a, a.bubbleColor)
+                    a.targetPlayer = nil
+                    nextWaypoint(a)
+                    a.mode = "patrol"
+                end
             end
 
             local dancing = a.mode == "greet" or a.mode == "chat"
-            a.bubble.Enabled = dancing
+            local angry = a.mode == "angry"
+            a.bubble.Enabled = dancing or angry
             if moving then
                 a.walkPhase += stepDt * (moveSpeed * 0.95)
             end
 
-            local bob = if dancing
-                then 0.18 * math.abs(math.sin(t * 8.4))
+            local bob = if angry
+                then 0.24 * math.abs(math.sin(t * 16))
+                elseif dancing then 0.18 * math.abs(math.sin(t * 8.4))
                 elseif moving then 0.12 * math.abs(math.sin(a.walkPhase))
                 else 0.04 * math.sin(t * 2.5)
             local rootCF = frame(a.pos + v(0, bob, 0)) * rotate(0, a.yaw, 0)
-            local headTilt = if dancing
-                then rotate(0.08 * math.sin(t * 8.4), 0, 0.09 * math.cos(t * 4.2))
+            local headTilt = if angry
+                then rotate(0.14 * math.sin(t * 18), 0, 0.16 * math.cos(t * 18))
+                elseif dancing then rotate(0.08 * math.sin(t * 8.4), 0, 0.09 * math.cos(t * 4.2))
                 else rotate(0, 0, 0)
             local headCF = rootCF * headTilt
 
@@ -677,7 +815,10 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
             end
             for side, arm in a.arms do
                 local shoulder: CFrame
-                if dancing then
+                if angry then
+                    local shake = side * math.sin(t * 18)
+                    shoulder = rootCF * frame(side * 1.44, 0.72, -0.1) * rotate(1.95 + 0.45 * shake, 0, side * 0.28)
+                elseif dancing then
                     local lift = side * math.sin(t * 8.4)
                     shoulder = rootCF * frame(side * 1.44, 0.68, -0.08) * rotate(1.42 + 0.52 * lift, 0, side * 0.2)
                 elseif moving then
