@@ -313,6 +313,12 @@ TURBO [Q] Y PODER [F]|TURBO [Q] & SKILL [F]|TURBO [Q] E PODER [F]
 7 panes = modo SIX SEVEN|7 toasts = SIX SEVEN|7 pães = modo SIX SEVEN
 ESCAPE FINAL|FINAL ESCAPE|FUGA FINAL
 Cruzá el portón azul|Cross the blue gate|Atravesse o portão azul
+Levantarse|Stand up|Levantar
+SALTAR|JUMP|PULAR
+USAR / HABLAR|USE / TALK|USAR / FALAR
+REVISAR / ESCONDER|SEARCH / HIDE|PROCURAR / ESCONDER
+INTERACTUAR|INTERACT|INTERAGIR
+REPARAR|REPAIR|CONSERTAR
 ]]
 local Translator = require(
     game:GetService("ReplicatedStorage")

@@ -204,29 +204,43 @@ function Round.start(apis)
         return not workspace:Raycast(a + V(0, 3.75, 0), diff, params)
     end
     local benches = {}
+    local benchCooldown = {}
     for _, seat in town.Festival:GetChildren() do
         if seat:IsA("Seat") and seat.Name == "Banco" then
             table.insert(benches, seat)
+            seat.Disabled = true
+            seat.CanTouch = false
+            seat.Sentarse.MaxActivationDistance = 7
+            seat.Sentarse.RequiresLineOfSight = false
             seat.Sentarse.Triggered:Connect(function(p)
                 local d = players[p]
                 local r = root(p)
-                if
-                    phase ~= "Plaza"
-                    or not d
-                    or d.out
-                    or not r
-                    or seat.Occupant
-                    or (r.Position - seat.Position).Magnitude > 6
-                then
+                local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+                if phase ~= "Plaza" or not d or d.out or not r or not h then
                     return
                 end
-                local h = p.Character:FindFirstChildOfClass("Humanoid")
-                if h and not h.Sit then
-                    seat:Sit(h)
+                if (benchCooldown[p] or 0) > clock() then
+                    return
                 end
-            end)
-            seat:GetPropertyChangedSignal("Occupant"):Connect(function()
-                seat.Sentarse.Enabled = phase == "Plaza" and not seat.Occupant
+                if seat.Occupant == h then
+                    local joint = seat:FindFirstChild("SeatWeld")
+                    if joint then
+                        joint:Destroy()
+                    end
+                    h.Sit = false
+                    local outPos = seat.Position + seat.CFrame.LookVector * 2.2 + V(0, 2.4, 0)
+                    r.AssemblyLinearVelocity = V(0, 0, 0)
+                    r.CFrame = C.new(outPos, outPos + seat.CFrame.LookVector)
+                    benchCooldown[p] = clock() + 0.4
+                    return
+                end
+                if seat.Occupant or (r.Position - seat.Position).Magnitude > 8 then
+                    return
+                end
+                if not h.Sit then
+                    seat:Sit(h)
+                    benchCooldown[p] = clock() + 0.35
+                end
             end)
         end
     end
@@ -238,8 +252,9 @@ function Round.start(apis)
                     joint:Destroy()
                 end
             end
-            seat.Disabled = name ~= "Plaza"
-            seat.Sentarse.Enabled = name == "Plaza" and not seat.Occupant
+            seat.Disabled = true
+            seat.CanTouch = false
+            seat.Sentarse.Enabled = name == "Plaza"
         end
         -- Retirar el modelo completo antes de anunciar la fase y ubicar al grupo.
         local parent = (name == "Plaza" or name == "Grupo") and town or backstage

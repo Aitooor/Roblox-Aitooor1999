@@ -273,6 +273,11 @@ function Interface.start(apis)
             {
                 label = "★ GENERAL",
                 accent = gold,
+                controls = {
+                    { "WASD", "MOVER", "4be8ff" },
+                    { "SPACE", "SALTAR", mint },
+                    { "E", "USAR / HABLAR", gold },
+                },
                 steps = {
                     {
                         gold,
@@ -303,6 +308,11 @@ function Interface.start(apis)
             {
                 label = "03 ROJA",
                 accent = "ff5c6c",
+                controls = {
+                    { "WASD", "MOVER", "4be8ff" },
+                    { "E", "REVISAR / ESCONDER", gold },
+                    { "SPACE", "SALTAR", mint },
+                },
                 steps = {
                     {
                         "ff5c6c",
@@ -333,6 +343,11 @@ function Interface.start(apis)
             {
                 label = "02 CEREDY",
                 accent = "b485ff",
+                controls = {
+                    { "WASD", "MOVER", "4be8ff" },
+                    { "SPACE", "SALTAR", mint },
+                    { "E", "INTERACTUAR", "b485ff" },
+                },
                 steps = {
                     {
                         "b485ff",
@@ -363,6 +378,12 @@ function Interface.start(apis)
             {
                 label = "07 CIUDAD",
                 accent = "4be8ff",
+                controls = {
+                    { "WASD", "MOVER", "4be8ff" },
+                    { "E", "REPARAR", gold },
+                    { "Q", "TURBO", "72fff0" },
+                    { "F", "PODER", "d1b0ff" },
+                },
                 steps = {
                     {
                         "4be8ff",
@@ -588,20 +609,29 @@ function Interface.start(apis)
         local controlsBar = round(frame(rules, 0.04, 0.765, 0.92, 0.086, "1a1834"), 12)
         controlsBar.Name = "ControlesReglas"
         new("UIStroke", controlsBar, { Color = rgb("494270"), Thickness = 1.4 })
-        local controlItems = {
-            { "WASD", "MOVER", "4be8ff" },
-            { "E", "USAR", gold },
-            { "Q", "TURBO", "72fff0" },
-            { "F", "PODER", "d1b0ff" },
-        }
-        for i, item in controlItems do
-            local chip = frame(controlsBar, 0.02 + (i - 1) * 0.245, 0.14, 0.23, 0.72, ink, 1)
-            local keyCap = round(frame(chip, 0.02, 0.06, 0.42, 0.88, "2c2952"), 8)
-            new("UIStroke", keyCap, { Color = rgb(item[3]), Thickness = 1.8 })
-            local keyTxt = label(keyCap, item[1], 0.06, 0.10, 0.88, 0.80, item[3], Enum.Font.GothamBlack)
-            keyTxt.TextScaled = true
-            local lblTxt = left(label(chip, item[2], 0.48, 0.14, 0.50, 0.72, white, Enum.Font.GothamBlack))
-            lblTxt.TextScaled = true
+        local function renderControls(items)
+            for _, ch in controlsBar:GetChildren() do
+                if ch:IsA("GuiObject") then
+                    ch:Destroy()
+                end
+            end
+            local n = #items
+            if n == 0 then
+                return
+            end
+            local gap = 0.02
+            local w = (0.96 - (n - 1) * gap) / n
+            for i, item in items do
+                local chip = frame(controlsBar, 0.02 + (i - 1) * (w + gap), 0.14, w, 0.72, ink, 1)
+                local keyW = #item[1] >= 5 and 0.40 or 0.28
+                local keyCap = round(frame(chip, 0.02, 0.06, keyW, 0.88, "2c2952"), 8)
+                new("UIStroke", keyCap, { Color = rgb(item[3]), Thickness = 1.8 })
+                local keyTxt = label(keyCap, item[1], 0.06, 0.10, 0.88, 0.80, item[3], Enum.Font.GothamBlack)
+                keyTxt.TextScaled = true
+                local lblX = keyW + 0.05
+                local lblTxt = left(label(chip, item[2], lblX, 0.14, 0.96 - lblX, 0.72, white, Enum.Font.GothamBlack))
+                lblTxt.TextScaled = true
+            end
         end
         selectRuleTab = function(idx)
             local tab = RULE_TABS[idx] or RULE_TABS[1]
@@ -624,6 +654,9 @@ function Interface.start(apis)
                 I.bind(card.heading, step[2])
                 I.bind(card.body, step[3])
                 drawIllustration(card.canvas, step[4], step[1])
+            end
+            if tab.controls then
+                renderControls(tab.controls)
             end
         end
         local tabW = 0.238
@@ -1569,6 +1602,70 @@ function Interface.start(apis)
             replayBtn.BackgroundColor3 = rgb(want == true and "65ffda" or "42e8be")
             plazaBtn.Text = want == false and "✓ PLAZA" or "PLAZA"
             plazaBtn.BackgroundColor3 = rgb(want == false and "c32741" or "25283d")
+        end
+    end)
+
+    -- Bench UX: clean [E] sit/stand text, hide occupied benches from others, instant stand-up on Jump or WASD.
+    local UIS = game:GetService("UserInputService")
+    local sitStartedAt = 0
+    local seatedBench = nil
+    local standCooldown = 0
+    local function standUpFromBench(seat)
+        local char = p.Character
+        local h = char and char:FindFirstChildOfClass("Humanoid")
+        local r = char and char:FindFirstChild("HumanoidRootPart")
+        if not h or not r or not seat then
+            return
+        end
+        if os.clock() < standCooldown then
+            return
+        end
+        standCooldown = os.clock() + 0.35
+        h.Sit = false
+        local outPos = seat.Position + seat.CFrame.LookVector * 2.1 + V(0, 2.4, 0)
+        r.AssemblyLinearVelocity = V(0, 0, 0)
+        r.CFrame = C.new(outPos, outPos + seat.CFrame.LookVector)
+        h:ChangeState(Enum.HumanoidStateType.GettingUp)
+        seatedBench = nil
+    end
+    UIS.JumpRequest:Connect(function()
+        if seatedBench then
+            standUpFromBench(seatedBench)
+        end
+    end)
+    Run.Heartbeat:Connect(function()
+        local char = p.Character
+        local h = char and char:FindFirstChildOfClass("Humanoid")
+        local currentSeat = h and h.SeatPart
+        if currentSeat and currentSeat:IsA("Seat") and currentSeat.Name == "Banco" then
+            if seatedBench ~= currentSeat then
+                seatedBench = currentSeat
+                sitStartedAt = os.clock()
+            elseif os.clock() - sitStartedAt > 0.35 and h.MoveDirection.Magnitude > 0.25 then
+                standUpFromBench(currentSeat)
+            end
+        else
+            seatedBench = nil
+        end
+        local fest = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Festival")
+        if fest then
+            local inPlaza = state:GetAttribute("Fase") == "Plaza"
+            for _, seat in fest:GetChildren() do
+                if seat:IsA("Seat") and seat.Name == "Banco" then
+                    local prompt = seat:FindFirstChild("Sentarse")
+                    if prompt then
+                        if seat.Occupant and seat.Occupant == h then
+                            prompt.Enabled = inPlaza
+                            prompt.ActionText = T("Levantarse")
+                        elseif seat.Occupant then
+                            prompt.Enabled = false
+                        else
+                            prompt.Enabled = inPlaza
+                            prompt.ActionText = T("Sentarse")
+                        end
+                    end
+                end
+            end
         end
     end)
 end
