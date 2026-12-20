@@ -8,6 +8,14 @@ local v = Vector3.new
 type OffsetPart = { part: Part, offset: CFrame }
 type ArmRig = { sleeve: Part, cuff: Part, glove: Part }
 type LegRig = { leg: Part, boot: Part, buckle: Part }
+type StatueEye = {
+    lens: BasePart,
+    glint: BasePart,
+    lensColor: Color3,
+    glintColor: Color3,
+    glintCF: CFrame,
+    glintSize: Vector3,
+}
 
 type NpcAgent = {
     model: Model,
@@ -844,11 +852,108 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
     end
 end
 
+local function setupStatueWink(town: Instance): (number) -> ()
+    local statue = town:FindFirstChild("El Señor Rojo", true)
+    if not statue then
+        return function(_t: number) end
+    end
+
+    local lenses: { BasePart } = {}
+    local glints: { BasePart } = {}
+    for _, d in statue:GetDescendants() do
+        if d:IsA("BasePart") then
+            if d.Name == "Cristal" then
+                table.insert(lenses, d)
+            elseif d.Name == "Reflejo" then
+                table.insert(glints, d)
+            end
+        end
+    end
+
+    local eyes: { StatueEye } = {}
+    for _, lens in lenses do
+        local bestGlint: BasePart? = nil
+        local bestDist = 1.0
+        for _, glint in glints do
+            local dist = (glint.Position - lens.Position).Magnitude
+            if dist < bestDist then
+                bestDist = dist
+                bestGlint = glint
+            end
+        end
+        if bestGlint then
+            table.insert(eyes, {
+                lens = lens,
+                glint = bestGlint,
+                lensColor = lens.Color,
+                glintColor = bestGlint.Color,
+                glintCF = bestGlint.CFrame,
+                glintSize = bestGlint.Size,
+            })
+        end
+    end
+
+    if #eyes == 0 then
+        return function(_t: number) end
+    end
+
+    local WINK_DIM = Color3.fromHex("6e4a14")
+    local WINK_FLASH = Color3.fromHex("fffde6")
+    local GLINT_BRIGHT = Color3.fromHex("ffffff")
+    local WINK_DUR = 0.42
+    local nextWink = os.clock() + math.random(12, 20)
+    local winkStart = 0
+    local activeEye = 0
+
+    return function(t: number)
+        if activeEye == 0 then
+            if t >= nextWink then
+                activeEye = math.random(1, #eyes)
+                winkStart = t
+                nextWink = t + math.random(18, 32)
+            end
+        end
+        if activeEye > 0 then
+            local eye = eyes[activeEye]
+            local u = (t - winkStart) / WINK_DUR
+            if u >= 1 then
+                eye.lens.Color = eye.lensColor
+                eye.glint.Color = eye.glintColor
+                eye.glint.CFrame = eye.glintCF
+                eye.glint.Size = eye.glintSize
+                activeEye = 0
+            elseif u < 0.52 then
+                local p = u / 0.52
+                local s = math.sin(p * math.pi)
+                eye.lens.Color = eye.lensColor:Lerp(WINK_DIM, s)
+                eye.glint.Color = GLINT_BRIGHT
+                eye.glint.Size = v(
+                    eye.glintSize.X * (1 + 0.45 * s),
+                    eye.glintSize.Y * (1 + 0.08 * s),
+                    eye.glintSize.Z
+                )
+                eye.glint.CFrame = eye.glintCF * frame((p - 0.5) * 0.72, 0, 0.02)
+            else
+                local p = (u - 0.52) / 0.48
+                local flash = math.sin(p * math.pi)
+                eye.lens.Color = eye.lensColor:Lerp(WINK_FLASH, flash * 0.85)
+                eye.glint.Color = eye.glintColor:Lerp(GLINT_BRIGHT, flash)
+                eye.glint.Size = eye.glintSize:Lerp(
+                    v(eye.glintSize.X * 1.9, eye.glintSize.Y * 1.12, eye.glintSize.Z),
+                    flash
+                )
+                eye.glint.CFrame = eye.glintCF * frame(0, 0, 0.02 * flash)
+            end
+        end
+    end
+end
+
 return function(state: Instance)
     local town = workspace:WaitForChild("Pueblo")
     local current: Instance? = nil
     local poses: { [Model]: CFrame } = {}
     local updateNpcs: ((number, number) -> ())? = nil
+    local updateStatueWink: ((number) -> ())? = nil
     RunService.RenderStepped:Connect(function(dt: number)
         local fair = town:FindFirstChild("Feria")
         if not fair or state:GetAttribute("Fase") ~= "Plaza" then
@@ -858,6 +963,7 @@ return function(state: Instance)
             current = fair
             table.clear(poses)
             updateNpcs = spawnPlazaNpcs(fair)
+            updateStatueWink = setupStatueWink(town)
             for _, item in fair:GetChildren() do
                 if
                     item:IsA("Model")
@@ -873,6 +979,9 @@ return function(state: Instance)
         local t = os.clock()
         if updateNpcs then
             updateNpcs(t, dt)
+        end
+        if updateStatueWink then
+            updateStatueWink(t)
         end
         for model, origin in poses do
             local beat = t * 2 + origin.X
