@@ -9,6 +9,50 @@ type OffsetPart = { part: Part, offset: CFrame }
 type ArmRig = { sleeve: Part, cuff: Part, glove: Part }
 type LegRig = { leg: Part, boot: Part, buckle: Part }
 
+type NpcAgent = {
+    model: Model,
+    bodyParts: { OffsetPart },
+    headParts: { OffsetPart },
+    arms: { [number]: ArmRig },
+    legs: { [number]: LegRig },
+    bubble: BillboardGui,
+    bubbleLabel: TextLabel,
+    pos: Vector3,
+    yaw: number,
+    mode: string,
+    waypointIdx: number,
+    dirStep: number,
+    patrolSpeed: number,
+    targetPlayer: Player?,
+    chatPartner: NpcAgent?,
+    greetUntil: number,
+    greetedAt: { [Player]: number },
+    chatCooldown: number,
+    nextScanAt: number,
+    walkPhase: number,
+    turnBias: number,
+    stuckTime: number,
+    greetIdx: number,
+}
+
+type CitizenCfg = {
+    name: string,
+    coat: string,
+    vest: string,
+    accent: string,
+    sleeve: string,
+    pants: string,
+    shoe: string,
+    skin: string,
+    hat: string,
+    hatTop: string,
+    bubbleColor: string,
+    style: string,
+    startIdx: number,
+    dirStep: number,
+    speed: number,
+}
+
 local WAYPOINTS: { Vector3 } = {
     v(6, 3.25, 36),
     v(-16, 3.25, 32),
@@ -21,9 +65,61 @@ local WAYPOINTS: { Vector3 } = {
     v(18, 3.25, 32),
 }
 
+local PLAYER_LINES: { string } = {
+    "6 7!! 🔥",
+    "AURA 67!! ⚡",
+    "Aura67Games GOD 🔥",
+    "FULL AURA +6700 ✨",
+    "SIGMA 6 7 😎",
+    "AURA67 ON TOP 👑",
+}
+
+local NPC_CHATS: { { string } } = {
+    { "AURA 67!! 🔥", "AURA67GAMES GOD!! ⚡" },
+    { "¿6 7 O QUÉ? 😎", "SIEMPRE 6 7!! 🔥" },
+    { "TU AURA: +6700 ✨", "NO TE REGALES 💀" },
+    { "¡PURO AURA 67!", "AURA67 ON TOP 👑" },
+}
+
+local CITIZENS: { CitizenCfg } = {
+    {
+        name = "CiudadanoAura",
+        coat = "5b2ea6",
+        vest = "321a66",
+        accent = "65ffda",
+        sleeve = "4a238a",
+        pants = "211b36",
+        shoe = "ff497e",
+        skin = "f7be8c",
+        hat = "ff497e",
+        hatTop = "65ffda",
+        bubbleColor = "65ffda",
+        style = "cap",
+        startIdx = 4,
+        dirStep = -1,
+        speed = 9.0,
+    },
+    {
+        name = "CiudadanoSigma",
+        coat = "166b7a",
+        vest = "0f4350",
+        accent = "ffc949",
+        sleeve = "ffc949",
+        pants = "1b2236",
+        shoe = "ffffff",
+        skin = "e8a97a",
+        hat = "ff576a",
+        hatTop = "ffd24d",
+        bubbleColor = "ff7ab3",
+        style = "beanie",
+        startIdx = 7,
+        dirStep = 1,
+        speed = 7.8,
+    },
+}
+
 local function angleDelta(fromYaw: number, toYaw: number): number
-    local diff = (toYaw - fromYaw + math.pi) % (math.pi * 2) - math.pi
-    return diff
+    return (toYaw - fromYaw + math.pi) % (math.pi * 2) - math.pi
 end
 
 local function isEligible(pl: Player): (boolean, Vector3?)
@@ -60,100 +156,102 @@ local function avoidStatue(pos: Vector3, stepVec: Vector3): Vector3
     return candidate
 end
 
-local function mayor(parent: Instance): (number, number) -> ()
+local function makeBubble(
+    head: Part,
+    name: string,
+    strokeHex: string
+): (BillboardGui, TextLabel)
+    local bubble = Instance.new("BillboardGui")
+    bubble.Name = name
+    bubble.Size = UDim2.fromOffset(172, 40)
+    bubble.StudsOffsetWorldSpace = v(0, 2.95, 0)
+    bubble.AlwaysOnTop = true
+    bubble.MaxDistance = 68
+    bubble.Enabled = false
+    bubble.Parent = head
+
+    local bubbleBg = Instance.new("Frame")
+    bubbleBg.Size = UDim2.fromScale(1, 1)
+    bubbleBg.BackgroundColor3 = Color3.fromHex("101829")
+    bubbleBg.BackgroundTransparency = 0.1
+    bubbleBg.BorderSizePixel = 0
+    bubbleBg.Parent = bubble
+    local bCorner = Instance.new("UICorner")
+    bCorner.CornerRadius = UDim.new(0, 10)
+    bCorner.Parent = bubbleBg
+    local bStroke = Instance.new("UIStroke")
+    bStroke.Color = Color3.fromHex(strokeHex)
+    bStroke.Thickness = 2
+    bStroke.Parent = bubbleBg
+    local bLabel = Instance.new("TextLabel")
+    bLabel.Size = UDim2.new(1, -10, 1, 0)
+    bLabel.Position = UDim2.fromOffset(5, 0)
+    bLabel.BackgroundTransparency = 1
+    bLabel.Font = Enum.Font.GothamBlack
+    bLabel.TextScaled = true
+    bLabel.Text = "6 7!! 🔥"
+    bLabel.TextColor3 = Color3.fromHex(strokeHex)
+    bLabel.Parent = bubbleBg
+    return bubble, bLabel
+end
+
+local function makePart(model: Model, size: Vector3, hex: string, mat: Enum.Material?, shape: Enum.PartType?): Part
+    local p = Instance.new("Part")
+    p.Anchored = true
+    p.CanCollide = false
+    p.CanTouch = false
+    p.CanQuery = false
+    p.Size = size
+    p.Color = Color3.fromHex(hex)
+    if mat then
+        p.Material = mat
+    end
+    if shape then
+        p.Shape = shape
+    end
+    p.Parent = model
+    return p
+end
+
+local function buildMayor(parent: Instance): NpcAgent
     local model = Instance.new("Model")
     model.Name = "Mayor67"
-
     local bodyParts: { OffsetPart } = {}
     local headParts: { OffsetPart } = {}
 
-    local function makePart(size: Vector3, hex: string, mat: Enum.Material?, shape: Enum.PartType?): Part
-        local p = Instance.new("Part")
-        p.Anchored = true
-        p.CanCollide = false
-        p.CanTouch = false
-        p.CanQuery = false
-        p.Size = size
-        p.Color = Color3.fromHex(hex)
-        if mat then
-            p.Material = mat
-        end
-        if shape then
-            p.Shape = shape
-        end
-        p.Parent = model
-        return p
-    end
-
-    local function addBody(
-        size: Vector3,
-        hex: string,
-        offset: CFrame,
-        mat: Enum.Material?,
-        shape: Enum.PartType?
-    ): Part
-        local p = makePart(size, hex, mat, shape)
+    local function addBody(size: Vector3, hex: string, offset: CFrame, mat: Enum.Material?, shape: Enum.PartType?): Part
+        local p = makePart(model, size, hex, mat, shape)
         table.insert(bodyParts, { part = p, offset = offset })
         return p
     end
-
-    local function addHead(
-        size: Vector3,
-        hex: string,
-        offset: CFrame,
-        mat: Enum.Material?,
-        shape: Enum.PartType?
-    ): Part
-        local p = makePart(size, hex, mat, shape)
+    local function addHead(size: Vector3, hex: string, offset: CFrame, mat: Enum.Material?, shape: Enum.PartType?): Part
+        local p = makePart(model, size, hex, mat, shape)
         table.insert(headParts, { part = p, offset = offset })
         return p
     end
 
-    local navy = "1b2247"
-    local crimson = "9f1f3a"
-    local gold = "ffc949"
-    local cream = "fff6e5"
-    local skin = "ffca94"
-    local trousers = "1c1d33"
-    local bootHex = "12121e"
-
-    -- Torso: royal navy coat, crimson inner vest, shirt collar, bow tie, coat tails & sash
+    local navy, crimson, gold, cream, skin = "1b2247", "9f1f3a", "ffc949", "fff6e5", "ffca94"
     addBody(v(2.04, 2.05, 1.06), navy, frame())
     addBody(v(1.06, 1.88, 0.14), crimson, frame(0, -0.02, -0.51))
     addBody(v(0.76, 0.34, 0.18), cream, frame(0, 0.84, -0.52))
     addBody(v(0.46, 0.2, 0.2), gold, frame(0, 0.66, -0.56))
     addBody(v(0.38, 2.48, 0.11), gold, rotate(0, 0, 0.72) * frame(0, 0, -0.58), Enum.Material.SmoothPlastic)
-    -- Coat tails at the back
     addBody(v(0.84, 0.9, 0.16), navy, frame(-0.5, -1.25, 0.52) * rotate(0.16, 0, 0))
     addBody(v(0.84, 0.9, 0.16), navy, frame(0.5, -1.25, 0.52) * rotate(0.16, 0, 0))
-    -- 4 gold coat buttons
     for _, side in { -1, 1 } do
         for _, by in { 0.25, -0.35 } do
-            addBody(
-                v(0.18, 0.18, 0.12),
-                gold,
-                frame(side * 0.62, by, -0.55),
-                Enum.Material.Metal,
-                Enum.PartType.Ball
-            )
+            addBody(v(0.18, 0.18, 0.12), gold, frame(side * 0.62, by, -0.55), Enum.Material.Metal, Enum.PartType.Ball)
         end
     end
-    -- Glowing "67" chest medallion
     local medal = addBody(
         v(0.56, 0.56, 0.14),
         "ffe47a",
-        frame(-0.22, -0.1, -0.62),
+        frame(-0.24, -0.12, -0.62) * rotate(0, math.pi / 2, 0),
         Enum.Material.Neon,
         Enum.PartType.Cylinder
     )
-    medal.CFrame = rotate(0, math.pi / 2, 0)
-    -- Update cylinder orientation offset for clean flat face forward
-    bodyParts[#bodyParts].offset = frame(-0.24, -0.12, -0.62) * rotate(0, math.pi / 2, 0)
-
     local medalGui = Instance.new("BillboardGui")
     medalGui.Size = UDim2.fromOffset(30, 18)
-    medalGui.StudsOffsetWorldSpace = v(0, 0, 0)
-    medalGui.AlwaysOnTop = false
     medalGui.MaxDistance = 24
     medalGui.Parent = medal
     local medalLabel = Instance.new("TextLabel")
@@ -162,101 +260,174 @@ local function mayor(parent: Instance): (number, number) -> ()
     medalLabel.Font = Enum.Font.GothamBlack
     medalLabel.TextSize = 13
     medalLabel.Text = "67"
-    medalLabel.TextColor3 = Color3.fromHex("1b2247")
+    medalLabel.TextColor3 = Color3.fromHex(navy)
     medalLabel.Parent = medalGui
 
-    -- Head: face, eyebrows, rosy cheeks, monocle, curled handlebar moustache & royal top hat
     local head = addHead(v(1.68, 1.32, 1.32), skin, frame(0, 1.66, 0))
     for _, side in { -1, 1 } do
         addHead(v(0.17, 0.24, 0.1), "18142a", frame(side * 0.34, 1.78, -0.67))
         addHead(v(0.32, 0.08, 0.1), "5a3228", frame(side * 0.34, 1.98, -0.67) * rotate(0, 0, -side * 0.14))
         addHead(v(0.24, 0.12, 0.06), "ff948a", frame(side * 0.56, 1.54, -0.65))
-        -- Handlebar moustache
         addHead(v(0.56, 0.17, 0.14), "5a3228", frame(side * 0.24, 1.44, -0.69) * rotate(0, 0, -side * 0.22))
         addHead(v(0.22, 0.16, 0.14), "5a3228", frame(side * 0.52, 1.51, -0.7) * rotate(0, 0, side * 0.48))
     end
-    -- Golden-rimmed monocle with cyan translucent lens on right eye
     addHead(v(0.46, 0.46, 0.08), gold, frame(0.34, 1.78, -0.71), Enum.Material.Metal, Enum.PartType.Ball)
     local lens = addHead(v(0.34, 0.34, 0.1), "72fff0", frame(0.34, 1.78, -0.73), Enum.Material.Glass)
     lens.Transparency = 0.45
-    -- Monocle chain
     addHead(v(0.06, 0.85, 0.06), gold, frame(0.58, 1.38, -0.66) * rotate(0, 0, -0.18), Enum.Material.Metal)
-
-    -- Royal Top Hat (brim, crown, crimson band, gold buckle & mint/gold feather)
     addHead(v(2.6, 0.18, 2.02), navy, frame(0, 2.34, 0))
     addHead(v(1.74, 1.12, 1.52), navy, frame(0, 2.94, 0))
     addHead(v(1.8, 0.22, 1.58), crimson, frame(0, 2.52, 0))
     addHead(v(0.34, 0.28, 0.09), gold, frame(0, 2.52, -0.82), Enum.Material.Metal)
     addHead(v(0.18, 0.68, 0.1), "65ffda", frame(0.92, 2.86, 0.06) * rotate(0, 0, -0.35), Enum.Material.Neon)
 
-    -- Floating greeting bubble
-    local bubble = Instance.new("BillboardGui")
-    bubble.Name = "MayorBubble"
-    bubble.Size = UDim2.fromOffset(128, 38)
-    bubble.StudsOffsetWorldSpace = v(0, 2.85, 0)
-    bubble.AlwaysOnTop = true
-    bubble.MaxDistance = 65
-    bubble.Enabled = false
-    bubble.Parent = head
-
-    local bubbleBg = Instance.new("Frame")
-    bubbleBg.Size = UDim2.fromScale(1, 1)
-    bubbleBg.BackgroundColor3 = Color3.fromHex("101829")
-    bubbleBg.BackgroundTransparency = 0.12
-    bubbleBg.BorderSizePixel = 0
-    bubbleBg.Parent = bubble
-    local bCorner = Instance.new("UICorner")
-    bCorner.CornerRadius = UDim.new(0, 10)
-    bCorner.Parent = bubbleBg
-    local bStroke = Instance.new("UIStroke")
-    bStroke.Color = Color3.fromHex(gold)
-    bStroke.Thickness = 2
-    bStroke.Parent = bubbleBg
-    local bLabel = Instance.new("TextLabel")
-    bLabel.Size = UDim2.fromScale(1, 1)
-    bLabel.BackgroundTransparency = 1
-    bLabel.Font = Enum.Font.GothamBlack
-    bLabel.TextSize = 20
-    bLabel.Text = "6 7!! 🔥"
-    bLabel.TextColor3 = Color3.fromHex(gold)
-    bLabel.Parent = bubbleBg
-
-    -- Articulated arms (navy sleeves, gold cuffs, white gloves)
+    local bubble, bubbleLabel = makeBubble(head, "MayorBubble", gold)
     local arms: { [number]: ArmRig } = {}
     local legs: { [number]: LegRig } = {}
     for _, side in { -1, 1 } do
         arms[side] = {
-            sleeve = makePart(v(0.8, 1.38, 0.82), navy),
-            cuff = makePart(v(0.86, 0.22, 0.88), gold, Enum.Material.Metal),
-            glove = makePart(v(0.84, 0.52, 0.84), cream),
+            sleeve = makePart(model, v(0.8, 1.38, 0.82), navy),
+            cuff = makePart(model, v(0.86, 0.22, 0.88), gold, Enum.Material.Metal),
+            glove = makePart(model, v(0.84, 0.52, 0.84), cream),
         }
         legs[side] = {
-            leg = makePart(v(0.88, 1.56, 0.96), trousers),
-            boot = makePart(v(0.92, 0.48, 1.18), bootHex),
-            buckle = makePart(v(0.32, 0.16, 0.08), gold, Enum.Material.Metal),
+            leg = makePart(model, v(0.88, 1.56, 0.96), "1c1d33"),
+            boot = makePart(model, v(0.92, 0.48, 1.18), "12121e"),
+            buckle = makePart(model, v(0.32, 0.16, 0.08), gold, Enum.Material.Metal),
         }
     end
-
     model.Parent = parent
 
-    -- Roaming & player-tracking 6-7 state
-    local pos = WAYPOINTS[1]
-    local yaw = 0.62
-    local mode = "patrol"
-    local waypointIdx = 2
-    local targetPlayer: Player? = nil
-    local greetUntil = 0
-    local greetedAt: { [Player]: number } = {}
-    local nextScanAt = 0
-    local walkPhase = 0
-    local turnBias = 1
-    local stuckTime = 0
+    return {
+        model = model,
+        bodyParts = bodyParts,
+        headParts = headParts,
+        arms = arms,
+        legs = legs,
+        bubble = bubble,
+        bubbleLabel = bubbleLabel,
+        pos = WAYPOINTS[1],
+        yaw = 0.62,
+        mode = "patrol",
+        waypointIdx = 2,
+        dirStep = 1,
+        patrolSpeed = 8.4,
+        targetPlayer = nil,
+        chatPartner = nil,
+        greetUntil = 0,
+        greetedAt = {},
+        chatCooldown = 0,
+        nextScanAt = 0,
+        walkPhase = 0,
+        turnBias = 1,
+        stuckTime = 0,
+        greetIdx = 0,
+    }
+end
+
+local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
+    local model = Instance.new("Model")
+    model.Name = cfg.name
+    local bodyParts: { OffsetPart } = {}
+    local headParts: { OffsetPart } = {}
+
+    local function addBody(size: Vector3, hex: string, offset: CFrame, mat: Enum.Material?, shape: Enum.PartType?): Part
+        local p = makePart(model, size, hex, mat, shape)
+        table.insert(bodyParts, { part = p, offset = offset })
+        return p
+    end
+    local function addHead(size: Vector3, hex: string, offset: CFrame, mat: Enum.Material?, shape: Enum.PartType?): Part
+        local p = makePart(model, size, hex, mat, shape)
+        table.insert(headParts, { part = p, offset = offset })
+        return p
+    end
+
+    -- Torso: hoodie/varsity jacket + neon stripe + backpack
+    addBody(v(1.96, 1.98, 1.02), cfg.coat, frame())
+    addBody(v(0.84, 1.76, 0.14), cfg.vest, frame(0, -0.02, -0.49))
+    addBody(v(1.98, 0.2, 1.06), cfg.accent, frame(0, 0.18, 0), Enum.Material.Neon)
+    addBody(v(1.38, 1.42, 0.56), "1b1a30", frame(0, 0.08, 0.74))
+    addBody(v(0.9, 0.22, 0.12), cfg.accent, frame(0, 0.36, 1.04), Enum.Material.Neon)
+
+    -- Head + face
+    local head = addHead(v(1.58, 1.3, 1.28), cfg.skin, frame(0, 1.62, 0))
+    for _, side in { -1, 1 } do
+        addHead(v(0.18, 0.22, 0.1), "18142a", frame(side * 0.32, 1.74, -0.66))
+        addHead(v(0.22, 0.1, 0.06), "ff948a", frame(side * 0.54, 1.5, -0.64))
+    end
+    addHead(v(0.46, 0.12, 0.08), "5a3228", frame(0, 1.42, -0.66))
+
+    if cfg.style == "cap" then
+        -- Backwards neon cap + sunglasses
+        addHead(v(1.66, 0.62, 1.38), cfg.hat, frame(0, 2.24, 0))
+        addHead(v(1.6, 0.14, 0.86), cfg.hatTop, frame(0, 2.04, 0.94))
+        addHead(v(1.44, 0.28, 0.14), cfg.accent, frame(0, 1.76, -0.7), Enum.Material.Neon)
+    else
+        -- Beanie with pom-pom + neon headphones
+        addHead(v(1.68, 0.72, 1.4), cfg.hat, frame(0, 2.26, 0))
+        addHead(v(0.46, 0.46, 0.46), cfg.hatTop, frame(0, 2.74, 0), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+        addHead(v(1.78, 0.22, 0.28), "24223e", frame(0, 2.3, 0))
+        for _, side in { -1, 1 } do
+            addHead(v(0.24, 0.56, 0.56), cfg.hat, frame(side * 0.9, 1.74, 0), Enum.Material.Neon, Enum.PartType.Ball)
+        end
+    end
+
+    local bubble, bubbleLabel = makeBubble(head, "NpcBubble", cfg.bubbleColor)
+    local arms: { [number]: ArmRig } = {}
+    local legs: { [number]: LegRig } = {}
+    for _, side in { -1, 1 } do
+        arms[side] = {
+            sleeve = makePart(model, v(0.76, 1.34, 0.78), cfg.sleeve),
+            cuff = makePart(model, v(0.8, 0.18, 0.82), cfg.accent, Enum.Material.Neon),
+            glove = makePart(model, v(0.78, 0.46, 0.78), cfg.skin),
+        }
+        legs[side] = {
+            leg = makePart(model, v(0.84, 1.5, 0.92), cfg.pants),
+            boot = makePart(model, v(0.88, 0.46, 1.12), cfg.shoe),
+            buckle = makePart(model, v(0.32, 0.14, 0.08), cfg.accent, Enum.Material.Neon),
+        }
+    end
+    model.Parent = parent
+
+    local nextIdx = ((cfg.startIdx - 1 + cfg.dirStep) % #WAYPOINTS) + 1
+    return {
+        model = model,
+        bodyParts = bodyParts,
+        headParts = headParts,
+        arms = arms,
+        legs = legs,
+        bubble = bubble,
+        bubbleLabel = bubbleLabel,
+        pos = WAYPOINTS[cfg.startIdx],
+        yaw = 0,
+        mode = "patrol",
+        waypointIdx = nextIdx,
+        dirStep = cfg.dirStep,
+        patrolSpeed = cfg.speed,
+        targetPlayer = nil,
+        chatPartner = nil,
+        greetUntil = 0,
+        greetedAt = {},
+        chatCooldown = 0,
+        nextScanAt = 0,
+        walkPhase = 0,
+        turnBias = cfg.dirStep,
+        stuckTime = 0,
+        greetIdx = cfg.startIdx,
+    }
+end
+
+local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
+    local agents: { NpcAgent } = { buildMayor(parent) }
+    for _, cfg in CITIZENS do
+        table.insert(agents, buildCitizen(parent, cfg))
+    end
 
     local castParams = RaycastParams.new()
     castParams.FilterType = Enum.RaycastFilterType.Exclude
     castParams.RespectCanCollide = true
-
     local steerAngles = { 0, 35, -35, 68, -68, 102, -102, 138, -138 }
+    local chatIdx = 0
 
     local function isClear(originPos: Vector3, dir: Vector3, probeDist: number): boolean
         local nextPt = originPos + dir * probeDist
@@ -266,12 +437,16 @@ local function mayor(parent: Instance): (number, number) -> ()
         if Vector2.new(nextPt.X, nextPt.Z).Magnitude < 14.5 then
             return false
         end
-        local hit = workspace:Spherecast(v(originPos.X, originPos.Y + 0.4, originPos.Z), 1.45, dir * probeDist, castParams)
+        local hit =
+            workspace:Spherecast(v(originPos.X, originPos.Y + 0.4, originPos.Z), 1.45, dir * probeDist, castParams)
         return hit == nil
     end
 
-    local function stepSafe(curPos: Vector3, desiredDir: Vector3, stepLen: number): (Vector3, Vector3, boolean)
-        local excludes: { Instance } = { model }
+    local function stepSafe(a: NpcAgent, desiredDir: Vector3, stepLen: number): (Vector3, Vector3, boolean)
+        local excludes: { Instance } = {}
+        for _, other in agents do
+            table.insert(excludes, other.model)
+        end
         for _, pl in Players:GetPlayers() do
             if pl.Character then
                 table.insert(excludes, pl.Character)
@@ -281,207 +456,249 @@ local function mayor(parent: Instance): (number, number) -> ()
 
         local probeDist = math.max(stepLen + 2.4, 3.4)
         for _, deg in steerAngles do
-            local ang = math.rad(deg * turnBias)
+            local ang = math.rad(deg * a.turnBias)
             local dir = rotate(0, ang, 0):VectorToWorldSpace(desiredDir)
             dir = v(dir.X, 0, dir.Z)
             if dir.Magnitude > 0.01 then
                 dir = dir.Unit
-                if isClear(curPos, dir, probeDist) then
+                if isClear(a.pos, dir, probeDist) then
                     if deg < 0 then
-                        turnBias = -1
+                        a.turnBias = -1
                     elseif deg > 0 then
-                        turnBias = 1
+                        a.turnBias = 1
                     end
-                    local nextPos = curPos + dir * stepLen
-                    return v(math.clamp(nextPos.X, -44, 44), curPos.Y, math.clamp(nextPos.Z, -44, 44)), dir, true
+                    local nextPos = a.pos + dir * stepLen
+                    return v(math.clamp(nextPos.X, -44, 44), a.pos.Y, math.clamp(nextPos.Z, -44, 44)), dir, true
                 end
             end
         end
-        return avoidStatue(curPos, v(0, 0, 0)), desiredDir, false
+        return avoidStatue(a.pos, v(0, 0, 0)), desiredDir, false
     end
 
-    local function findNextPlayer(now: number): (Player?, Vector3?)
+    local function findNextPlayer(a: NpcAgent, now: number): Player?
         local bestPl: Player? = nil
-        local bestPos: Vector3? = nil
         local bestDist = math.huge
         for _, pl in Players:GetPlayers() do
             local ok, pPos = isEligible(pl)
-            if ok and pPos and (now - (greetedAt[pl] or -999)) >= 14 then
-                local d = (pPos - pos).Magnitude
+            if ok and pPos and (now - (a.greetedAt[pl] or -999)) >= 14 then
+                local d = (pPos - a.pos).Magnitude
                 if d < bestDist then
                     bestDist = d
                     bestPl = pl
-                    bestPos = pPos
                 end
             end
         end
-        return bestPl, bestPos
+        return bestPl
+    end
+
+    local function nextWaypoint(a: NpcAgent)
+        a.waypointIdx = ((a.waypointIdx - 1 + a.dirStep) % #WAYPOINTS) + 1
     end
 
     return function(t: number, dt: number)
         local stepDt = math.min(dt, 0.1)
-        local moving = false
-        local moveSpeed = 0
 
-        if mode == "patrol" then
-            if t >= nextScanAt then
-                nextScanAt = t + 0.5
-                local foundPl = findNextPlayer(t)
-                if foundPl then
-                    targetPlayer = foundPl
-                    mode = "approach"
+        -- Check for NPC-to-NPC brainrot chat pairings
+        for i = 1, #agents do
+            local a = agents[i]
+            if a.mode == "patrol" and t >= a.chatCooldown then
+                for j = i + 1, #agents do
+                    local b = agents[j]
+                    if b.mode == "patrol" and t >= b.chatCooldown and (a.pos - b.pos).Magnitude <= 11.5 then
+                        chatIdx = (chatIdx % #NPC_CHATS) + 1
+                        local pair = NPC_CHATS[chatIdx]
+                        a.mode, b.mode = "chat", "chat"
+                        a.chatPartner, b.chatPartner = b, a
+                        a.greetUntil, b.greetUntil = t + 3.8, t + 3.8
+                        a.bubbleLabel.Text = pair[1]
+                        b.bubbleLabel.Text = pair[2]
+                        break
+                    end
                 end
             end
-            if mode == "patrol" then
-                local goal = WAYPOINTS[waypointIdx]
-                local delta = v(goal.X - pos.X, 0, goal.Z - pos.Z)
-                if delta.Magnitude < 2.2 then
-                    waypointIdx = (waypointIdx % #WAYPOINTS) + 1
-                    stuckTime = 0
-                else
-                    moveSpeed = 8.5
-                    local stepLen = math.min(delta.Magnitude, moveSpeed * stepDt)
-                    local newPos, chosenDir, moved = stepSafe(pos, delta.Unit, stepLen)
-                    if moved then
-                        pos = newPos
-                        stuckTime = 0
-                        local wantYaw = math.atan2(-chosenDir.X, -chosenDir.Z)
-                        yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 6.5)
-                        moving = true
+        end
+
+        for _, a in agents do
+            local moving = false
+            local moveSpeed = 0
+
+            if a.mode == "patrol" then
+                if t >= a.nextScanAt then
+                    a.nextScanAt = t + 0.55
+                    local foundPl = findNextPlayer(a, t)
+                    if foundPl then
+                        a.targetPlayer = foundPl
+                        a.mode = "approach"
+                    end
+                end
+                if a.mode == "patrol" then
+                    local goal = WAYPOINTS[a.waypointIdx]
+                    local delta = v(goal.X - a.pos.X, 0, goal.Z - a.pos.Z)
+                    if delta.Magnitude < 2.2 then
+                        nextWaypoint(a)
+                        a.stuckTime = 0
                     else
-                        stuckTime += stepDt
-                        if stuckTime > 1.2 then
-                            waypointIdx = (waypointIdx % #WAYPOINTS) + 1
-                            turnBias = -turnBias
-                            stuckTime = 0
+                        moveSpeed = a.patrolSpeed
+                        local stepLen = math.min(delta.Magnitude, moveSpeed * stepDt)
+                        local newPos, chosenDir, moved = stepSafe(a, delta.Unit, stepLen)
+                        if moved then
+                            a.pos = newPos
+                            a.stuckTime = 0
+                            local wantYaw = math.atan2(-chosenDir.X, -chosenDir.Z)
+                            a.yaw += angleDelta(a.yaw, wantYaw) * math.min(1, stepDt * 6.5)
+                            moving = true
+                        else
+                            a.stuckTime += stepDt
+                            if a.stuckTime > 1.2 then
+                                nextWaypoint(a)
+                                a.turnBias = -a.turnBias
+                                a.stuckTime = 0
+                            end
                         end
                     end
                 end
-            end
-        elseif mode == "approach" then
-            local ok, pPos = false, nil
-            if targetPlayer and targetPlayer.Parent == Players then
-                ok, pPos = isEligible(targetPlayer)
-            end
-            if not ok or not pPos then
-                targetPlayer = nil
-                mode = "patrol"
-            else
-                local delta = v(pPos.X - pos.X, 0, pPos.Z - pos.Z)
-                local dist = delta.Magnitude
-                if dist <= 7.5 then
-                    mode = "greet"
-                    greetUntil = t + 4.5
-                    stuckTime = 0
+            elseif a.mode == "approach" then
+                local ok, pPos = false, nil
+                if a.targetPlayer and a.targetPlayer.Parent == Players then
+                    ok, pPos = isEligible(a.targetPlayer)
+                end
+                if not ok or not pPos then
+                    a.targetPlayer = nil
+                    a.mode = "patrol"
                 else
-                    moveSpeed = 11.5
-                    local stepLen = math.min(dist - 6, moveSpeed * stepDt)
-                    local newPos, chosenDir, moved = stepSafe(pos, delta.Unit, stepLen)
-                    if moved then
-                        pos = newPos
-                        stuckTime = 0
-                        local wantYaw = math.atan2(-chosenDir.X, -chosenDir.Z)
-                        yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 8.5)
-                        moving = true
+                    local delta = v(pPos.X - a.pos.X, 0, pPos.Z - a.pos.Z)
+                    local dist = delta.Magnitude
+                    if dist <= 7.5 then
+                        a.mode = "greet"
+                        a.greetUntil = t + 4.5
+                        a.greetIdx = (a.greetIdx % #PLAYER_LINES) + 1
+                        a.bubbleLabel.Text = PLAYER_LINES[a.greetIdx]
+                        a.stuckTime = 0
                     else
-                        stuckTime += stepDt
-                        if stuckTime > 1.2 then
-                            targetPlayer = nil
-                            mode = "patrol"
-                            turnBias = -turnBias
-                            stuckTime = 0
+                        moveSpeed = a.patrolSpeed + 3.0
+                        local stepLen = math.min(dist - 6, moveSpeed * stepDt)
+                        local newPos, chosenDir, moved = stepSafe(a, delta.Unit, stepLen)
+                        if moved then
+                            a.pos = newPos
+                            a.stuckTime = 0
+                            local wantYaw = math.atan2(-chosenDir.X, -chosenDir.Z)
+                            a.yaw += angleDelta(a.yaw, wantYaw) * math.min(1, stepDt * 8.5)
+                            moving = true
+                        else
+                            a.stuckTime += stepDt
+                            if a.stuckTime > 1.2 then
+                                a.targetPlayer = nil
+                                a.mode = "patrol"
+                                a.turnBias = -a.turnBias
+                                a.stuckTime = 0
+                            end
                         end
                     end
                 end
-            end
-        elseif mode == "greet" then
-            local ok, pPos = false, nil
-            if targetPlayer and targetPlayer.Parent == Players then
-                ok, pPos = isEligible(targetPlayer)
-            end
-            if not ok or not pPos or (pPos - pos).Magnitude > 28 then
-                if targetPlayer then
-                    greetedAt[targetPlayer] = t
+            elseif a.mode == "greet" then
+                local ok, pPos = false, nil
+                if a.targetPlayer and a.targetPlayer.Parent == Players then
+                    ok, pPos = isEligible(a.targetPlayer)
                 end
-                targetPlayer = nil
-                mode = "patrol"
-            else
-                local delta = v(pPos.X - pos.X, 0, pPos.Z - pos.Z)
-                local dist = delta.Magnitude
-                if dist > 0.1 then
-                    local wantYaw = math.atan2(-delta.X, -delta.Z)
-                    yaw += angleDelta(yaw, wantYaw) * math.min(1, stepDt * 11)
-                end
-                if dist > 11 and dist <= 22 then
-                    moveSpeed = 8.0
-                    local newPos, _, moved = stepSafe(pos, delta.Unit, moveSpeed * stepDt)
-                    if moved then
-                        pos = newPos
-                        moving = true
+                if not ok or not pPos or (pPos - a.pos).Magnitude > 28 then
+                    if a.targetPlayer then
+                        a.greetedAt[a.targetPlayer] = t
+                    end
+                    a.targetPlayer = nil
+                    a.mode = "patrol"
+                else
+                    local delta = v(pPos.X - a.pos.X, 0, pPos.Z - a.pos.Z)
+                    local dist = delta.Magnitude
+                    if dist > 0.1 then
+                        local wantYaw = math.atan2(-delta.X, -delta.Z)
+                        a.yaw += angleDelta(a.yaw, wantYaw) * math.min(1, stepDt * 11)
+                    end
+                    if dist > 11 and dist <= 22 then
+                        moveSpeed = 8.0
+                        local newPos, _, moved = stepSafe(a, delta.Unit, moveSpeed * stepDt)
+                        if moved then
+                            a.pos = newPos
+                            moving = true
+                        end
+                    end
+                    if t >= a.greetUntil then
+                        if a.targetPlayer then
+                            a.greetedAt[a.targetPlayer] = t
+                        end
+                        a.targetPlayer = nil
+                        local nextPl = findNextPlayer(a, t)
+                        if nextPl then
+                            a.targetPlayer = nextPl
+                            a.mode = "approach"
+                        else
+                            nextWaypoint(a)
+                            a.mode = "patrol"
+                        end
                     end
                 end
-                if t >= greetUntil then
-                    if targetPlayer then
-                        greetedAt[targetPlayer] = t
-                    end
-                    targetPlayer = nil
-                    local nextPl = findNextPlayer(t)
-                    if nextPl then
-                        targetPlayer = nextPl
-                        mode = "approach"
-                    else
-                        waypointIdx = (waypointIdx % #WAYPOINTS) + 1
-                        mode = "patrol"
+            elseif a.mode == "chat" then
+                local partner = a.chatPartner
+                if partner then
+                    local delta = v(partner.pos.X - a.pos.X, 0, partner.pos.Z - a.pos.Z)
+                    if delta.Magnitude > 0.1 then
+                        local wantYaw = math.atan2(-delta.X, -delta.Z)
+                        a.yaw += angleDelta(a.yaw, wantYaw) * math.min(1, stepDt * 10)
                     end
                 end
+                if not partner or t >= a.greetUntil then
+                    a.chatPartner = nil
+                    a.chatCooldown = t + 18
+                    nextWaypoint(a)
+                    a.mode = "patrol"
+                end
             end
-        end
 
-        local greeting = mode == "greet"
-        bubble.Enabled = greeting
-
-        if moving then
-            walkPhase += stepDt * (moveSpeed * 0.95)
-        end
-
-        local bob = if greeting
-            then 0.18 * math.abs(math.sin(t * 8.4))
-            elseif moving then 0.12 * math.abs(math.sin(walkPhase))
-            else 0.04 * math.sin(t * 2.5)
-        local rootCF = frame(pos + v(0, bob, 0)) * rotate(0, yaw, 0)
-        local headTilt = if greeting then rotate(0.08 * math.sin(t * 8.4), 0, 0.09 * math.cos(t * 4.2)) else rotate(0, 0, 0)
-        local headCF = rootCF * headTilt
-
-        for _, item in bodyParts do
-            item.part.CFrame = rootCF * item.offset
-        end
-        for _, item in headParts do
-            item.part.CFrame = headCF * item.offset
-        end
-
-        for side, arm in arms do
-            local shoulder: CFrame
-            if greeting then
-                -- Classic 6-7 alternating palms-up weighing motion toward the player
-                local lift = side * math.sin(t * 8.4)
-                shoulder = rootCF * frame(side * 1.46, 0.68, -0.08) * rotate(1.42 + 0.52 * lift, 0, side * 0.2)
-            elseif moving then
-                local swing = side * math.sin(walkPhase) * 0.55
-                shoulder = rootCF * frame(side * 1.44, 0.66, 0) * rotate(swing, 0, side * 0.08)
-            else
-                shoulder = rootCF * frame(side * 1.44, 0.66, 0) * rotate(0.06 * math.sin(t * 2 + side), 0, side * 0.12)
+            local dancing = a.mode == "greet" or a.mode == "chat"
+            a.bubble.Enabled = dancing
+            if moving then
+                a.walkPhase += stepDt * (moveSpeed * 0.95)
             end
-            arm.sleeve.CFrame = shoulder * frame(0, -0.68, 0)
-            arm.cuff.CFrame = shoulder * frame(0, -1.44, 0)
-            arm.glove.CFrame = shoulder * frame(0, -1.78, 0)
-        end
 
-        for side, legRig in legs do
-            local stride = if moving then -side * math.sin(walkPhase) * 0.6 else 0
-            local hip = rootCF * frame(side * 0.52, -1.02, 0) * rotate(stride, 0, 0)
-            legRig.leg.CFrame = hip * frame(0, -0.78, 0)
-            legRig.boot.CFrame = hip * frame(0, -1.74, -0.1)
-            legRig.buckle.CFrame = hip * frame(0, -1.68, -0.7)
+            local bob = if dancing
+                then 0.18 * math.abs(math.sin(t * 8.4))
+                elseif moving then 0.12 * math.abs(math.sin(a.walkPhase))
+                else 0.04 * math.sin(t * 2.5)
+            local rootCF = frame(a.pos + v(0, bob, 0)) * rotate(0, a.yaw, 0)
+            local headTilt = if dancing
+                then rotate(0.08 * math.sin(t * 8.4), 0, 0.09 * math.cos(t * 4.2))
+                else rotate(0, 0, 0)
+            local headCF = rootCF * headTilt
+
+            for _, item in a.bodyParts do
+                item.part.CFrame = rootCF * item.offset
+            end
+            for _, item in a.headParts do
+                item.part.CFrame = headCF * item.offset
+            end
+            for side, arm in a.arms do
+                local shoulder: CFrame
+                if dancing then
+                    local lift = side * math.sin(t * 8.4)
+                    shoulder = rootCF * frame(side * 1.44, 0.68, -0.08) * rotate(1.42 + 0.52 * lift, 0, side * 0.2)
+                elseif moving then
+                    local swing = side * math.sin(a.walkPhase) * 0.55
+                    shoulder = rootCF * frame(side * 1.42, 0.66, 0) * rotate(swing, 0, side * 0.08)
+                else
+                    shoulder = rootCF
+                        * frame(side * 1.42, 0.66, 0)
+                        * rotate(0.06 * math.sin(t * 2 + side), 0, side * 0.12)
+                end
+                arm.sleeve.CFrame = shoulder * frame(0, -0.66, 0)
+                arm.cuff.CFrame = shoulder * frame(0, -1.42, 0)
+                arm.glove.CFrame = shoulder * frame(0, -1.74, 0)
+            end
+            for side, legRig in a.legs do
+                local stride = if moving then -side * math.sin(a.walkPhase) * 0.6 else 0
+                local hip = rootCF * frame(side * 0.5, -1.02, 0) * rotate(stride, 0, 0)
+                legRig.leg.CFrame = hip * frame(0, -0.76, 0)
+                legRig.boot.CFrame = hip * frame(0, -1.72, -0.1)
+                legRig.buckle.CFrame = hip * frame(0, -1.66, -0.68)
+            end
         end
     end
 end
@@ -490,7 +707,7 @@ return function(state: Instance)
     local town = workspace:WaitForChild("Pueblo")
     local current: Instance? = nil
     local poses: { [Model]: CFrame } = {}
-    local dance: ((number, number) -> ())? = nil
+    local updateNpcs: ((number, number) -> ())? = nil
     RunService.RenderStepped:Connect(function(dt: number)
         local fair = town:FindFirstChild("Feria")
         if not fair or state:GetAttribute("Fase") ~= "Plaza" then
@@ -499,7 +716,7 @@ return function(state: Instance)
         if current ~= fair then
             current = fair
             table.clear(poses)
-            dance = mayor(fair)
+            updateNpcs = spawnPlazaNpcs(fair)
             for _, item in fair:GetChildren() do
                 if
                     item:IsA("Model")
@@ -513,8 +730,8 @@ return function(state: Instance)
             end
         end
         local t = os.clock()
-        if dance then
-            dance(t, dt)
+        if updateNpcs then
+            updateNpcs(t, dt)
         end
         for model, origin in poses do
             local beat = t * 2 + origin.X
