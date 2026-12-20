@@ -697,6 +697,145 @@ SALIDA • PUEBLO|EXIT • TOWN|SAÍDA • VILA
 PORTÓN DE ESCAPE|ESCAPE GATE|PORTÃO DE FUGA
 Abrir portón|Open gate|Abrir portão
 🚪 ¡PORTÓN ABIERTO! ¡CRUZA YA!|🚪 GATE OPEN! CROSS NOW!|🚪 PORTÃO ABERTO! ATRAVESSE JÁ!
+RANGO %s|RANK %s|RANK %s
+¡ESCAPASTE! Ahora escapa del pueblo de noche…|YOU ESCAPED! Now escape the town at night…|VOCÊ ESCAPOU! Agora fuja do vilarejo à noite…
+Puntos  %s|Score  %s|Pontos  %s
+Récord de sesión  %s|Session best  %s|Recorde da sessão  %s
+%s reparaciones • %s rescates • %s esquivas|%s repairs • %s rescues • %s dodges|%s reparos • %s resgates • %s esquivas
+SIN TIEMPO|TIME UP|SEM TEMPO
+%s en pie|%s standing|%s de pé
+PORTÓN|GATE|PORTÃO
+Reconectando… %s|Reconnecting… %s|Reconectando… %s
+¡Saliste!|You made it out!|Você saiu!
+Rescate|Rescue|Resgate
+Faltan|Remaining|Faltam
+Salvar|Save|Salvar
+¡ÚLTIMA SALIDA!   %s|FINAL EXIT!   %s|ÚLTIMA SAÍDA!   %s
+LUZ: %s|LIGHT: %s|LUZ: %s
+MVP: %s|MVP: %s|MVP: %s
+PAN: %s|BREAD: %s|PÃO: %s
+ESQUIVE: %s|DODGE: %s|ESQUIVA: %s
+ÁNGEL: %s|ANGEL: %s|ANJO: %s
+RETO: %s|CHALLENGE: %s|DESAFIO: %s
+ESCANEO EN %s — ¡CORRE A UNA LUZ!|SCAN IN %s — RUN TO A LIGHT!|SCAN EM %s — CORRA PARA A LUZ!
+ESCANEO EN %s|SCAN IN %s|SCAN EM %s
+¡AGARRA LA LLAVE!|GRAB THE KEY!|PEGUE A CHAVE!
+Metro|Subway|Metrô
+Taller|Shop|Oficina
+Cine|Cinema|Cinema
+Merc.|Market|Merc.
+Sello|Seal|Selo
+FARMACIA|PHARMACY|FARMÁCIA
+RADIO|RADIO|RÁDIO
+CINE|CINEMA|CINEMA
+TALLER|WORKSHOP|OFICINA
+GENERADORES %s/4|GENERATORS %s/4|GERADORES %s/4
+BUSCA LA LLAVE DORADA|FIND THE GOLDEN KEY|PROCURE A CHAVE DOURADA
+¡PARALIZADO! Espera 2.5 s|FROZEN! Wait 2.5 s|PARALISADO! Espere 2,5 s
+¡PARALIZADO!|FROZEN!|PARALISADO!
+¡PORTÓN ABIERTO! ¡CRUZA YA!|GATE OPEN! CROSS NOW!|PORTÃO ABERTO! ATRAVESSE JÁ!
+¡PUERTA ELÉCTRICA ABIERTA! AGARRA LA LLAVE|ELECTRIC DOOR OPEN! GRAB THE KEY|PORTA ELÉTRICA ABERTA! PEGUE A CHAVE
+¡SE APAGÓ UN GENERADOR! Vuelve a encender los 4|A GENERATOR SHUT OFF! Power all 4 again|UM GERADOR DESLIGOU! Ligue os 4 novamente
+PORTÓN • %s m|GATE • %s m|PORTÃO • %s m
+Pilla 3 panes|Grab 3 loaves|Pegue 3 pães
+Esquiva al Vigía|Dodge the Watcher|Desvie do Vigia
+Corre 10s seguidos|Sprint 10s straight|Corra 10s seguidos
+FASE 1 COMPLETADA|PHASE 1 COMPLETE|FASE 1 CONCLUÍDA
+¡AL PUEBLO!|TO THE TOWN!|PARA O VILAREJO!
+IMÁN|MAGNET|ÍMÃ
+Buscá la salida entre los setos. ¡Ceredy te sigue!|Find the exit through the hedges. Ceredy is behind you!|Encontre a saída entre as sebes. Ceredy te segue!
+PARKOUR|PARKOUR|PARKOUR
+Seguí las flechas. ¡Saltá al borde!|Follow the arrows. Jump at the edge!|Siga as setas. Pule na beira!
+VALLAS|HURDLES|BARREIRAS
+Saltá las vallas. ¡Ceredy te pisa los talones!|Jump the hurdles. Ceredy is right behind you!|Pule as barreiras. Ceredy está logo atrás!
+LA SOGA|JUMP ROPE|CORDA
+¡Saltá la soga giratoria! Tenés 3 intentos.|Jump the spinning rope! You have 3 tries.|Pule a corda giratória! Você tem 3 tentativas.
+ESTRELLAS|STARS|ESTRELAS
+Juntá 7 estrellas. ¡Esquivá a Ceredy!|Collect 7 stars. Dodge Ceredy!|Junte 7 estrelas. Desvie de Ceredy!
+METEORITOS|METEORS|METEOROS
+¡Salí del rojo! Ceredy apunta delante tuyo|Get out of the red! Ceredy aims ahead of you|Saia do vermelho! Ceredy mira na sua frente
+ESCONDITE|HIDE & SEEK|ESCONDE-ESCONDE
+Cambiá de escondite|Switch hiding spots|Troque de esconderijo
+DUELO|DUEL|DUELO
+MIRADA|STARE|OLHAR
+AZAR|LUCK|SORTE
+MENTE|MIND|MENTE
+TABLERO|BOARD|TABULEIRO
+VELOZ|SPEED|VELOZ
+PLANTARSE|HOLD|PARAR
+RELANZAR|REROLL|ROLAR DE NOVO
+QUIETO|FREEZE|PARADO
+IZQUIERDA|LEFT|ESQUERDA
+DERECHA|RIGHT|DIREITA
+CARTA DEL PUEBLO|TOWN CARD|CARTA DO VILAREJO
+PARA %s|FOR %s|PARA %s
+TRIBUNA|STANDS|ARQUIBANCADA
+¡Ja, ja! ¡Perdiste aura!|Ha ha! You lost aura!|Ha ha! Perdeu aura!
+¡Ja, ja, ja! ¡Perdiste aura!|Ha ha ha! You lost aura!|Ha ha ha! Perdeu aura!
+Mirá quién sigue en pie|Watch who's still standing|Veja quem continua de pé
+¡Fuera de esta ronda!|Out of this round!|Fora desta rodada!
+¡Llegaste!|You made it!|Você chegou!
+¡TE PERSIGUE!|CHASING YOU!|TE PERSEGUINDO!
+%s pasos|%s steps|%s passos
+¡Ceredy está cerca!|Ceredy is close!|Ceredy está perto!
+SALA|LOBBY|SALA
+RONDA  %s  DE  7|ROUND  %s  OF  7|RODADA  %s  DE  7
+RONDA %s / 7|ROUND %s / 7|RODADA %s / 7
+ELEGÍ LA PRUEBA|PICK THE GAME|ESCOLHA A PROVA
+EN JUEGO|IN PLAY|EM JOGO
+%s EN PIE|%s STANDING|%s DE PÉ
+¡TE RASTREA! Cambiá de escondite|TRACKING YOU! Switch hiding spots|TE RASTREANDO! Troque de esconderijo
+OCULTO|HIDDEN|ESCONDIDO
+Prepará tu salida|Plan your escape|Prepare sua saída
+Buscá arbustos o refugios y frená|Find bushes or shelters and stop|Procure arbustos ou abrigos e pare
+¡Ja, ja! ¡Te encontré!|Ha ha! Found you!|Ha ha! Te achei!
+Perdiste una vida|You lost a life|Você perdeu uma vida
+SIGUEN EN PIE|STILL STANDING|CONTINUAM DE PÉ
+EN LA TRIBUNA|IN THE STANDS|NA ARQUIBANCADA
+Ceredy elige quién saca la carta.|Ceredy picks who draws the card.|Ceredy escolhe quem tira a carta.
+Todos juegan. Si perdés, mirás desde la tribuna.|Everyone plays. Lose and watch from the stands.|Todos jogam. Se perder, assista da arquibancada.
+Sin repetir juegos. Gana el último en pie. En solitario tenés 3 vidas.|No repeat games. Last standing wins. Solo has 3 lives.|Sem repetir jogos. Vence o último de pé. No solo você tem 3 vidas.
+EMPEZAR|START|COMEÇAR
+%s elige|%s picks|%s escolhe
+Juegan todos. ¡Elegí rápido!|Everyone plays. Pick fast!|Todos jogam. Escolha rápido!
+JUGADO|PLAYED|JOGADO
+CARRERA|RACE|CORRIDA
+ARENA|ARENA|ARENA
+Seguí mirando desde la tribuna|Keep watching from the stands|Continue assistindo da arquibancada
+PUESTO    /    RONDAS    /    PUNTOS|PLACE    /    ROUNDS    /    SCORE|POSIÇÃO    /    RODADAS    /    PONTOS
+LISTOS|READY|PRONTOS
+↑  ¡SALTÁ!  ↑|↑  JUMP!  ↑|↑  PULE!  ↑
+¡ESCONDETE!   %s|HIDE!   %s|ESCONDA-SE!   %s
+CEREDY ELIGIÓ A   %s|CEREDY CHOSE   %s|CEREDY ESCOLHEU   %s
+¡YA!|GO!|VAI!
+¡ATRAPÓ A ALGUIEN!|CAUGHT SOMEONE!|PEGOU ALGUÉM!
+¡FUERA!|OUT!|FORA!
+¡CORRÉ!|RUN!|CORRA!
+¡BLOQUEASTE 1!|BLOCKED 1!|BLOQUEOU 1!
+USADO|USED|USADO
+PROTEGIDO|SHIELDED|PROTEGIDO
+1 IMPACTO|1 HIT|1 IMPACTO
+PARAGUAS GRATIS|FREE UMBRELLA|GUARDA-CHUVA GRÁTIS
+1 IMPACTO  •  PROPUESTA 19 R$|1 HIT  •  SUGGESTED 19 R$|1 IMPACTO  •  SUGESTÃO 19 R$
+META|FINISH|CHEGADA
+¡A salvo!|Safe!|A salvo!
+Puesto #%s|Place #%s|Posição #%s
+¡Último en pie!|Last standing!|Último de pé!
+¡Ceredy te alcanzó!|Ceredy caught you!|Ceredy te alcançou!
+¡Tres golpes!|Three hits!|Três golpes!
+¡Dos golpes!|Two hits!|Dois golpes!
+Se acabó el tiempo|Time's up|O tempo acabou
+ELIMINADO|ELIMINATED|ELIMINADO
+Ceredy la descartó|Ceredy discarded it|Ceredy descartou
+%s monedas|%s coins|%s moedas
++%s monedas|+%s coins|+%s moedas
++%s XP|+%s XP|+%s XP
+Uno, dos, tres... tras el pino te busqué. Cuatro, cinco, seis... ¿dónde te escondés?|One, two, three... behind the pine I looked for you. Four, five, six... where are you hiding?|Um, dois, três... atrás do pinheiro te procurei. Quatro, cinco, seis... onde você se esconde?
+Salta, salta, sin parar. Gira, gira, vuelve a saltar. ¡Una, dos y tres!|Jump, jump, don't stop. Spin, spin, jump again. One, two, three!|Pule, pule, sem parar. Gire, gire, volte a pular. Um, dois e três!
+Volvé con escudo • %s s|Return with shield • %s s|Volte com escudo • %s s
+Ciudadano %s|Citizen %s|Cidadão %s
+Monedas|Coins|Moedas
+RECIÉN LLEGADO|NEWCOMER|RECÉM-CHEGADO
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
@@ -1006,6 +1145,7 @@ local PREFIXES = {
     "🎁 ", "🔑 ", "🚪 ", "✓ ", "⚡ ", "🔥 ", "🍞 ", "🎯 ", "🏃 ", "💥 ", "📣 ",
     "🔋 ", "🔧 ", "🚀 ", "🚇 ", "🛒 ", "🛡️ ", "🤸 ", "🥇 ", "🧭 ", "🧲 ", "⚠ ",
     "🆘 ", "🌧️ ", "🎬 ", "☕ ", "🔦 ", "🌐 ", "★ ",
+    "🚨 ", "● ", "☂  ", "☂ ", "★  ", "↑  ", "♥  ", "♥ ", "◆  ", "◆ ", "×   ", "⏳ ",
 }
 
 -- Reverse lookup so text previously rendered in any dialect/language (e.g. es-es "Encuentra las tres llaves" or "A TI.")
@@ -1032,7 +1172,11 @@ for _, tbl in EXTRA do
     end
 end
 
-local function translateSingle(raw: string): string
+local function translateSingle(raw: string, depth: number?): string
+    local d = depth or 0
+    if d > 6 then
+        return raw
+    end
     local canonical = reverseKey[raw]
     if canonical then
         return applyDialect(baseTbl.dict[canonical], canonical)
@@ -1040,6 +1184,13 @@ local function translateSingle(raw: string): string
     for _, tpl in templates do
         local caps = { string.match(raw, tpl.pattern) }
         if #caps > 0 then
+            if d < 4 then
+                for i, cap in caps do
+                    if type(cap) == "string" and string.match(cap, "[a-zA-Z\195]") then
+                        caps[i] = lang.translateText(cap, d + 1)
+                    end
+                end
+            end
             local translated = applyDialect(tpl.entry, tpl.key)
             return formatArgs(translated, table.unpack(caps))
         end
@@ -1047,8 +1198,12 @@ local function translateSingle(raw: string): string
     return raw
 end
 
-function lang.translateText(raw: string): string
+function lang.translateText(raw: string, depth: number?): string
     if type(raw) ~= "string" or raw == "" then
+        return raw
+    end
+    local d = depth or 0
+    if d > 6 then
         return raw
     end
     -- Fast path: exact match or known dialect/translated form
@@ -1062,11 +1217,32 @@ function lang.translateText(raw: string): string
         return raw
     end
     if core ~= raw then
-        local t = lang.translateText(core)
+        local t = lang.translateText(core, d + 1)
         return if t ~= core then lead .. t .. trail else raw
     end
+    -- Multiline support
+    if string.find(core, "\n", 1, true) then
+        local lines = string.split(core, "\n")
+        local changed = false
+        for i, line in lines do
+            local t = lang.translateText(line, d + 1)
+            if t ~= line then
+                lines[i] = t
+                changed = true
+            end
+        end
+        return if changed then table.concat(lines, "\n") else raw
+    end
+    -- Trailing popup score suffix (e.g. "🚪 ¡PORTÓN ABIERTO! ¡CRUZA YA!  +150")
+    local lhs, rhs = string.match(core, "^(.-)(  %+%d+)$")
+    if lhs and rhs then
+        local t = lang.translateText(lhs, d + 1)
+        if t ~= lhs then
+            return t .. rhs
+        end
+    end
     -- Template match (e.g. "🔑 Aitooor encontró la llave 2/3")
-    local tplHit = translateSingle(core)
+    local tplHit = translateSingle(core, d)
     if tplHit ~= core then
         return tplHit
     end
@@ -1074,19 +1250,19 @@ function lang.translateText(raw: string): string
     for _, pref in PREFIXES do
         if string.sub(core, 1, #pref) == pref then
             local rest = string.sub(core, #pref + 1)
-            local t = lang.translateText(rest)
+            local t = lang.translateText(rest, d + 1)
             if t ~= rest then
                 return pref .. t
             end
         end
     end
-    -- Separator fallback (e.g. "TOP • MONEDAS", "CIUDAD   /   APAGÓN", "🧭 LUZ: ...")
-    for _, sep in { "   •   ", "   /   ", "  •  ", "  /  ", " • ", " / ", ": " } do
+    -- Separator fallback (e.g. "TOP • MONEDAS", "CIUDAD   /   Fácil   •   120 s", "🧭 LUZ: ...")
+    for _, sep in { "    •    ", "    /    ", "   •   ", "   /   ", "  •  ", "  /  ", " • ", " / ", " — ", ": ", "   " } do
         if string.find(core, sep, 1, true) then
             local parts = string.split(core, sep)
             local changed = false
             for i, part in parts do
-                local t = translateSingle(part)
+                local t = lang.translateText(part, d + 1)
                 if t ~= part then
                     parts[i] = t
                     changed = true

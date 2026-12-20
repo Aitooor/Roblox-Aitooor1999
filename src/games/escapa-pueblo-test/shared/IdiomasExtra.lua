@@ -696,4 +696,143 @@ SALIDA • PUEBLO|SORTIE • VILLAGE|AUSGANG • DORF|KELUAR • DESA|出口・�
 PORTÓN DE ESCAPE|PORTAIL DE FUITE|FLUCHTTOR|GERBANG KABUR|脱出ゲート|탈출 정문
 Abrir portón|Ouvrir le portail|Tor öffnen|Buka gerbang|ゲートを開ける|정문 열기
 🚪 ¡PORTÓN ABIERTO! ¡CRUZA YA!|🚪 PORTAIL OUVERT ! TRAVERSE !|🚪 TOR OFFEN! LAUF DURCH!|🚪 GERBANG TERBUKA! LEWAT SEKARANG!|🚪 ゲート開放！今すぐ抜けろ！|🚪 정문 개방! 지금 건너세요!
+RANGO %s|RANG %s|RANG %s|PERINGKAT %s|ランク %s|등급 %s
+¡ESCAPASTE! Ahora escapa del pueblo de noche…|TU AS ÉCHAPPÉ ! Maintenant fuis la ville de nuit…|ENTKOMMEN! Jetzt entkomme nachts aus der Stadt…|BERHASIL KABUR! Sekarang kabur dari desa di malam hari…|脱出成功！次は夜の町から逃げよう…|탈출 성공! 이제 밤의 마을에서 탈출하세요…
+Puntos  %s|Points  %s|Punkte  %s|Skor  %s|スコア  %s|점수  %s
+Récord de sesión  %s|Record de session  %s|Sitzungsrekord  %s|Rekor sesi  %s|セッション記録  %s|세션 최고 기록  %s
+%s reparaciones • %s rescates • %s esquivas|%s réparations • %s sauvetages • %s esquives|%s Reparaturen • %s Rettungen • %s Ausweicher|%s perbaikan • %s penyelamatan • %s hindaran|%s 修理 • %s 救出 • %s 回避|%s 수리 • %s 구조 • %s 회피
+SIN TIEMPO|TEMPS ÉCOULÉ|ZEIT UM|WAKTU HABIS|タイムアップ|시간 종료
+%s en pie|%s debout|%s übrig|%s bertahan|%s 生存|%s명 생존
+PORTÓN|PORTAIL|TOR|GERBANG|ゲート|정문
+Reconectando… %s|Reconnexion… %s|Verbinde neu… %s|Menyambung ulang… %s|再接続中… %s|재연결 중… %s
+¡Saliste!|Tu es sorti !|Geschafft!|Kamu berhasil keluar!|脱出した！|탈출했습니다!
+Rescate|Sauvetage|Rettung|Penyelamatan|救出|구조
+Faltan|Restants|Übrig|Tersisa|残り|남음
+Salvar|Sauver|Retten|Selamatkan|助ける|구하기
+¡ÚLTIMA SALIDA!   %s|DERNIÈRE SORTIE !   %s|LETZTER AUSGANG!   %s|JALAN KELUAR TERAKHIR!   %s|最後の脱出！   %s|마지막 탈출!   %s
+LUZ: %s|LUMIÈRE : %s|LICHT: %s|CAHAYA: %s|光: %s|빛: %s
+MVP: %s|MVP : %s|MVP: %s|MVP: %s|MVP: %s|MVP: %s
+PAN: %s|PAIN : %s|BROT: %s|ROTI: %s|パン: %s|빵: %s
+ESQUIVE: %s|ESQUIVE : %s|AUSWEICHEN: %s|HINDARAN: %s|回避: %s|회피: %s
+ÁNGEL: %s|ANGE : %s|ENGEL: %s|MALAIKAT: %s|救世主: %s|천사: %s
+RETO: %s|DÉFI : %s|AUFGABE: %s|TANTANGAN: %s|チャレンジ: %s|도전: %s
+ESCANEO EN %s — ¡CORRE A UNA LUZ!|SCAN DANS %s — COURS VERS UNE LUMIÈRE !|SCAN IN %s — LAUF ZUM LICHT!|PINDAI DALAM %s — LARI KE CAHAYA!|スキャンまで %s — 光へ走れ！|스캔까지 %s — 빛으로 뛰세요!
+ESCANEO EN %s|SCAN DANS %s|SCAN IN %s|PINDAI DALAM %s|スキャンまで %s|스캔까지 %s
+¡AGARRA LA LLAVE!|ATTRAPE LA CLÉ !|SCHNAPP DEN SCHLÜSSEL!|AMBIL KUNCINYA!|鍵をつかめ！|열쇠를 잡으세요!
+Metro|Métro|U-Bahn|Kereta|地下鉄|지하철
+Taller|Atelier|Werkstatt|Bengkel|工房|정비소
+Cine|Cinéma|Kino|Bioskop|映画館|영화관
+Merc.|Marché|Markt|Pasar|市場|시장
+Sello|Sceau|Siegel|Segel|封印|봉인
+FARMACIA|PHARMACIE|APOTHEKE|APOTEK|薬局|약국
+RADIO|RADIO|RADIO|RADIO|ラジオ|라디오
+CINE|CINÉMA|KINO|BIOSKOP|映画館|영화관
+TALLER|ATELIER|WERKSTATT|BENGKEL|工房|정비소
+GENERADORES %s/4|GÉNÉRATEURS %s/4|GENERATOREN %s/4|GENERATOR %s/4|発電機 %s/4|발전기 %s/4
+BUSCA LA LLAVE DORADA|TROUVE LA CLÉ D'OR|FINDE DEN GOLDENEN SCHLÜSSEL|CARI KUNCI EMAS|金の鍵を探せ|황금 열쇠를 찾으세요
+¡PARALIZADO! Espera 2.5 s|PARALYSÉ ! Attends 2,5 s|ERSTARRT! Warte 2,5 s|BEKU! Tunggu 2,5 dtk|麻痺中！2.5秒待って|마비됨! 2.5초 대기
+¡PARALIZADO!|PARALYSÉ !|ERSTARRT!|BEKU!|麻痺中！|마비됨!
+¡PORTÓN ABIERTO! ¡CRUZA YA!|PORTAIL OUVERT ! TRAVERSE !|TOR OFFEN! LAUF DURCH!|GERBANG TERBUKA! LEWATI SEKARANG!|ゲート開放！今すぐ渡れ！|정문 개방! 지금 건너세요!
+¡PUERTA ELÉCTRICA ABIERTA! AGARRA LA LLAVE|PORTE ÉLECTRIQUE OUVERTE ! ATTRAPE LA CLÉ|ELEKTRISCHE TÜR OFFEN! SCHLÜSSEL HOLEN|PINTU LISTRIK TERBUKA! AMBIL KUNCI|電気扉が開いた！鍵をつかめ！|전기 문이 열렸습니다! 열쇠를 잡으세요!
+¡SE APAGÓ UN GENERADOR! Vuelve a encender los 4|UN GÉNÉRATEUR S'EST ÉTEINT ! Rallume les 4|EIN GENERATOR IST AUS! Alle 4 neu starten|GENERATOR MATI! Nyalakan 4 lagi|発電機が停止！4つとも入れ直せ|발전기가 꺼졌습니다! 4개 모두 다시 켜세요
+PORTÓN • %s m|PORTAIL • %s m|TOR • %s m|GERBANG • %s m|ゲート • %s m|정문 • %s m
+Pilla 3 panes|Attrape 3 pains|Schnapp 3 Brote|Ambil 3 roti|パンを3つ集めろ|빵 3개 줍기
+Esquiva al Vigía|Esquive le Veilleur|Weich dem Wächter aus|Hindari Pengawas|見張り役を避けろ|감시자 피하기
+Corre 10s seguidos|Cours 10s d'affilée|Renne 10s am Stück|Lari 10 detik terus|10秒間走り続けろ|10초 연속 달리기
+FASE 1 COMPLETADA|PHASE 1 TERMINÉE|PHASE 1 GESCHAFFT|FASE 1 SELESAI|フェーズ1完了|1단계 완료
+¡AL PUEBLO!|VERS LA VILLE !|ZUR STADT!|KE DESA!|町へ向かえ！|마을로 가세요!
+IMÁN|AIMANT|MAGNET|MAGNET|磁石|자석
+Buscá la salida entre los setos. ¡Ceredy te sigue!|Trouve la sortie entre les haies. Ceredy te suit !|Finde den Ausgang im Labyrinth. Ceredy folgt dir!|Cari jalan keluar di antara pagar. Ceredy mengejarmu!|生垣の出口を探せ。セレディが追ってくる！|울타리 사이로 출구를 찾으세요. 세레디가 따라옵니다!
+PARKOUR|PARKOUR|PARKOUR|PARKOUR|パルクール|파쿠르
+Seguí las flechas. ¡Saltá al borde!|Suis les flèches. Saute au bord !|Folge den Pfeilen. Spring an der Kante!|Ikuti panah. Lompat di tepi!|矢印を追って端でジャンプしろ！|화살표를 따라 가장자리에서 점프하세요!
+VALLAS|HAIES|HÜRDEN|HALANG RINTANG|ハードル|허들
+Saltá las vallas. ¡Ceredy te pisa los talones!|Saute les haies. Ceredy est sur tes talons !|Spring über die Hürden. Ceredy ist dicht hinter dir!|Lompati rintangan. Ceredy tepat di belakangmu!|ハードルを跳べ。セレディがすぐ後ろだ！|허들을 넘으세요. 세레디가 바로 뒤에 있습니다!
+LA SOGA|CORDE|SEILSPRINGEN|LOMPAT TALI|なわとび|줄넘기
+¡Saltá la soga giratoria! Tenés 3 intentos.|Saute la corde tournante ! Tu as 3 essais.|Spring über das Seil! Du hast 3 Versuche.|Lompati tali yang berputar! Kamu punya 3 kesempatan.|回るロープを跳べ！チャンスは3回。|돌아가는 줄을 넘으세요! 기회는 3번입니다.
+ESTRELLAS|ÉTOILES|STERNE|BINTANG|スター|별
+Juntá 7 estrellas. ¡Esquivá a Ceredy!|Ramasse 7 étoiles. Esquive Ceredy !|Sammle 7 Sterne. Weich Ceredy aus!|Kumpulkan 7 bintang. Hindari Ceredy!|星を7つ集めろ。セレディをよけろ！|별 7개를 모으세요. 세레디를 피하세요!
+METEORITOS|MÉTÉORES|METEORE|METEOR|隕石|유성
+¡Salí del rojo! Ceredy apunta delante tuyo|Sors du rouge ! Ceredy vise devant toi|Raus aus dem Rot! Ceredy zielt vor dich|Keluar dari zona merah! Ceredy membidik di depanmu|赤い範囲から出ろ！セレディが先を狙っている|빨간 영역에서 벗어나세요! 세레디가 앞을 조준합니다
+ESCONDITE|CACHE-CACHE|VERSTECKEN|PETAK UMPET|かくれんぼ|숨바꼭질
+Cambiá de escondite|Change de cachette|Wechsle das Versteck|Pindah tempat sembunyi|隠れ場所を変えろ|숨을 곳을 바꾸세요
+DUELO|DUEL|DUELL|DUEL|決闘|결투
+MIRADA|REGARD|BLICK|TATAPAN|にらめっこ|눈싸움
+AZAR|CHANCE|GLÜCK|KEBERUNTUNGAN|運|운
+MENTE|ESPRIT|VERSTAND|PIKIRAN|頭脳|두뇌
+TABLERO|PLATEAU|BRETT|PAPAN|ボード|보드
+VELOZ|VITESSE|TEMPO|CEPAT|スピード|스피드
+PLANTARSE|GARDER|HALTEN|TAHAN|キープ|유지
+RELANZAR|RELANCER|NEU WÜRFELN|LEMPAR ULANG|振り直し|다시 굴리기
+QUIETO|STOP|STOPP|DIAM|止まれ|정지
+IZQUIERDA|GAUCHE|LINKS|KIRI|左|왼쪽
+DERECHA|DROITE|RECHTS|KANAN|右|오른쪽
+CARTA DEL PUEBLO|CARTE DE LA VILLE|STADTKARTE|KARTU DESA|町のカード|마을 카드
+PARA %s|POUR %s|FÜR %s|UNTUK %s|%s へ|%s 에게
+TRIBUNA|TRIBUNE|TRIBÜNE|TRIBUN|観覧席|관람석
+¡Ja, ja! ¡Perdiste aura!|Ha ha ! Tu as perdu de l'aura !|Ha ha! Aura verloren!|Ha ha! Auramu berkurang!|ハハッ！オーラが減ったな！|하하! 오라를 잃었군!
+¡Ja, ja, ja! ¡Perdiste aura!|Ha ha ha ! Tu as perdu de l'aura !|Ha ha ha! Aura verloren!|Ha ha ha! Auramu berkurang!|ハハハ！オーラが減ったな！|하하하! 오라를 잃었군!
+Mirá quién sigue en pie|Regarde qui tient encore|Schau, wer noch steht|Lihat siapa yang masih bertahan|生き残りを見守ろう|누가 살아남는지 보세요
+¡Fuera de esta ronda!|Éliminé de cette manche !|Raus aus dieser Runde!|Keluar dari ronde ini!|このラウンドは脱落！|이번 라운드 탈락!
+¡Llegaste!|Tu es arrivé !|Angekommen!|Kamu sampai!|ゴールした！|도착했습니다!
+¡TE PERSIGUE!|IL TE POURSUIT !|ER JAGT DICH!|MENGEJARMU!|追いかけてくる！|추격 중!
+%s pasos|%s pas|%s Schritte|%s langkah|%s 歩|%s 걸음
+¡Ceredy está cerca!|Ceredy est proche !|Ceredy ist nah!|Ceredy dekat!|セレディが近い！|세레디가 가까이 있습니다!
+SALA|SALON|LOBBY|LOBI|ロビー|로비
+RONDA  %s  DE  7|MANCHE  %s  SUR  7|RUNDE  %s  VON  7|RONDE  %s  DARI  7|ラウンド  %s  /  7|라운드  %s  /  7
+RONDA %s / 7|MANCHE %s / 7|RUNDE %s / 7|RONDE %s / 7|ラウンド %s / 7|라운드 %s / 7
+ELEGÍ LA PRUEBA|CHOISIS L'ÉPREUVE|WÄHLE DAS SPIEL|PILIH PERMAINAN|種目を選べ|게임 선택
+EN JUEGO|EN JEU|IM SPIEL|BERMAIN|プレイ中|진행 중
+%s EN PIE|%s DEBOUT|%s ÜBRIG|%s BERTAHAN|%s 生存|%s명 생존
+¡TE RASTREA! Cambiá de escondite|IL TE TRAQUE ! Change de cachette|ER SPÜRT DICH AUF! Versteck wechseln|MELACAKMU! Pindah tempat sembunyi|追跡されている！隠れ場所を変えろ|추적 중! 숨을 곳을 바꾸세요
+OCULTO|CACHÉ|VERSTECKT|TERSEMBUNYI|隠れ中|숨음
+Prepará tu salida|Prépare ta sortie|Plane deine Flucht|Siapkan jalan keluar|脱出の準備をしろ|탈출을 준비하세요
+Buscá arbustos o refugios y frená|Trouve des buissons ou abris et arrête-toi|Suche Büsche oder Schutz und halte an|Cari semak atau tempat berlindung lalu berhenti|茂みや隠れ場を探して止まれ|덤불이나 은신처를 찾아 멈추세요
+¡Ja, ja! ¡Te encontré!|Ha ha ! Je t'ai trouvé !|Ha ha! Gefunden!|Ha ha! Ketemu!|ハハッ！見つけたぞ！|하하! 찾았다!
+Perdiste una vida|Tu as perdu une vie|Ein Leben verloren|Kamu kehilangan nyawa|ライフを1つ失った|목숨을 하나 잃었습니다
+SIGUEN EN PIE|ENCORE DEBOUT|NOCH IM SPIEL|MASIH BERTAHAN|生存者|생존자
+EN LA TRIBUNA|EN TRIBUNE|AUF DER TRIBÜNE|DI TRIBUN|観覧席|관람석
+Ceredy elige quién saca la carta.|Ceredy choisit qui tire la carte.|Ceredy wählt, wer die Karte zieht.|Ceredy memilih siapa yang menarik kartu.|セレディがカードを引く人を選ぶ。|세레디가 카드를 뽑을 사람을 고릅니다.
+Todos juegan. Si perdés, mirás desde la tribuna.|Tout le monde joue. Si tu perds, regarde en tribune.|Alle spielen. Wer verliert, schaut von der Tribüne.|Semua bermain. Kalau kalah, tonton dari tribun.|全員参加。負けたら観覧席で見よう。|모두 참가합니다. 지면 관람석에서 봅니다.
+Sin repetir juegos. Gana el último en pie. En solitario tenés 3 vidas.|Sans répétition. Le dernier debout gagne. En solo tu as 3 vies.|Keine Wiederholung. Der Letzte gewinnt. Solo hast du 3 Leben.|Tanpa ulang game. Yang terakhir menang. Solo punya 3 nyawa.|種目重複なし。最後の1人が勝利。ソロはライフ3。|게임 중복 없음. 최후의 1인 승리. 솔로는 목숨 3개.
+EMPEZAR|COMMENCER|START|MULAI|スタート|시작
+%s elige|%s choisit|%s wählt|%s memilih|%s が選択|%s 선택
+Juegan todos. ¡Elegí rápido!|Tout le monde joue. Choisis vite !|Alle spielen. Wähl schnell!|Semua bermain. Pilih cepat!|全員参加。急いで選べ！|모두 참가! 빨리 고르세요!
+JUGADO|JOUÉ|GESPIELT|SUDAH|プレイ済|완료
+CARRERA|COURSE|RENNEN|BALAPAN|レース|레이스
+ARENA|ARÈNE|ARENA|ARENA|アリーナ|아레나
+Seguí mirando desde la tribuna|Continue à regarder depuis la tribune|Schau weiter von der Tribüne zu|Lanjut menonton dari tribun|観覧席から見続けよう|관람석에서 계속 지켜보세요
+PUESTO    /    RONDAS    /    PUNTOS|PLACE    /    MANCHES    /    POINTS|PLATZ    /    RUNDEN    /    PUNKTE|PERINGKAT    /    RONDE    /    SKOR|順位    /    ラウンド    /    スコア|순위    /    라운드    /    점수
+LISTOS|PRÊTS|BEREIT|SIAP|準備OK|준비
+↑  ¡SALTÁ!  ↑|↑  SAUTE !  ↑|↑  SPRING!  ↑|↑  LOMPAT!  ↑|↑  ジャンプ！  ↑|↑  점프!  ↑
+¡ESCONDETE!   %s|CACHE-TOI !   %s|VERSTECK DICH!   %s|SEMBUNYI!   %s|隠れろ！   %s|숨으세요!   %s
+CEREDY ELIGIÓ A   %s|CEREDY A CHOISI   %s|CEREDY WÄHLTE   %s|CEREDY MEMILIH   %s|セレディが選んだ:   %s|세레디가 선택함:   %s
+¡YA!|GO !|LOS!|MULAI!|今だ！|지금!
+¡ATRAPÓ A ALGUIEN!|QUELQU'UN EST PRIS !|JEMAND WURDE GESCHNAPPT!|ADA YANG TERTANGKAP!|誰かが捕まった！|누군가 잡혔습니다!
+¡FUERA!|ÉLIMINÉ !|RAUS!|KELUAR!|アウト！|탈락!
+¡CORRÉ!|COURS !|LAUF!|LARI!|走れ！|뛰세요!
+¡BLOQUEASTE 1!|1 BLOQUÉ !|1 GEBLOCKT!|1 TERBLOKIR!|1回ブロック！|1회 방어!
+USADO|UTILISÉ|BENUTZT|TERPAKAI|使用済|사용됨
+PROTEGIDO|PROTÉGÉ|GESCHÜTZT|TERLINDUNGI|保護中|보호됨
+1 IMPACTO|1 COUP|1 TREFFER|1 HIT|1ヒット|1회 방어
+PARAGUAS GRATIS|PARAPLUIE GRATUIT|GRATIS-SCHIRM|PAYUNG GRATIS|無料アンブレラ|무료 우산
+1 IMPACTO  •  PROPUESTA 19 R$|1 COUP  •  PROPOSÉ 19 R$|1 TREFFER  •  VORSCHLAG 19 R$|1 HIT  •  USULAN 19 R$|1ヒット  •  提案 19 R$|1회 방어  •  제안 19 R$
+META|ARRIVÉE|ZIEL|GARIS AKHIR|ゴール|결승선
+¡A salvo!|Sauvé !|Sicher!|Aman!|安全！|안전!
+Puesto #%s|Place #%s|Platz #%s|Peringkat #%s|%s 位|%s위
+¡Último en pie!|Dernier debout !|Letzter im Spiel!|Terakhir bertahan!|最後の生存者！|최후의 1인!
+¡Ceredy te alcanzó!|Ceredy t'a rattrapé !|Ceredy hat dich erwischt!|Ceredy menangkapmu!|セレディに捕まった！|세레디에게 잡혔습니다!
+¡Tres golpes!|Trois coups !|Drei Treffer!|Tiga kali kena!|3回ヒット！|3번 피격!
+¡Dos golpes!|Deux coups !|Zwei Treffer!|Dua kali kena!|2回ヒット！|2번 피격!
+Se acabó el tiempo|Temps écoulé|Zeit ist um|Waktu habis|時間切れ|시간 초과
+ELIMINADO|ÉLIMINÉ|AUSGESCHIEDEN|TERELIMINASI|脱落|탈락
+Ceredy la descartó|Ceredy l'a écartée|Ceredy hat sie verworfen|Ceredy membuangnya|セレディが捨てた|세레디가 버렸습니다
+%s monedas|%s pièces|%s Münzen|%s koin|%s コイン|%s 코인
++%s monedas|+%s pièces|+%s Münzen|+%s koin|+%s コイン|+%s 코인
++%s XP|+%s XP|+%s XP|+%s XP|+%s XP|+%s XP
+Uno, dos, tres... tras el pino te busqué. Cuatro, cinco, seis... ¿dónde te escondés?|Un, deux, trois... derrière le pin je t'ai cherché. Quatre, cinq, six... où te caches-tu ?|Eins, zwei, drei... hinter der Kiefer such ich dich. Vier, fünf, sechs... wo versteckst du dich?|Satu, dua, tiga... di balik pinus kucari kau. Empat, lima, enam... di mana kau sembunyi?|いち、に、さん…松のうしろをさがしたよ。し、ご、ろく…どこにかくれた？|하나, 둘, 셋... 소나무 뒤를 찾아봤지. 넷, 다섯, 여섯... 어디 숨었니?
+Salta, salta, sin parar. Gira, gira, vuelve a saltar. ¡Una, dos y tres!|Saute, saute, sans t'arrêter. Tourne, tourne, saute encore. Un, deux et trois !|Spring, spring, hör nicht auf. Dreh dich, dreh dich, spring noch mal. Eins, zwei, drei!|Lompat, lompat, jangan berhenti. Putar, putar, lompat lagi. Satu, dua, tiga!|跳べ、跳べ、止まるな。回れ、回れ、もう一度。いち、に、さん！|뛰어, 뛰어, 멈추지 마. 돌아, 돌아, 다시 뛰어. 하나, 둘, 셋!
+Volvé con escudo • %s s|Reviens avec bouclier • %s s|Zurück mit Schild • %s s|Kembali dengan perisai • %s dtk|シールドで復活 • %s 秒|방패로 복귀 • %s초
+Ciudadano %s|Citoyen %s|Bürger %s|Warga %s|市民 %s|시민 %s
+Monedas|Pièces|Münzen|Koin|コイン|코인
+RECIÉN LLEGADO|NOUVEAU|NEULING|PENDATANG|新人|신규
 ]]
