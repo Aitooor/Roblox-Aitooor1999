@@ -325,7 +325,31 @@ TIENDA DE DISFRACES|COSTUME SHOP|LOJA DE FANTASIAS
 Tocá [E] para comprar skins con monedas|Press [E] to buy skins with coins|Aperte [E] para comprar skins com moedas
 Tocá [E] para abrir mascotas y alas|Press [E] to unlock pets and wings|Aperte [E] para abrir pets e asas
 Tocá [E] para ver tus premios y XP|Press [E] to view your rewards and XP|Aperte [E] para ver seus prêmios e XP
+IDIOMA|LANGUAGE|IDIOMA
+Elige dificultad y tu rol, y espera en la puerta|Pick difficulty & role, then wait by the door|Escolha dificuldade e papel, e espere na porta
+PASO 1 • ENCIENDE 4 LUCES|STEP 1 • TURN ON 4 LIGHTS|PASSO 1 • LIGUE 4 LUZES
+Acércate a los 4 generadores de los barrios|Go to the 4 district generators|Vá até os 4 geradores dos bairros
+PASO 2 • PISA 3 SELLOS|STEP 2 • STEP ON 3 SEALS|PASSO 2 • PISE EM 3 SELOS
+Pisa los 3 discos rosas en el centro|Step on the 3 pink discs in the center|Pise nos 3 discos rosas no centro
+PASO 3 • ¡CORRE AL PORTÓN!|STEP 3 • RUN TO THE GATE!|PASSO 3 • CORRA PARA O PORTÃO!
+Sigue las flechas del suelo hasta la salida azul|Follow the floor arrows to the blue exit|Siga as setas do chão até a saída azul
+¡ÚLTIMOS SEGUNDOS!|FINAL SECONDS!|ÚLTIMOS SEGUNDOS!
+¡Cruza el Portón antes de que cierre!|Cross the Gate before it closes!|Atravesse o Portão antes de fechar!
+7 PANES = SUPERPODER|7 TOASTS = SUPERPOWER|7 PÃES = SUPERPODER
+¡TURBO!|TURBO!|TURBO!
+A SALVO|SAFE|SEGURO
+✓ A SALVO|✓ SAFE|✓ SEGURO
+¡CORRE!|RUN!|CORRA!
+¡CORRE! USA TURBO (Q)|RUN! USE TURBO (Q)|CORRA! USE TURBO (Q)
+Ingeniería|Engineer|Engenharia
+Guardia|Guard|Guarda
+Mensajero|Runner|Mensageiro
+Reforzar|Boost|Reforçar
+Atraer|Lure|Atrair
+Ver luz|Find light|Ver luz
 ]]
+local LocalizationService = game:GetService("LocalizationService")
+local Players = game:GetService("Players")
 local Translator = require(
     game:GetService("ReplicatedStorage")
         :WaitForChild("Framework")
@@ -333,32 +357,306 @@ local Translator = require(
         :WaitForChild("Locale")
         :WaitForChild("Translator")
 )
-local loc = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2)
-local initialId = Translator.languageForLocale(loc, { "es", "en", "pt" })
-local tbl = Translator.parse(source, { "ES", "EN", "PT" }, initialId)
-local localeApi = nil
-local lang = { names = { "ES", "EN", "PT" }, dict = tbl.dict, labels = {}, id = tbl.id }
-function lang.attach(api)
-    if not api then
-        return
+
+local OPTIONS = {
+    { id = 1, code = "es-ar", short = "AR", flag = "🇦🇷", name = "Español (AR)" },
+    { id = 2, code = "es-es", short = "ES", flag = "🇪🇸", name = "Español (ES)" },
+    { id = 3, code = "en", short = "EN", flag = "🇺🇸", name = "English" },
+    { id = 4, code = "pt", short = "PT", flag = "🇧🇷", name = "Português" },
+    { id = 5, code = "fr", short = "FR", flag = "🇫🇷", name = "Français" },
+    { id = 6, code = "de", short = "DE", flag = "🇩🇪", name = "Deutsch" },
+    { id = 7, code = "id", short = "ID", flag = "🇮🇩", name = "Indonesia" },
+    { id = 8, code = "ja", short = "JA", flag = "🇯🇵", name = "日本語" },
+}
+
+local ES_ES_OVERRIDES = {
+    ["Acercate para entrar • %s"] = "Acércate para entrar • %s",
+    ["Entregá acá"] = "Entrega aquí",
+    ["ENTREGÁ ACÁ"] = "ENTREGA AQUÍ",
+    ["con vos"] = "contigo",
+    ["A VOS."] = "A TI.",
+}
+
+local function toSpainSpanish(text: string): string
+    if ES_ES_OVERRIDES[text] then
+        return ES_ES_OVERRIDES[text]
     end
-    localeApi = api
-    api.setSource(source, false)
-    lang.dict = api.dict
-    lang.labels = api.labels
-    lang.id = api.getId()
+    local s = text
+    local pairsList = {
+        { "Votá", "Vota" }, { "votá", "vota" },
+        { "Acercate", "Acércate" }, { "acercate", "acércate" },
+        { "Alejate", "Aléjate" }, { "alejate", "aléjate" },
+        { "Esperá", "Espera" }, { "esperá", "espera" },
+        { "Quedate", "Quédate" }, { "quedate", "quédate" },
+        { "Escondete", "Escóndete" }, { "escondete", "escóndete" },
+        { "Metete", "Métete" }, { "metete", "métete" },
+        { "Llevá", "Lleva" }, { "llevá", "lleva" },
+        { "Llevalo", "Llévalo" }, { "llevalo", "llévalo" },
+        { "Buscá", "Busca" }, { "buscá", "busca" },
+        { "Acompañá", "Acompaña" }, { "acompañá", "acompaña" },
+        { "Entregá", "Entrega" }, { "entregá", "entrega" },
+        { "Desbloqueá", "Desbloquea" }, { "desbloqueá", "desbloquea" },
+        { "Probá", "Prueba" }, { "probá", "prueba" },
+        { "Hacé", "Haz" }, { "hacé", "haz" },
+        { "Seguí", "Sigue" }, { "seguí", "sigue" },
+        { "Revisá", "Revisa" }, { "revisá", "revisa" },
+        { "Explorá", "Explora" }, { "explorá", "explora" },
+        { "Subí", "Sube" }, { "subí", "sube" },
+        { "Encontrá", "Encuentra" }, { "encontrá", "encuentra" },
+        { "Encendé", "Enciende" }, { "encendé", "enciende" },
+        { "Escapá", "Escapa" }, { "escapá", "escapa" },
+        { "Elegí", "Elige" }, { "elegí", "elige" },
+        { "Entrá", "Entra" }, { "entrá", "entra" },
+        { "Jugá", "Juega" }, { "jugá", "juega" },
+        { "Ganá", "Gana" }, { "ganá", "gana" },
+        { "Sumá", "Suma" }, { "sumá", "suma" },
+        { "Cruzá", "Cruza" }, { "cruzá", "cruza" },
+        { "Corré", "Corre" }, { "corré", "corre" },
+        { "Salí", "Sal" }, { "salí", "sal" },
+        { "Tocá", "Pulsa" }, { "tocá", "pulsa" },
+        { "Superá", "Supera" }, { "superá", "supera" },
+        { "Esquivá", "Esquiva" }, { "esquivá", "esquiva" },
+        { "Repará", "Repara" }, { "repará", "repara" },
+        { "Pisá", "Pisa" }, { "pisá", "pisa" },
+        { "Conservás", "Conservas" }, { "tenés", "tienes" },
+        { "Oís", "Oyes" }, { "oís", "oyes" },
+        { "ACÁ", "AQUÍ" }, { "acá", "aquí" },
+        { "con vos", "contigo" }, { "A VOS.", "A TI." },
+    }
+    for _, pair in ipairs(pairsList) do
+        s = string.gsub(s, pair[1], pair[2])
+    end
+    return s
 end
-function lang.t(key, arg)
-    if localeApi then
-        return localeApi.t(key, arg)
-    end
-    return Translator.translate(tbl, key, arg)
+
+-- Extra high-volume Roblox languages (FR, DE, ID, JA); missing keys cleanly fall back to English.
+local EXTRA = {
+    fr = {
+        ["Fácil"] = "Facile", ["Normal"] = "Normal", ["Difícil"] = "Difficile",
+        ["SALIR"] = "QUITTER", ["VOLVER"] = "RETOUR", ["MENU"] = "MENU", ["MENÚ"] = "MENU",
+        ["CÓMO JUGAR"] = "COMMENT JOUER", ["AYUDA"] = "AIDE", ["IDIOMA"] = "LANGUE",
+        ["MÚSICA  ♪"] = "MUSIQUE  ♪", ["SIN MÚSICA"] = "MUET",
+        ["JUGAR    ›"] = "JOUER    ›", ["MONEDAS"] = "PIÈCES", ["GIRO"] = "TOUR",
+        ["TIENDA DE DISFRACES"] = "BOUTIQUE DE COSTUMES", ["RULETA GRATIS"] = "ROUE GRATUITE",
+        ["EMOTES"] = "EMOTES", ["Sentarse"] = "S'asseoir", ["Levantarse"] = "Se lever",
+        ["MOVER"] = "BOUGER", ["USAR"] = "UTILISER", ["SALTAR"] = "SAUTER", ["PODER"] = "POUVOIR",
+        ["PLAZA"] = "PLACE", ["AMANECER"] = "AUBE", ["MEDIANOCHE"] = "MINUIT",
+        ["LABERINTO"] = "LABYRINTHE", ["PRÓXIMAMENTE"] = "BIENTÔT",
+        ["ELEGÍ UNA PUERTA"] = "CHOISIS UNE PORTE", ["JUGÁ EN GRUPO"] = "JOUE EN GROUPE",
+        ["ESCAPÁ DE NOCHE"] = "FUIS LA NUIT", ["GANÁ PREMIOS"] = "GAGNE DES PRIX",
+        ["PUERTA ROJA 03"] = "PORTE ROUGE 03", ["PUERTA VIOLETA 02"] = "PORTE VIOLETTE 02",
+        ["PUERTA AZUL 07"] = "PORTE BLEUE 07", ["ESCAPE FINAL"] = "FUITE FINALE",
+        ["¡ESCAPASTE!"] = "TU AS FUI !", ["¡TRAMPA!"] = "PIÉGÉ !", ["¡TE ATRAPÓ!"] = "ATTRAPÉ !",
+        ["CONTINUAR"] = "CONTINUER", ["ESPECTAR"] = "OBSERVER", ["PISTA"] = "INDICE",
+        ["REGLAS DEL PUEBLO"] = "RÈGLES DU VILLAGE", ["Entrar en grupo"] = "Entrer en groupe",
+        ["Revisar"] = "Fouiller", ["Esconderse"] = "Se cacher",
+        ["Elige dificultad y tu rol, y espera en la puerta"] = "Choisis difficulté et rôle, puis attends",
+        ["PASO 1 • ENCIENDE 4 LUCES"] = "ÉTAPE 1 • ALLUME 4 LAMPES",
+        ["Acércate a los 4 generadores de los barrios"] = "Va aux 4 générateurs des quartiers",
+        ["PASO 2 • PISA 3 SELLOS"] = "ÉTAPE 2 • MARCHE SUR 3 SCEAUX",
+        ["Pisa los 3 discos rosas en el centro"] = "Marche sur les 3 disques roses au centre",
+        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "ÉTAPE 3 • COURS AU PORTAIL !",
+        ["Sigue las flechas del suelo hasta la salida azul"] = "Suis les flèches vers la sortie bleue",
+        ["¡ÚLTIMOS SEGUNDOS!"] = "DERNIÈRES SECONDES !",
+        ["¡Cruza el Portón antes de que cierre!"] = "Traverse le portail avant la fermeture !",
+        ["7 PANES = SUPERPODER"] = "7 PAINS = SUPERPOUVOIR",
+        ["¡TURBO!"] = "TURBO !", ["A SALVO"] = "EN SÉCURITÉ", ["✓ A SALVO"] = "✓ EN SÉCURITÉ",
+        ["¡CORRE!"] = "COURS !", ["¡CORRE! USA TURBO (Q)"] = "COURS ! TURBO (Q)",
+        ["Ingeniería"] = "Ingénieur", ["Guardia"] = "Garde", ["Mensajero"] = "Coureur",
+        ["Reforzar"] = "Renforcer", ["Atraer"] = "Attirer", ["Ver luz"] = "Voir lampe",
+    },
+    de = {
+        ["Fácil"] = "Leicht", ["Normal"] = "Normal", ["Difícil"] = "Schwer",
+        ["SALIR"] = "VERLASSEN", ["VOLVER"] = "ZURÜCK", ["MENÚ"] = "MENÜ",
+        ["CÓMO JUGAR"] = "ANLEITUNG", ["AYUDA"] = "HILFE", ["IDIOMA"] = "SPRACHE",
+        ["MÚSICA  ♪"] = "MUSIK  ♪", ["SIN MÚSICA"] = "STUMM",
+        ["JUGAR    ›"] = "SPIELEN    ›", ["MONEDAS"] = "MÜNZEN", ["GIRO"] = "DREH",
+        ["TIENDA DE DISFRACES"] = "KOSTÜMSHOP", ["RULETA GRATIS"] = "GRATIS-RAD",
+        ["EMOTES"] = "EMOTES", ["Sentarse"] = "Setzen", ["Levantarse"] = "Aufstehen",
+        ["MOVER"] = "BEWEGEN", ["USAR"] = "NUTZEN", ["SALTAR"] = "SPRINGEN", ["PODER"] = "FÄHIGKEIT",
+        ["PLAZA"] = "PLATZ", ["AMANECER"] = "MORGEN", ["MEDIANOCHE"] = "MITTERNACHT",
+        ["LABERINTO"] = "LABYRINTH", ["PRÓXIMAMENTE"] = "BALD",
+        ["ELEGÍ UNA PUERTA"] = "WÄHLE EINE TÜR", ["JUGÁ EN GRUPO"] = "IM TEAM SPIELEN",
+        ["ESCAPÁ DE NOCHE"] = "FLIEHE NACHTS", ["GANÁ PREMIOS"] = "BELOHNUNGEN",
+        ["PUERTA ROJA 03"] = "ROTE TÜR 03", ["PUERTA VIOLETA 02"] = "LILA TÜR 02",
+        ["PUERTA AZUL 07"] = "BLAUE TÜR 07", ["ESCAPE FINAL"] = "ENDFLUCHT",
+        ["¡ESCAPASTE!"] = "ENTKOMMEN!", ["¡TRAMPA!"] = "GEFANGEN!", ["¡TE ATRAPÓ!"] = "ERWISCHT!",
+        ["CONTINUAR"] = "WEITER", ["ESPECTAR"] = "ZUSCHAUEN", ["PISTA"] = "TIPP",
+        ["REGLAS DEL PUEBLO"] = "DORFREGELN", ["Entrar en grupo"] = "Mit Team rein",
+        ["Revisar"] = "Suchen", ["Esconderse"] = "Verstecken",
+        ["Elige dificultad y tu rol, y espera en la puerta"] = "Wähle Schwierigkeit & Rolle an der Tür",
+        ["PASO 1 • ENCIENDE 4 LUCES"] = "SCHRITT 1 • 4 LICHTER AN",
+        ["Acércate a los 4 generadores de los barrios"] = "Geh zu den 4 Generatoren",
+        ["PASO 2 • PISA 3 SELLOS"] = "SCHRITT 2 • 3 SIEGEL",
+        ["Pisa los 3 discos rosas en el centro"] = "Tritt auf die 3 rosa Scheiben",
+        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "SCHRITT 3 • LAUF ZUM TOR!",
+        ["Sigue las flechas del suelo hasta la salida azul"] = "Folge den Pfeilen zum blauen Tor",
+        ["¡ÚLTIMOS SEGUNDOS!"] = "LETZTE SEKUNDEN!",
+        ["¡Cruza el Portón antes de que cierre!"] = "Lauf durchs Tor bevor es schließt!",
+        ["7 PANES = SUPERPODER"] = "7 BROTE = SUPERKRAFT",
+        ["¡TURBO!"] = "TURBO!", ["A SALVO"] = "SICHER", ["✓ A SALVO"] = "✓ SICHER",
+        ["¡CORRE!"] = "LAUF!", ["¡CORRE! USA TURBO (Q)"] = "LAUF! TURBO (Q)",
+        ["Ingeniería"] = "Techniker", ["Guardia"] = "Wächter", ["Mensajero"] = "Läufer",
+        ["Reforzar"] = "Stärken", ["Atraer"] = "Locken", ["Ver luz"] = "Licht suchen",
+    },
+    id = {
+        ["Fácil"] = "Mudah", ["Normal"] = "Normal", ["Difícil"] = "Sulit",
+        ["SALIR"] = "KELUAR", ["VOLVER"] = "KEMBALI", ["MENÚ"] = "MENU",
+        ["CÓMO JUGAR"] = "CARA MAIN", ["AYUDA"] = "BANTUAN", ["IDIOMA"] = "BAHASA",
+        ["MÚSICA  ♪"] = "MUSIK  ♪", ["SIN MÚSICA"] = "BISU",
+        ["JUGAR    ›"] = "MAIN    ›", ["MONEDAS"] = "KOIN", ["GIRO"] = "PUTAR",
+        ["TIENDA DE DISFRACES"] = "TOKO KOSTUM", ["RULETA GRATIS"] = "RODA GRATIS",
+        ["EMOTES"] = "EMOTE", ["Sentarse"] = "Duduk", ["Levantarse"] = "Berdiri",
+        ["MOVER"] = "GERAK", ["USAR"] = "PAKAI", ["SALTAR"] = "LOMPAT", ["PODER"] = "SKILL",
+        ["PLAZA"] = "ALUN-ALUN", ["AMANECER"] = "FAJAR", ["MEDIANOCHE"] = "TENGAH MALAM",
+        ["LABERINTO"] = "LABIRIN", ["PRÓXIMAMENTE"] = "SEGERA",
+        ["ELEGÍ UNA PUERTA"] = "PILIH PINTU", ["JUGÁ EN GRUPO"] = "MAIN BARENG",
+        ["ESCAPÁ DE NOCHE"] = "KABUR MALAM", ["GANÁ PREMIOS"] = "HADIAH",
+        ["PUERTA ROJA 03"] = "PINTU MERAH 03", ["PUERTA VIOLETA 02"] = "PINTU UNGU 02",
+        ["PUERTA AZUL 07"] = "PINTU BIRU 07", ["ESCAPE FINAL"] = "KABUR AKHIR",
+        ["¡ESCAPASTE!"] = "BERHASIL KABUR!", ["¡TRAMPA!"] = "TERJEBAK!", ["¡TE ATRAPÓ!"] = "TERTANGKAP!",
+        ["CONTINUAR"] = "LANJUT", ["ESPECTAR"] = "TONTON", ["PISTA"] = "PETUNJUK",
+        ["REGLAS DEL PUEBLO"] = "ATURAN DESA", ["Entrar en grupo"] = "Masuk bareng",
+        ["Revisar"] = "Cari", ["Esconderse"] = "Sembunyi",
+        ["Elige dificultad y tu rol, y espera en la puerta"] = "Pilih mode & peran lalu tunggu di pintu",
+        ["PASO 1 • ENCIENDE 4 LUCES"] = "TAHAP 1 • NYALAKAN 4 LAMPU",
+        ["Acércate a los 4 generadores de los barrios"] = "Pergi ke 4 generator distrik",
+        ["PASO 2 • PISA 3 SELLOS"] = "TAHAP 2 • INJAK 3 SEGEL",
+        ["Pisa los 3 discos rosas en el centro"] = "Injak 3 cakram merah muda di tengah",
+        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "TAHAP 3 • LARI KE GERBANG!",
+        ["Sigue las flechas del suelo hasta la salida azul"] = "Ikuti panah ke pintu keluar biru",
+        ["¡ÚLTIMOS SEGUNDOS!"] = "DETIK TERAKHIR!",
+        ["¡Cruza el Portón antes de que cierre!"] = "Lewati gerbang sebelum tertutup!",
+        ["7 PANES = SUPERPODER"] = "7 ROTI = KEKUATAN SUPER",
+        ["¡TURBO!"] = "TURBO!", ["A SALVO"] = "AMAN", ["✓ A SALVO"] = "✓ AMAN",
+        ["¡CORRE!"] = "LARI!", ["¡CORRE! USA TURBO (Q)"] = "LARI! TURBO (Q)",
+        ["Ingeniería"] = "Teknisi", ["Guardia"] = "Penjaga", ["Mensajero"] = "Pelari",
+        ["Reforzar"] = "Perkuat", ["Atraer"] = "Pancing", ["Ver luz"] = "Cari lampu",
+    },
+    ja = {
+        ["Fácil"] = "かんたん", ["Normal"] = "ふつう", ["Difícil"] = "むずかしい",
+        ["SALIR"] = "でる", ["VOLVER"] = "もどる", ["MENÚ"] = "メニュー",
+        ["CÓMO JUGAR"] = "あそびかた", ["AYUDA"] = "ヘルプ", ["IDIOMA"] = "げんご",
+        ["MÚSICA  ♪"] = "おんがく  ♪", ["SIN MÚSICA"] = "ミュート",
+        ["JUGAR    ›"] = "プレイ    ›", ["MONEDAS"] = "コイン", ["GIRO"] = "スピン",
+        ["TIENDA DE DISFRACES"] = "コスチューム", ["RULETA GRATIS"] = "むりょうルーレット",
+        ["EMOTES"] = "エモート", ["Sentarse"] = "すわる", ["Levantarse"] = "たつ",
+        ["MOVER"] = "いどう", ["USAR"] = "つかう", ["SALTAR"] = "ジャンプ", ["PODER"] = "スキル",
+        ["PLAZA"] = "ひろば", ["AMANECER"] = "あさ", ["MEDIANOCHE"] = "しんや",
+        ["LABERINTO"] = "めいろ", ["PRÓXIMAMENTE"] = "近日公開",
+        ["ELEGÍ UNA PUERTA"] = "ドアをえらぶ", ["JUGÁ EN GRUPO"] = "みんなで",
+        ["ESCAPÁ DE NOCHE"] = "よるの脱出", ["GANÁ PREMIOS"] = "ほうしゅう",
+        ["PUERTA ROJA 03"] = "あかいドア 03", ["PUERTA VIOLETA 02"] = "むらさきのドア 02",
+        ["PUERTA AZUL 07"] = "あおいドア 07", ["ESCAPE FINAL"] = "さいしゅう脱出",
+        ["¡ESCAPASTE!"] = "脱出せいこう！", ["¡TRAMPA!"] = "つかまった！", ["¡TE ATRAPÓ!"] = "つかまった！",
+        ["CONTINUAR"] = "つづける", ["ESPECTAR"] = "みる", ["PISTA"] = "ヒント",
+        ["REGLAS DEL PUEBLO"] = "ルール", ["Entrar en grupo"] = "みんなで入る",
+        ["Revisar"] = "しらべる", ["Esconderse"] = "かくれる",
+        ["Elige dificultad y tu rol, y espera en la puerta"] = "むずかしさと役をえらんでドアで待とう",
+        ["PASO 1 • ENCIENDE 4 LUCES"] = "ステップ1 • 4つのライトを点けよう",
+        ["Acércate a los 4 generadores de los barrios"] = "4つの発電機にちかづこう",
+        ["PASO 2 • PISA 3 SELLOS"] = "ステップ2 • 3つのシールをふもう",
+        ["Pisa los 3 discos rosas en el centro"] = "ちゅうおうのピンクの丸を3回ふもう",
+        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "ステップ3 • ゲートへ走れ！",
+        ["Sigue las flechas del suelo hasta la salida azul"] = "やじるしにそって青い出口へ",
+        ["¡ÚLTIMOS SEGUNDOS!"] = "のこりわずか！",
+        ["¡Cruza el Portón antes de que cierre!"] = "しまる前にゲートをぬけよう！",
+        ["7 PANES = SUPERPODER"] = "パン7こ = スーパーパワー",
+        ["¡TURBO!"] = "ターボ！", ["A SALVO"] = "あんぜん", ["✓ A SALVO"] = "✓ あんぜん",
+        ["¡CORRE!"] = "にげろ！", ["¡CORRE! USA TURBO (Q)"] = "にげろ！ターボ (Q)",
+        ["Ingeniería"] = "エンジニア", ["Guardia"] = "ガード", ["Mensajero"] = "ランナー",
+        ["Reforzar"] = "強化", ["Atraer"] = "おびきよせ", ["Ver luz"] = "ライト表示",
+    },
+}
+
+local baseTbl = Translator.parse(source, { "AR", "EN", "PT" }, 2)
+local names = {}
+for i, opt in ipairs(OPTIONS) do
+    names[i] = opt.short
 end
-function lang.bind(label, key)
-    if localeApi then
-        localeApi.bind(label, key)
-        return
+
+local function detectInitialId(localeStr: string, region: string?): number
+    local loc = string.lower(localeStr or "")
+    local reg = string.upper(region or "")
+    if string.sub(loc, 1, 2) == "es" then
+        if loc:find("ar") or loc:find("uy") or loc:find("py") or reg == "AR" or reg == "UY" or reg == "PY" then
+            return 1 -- es-ar
+        end
+        return 2 -- es-es
+    elseif string.sub(loc, 1, 2) == "pt" or reg == "BR" or reg == "PT" then
+        return 4
+    elseif string.sub(loc, 1, 2) == "fr" then
+        return 5
+    elseif string.sub(loc, 1, 2) == "de" then
+        return 6
+    elseif string.sub(loc, 1, 2) == "id" then
+        return 7
+    elseif string.sub(loc, 1, 2) == "ja" then
+        return 8
+    elseif string.sub(loc, 1, 2) == "en" then
+        return 3
     end
+    return 3 -- English fallback for unknown locales
+end
+
+local rawLocale = LocalizationService.RobloxLocaleId or "en-us"
+local manualChoice = false
+local listeners: { (number) -> () } = {}
+
+local lang = {
+    options = OPTIONS,
+    names = names,
+    dict = baseTbl.dict,
+    labels = {},
+    id = detectInitialId(rawLocale, nil),
+}
+
+local function notify()
+    for lbl, key in lang.labels do
+        if lbl.Parent then
+            lbl.Text = lang.t(key)
+        end
+    end
+    for _, fn in listeners do
+        task.spawn(fn, lang.id)
+    end
+end
+
+function lang.attach(_api)
+    -- Kept for backwards compatibility with Interface.lua; 8-language engine stays active.
+end
+
+function lang.onChanged(fn)
+    table.insert(listeners, fn)
+end
+
+function lang.t(key: string, arg: any?): string
+    local entry = baseTbl.dict[key]
+    local value = key
+    local id = lang.id
+    if id == 1 then
+        value = if entry then entry[1] else key
+    elseif id == 2 then
+        value = toSpainSpanish(if entry then entry[1] else key)
+    elseif id == 3 then
+        value = if entry then entry[2] else key
+    elseif id == 4 then
+        value = if entry then entry[3] else key
+    else
+        local code = OPTIONS[id] and OPTIONS[id].code
+        local tbl = code and EXTRA[code]
+        value = (tbl and tbl[key]) or (if entry then entry[2] else key)
+    end
+    if arg ~= nil then
+        local formatted = string.gsub(value, "%%s", function()
+            return tostring(arg)
+        end)
+        return formatted
+    end
+    return value
+end
+
+function lang.bind(label: TextLabel, key: string)
     label.AutoLocalize = false
     lang.labels[label] = key
     label.Text = lang.t(key)
@@ -366,16 +664,36 @@ function lang.bind(label, key)
         lang.labels[label] = nil
     end)
 end
-function lang.cycle()
-    if localeApi then
-        lang.id = localeApi.cycle()
+
+function lang.setLanguage(newId: number, isManual: boolean?)
+    if newId < 1 or newId > #OPTIONS then
         return
     end
-    lang.id = Translator.cycle(tbl)
-    for t, key in lang.labels do
-        if t.Parent then
-            t.Text = lang.t(key)
+    if isManual then
+        manualChoice = true
+    end
+    lang.id = newId
+    notify()
+end
+
+function lang.cycle()
+    lang.setLanguage(lang.id % #OPTIONS + 1, true)
+end
+
+-- Refine Spanish variant (AR vs ES) or default country asynchronously without blocking startup.
+task.spawn(function()
+    local lp = Players.LocalPlayer
+    if not lp then
+        return
+    end
+    local ok, region = pcall(LocalizationService.GetCountryRegionForPlayerAsync, LocalizationService, lp)
+    if ok and region and not manualChoice then
+        local detected = detectInitialId(LocalizationService.RobloxLocaleId or "", region)
+        if detected ~= lang.id then
+            lang.id = detected
+            notify()
         end
     end
-end
+end)
+
 return lang

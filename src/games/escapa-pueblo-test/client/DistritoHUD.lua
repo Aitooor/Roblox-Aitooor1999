@@ -1,6 +1,12 @@
 local input = game:GetService("UserInputService")
+local I = require(
+    game:GetService("ReplicatedStorage")
+        :WaitForChild("Games")
+        :WaitForChild("EscapaPuebloTest")
+        :WaitForChild("Idiomas")
+)
 return function(gui, panel, net, theme)
-    local roles = { "🔧 Ingeniería", "🛡️ Guardia", "⚡ Mensajero" }
+    local roleKeys = { { "🔧 ", "Ingeniería" }, { "🛡️ ", "Guardia" }, { "⚡ ", "Mensajero" } }
     local buttons = {}
     local choice = 3
     local target = 1
@@ -49,7 +55,8 @@ return function(gui, panel, net, theme)
         end
     end
     local function queue()
-        for i, name in roles do
+        for i, item in roleKeys do
+            local name = item[1] .. I.t(item[2])
             button(i, (if i == choice then "✓ " else "") .. name, function()
                 choice = i
                 net:FireServer("role", i)
@@ -111,9 +118,9 @@ return function(gui, panel, net, theme)
             end
             if s.skill then
                 local label = if role == "Ingeniería"
-                    then "[F] ⚡ Reforzar"
-                    elseif role == "Guardia" then "[F] 📣 Atraer"
-                    else "[F] 🧭 Ver luz"
+                    then "[F] ⚡ " .. I.t("Reforzar")
+                    elseif role == "Guardia" then "[F] 📣 " .. I.t("Atraer")
+                    else "[F] 🧭 " .. I.t("Ver luz")
                 buttons[1].Size = UDim2.fromOffset(146, 36)
                 buttons[1].Position = UDim2.new(0.5, 0, 0, 154)
                 button(1, label, send("skill"))

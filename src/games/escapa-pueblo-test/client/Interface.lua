@@ -786,7 +786,170 @@ function Interface.start(apis)
         end
         rules.Visible = not rules.Visible
     end)
-    local mute, muteText = button(screen, "MÚSICA  ♪", 0.834, 0.329, 0.147, 0.074, ink, white)
+    local auraGui = new("ScreenGui", p.PlayerGui, {
+        Name = "AuraControls",
+        DisplayOrder = 95,
+        IgnoreGuiInset = true,
+        ResetOnSpawn = false,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    })
+    local topBar = new("Frame", auraGui, {
+        Name = "BarraGlobal",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -12, 0, 12),
+        Size = UDim2.fromOffset(122, 34),
+        BackgroundTransparency = 1,
+    })
+    local mute = new("TextButton", topBar, {
+        Name = "Musica",
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.fromOffset(36, 34),
+        BackgroundColor3 = rgb(ink),
+        BackgroundTransparency = 0.16,
+        Text = "🔊",
+        TextColor3 = rgb(white),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 17,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+    })
+    round(mute, 10)
+    local muteStroke = new("UIStroke", mute, {
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Thickness = 1.6,
+        Color = rgb(mint),
+        Transparency = 0.25,
+    })
+    local langBtn = new("TextButton", topBar, {
+        Name = "Idioma",
+        Position = UDim2.fromOffset(42, 0),
+        Size = UDim2.fromOffset(80, 34),
+        BackgroundColor3 = rgb("26243d"),
+        BackgroundTransparency = 0.16,
+        Text = "",
+        TextColor3 = rgb(white),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 13,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+    })
+    round(langBtn, 10)
+    new("UIStroke", langBtn, {
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Thickness = 1.6,
+        Color = rgb("7982ff"),
+        Transparency = 0.25,
+    })
+    local langText = new("TextLabel", langBtn, {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        TextColor3 = rgb(white),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 13,
+        Text = "",
+    })
+    local muteText = new("TextLabel", mute, {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        Visible = false,
+        Text = "",
+    })
+    -- Visual 2x4 language picker modal (available from any screen/game).
+    local langModal = new("Frame", auraGui, {
+        Name = "LangModal",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(420, 316),
+        BackgroundColor3 = rgb(ink),
+        BackgroundTransparency = 0.04,
+        BorderSizePixel = 0,
+        Visible = false,
+        ZIndex = 20,
+    })
+    round(langModal, 14)
+    new("UIStroke", langModal, {
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Thickness = 2,
+        Color = rgb(mint),
+        Transparency = 0.2,
+    })
+    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(440, 330), MinSize = Vector2.new(280, 260) })
+    local langTitle = new("TextLabel", langModal, {
+        Position = UDim2.fromOffset(18, 14),
+        Size = UDim2.new(1, -68, 0, 28),
+        BackgroundTransparency = 1,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Font = Enum.Font.GothamBlack,
+        TextSize = 17,
+        TextColor3 = rgb(white),
+        Text = "🌐 " .. T("IDIOMA"),
+        ZIndex = 21,
+    })
+    local langClose = new("TextButton", langModal, {
+        Name = "Cerrar",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -14, 0, 12),
+        Size = UDim2.fromOffset(32, 32),
+        BackgroundColor3 = rgb("302e49"),
+        TextColor3 = rgb(white),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 15,
+        Text = "X",
+        BorderSizePixel = 0,
+        ZIndex = 21,
+    })
+    round(langClose, 8)
+    local langGrid = new("Frame", langModal, {
+        Position = UDim2.fromOffset(16, 56),
+        Size = UDim2.new(1, -32, 1, -72),
+        BackgroundTransparency = 1,
+        ZIndex = 21,
+    })
+    new("UIGridLayout", langGrid, {
+        CellSize = UDim2.fromScale(0.485, 0.22),
+        CellPadding = UDim2.fromScale(0.03, 0.04),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    local langCards = {}
+    local function refreshLangCards()
+        langText.Text = "🌐 " .. I.names[I.id] .. " ▼"
+        langTitle.Text = "🌐 " .. T("IDIOMA") .. " / LANGUAGE"
+        for i, card in langCards do
+            local active = i == I.id
+            local opt = I.options[i]
+            card.btn.Text = (if active then "✓ " else "") .. opt.flag .. " " .. opt.name
+            card.btn.BackgroundColor3 = rgb(if active then "18524c" else "26243d")
+            card.stroke.Color = rgb(if active then mint else "4a476e")
+            card.stroke.Thickness = if active then 2.2 else 1.2
+        end
+    end
+    for i, opt in ipairs(I.options or {}) do
+        local cardBtn = new("TextButton", langGrid, {
+            Name = "Opt_" .. opt.code,
+            LayoutOrder = i,
+            BackgroundColor3 = rgb("26243d"),
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBold,
+            TextSize = 14,
+            Text = opt.flag .. " " .. opt.name,
+            BorderSizePixel = 0,
+            ZIndex = 22,
+        })
+        round(cardBtn, 9)
+        local stroke = new("UIStroke", cardBtn, {
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            Thickness = 1.2,
+            Color = rgb("4a476e"),
+        })
+        langCards[i] = { btn = cardBtn, stroke = stroke }
+        cardBtn.Activated:Connect(function()
+            I.setLanguage(opt.id, true)
+            langModal.Visible = false
+        end)
+    end
+    langClose.Activated:Connect(function()
+        langModal.Visible = false
+    end)
     local toast = round(frame(hud, 0.186, 0.766, 0.628, 0.088, ink, 0.06))
     toast.Visible = false
     local notice = label(toast, "", 0.038, 0.18, 0.924, 0.64, white, Enum.Font.GothamBold)
@@ -815,21 +978,8 @@ function Interface.start(apis)
             guideUntil = os.clock() + 8
         end
     end)
-    local langBtn, langText = button(screen, "", 0.834, 0.223, 0.147, 0.074, "302e49", white)
-    langBtn.Name = "Idioma"
     local function menuControls()
-        local size = menu.AbsoluteSize
-        if menu.Visible and size.X < 1.12 * size.Y then
-            langBtn.Position = u(0.44, 0.075)
-            langBtn.Size = u(0.18, 0.053)
-            mute.Position = u(0.637, 0.075)
-            mute.Size = u(0.318, 0.053)
-        else
-            langBtn.Position = u(0.834, 0.223)
-            langBtn.Size = u(0.147, 0.074)
-            mute.Position = u(0.834, 0.329)
-            mute.Size = u(0.147, 0.074)
-        end
+        refreshLangCards()
     end
     menu:GetPropertyChangedSignal("AbsoluteSize"):Connect(menuControls)
     menu:GetPropertyChangedSignal("Visible"):Connect(menuControls)
@@ -860,7 +1010,7 @@ function Interface.start(apis)
             end
         end)
     end)
-    langText.Text = I.names[I.id] .. "  ›"
+    refreshLangCards()
     local function chat(on)
         pcall(function()
             game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, on)
@@ -888,6 +1038,7 @@ function Interface.start(apis)
     local roar = audio(RS:WaitForChild("Rugido").SoundId, 0.57, false, 1.36)
     roar.Name = "Rugido del Cosechador"
     local muted = false
+    p:SetAttribute("MusicaSilenciada", false)
     local song = nil
     local function music()
         local nextSong = p:GetAttribute("EnEspera") and box
@@ -903,10 +1054,13 @@ function Interface.start(apis)
         if not muted and not song.IsPlaying then
             song:Play()
         end
+        mute.Text = muted and "🔇" or "🔊"
+        muteStroke.Color = rgb(muted and "ff5c7c" or mint)
         muteText.Text = T(muted and "SIN MÚSICA" or "MÚSICA  ♪")
     end
     mute.Activated:Connect(function()
         muted = not muted
+        p:SetAttribute("MusicaSilenciada", muted)
         music()
     end)
     local function ding(a, speed)
@@ -915,15 +1069,41 @@ function Interface.start(apis)
         a.PlaybackSpeed = speed
         a:Play()
     end
-    langBtn.Activated:Connect(function()
-        I.cycle()
-        langText.Text = I.names[I.id] .. "  ›"
+    local function onLangUpdated()
+        refreshLangCards()
         music()
         for _, m in workspace.Pueblo.Casas:GetChildren() do
             if m.Entrada:FindFirstChild("Acceder") then
                 translate(m.Entrada.Acceder)
             end
         end
+    end
+    I.onChanged(onLangUpdated)
+    langBtn.Activated:Connect(function()
+        langModal.Visible = not langModal.Visible
+        if langModal.Visible then
+            refreshLangCards()
+        end
+    end)
+    game:GetService("UserInputService").InputBegan:Connect(function(k, used)
+        if not langModal.Visible then
+            return
+        end
+        if (k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
+            langModal.Visible = false
+        elseif k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch then
+            local pos = k.Position
+            local ap, as = langModal.AbsolutePosition, langModal.AbsoluteSize
+            local inside = pos.X >= ap.X and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
+            local bp, bs = langBtn.AbsolutePosition, langBtn.AbsoluteSize
+            local onBtn = pos.X >= bp.X and pos.X <= bp.X + bs.X and pos.Y >= bp.Y and pos.Y <= bp.Y + bs.Y
+            if not inside and not onBtn then
+                langModal.Visible = false
+            end
+        end
+    end)
+    game:GetService("GuiService").MenuOpened:Connect(function()
+        langModal.Visible = false
     end)
     local msgId = 0
     local function message(txt, arg)
@@ -1061,15 +1241,11 @@ function Interface.start(apis)
             cameraRun += 1
             toast.Visible = false
             hud.Visible = false
-            langBtn.Visible = false
-            mute.Visible = false
             for _, track in { box, tension, dark } do
                 tween(track, 0.17, { Volume = 0.04 })
             end
         else
             hud.Visible = p:GetAttribute("Activo") == true and not p:GetAttribute("Fuera")
-            langBtn.Visible = true
-            mute.Visible = true
             tween(box, 0.42, { Volume = 0.28 })
             tween(tension, 0.42, { Volume = 0.36 })
             tween(dark, 0.42, { Volume = 0.35 })
@@ -1413,8 +1589,7 @@ function Interface.start(apis)
             shop.Position = u(0.904, 0.579 + gap)
             prizes.Position = u(0.904, 0.683 + gap)
             prompt.Position = u(0.828, 0.746 + gap)
-            shop.NextSelectionUp = hint.Visible and hint or mute
-            mute.NextSelectionDown = hint.Visible and hint or shop
+            shop.NextSelectionUp = hint.Visible and hint or nil
         end
         hint.NextSelectionDown = shop
         prizes.NextSelectionUp = shop

@@ -4,6 +4,7 @@ local rs = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local light = game:GetService("Lighting")
 local theme = require(rs:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("PuebloHud"))
+local I = require(rs:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("Idiomas"))
 local net = rs:WaitForChild("CiudadApagon")
 local V, C, R = Vector3.new, CFrame.new, CFrame.Angles
 local gui = Instance.new("ScreenGui")
@@ -40,12 +41,15 @@ local cells = {}
 for i = 1, 4 do
     cells[i] = panel(gui, "Circuito", (i - 2.5) * 85, 41, 81, 29, 13)
 end
-local quit = panel(gui, "Salir", 0, 10, 76, 30, 12, true)
-quit.Position = UDim2.new(1, -48, 0, 10)
-quit.Text = theme.Exit
+local quit = panel(gui, "Salir", 0, 12, 72, 34, 12, true)
+quit.Position = UDim2.new(1, -178, 0, 12)
+quit.Text = I.t(theme.Exit)
 quit.BackgroundColor3 = Color3.fromHex(theme.Mint)
 quit.TextColor3 = Color3.fromHex(theme.Ink)
 header.TextColor3 = Color3.fromHex(theme.Gold)
+I.onChanged(function()
+    quit.Text = I.t(theme.Exit)
+end)
 quit.Activated:Connect(function()
     net:FireServer("leave")
 end)
@@ -199,7 +203,7 @@ local function start(job, center, points, order)
     local music = rs:FindFirstChild("LaCasona")
     track.SoundId = if music then music.SoundId else "rbxasset://sounds/action_falling.ogg"
     track.Looped = true
-    track.Volume = if music then 0.34 else 0.13
+    track.Volume = if player:GetAttribute("MusicaSilenciada") then 0 else (if music then 0.34 else 0.13)
     track.PlaybackSpeed = 0.72
     track.Parent = world
     track:Play()
@@ -347,6 +351,12 @@ local function stop(deferGui)
     draw = nil
     track = nil
 end
+player:GetAttributeChangedSignal("MusicaSilenciada"):Connect(function()
+    if track and track.Parent then
+        local music = rs:FindFirstChild("LaCasona")
+        track.Volume = if player:GetAttribute("MusicaSilenciada") then 0 else (if music then 0.34 else 0.13)
+    end
+end)
 player:GetAttributeChangedSignal("Fuera"):Connect(function()
     if active and saved.gui then
         local down = player:GetAttribute("Fuera") == true
@@ -467,13 +477,13 @@ net.OnClientEvent:Connect(
             activeLevel = b or 2
             local votes = left or { 0, 0, 0 }
             header.Text = "CIUDAD   /   " .. levelNames[activeLevel] .. "   •   " .. a .. " s"
-            hint.Text = "Elige dificultad y tu rol, y espera en la puerta"
+            hint.Text = I.t("Elige dificultad y tu rol, y espera en la puerta")
             for i = 1, 3 do
                 local btn = voteButtons[i]
                 local count = votes[i] or 0
                 local isWinner = i == activeLevel
                 local isMine = i == myVote
-                btn.Text = (if isMine then "✓ " else "") .. levelNames[i] .. " (" .. count .. ")"
+                btn.Text = (if isMine then "✓ " else "") .. I.t(levelNames[i]) .. " (" .. count .. ")"
                 btn.BackgroundColor3 = Color3.fromHex(theme.LevelColors[i])
                 btn.TextColor3 = Color3.fromHex(theme.Ink)
                 voteOutlines[i].Enabled = isWinner
@@ -522,9 +532,9 @@ net.OnClientEvent:Connect(
             if danger then
                 warning.Visible = true
                 warning.Text = if safe
-                    then "✓ A SALVO"
-                    elseif pNum >= 3 then "¡CORRE!"
-                    else "¡CORRE! USA TURBO (Q)"
+                    then I.t("✓ A SALVO")
+                    elseif pNum >= 3 then I.t("¡CORRE!")
+                    else I.t("¡CORRE! USA TURBO (Q)")
             end
             if left <= 0 then
                 header.Text = "SIN TIEMPO • " .. alive .. " en pie"

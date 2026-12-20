@@ -1,6 +1,12 @@
 local input = game:GetService("UserInputService")
 local tween = game:GetService("TweenService")
 local debris = game:GetService("Debris")
+local I = require(
+    game:GetService("ReplicatedStorage")
+        :WaitForChild("Games")
+        :WaitForChild("EscapaPuebloTest")
+        :WaitForChild("Idiomas")
+)
 local V, C, R = Vector3.new, CFrame.new, CFrame.Angles
 local lime = Color3.fromHex("c4ff47")
 local pink = Color3.fromHex("ff497e")
@@ -153,10 +159,10 @@ return function(gui, panel, net)
     end
     function api.phase(num)
         local info = phaseTitles[num] or phaseTitles[1]
-        phaseBanner.Text = info[1]
+        phaseBanner.Text = I.t(info[1])
         phaseBanner.TextColor3 = Color3.fromHex(info[3])
         phaseBanner.BackgroundColor3 = Color3.fromHex("101829")
-        phaseSub.Text = info[2]
+        phaseSub.Text = I.t(info[2])
         phaseBanner.Visible = true
         phaseBanner.Position = UDim2.new(0.5, 0, 0, 128)
         phaseBanner.TextTransparency = 0
@@ -395,7 +401,7 @@ return function(gui, panel, net)
                 "🌧️ LLUVIA PANES 67",
                 "🤸 GRAVEDAD LUNAR",
                 "🔥 MODO OHIO ×3 PTS",
-            })[mode] or "7 PANES = SUPERPODER"
+            })[mode] or I.t("7 PANES = SUPERPODER")
         event.BackgroundColor3 = if frenzy > 0
                 or mode == 3
                 or mode == 6
