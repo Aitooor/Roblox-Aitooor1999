@@ -126,14 +126,16 @@ function Interface.start(apis)
         end)
         return b, t
     end
-    local screen = new(
-        "ScreenGui",
-        p.PlayerGui,
-        { Name = "EnEstePueblo", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 6 }
-    )
+    local screen = new("ScreenGui", p.PlayerGui, {
+        Name = "EnEstePueblo",
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 6,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    })
     local menu = frame(screen, 0, 0, 1, 1, ink, 1)
     menu.Name = "Inicio"
-    local play, playText, rules, selectRuleTab
+    local play, playText, rules, selectRuleTab, layoutRules
     do
         local shadow = frame(menu, 0, 0, 1, 1, "09081d")
         local shade = new("UIGradient", shadow, {})
@@ -445,6 +447,9 @@ function Interface.start(apis)
         back.Name = "VolverReglas"
         help.Activated:Connect(function()
             selectRuleTab(1)
+            if layoutRules then
+                layoutRules()
+            end
             rules.Visible = true
             group.Visible = false
         end)
@@ -454,23 +459,32 @@ function Interface.start(apis)
                 group.Visible = true
             end
         end)
+        layoutRules = function()
+            local size = menu.AbsoluteSize
+            local ratio = size.X / math.max(size.Y, 1)
+            if ratio < 1.12 then
+                rules.Position = u(0.04, 0.153)
+                rules.Size = u(0.92, 0.794)
+            else
+                local wide = ratio > 1.75
+                local w = wide and 0.6 or 0.555
+                rules.Size = u(w, 0.822)
+                rules.Position = menu.Visible and u(0.045, 0.115) or u((1 - w) * 0.5, 0.095)
+            end
+        end
         local function resize()
             local size = menu.AbsoluteSize
             local ratio = size.X / math.max(size.Y, 1)
             if ratio < 1.12 then
                 group.Position = u(0.065, 0.287)
                 group.Size = u(0.87, 0.647)
-                rules.Position = u(0.04, 0.153)
-                rules.Size = u(0.92, 0.794)
                 gradient(0.99)
             else
                 group.Position = u(0.065, 0.17)
                 group.Size = u(0.445, 0.71)
-                local wide = ratio > 1.75
-                rules.Position = u(0.045, 0.115)
-                rules.Size = u(wide and 0.6 or 0.555, 0.822)
                 gradient(0.71)
             end
+            layoutRules()
         end
         menu:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
         resize()
@@ -481,7 +495,7 @@ function Interface.start(apis)
     local status = label(top, "PLAZA", 0.04, 0.11, 0.92, 0.28, gold)
     local taskLabel = label(top, "Elegí una puerta para jugar", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
     local hint, hintText = shortcut(hud, "PISTA", "Pista", 0.435)
-    local helpHud = button(hud, "?  AYUDA", 0.018, 0.305, 0.132, 0.062, "24223e", white)
+    local helpHud = button(hud, "?  AYUDA", 0.018, 0.318, 0.132, 0.062, "24223e", white)
     helpHud.Name = "AyudaPlaza"
     new("UIStroke", helpHud, { Color = rgb("958aa8"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
     helpHud.Activated:Connect(function()
@@ -505,6 +519,9 @@ function Interface.start(apis)
         end
         if selectRuleTab then
             selectRuleTab(tabIdx)
+        end
+        if layoutRules then
+            layoutRules()
         end
         rules.Visible = not rules.Visible
     end)
