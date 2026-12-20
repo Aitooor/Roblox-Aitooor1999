@@ -133,7 +133,7 @@ function Interface.start(apis)
     )
     local menu = frame(screen, 0, 0, 1, 1, ink, 1)
     menu.Name = "Inicio"
-    local play, playText, rules
+    local play, playText, rules, selectRuleTab
     do
         local shadow = frame(menu, 0, 0, 1, 1, "09081d")
         local shade = new("UIGradient", shadow, {})
@@ -254,9 +254,10 @@ function Interface.start(apis)
         helpText.Size = u(0.88, 0.52)
         helpText.Position = u(0.06, 0.24)
         new("UIStroke", help, { Color = rgb("958aa8"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-        rules = round(frame(menu, 0.045, 0.12, 0.555, 0.81, "100f23", 0.035), 16)
+        rules = round(frame(screen, 0.045, 0.12, 0.555, 0.81, "100f23", 0.035), 16)
         rules.Name = "Reglas"
         rules.Visible = false
+        rules.ZIndex = 12
         new("UIStroke", rules, { Color = rgb("514960"), Thickness = 1.4 })
         left(label(rules, "REGLAS DEL PUEBLO", 0.053, 0.032, 0.89, 0.072, gold))
         local RULE_TABS = {
@@ -414,7 +415,7 @@ function Interface.start(apis)
             frame(row, 0, -0.045, 1, 0.011, "49425d", 0.2)
             ruleRows[k] = { heading = heading, body = body }
         end
-        local function selectRuleTab(idx)
+        selectRuleTab = function(idx)
             local tab = RULE_TABS[idx] or RULE_TABS[1]
             for i, btn in tabButtons do
                 local active = i == idx
@@ -449,7 +450,9 @@ function Interface.start(apis)
         end)
         back.Activated:Connect(function()
             rules.Visible = false
-            group.Visible = true
+            if menu.Visible then
+                group.Visible = true
+            end
         end)
         local function resize()
             local size = menu.AbsoluteSize
@@ -478,6 +481,33 @@ function Interface.start(apis)
     local status = label(top, "PLAZA", 0.04, 0.11, 0.92, 0.28, gold)
     local taskLabel = label(top, "Elegí una puerta para jugar", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
     local hint, hintText = shortcut(hud, "PISTA", "Pista", 0.435)
+    local helpHud = button(hud, "?  AYUDA", 0.018, 0.305, 0.132, 0.062, "24223e", white)
+    helpHud.Name = "AyudaPlaza"
+    new("UIStroke", helpHud, { Color = rgb("958aa8"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    helpHud.Activated:Connect(function()
+        local tabIdx = 1
+        local rr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+        local houses = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Casas")
+        if rr and houses then
+            local map = { { "Casa 3", 2 }, { "Casa 2", 3 }, { "Casa 7", 4 } }
+            local best = 26
+            for _, item in map do
+                local house = houses:FindFirstChild(item[1])
+                local entry = house and house:FindFirstChild("Entrada")
+                if entry then
+                    local dist = (rr.Position - entry.Position).Magnitude
+                    if dist < best then
+                        best = dist
+                        tabIdx = item[2]
+                    end
+                end
+            end
+        end
+        if selectRuleTab then
+            selectRuleTab(tabIdx)
+        end
+        rules.Visible = not rules.Visible
+    end)
     local mute, muteText = button(screen, "MÚSICA  ♪", 0.834, 0.329, 0.147, 0.074, ink, white)
     local toast = round(frame(hud, 0.186, 0.766, 0.628, 0.088, ink, 0.06))
     toast.Visible = false
@@ -1076,6 +1106,23 @@ function Interface.start(apis)
     local last, pan = 0, 0
     local plazaEnteredAt = 0
     local plazaSpawnPos = nil
+    local shownTips = {}
+    local tipUntil = 0
+    local function showTip(key)
+        if shownTips[key] then
+            return
+        end
+        shownTips[key] = true
+        local msg = T(key)
+        notice.Text = msg
+        toast.Visible = true
+        tipUntil = os.clock() + 5.5
+        task.delay(5.6, function()
+            if os.clock() >= tipUntil and notice.Text == msg then
+                toast.Visible = false
+            end
+        end)
+    end
     local PLAZA_DOORS = {
         { house = "Casa 3", title = "01 • LA PUERTA ROJA", tip = "Encontrá 3 llaves y escapá del Cosechador" },
         { house = "Casa 2", title = "02 • JUEGOS DE CEREDY", tip = "Superá los minijuegos en la arena violeta" },
@@ -1236,6 +1283,28 @@ function Interface.start(apis)
         end
         local inMini = theme.inMinigame(p)
         top.Visible = not victory.Visible and not inMini and (phase ~= "Plaza" or showPlazaBanner)
+        helpHud.Visible = phase == "Plaza" and not inMini and not victory.Visible and not menu.Visible
+        if phase ~= "Plaza" and not menu.Visible and rules.Visible then
+            rules.Visible = false
+        end
+        if not inMini and not victory.Visible and not menu.Visible then
+            if phase == "Plaza" and not p:GetAttribute("EnEspera") then
+                if (p:GetAttribute("Giros") or 0) > 0 and shownTips["plaza_done"] then
+                    showTip("🎁 Tenés un giro gratis en la Tienda (botón TIENDA).")
+                else
+                    shownTips["plaza_done"] = true
+                    showTip("💡 Acercate a una puerta para jugar o tocá ? AYUDA cuando quieras.")
+                end
+            elseif phase == "Casa" then
+                showTip("💡 Revisá muebles con brillo para hallar 3 llaves. Si oís pasos, escondete.")
+            elseif phase == "Noche" then
+                if f < (state:GetAttribute("Total") or 3) then
+                    showTip("💡 Llevá los fusibles naranjas al generador celeste y escondete en arbustos.")
+                else
+                    showTip("💡 ¡Generador listo! Quedate junto a la palanca roja al norte para abrir el portón.")
+                end
+            end
+        end
         if victory.Visible or inMini or notice.Text == "" then
             toast.Visible = false
         end

@@ -268,6 +268,12 @@ Encontrá 3 llaves y escapá del Cosechador|Find 3 keys and escape the Harvester
 Superá los minijuegos en la arena violeta|Beat the minigames in the violet arena|Vença os minijogos na arena violeta
 03 • CIUDAD • APAGÓN|03 • CITY • BLACKOUT|03 • CIDADE • APAGÃO
 Elegí rol, encendé 4 luces y escapá de El Vigía|Pick a role, power 4 lights and escape The Watcher|Escolha um papel, acenda 4 luzes e fuja do Vigia
+?  AYUDA|?  HELP|?  AJUDA
+💡 Acercate a una puerta para jugar o tocá ? AYUDA cuando quieras.|💡 Walk up to any door to play or tap ? HELP anytime.|💡 Vá até uma porta para jogar ou toque em ? AJUDA quando quiser.
+🎁 Tenés un giro gratis en la Tienda (botón TIENDA).|🎁 You have a free spin in the Shop (SHOP button).|🎁 Você tem um giro grátis na Loja (botão LOJA).
+💡 Revisá muebles con brillo para hallar 3 llaves. Si oís pasos, escondete.|💡 Search sparkling furniture for 3 keys. Hide if you hear footsteps.|💡 Procure móveis brilhantes para achar 3 chaves. Se ouvir passos, esconda-se.
+💡 Llevá los fusibles naranjas al generador celeste y escondete en arbustos.|💡 Carry orange fuses to the blue generator and hide in bushes.|💡 Leve os fusíveis laranja ao gerador azul e esconda-se nos arbustos.
+💡 ¡Generador listo! Quedate junto a la palanca roja al norte para abrir el portón.|💡 Generator ready! Stay by the red north lever to open the gate.|💡 Gerador pronto! Fique junto à alavanca vermelha ao norte para abrir o portão.
 ]]
 local Translator = require(
     game:GetService("ReplicatedStorage")
