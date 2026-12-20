@@ -694,10 +694,13 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
         end)
     end
 
+    local bulkParts: { BasePart } = {}
+    local bulkCFrames: { CFrame } = {}
     return function(t: number, dt: number)
         local stepDt = math.min(dt, 0.1)
         local localPl = Players.LocalPlayer
         local localInMenu = localPl ~= nil and not localPl:GetAttribute("Activo")
+        local bulkCount = 0
 
         -- Check for NPC-to-NPC brainrot chat pairings
         for i = 1, #agents do
@@ -928,10 +931,14 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
             local headCF = rootCF * headTilt
 
             for _, item in a.bodyParts do
-                item.part.CFrame = rootCF * item.offset
+                bulkCount += 1
+                bulkParts[bulkCount] = item.part
+                bulkCFrames[bulkCount] = rootCF * item.offset
             end
             for _, item in a.headParts do
-                item.part.CFrame = headCF * item.offset
+                bulkCount += 1
+                bulkParts[bulkCount] = item.part
+                bulkCFrames[bulkCount] = headCF * item.offset
             end
             for side, arm in a.arms do
                 local shoulder: CFrame
@@ -949,17 +956,36 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
                         * frame(side * 1.42, 0.66, 0)
                         * rotate(0.06 * math.sin(t * 2 + side), 0, side * 0.12)
                 end
-                arm.sleeve.CFrame = shoulder * frame(0, -0.66, 0)
-                arm.cuff.CFrame = shoulder * frame(0, -1.42, 0)
-                arm.glove.CFrame = shoulder * frame(0, -1.74, 0)
+                bulkCount += 1
+                bulkParts[bulkCount] = arm.sleeve
+                bulkCFrames[bulkCount] = shoulder * frame(0, -0.66, 0)
+                bulkCount += 1
+                bulkParts[bulkCount] = arm.cuff
+                bulkCFrames[bulkCount] = shoulder * frame(0, -1.42, 0)
+                bulkCount += 1
+                bulkParts[bulkCount] = arm.glove
+                bulkCFrames[bulkCount] = shoulder * frame(0, -1.74, 0)
             end
             for side, legRig in a.legs do
                 local stride = if moving then -side * math.sin(a.walkPhase) * 0.6 else 0
                 local hip = rootCF * frame(side * 0.5, -1.02, 0) * rotate(stride, 0, 0)
-                legRig.leg.CFrame = hip * frame(0, -0.76, 0)
-                legRig.boot.CFrame = hip * frame(0, -1.72, -0.1)
-                legRig.buckle.CFrame = hip * frame(0, -1.66, -0.68)
+                bulkCount += 1
+                bulkParts[bulkCount] = legRig.leg
+                bulkCFrames[bulkCount] = hip * frame(0, -0.76, 0)
+                bulkCount += 1
+                bulkParts[bulkCount] = legRig.boot
+                bulkCFrames[bulkCount] = hip * frame(0, -1.72, -0.1)
+                bulkCount += 1
+                bulkParts[bulkCount] = legRig.buckle
+                bulkCFrames[bulkCount] = hip * frame(0, -1.66, -0.68)
             end
+        end
+        if bulkCount > 0 then
+            for i = bulkCount + 1, #bulkParts do
+                bulkParts[i] = nil
+                bulkCFrames[i] = nil
+            end
+            workspace:BulkMoveTo(bulkParts, bulkCFrames, Enum.BulkMoveMode.FireCFrameChanged)
         end
     end
 end
@@ -1201,12 +1227,20 @@ end
 return function(state: Instance)
     local town = workspace:WaitForChild("Pueblo")
     local current: Instance? = nil
+    local cachedFair: Instance? = nil
     local poses: { [Model]: CFrame } = {}
     local updateNpcs: ((number, number) -> ())? = nil
     local updateStatueWink: ((number) -> ())? = nil
+    local poseTickAt = 0
     RunService.RenderStepped:Connect(function(dt: number)
-        local fair = town:FindFirstChild("Feria")
-        if not fair or state:GetAttribute("Fase") ~= "Plaza" then
+        if state:GetAttribute("Fase") ~= "Plaza" then
+            return
+        end
+        if not cachedFair or not cachedFair.Parent then
+            cachedFair = town:FindFirstChild("Feria")
+        end
+        local fair = cachedFair
+        if not fair then
             return
         end
         if current ~= fair then
@@ -1233,13 +1267,19 @@ return function(state: Instance)
         if updateStatueWink then
             updateStatueWink(t)
         end
-        for model, origin in poses do
-            local beat = t * 2 + origin.X
-            model:PivotTo(
-                origin
-                    * frame(0, 0.19 * math.sin(beat), 0)
-                    * rotate(0, 0.24 * math.sin(beat * 0.6), 0.045 * math.cos(beat))
-            )
+        if t >= poseTickAt then
+            poseTickAt = t + 0.033
+            local camPos = workspace.CurrentCamera.CFrame.Position
+            for model, origin in poses do
+                if (camPos - origin.Position).Magnitude <= 135 then
+                    local beat = t * 2 + origin.X
+                    model:PivotTo(
+                        origin
+                            * frame(0, 0.19 * math.sin(beat), 0)
+                            * rotate(0, 0.24 * math.sin(beat * 0.6), 0.045 * math.cos(beat))
+                    )
+                end
+            end
         end
     end)
 end

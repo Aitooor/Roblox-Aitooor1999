@@ -1723,6 +1723,24 @@ function Interface.start(apis)
             standUpFromBench(seatedBench)
         end
     end)
+    local benchCache = {}
+    local benchSyncAt = 0
+    local function refreshBenchCache()
+        table.clear(benchCache)
+        local pueblo = workspace:FindFirstChild("Pueblo")
+        local fest = pueblo and pueblo:FindFirstChild("Festival")
+        if not fest then
+            return
+        end
+        for _, seat in fest:GetChildren() do
+            if seat:IsA("Seat") and seat.Name == "Banco" then
+                local prompt = seat:FindFirstChild("Sentarse")
+                if prompt then
+                    table.insert(benchCache, { seat = seat, prompt = prompt })
+                end
+            end
+        end
+    end
     Run.Heartbeat:Connect(function()
         local char = p.Character
         local h = char and char:FindFirstChildOfClass("Humanoid")
@@ -1737,23 +1755,35 @@ function Interface.start(apis)
         else
             seatedBench = nil
         end
-        local fest = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Festival")
-        if fest then
-            local inPlaza = state:GetAttribute("Fase") == "Plaza"
-            for _, seat in fest:GetChildren() do
-                if seat:IsA("Seat") and seat.Name == "Banco" then
-                    local prompt = seat:FindFirstChild("Sentarse")
-                    if prompt then
-                        if seat.Occupant and seat.Occupant == h then
-                            prompt.Enabled = inPlaza
-                            prompt.ActionText = T("Levantarse")
-                        elseif seat.Occupant then
-                            prompt.Enabled = false
-                        else
-                            prompt.Enabled = inPlaza
-                            prompt.ActionText = T("Sentarse")
-                        end
-                    end
+        local now = os.clock()
+        if now < benchSyncAt then
+            return
+        end
+        benchSyncAt = now + 0.15
+        if #benchCache == 0 or not benchCache[1].seat.Parent then
+            refreshBenchCache()
+        end
+        local inPlaza = state:GetAttribute("Fase") == "Plaza"
+        for _, entry in benchCache do
+            local seat = entry.seat
+            local prompt = entry.prompt
+            if seat.Parent and prompt.Parent then
+                local wantEnabled, wantText
+                if seat.Occupant and seat.Occupant == h then
+                    wantEnabled = inPlaza
+                    wantText = T("Levantarse")
+                elseif seat.Occupant then
+                    wantEnabled = false
+                    wantText = nil
+                else
+                    wantEnabled = inPlaza
+                    wantText = T("Sentarse")
+                end
+                if prompt.Enabled ~= wantEnabled then
+                    prompt.Enabled = wantEnabled
+                end
+                if wantText and prompt.ActionText ~= wantText then
+                    prompt.ActionText = wantText
                 end
             end
         end

@@ -226,19 +226,24 @@ return function(state, ui, hud, screen, I)
             carpet:PivotTo(root.CFrame * C(0, -offset, 0))
         end
     end)
+    local cachedFair = nil
     local lastWheel = 0
     run.RenderStepped:Connect(function(dt)
         local t = os.clock()
         local plaza = state:GetAttribute("Fase") == "Plaza"
-        local fair = workspace.Pueblo:FindFirstChild("Feria")
-        local w = fair and fair:FindFirstChild("Rueda")
-        if w ~= wheel then
-            wheel = w
-            base = w and w:GetPivot()
+        if not wheel or not wheel.Parent then
+            if not cachedFair or not cachedFair.Parent then
+                cachedFair = workspace.Pueblo:FindFirstChild("Feria")
+            end
+            local w = cachedFair and cachedFair:FindFirstChild("Rueda")
+            if w ~= wheel then
+                wheel = w
+                base = w and w:GetPivot()
+            end
         end
-        if w and t - lastWheel >= 0.024 then
+        if wheel and t - lastWheel >= 0.024 then
             lastWheel = t
-            w:PivotTo(base * R(0, 0, t * 0.73))
+            wheel:PivotTo(base * R(0, 0, t * 0.73))
         end
         for _, p in game.Players:GetPlayers() do
             local ch = p.Character

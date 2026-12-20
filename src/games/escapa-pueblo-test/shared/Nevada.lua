@@ -38,10 +38,8 @@ return function(state)
     snow.LightEmission = 0.14
     snow.Parent = cloud
     local festival = workspace.Pueblo:WaitForChild("Festival")
-    local legacyArrows = {}
     for _, v in festival:GetChildren() do
         if v:IsA("BasePart") and v:GetAttribute("Secuencia") then
-            table.insert(legacyArrows, v)
             v.LocalTransparencyModifier = 1
         end
     end
@@ -138,7 +136,6 @@ return function(state)
         { name = "HUEVOS Y COFRES", main = Color3.fromHex("1ae6d2"), core = Color3.fromHex("cafffa") },
         { name = "PASE DE BATALLA", main = Color3.fromHex("ff9d3b"), core = Color3.fromHex("ffe4b8") },
     }
-    local legacyMarcas = {}
     local shopPads = {}
     local feria = workspace.Pueblo:FindFirstChild("Feria")
     if feria then
@@ -149,7 +146,6 @@ return function(state)
             if booth and entrada and tarima then
                 for _, ch in booth:GetChildren() do
                     if ch:IsA("BasePart") and ch.Name == "Marca" then
-                        table.insert(legacyMarcas, ch)
                         ch.LocalTransparencyModifier = 1
                     end
                 end
@@ -212,6 +208,10 @@ return function(state)
     end
 
     local last = 0
+    local wasLobby = nil
+    local wasShowShops = nil
+    local moveParts = {}
+    local moveCFrames = {}
     game:GetService("RunService").Heartbeat:Connect(function()
         local t = os.clock()
         if t - last < 0.04 then
@@ -223,38 +223,43 @@ return function(state)
         local inArena = cf.Position.X > 200 or game.Players.LocalPlayer:GetAttribute("EnCeredy")
         local lobby = (phase == "Plaza" or phase == "Grupo") and not inArena
         local showShops = lobby and feria ~= nil and feria.Parent == workspace.Pueblo
-        for _, v in legacyArrows do
-            v.LocalTransparencyModifier = 1
-        end
-        for _, v in legacyMarcas do
-            v.LocalTransparencyModifier = 1
-        end
-        for _, pad in shopPads do
-            if not showShops then
-                pad.halo.LocalTransparencyModifier = 1
-                pad.ring.LocalTransparencyModifier = 1
-                for _, o in pad.orbs do
-                    o.part.LocalTransparencyModifier = 1
-                end
-                for _, pc in pad.chevs do
-                    for _, b in pc.backs do
-                        b.LocalTransparencyModifier = 1
+        local mCount = 0
+        if not showShops then
+            if wasShowShops ~= false then
+                wasShowShops = false
+                for _, pad in shopPads do
+                    pad.halo.LocalTransparencyModifier = 1
+                    pad.ring.LocalTransparencyModifier = 1
+                    for _, o in pad.orbs do
+                        o.part.LocalTransparencyModifier = 1
                     end
-                    for _, n in pc.neons do
-                        n.LocalTransparencyModifier = 1
+                    for _, pc in pad.chevs do
+                        for _, b in pc.backs do
+                            b.LocalTransparencyModifier = 1
+                        end
+                        for _, n in pc.neons do
+                            n.LocalTransparencyModifier = 1
+                        end
+                        pc.core.LocalTransparencyModifier = 1
                     end
-                    pc.core.LocalTransparencyModifier = 1
                 end
-            else
+            end
+        else
+            wasShowShops = true
+            for _, pad in shopPads do
                 local breath = 0.5 + 0.5 * math.sin(t * 2.8)
                 pad.halo.LocalTransparencyModifier = 0.45 - 0.25 * breath
                 local cycle = (t * 0.65) % 1
-                pad.ring.CFrame = pad.ringBase + V(0, cycle * 0.77, 0)
+                mCount += 1
+                moveParts[mCount] = pad.ring
+                moveCFrames[mCount] = pad.ringBase + V(0, cycle * 0.77, 0)
                 pad.ring.LocalTransparencyModifier = 0.52 + 0.48 * cycle
                 for _, o in pad.orbs do
                     local ang = t * 1.45 + o.phase
                     local opos = pad.center + V(math.cos(ang) * 2.35, 0.04, math.sin(ang) * 2.35)
-                    o.part.CFrame = CFrame.new(opos) * CFrame.Angles(0, -ang + math.rad(45), 0)
+                    mCount += 1
+                    moveParts[mCount] = o.part
+                    moveCFrames[mCount] = CFrame.new(opos) * CFrame.Angles(0, -ang + math.rad(45), 0)
                     o.part.LocalTransparencyModifier = 0.15
                 end
                 for _, pc in pad.chevs do
@@ -269,16 +274,22 @@ return function(state)
                 end
             end
         end
-        for _, ch in chevrons do
-            if not lobby then
-                for _, b in ch.backs do
-                    b.LocalTransparencyModifier = 1
+        if not lobby then
+            if wasLobby ~= false then
+                wasLobby = false
+                for _, ch in chevrons do
+                    for _, b in ch.backs do
+                        b.LocalTransparencyModifier = 1
+                    end
+                    for _, n in ch.neons do
+                        n.LocalTransparencyModifier = 1
+                    end
+                    ch.core.LocalTransparencyModifier = 1
                 end
-                for _, n in ch.neons do
-                    n.LocalTransparencyModifier = 1
-                end
-                ch.core.LocalTransparencyModifier = 1
-            else
+            end
+        else
+            wasLobby = true
+            for _, ch in chevrons do
                 local w = 0.5 + 0.5 * math.cos(t * 5.2 - ch.seq * 0.75)
                 local lift = w * 0.07
                 local neonTrans = 0.22 - 0.22 * (w ^ 1.4)
@@ -288,11 +299,22 @@ return function(state)
                 end
                 for idx, n in ch.neons do
                     n.LocalTransparencyModifier = neonTrans
-                    n.CFrame = ch.neonBase[idx] + V(0, lift, 0)
+                    mCount += 1
+                    moveParts[mCount] = n
+                    moveCFrames[mCount] = ch.neonBase[idx] + V(0, lift, 0)
                 end
                 ch.core.LocalTransparencyModifier = coreTrans
-                ch.core.CFrame = ch.coreBase + V(0, lift, 0)
+                mCount += 1
+                moveParts[mCount] = ch.core
+                moveCFrames[mCount] = ch.coreBase + V(0, lift, 0)
             end
+        end
+        if mCount > 0 then
+            for i = mCount + 1, #moveParts do
+                moveParts[i] = nil
+                moveCFrames[i] = nil
+            end
+            workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
         end
         if inArena then
             if snow.Enabled then

@@ -159,6 +159,8 @@ return function(ui, screen, hud, p, state, I)
     wheel.AnchorPoint = Vector2.new(0.5, 0.5)
     new("UIAspectRatioConstraint", wheel, { AspectRatio = 1 })
     local costumes = {}
+    local previewDolls = {}
+    local previewItems = {}
     for j, name in names do
         local a = (j - 1) * math.pi / 2
         local bubble =
@@ -185,11 +187,7 @@ return function(ui, screen, hud, p, state, I)
         b.TextLabel.Size = UDim2.fromScale(0.602, 0.81)
         b.TextLabel.TextWrapped = true
         local doll = portrait(b, j, 0.016, 0.028, 0.34, 0.951)
-        game:GetService("RunService").RenderStepped:Connect(function()
-            if panel.Visible and tabs[2].Visible then
-                doll:PivotTo(CFrame.Angles(0, math.sin(os.clock() * 1.4 + j) * 0.28, 0))
-            end
-        end)
+        table.insert(previewDolls, { model = doll, index = j })
         b.Activated:Connect(function()
             if not p:GetAttribute("Traje" .. j) and armed ~= j then
                 armed = j
@@ -292,11 +290,7 @@ return function(ui, screen, hud, p, state, I)
         local camera = new("Camera", vp, { FieldOfView = 42 })
         vp.CurrentCamera = camera
         camera.CFrame = CFrame.lookAt(Vector3.new(2.7, 1.5, 4.7), Vector3.zero)
-        game:GetService("RunService").RenderStepped:Connect(function()
-            if panel.Visible and tabs[3].Visible then
-                model:PivotTo(CFrame.Angles(0.04, 0.38 * math.sin(os.clock() * 1.8), -0.2))
-            end
-        end)
+        table.insert(previewItems, model)
         label(row, item.nombre, 0.19, 0.092, 0.426, 0.298, gold)
         local desc = label(row, item.detalle, 0.185, 0.429, 0.43, 0.478, white, Enum.Font.GothamMedium)
         desc.TextWrapped = true
@@ -333,6 +327,22 @@ return function(ui, screen, hud, p, state, I)
         end)
         uses[key] = l
     end
+    game:GetService("RunService").RenderStepped:Connect(function()
+        if not panel.Visible then
+            return
+        end
+        local t = os.clock()
+        if tabs[2].Visible then
+            for _, entry in previewDolls do
+                entry.model:PivotTo(CFrame.Angles(0, math.sin(t * 1.4 + entry.index) * 0.28, 0))
+            end
+        elseif tabs[3].Visible then
+            local cf = CFrame.Angles(0.04, 0.38 * math.sin(t * 1.8), -0.2)
+            for _, model in previewItems do
+                model:PivotTo(cf)
+            end
+        end
+    end)
     local fair = require(
         game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").FeriaUI
     )(ui, screen, hud, p, state, I, tabs, selectTab, panel, remote, edge, shade)
