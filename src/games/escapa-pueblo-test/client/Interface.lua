@@ -2656,47 +2656,63 @@ function Interface.start(apis)
     local tgPrevLine1 = new("TextLabel", tgPrevStack, {
         LayoutOrder = 1,
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 22),
+        Size = UDim2.fromOffset(0, 26),
         BackgroundColor3 = rgb("382a10"),
         BackgroundTransparency = 0.14,
         Font = Enum.Font.GothamBlack,
-        TextSize = 12,
+        TextSize = 14,
         TextColor3 = rgb("ffd452"),
         Text = "",
         ZIndex = 49,
     })
     round(tgPrevLine1, 7)
-    new("UIPadding", tgPrevLine1, { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
-    local tgPrevLine1Stroke = new("UIStroke", tgPrevLine1, { Color = rgb("ffd452"), Thickness = 1.4, Transparency = 0.15 })
+    new("UIPadding", tgPrevLine1, { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) })
+    local tgPrevLine1Stroke = new("UIStroke", tgPrevLine1, {
+        Color = rgb("ffd452"),
+        Thickness = 1.6,
+        Transparency = 0.15,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
     local tgPrevLine2 = new("TextLabel", tgPrevStack, {
         LayoutOrder = 2,
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 24),
+        Size = UDim2.fromOffset(0, 28),
         BackgroundColor3 = rgb("1b1836"),
         BackgroundTransparency = 0.08,
         Font = Enum.Font.GothamBlack,
-        TextSize = 12,
+        TextSize = 14,
         TextColor3 = rgb("5ceeff"),
         Text = "NV 1 • EXPLORADOR",
         ZIndex = 49,
     })
     round(tgPrevLine2, 999)
-    new("UIPadding", tgPrevLine2, { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) })
-    new("UIStroke", tgPrevLine2, { Color = rgb("5ceeff"), Thickness = 1.4, Transparency = 0.15 })
+    new("UIPadding", tgPrevLine2, { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) })
+    new("UIStroke", tgPrevLine2, {
+        Color = rgb("5ceeff"),
+        Thickness = 1.6,
+        Transparency = 0.15,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
     local tgPrevLine3 = new("TextLabel", tgPrevStack, {
         LayoutOrder = 3,
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 19),
+        Size = UDim2.fromOffset(0, 22),
         BackgroundColor3 = rgb("0c0b18"),
         BackgroundTransparency = 0.25,
         Font = Enum.Font.GothamBold,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = rgb("7effd4"),
         Text = "",
         ZIndex = 49,
     })
     round(tgPrevLine3, 6)
-    new("UIPadding", tgPrevLine3, { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9) })
+    new("UIPadding", tgPrevLine3, { PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) })
+    new("UIStroke", tgPrevLine3, {
+        Color = rgb("4a4475"),
+        Thickness = 1.2,
+        Transparency = 0.25,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
 
     local function burstPreviewStars(colHex)
         for j = 1, 8 do
@@ -3002,13 +3018,13 @@ function Interface.start(apis)
             ZIndex = 48,
         })
         round(tb, 9)
-        new("UIPadding", tb, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5) })
+        new("UIPadding", tb, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 9) })
         new("UIStroke", tb, {
             Color = rgb(i == 1 and tgAccentsInit[1] or "574474"),
             Thickness = i == 1 and 3 or 1.2,
             ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         })
-        local stripe = round(frame(tb, 0.21, 0.88, 0.58, 0.08, tgAccentsInit[i]), 4)
+        local stripe = round(frame(tb, 0.20, 0.90, 0.60, 0.06, tgAccentsInit[i]), 4)
         stripe.Name = "Line"
         stripe.Visible = i == 1
         stripe.ZIndex = 49
