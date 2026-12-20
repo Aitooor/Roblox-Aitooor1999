@@ -773,179 +773,24 @@ local function toPortugalPortuguese(text: string): string
     return s
 end
 
--- Extra high-volume Roblox languages (FR, DE, ID, JA, KO); missing keys cleanly fall back to English.
-local EXTRA = {
-    fr = {
-        ["Fácil"] = "Facile", ["Normal"] = "Normal", ["Difícil"] = "Difficile",
-        ["SALIR"] = "QUITTER", ["VOLVER"] = "RETOUR", ["MENU"] = "MENU", ["MENÚ"] = "MENU",
-        ["CÓMO JUGAR"] = "COMMENT JOUER", ["AYUDA"] = "AIDE", ["IDIOMA"] = "LANGUE",
-        ["MÚSICA  ♪"] = "MUSIQUE  ♪", ["SIN MÚSICA"] = "MUET",
-        ["JUGAR    ›"] = "JOUER    ›", ["MONEDAS"] = "PIÈCES", ["GIRO"] = "TOUR",
-        ["TIENDA DE DISFRACES"] = "BOUTIQUE DE COSTUMES", ["RULETA GRATIS"] = "ROUE GRATUITE",
-        ["EMOTES"] = "EMOTES", ["Sentarse"] = "S'asseoir", ["Levantarse"] = "Se lever",
-        ["MOVER"] = "BOUGER", ["USAR"] = "UTILISER", ["SALTAR"] = "SAUTER", ["PODER"] = "POUVOIR",
-        ["PLAZA"] = "PLACE", ["AMANECER"] = "AUBE", ["MEDIANOCHE"] = "MINUIT",
-        ["LABERINTO"] = "LABYRINTHE", ["PRÓXIMAMENTE"] = "BIENTÔT",
-        ["ELEGÍ UNA PUERTA"] = "CHOISIS UNE PORTE", ["JUGÁ EN GRUPO"] = "JOUE EN GROUPE",
-        ["ESCAPÁ DE NOCHE"] = "FUIS LA NUIT", ["GANÁ PREMIOS"] = "GAGNE DES PRIX",
-        ["PUERTA ROJA 03"] = "PORTE ROUGE 03", ["PUERTA VIOLETA 02"] = "PORTE VIOLETTE 02",
-        ["PUERTA AZUL 07"] = "PORTE BLEUE 07", ["ESCAPE FINAL"] = "FUITE FINALE",
-        ["¡ESCAPASTE!"] = "TU AS FUI !", ["¡TRAMPA!"] = "PIÉGÉ !", ["¡TE ATRAPÓ!"] = "ATTRAPÉ !",
-        ["CONTINUAR"] = "CONTINUER", ["ESPECTAR"] = "OBSERVER", ["PISTA"] = "INDICE",
-        ["REGLAS DEL PUEBLO"] = "RÈGLES DU VILLAGE", ["Entrar en grupo"] = "Entrer en groupe",
-        ["Revisar"] = "Fouiller", ["Esconderse"] = "Se cacher",
-        ["Elige dificultad y tu rol, y espera en la puerta"] = "Choisis difficulté et rôle, puis attends",
-        ["PASO 1 • ENCIENDE 4 LUCES"] = "ÉTAPE 1 • ALLUME 4 LAMPES",
-        ["Acércate a los 4 generadores de los barrios"] = "Va aux 4 générateurs des quartiers",
-        ["PASO 2 • PISA 3 SELLOS"] = "ÉTAPE 2 • MARCHE SUR 3 SCEAUX",
-        ["Pisa los 3 discos rosas en el centro"] = "Marche sur les 3 disques roses au centre",
-        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "ÉTAPE 3 • COURS AU PORTAIL !",
-        ["Sigue las flechas del suelo hasta la salida azul"] = "Suis les flèches vers la sortie bleue",
-        ["¡ÚLTIMOS SEGUNDOS!"] = "DERNIÈRES SECONDES !",
-        ["¡Cruza el Portón antes de que cierre!"] = "Traverse le portail avant la fermeture !",
-        ["7 PANES = SUPERPODER"] = "7 PAINS = SUPERPOUVOIR",
-        ["¡TURBO!"] = "TURBO !", ["A SALVO"] = "EN SÉCURITÉ", ["✓ A SALVO"] = "✓ EN SÉCURITÉ",
-        ["¡CORRE!"] = "COURS !", ["¡CORRE! USA TURBO (Q)"] = "COURS ! TURBO (Q)",
-        ["Ingeniería"] = "Ingénieur", ["Guardia"] = "Garde", ["Mensajero"] = "Coureur",
-        ["Reforzar"] = "Renforcer", ["Atraer"] = "Attirer", ["Ver luz"] = "Voir lampe",
-    },
-    de = {
-        ["Fácil"] = "Leicht", ["Normal"] = "Normal", ["Difícil"] = "Schwer",
-        ["SALIR"] = "VERLASSEN", ["VOLVER"] = "ZURÜCK", ["MENÚ"] = "MENÜ",
-        ["CÓMO JUGAR"] = "ANLEITUNG", ["AYUDA"] = "HILFE", ["IDIOMA"] = "SPRACHE",
-        ["MÚSICA  ♪"] = "MUSIK  ♪", ["SIN MÚSICA"] = "STUMM",
-        ["JUGAR    ›"] = "SPIELEN    ›", ["MONEDAS"] = "MÜNZEN", ["GIRO"] = "DREH",
-        ["TIENDA DE DISFRACES"] = "KOSTÜMSHOP", ["RULETA GRATIS"] = "GRATIS-RAD",
-        ["EMOTES"] = "EMOTES", ["Sentarse"] = "Setzen", ["Levantarse"] = "Aufstehen",
-        ["MOVER"] = "BEWEGEN", ["USAR"] = "NUTZEN", ["SALTAR"] = "SPRINGEN", ["PODER"] = "FÄHIGKEIT",
-        ["PLAZA"] = "PLATZ", ["AMANECER"] = "MORGEN", ["MEDIANOCHE"] = "MITTERNACHT",
-        ["LABERINTO"] = "LABYRINTH", ["PRÓXIMAMENTE"] = "BALD",
-        ["ELEGÍ UNA PUERTA"] = "WÄHLE EINE TÜR", ["JUGÁ EN GRUPO"] = "IM TEAM SPIELEN",
-        ["ESCAPÁ DE NOCHE"] = "FLIEHE NACHTS", ["GANÁ PREMIOS"] = "BELOHNUNGEN",
-        ["PUERTA ROJA 03"] = "ROTE TÜR 03", ["PUERTA VIOLETA 02"] = "LILA TÜR 02",
-        ["PUERTA AZUL 07"] = "BLAUE TÜR 07", ["ESCAPE FINAL"] = "ENDFLUCHT",
-        ["¡ESCAPASTE!"] = "ENTKOMMEN!", ["¡TRAMPA!"] = "GEFANGEN!", ["¡TE ATRAPÓ!"] = "ERWISCHT!",
-        ["CONTINUAR"] = "WEITER", ["ESPECTAR"] = "ZUSCHAUEN", ["PISTA"] = "TIPP",
-        ["REGLAS DEL PUEBLO"] = "DORFREGELN", ["Entrar en grupo"] = "Mit Team rein",
-        ["Revisar"] = "Suchen", ["Esconderse"] = "Verstecken",
-        ["Elige dificultad y tu rol, y espera en la puerta"] = "Wähle Schwierigkeit & Rolle an der Tür",
-        ["PASO 1 • ENCIENDE 4 LUCES"] = "SCHRITT 1 • 4 LICHTER AN",
-        ["Acércate a los 4 generadores de los barrios"] = "Geh zu den 4 Generatoren",
-        ["PASO 2 • PISA 3 SELLOS"] = "SCHRITT 2 • 3 SIEGEL",
-        ["Pisa los 3 discos rosas en el centro"] = "Tritt auf die 3 rosa Scheiben",
-        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "SCHRITT 3 • LAUF ZUM TOR!",
-        ["Sigue las flechas del suelo hasta la salida azul"] = "Folge den Pfeilen zum blauen Tor",
-        ["¡ÚLTIMOS SEGUNDOS!"] = "LETZTE SEKUNDEN!",
-        ["¡Cruza el Portón antes de que cierre!"] = "Lauf durchs Tor bevor es schließt!",
-        ["7 PANES = SUPERPODER"] = "7 BROTE = SUPERKRAFT",
-        ["¡TURBO!"] = "TURBO!", ["A SALVO"] = "SICHER", ["✓ A SALVO"] = "✓ SICHER",
-        ["¡CORRE!"] = "LAUF!", ["¡CORRE! USA TURBO (Q)"] = "LAUF! TURBO (Q)",
-        ["Ingeniería"] = "Techniker", ["Guardia"] = "Wächter", ["Mensajero"] = "Läufer",
-        ["Reforzar"] = "Stärken", ["Atraer"] = "Locken", ["Ver luz"] = "Licht suchen",
-    },
-    id = {
-        ["Fácil"] = "Mudah", ["Normal"] = "Normal", ["Difícil"] = "Sulit",
-        ["SALIR"] = "KELUAR", ["VOLVER"] = "KEMBALI", ["MENÚ"] = "MENU",
-        ["CÓMO JUGAR"] = "CARA MAIN", ["AYUDA"] = "BANTUAN", ["IDIOMA"] = "BAHASA",
-        ["MÚSICA  ♪"] = "MUSIK  ♪", ["SIN MÚSICA"] = "BISU",
-        ["JUGAR    ›"] = "MAIN    ›", ["MONEDAS"] = "KOIN", ["GIRO"] = "PUTAR",
-        ["TIENDA DE DISFRACES"] = "TOKO KOSTUM", ["RULETA GRATIS"] = "RODA GRATIS",
-        ["EMOTES"] = "EMOTE", ["Sentarse"] = "Duduk", ["Levantarse"] = "Berdiri",
-        ["MOVER"] = "GERAK", ["USAR"] = "PAKAI", ["SALTAR"] = "LOMPAT", ["PODER"] = "SKILL",
-        ["PLAZA"] = "ALUN-ALUN", ["AMANECER"] = "FAJAR", ["MEDIANOCHE"] = "TENGAH MALAM",
-        ["LABERINTO"] = "LABIRIN", ["PRÓXIMAMENTE"] = "SEGERA",
-        ["ELEGÍ UNA PUERTA"] = "PILIH PINTU", ["JUGÁ EN GRUPO"] = "MAIN BARENG",
-        ["ESCAPÁ DE NOCHE"] = "KABUR MALAM", ["GANÁ PREMIOS"] = "HADIAH",
-        ["PUERTA ROJA 03"] = "PINTU MERAH 03", ["PUERTA VIOLETA 02"] = "PINTU UNGU 02",
-        ["PUERTA AZUL 07"] = "PINTU BIRU 07", ["ESCAPE FINAL"] = "KABUR AKHIR",
-        ["¡ESCAPASTE!"] = "BERHASIL KABUR!", ["¡TRAMPA!"] = "TERJEBAK!", ["¡TE ATRAPÓ!"] = "TERTANGKAP!",
-        ["CONTINUAR"] = "LANJUT", ["ESPECTAR"] = "TONTON", ["PISTA"] = "PETUNJUK",
-        ["REGLAS DEL PUEBLO"] = "ATURAN DESA", ["Entrar en grupo"] = "Masuk bareng",
-        ["Revisar"] = "Cari", ["Esconderse"] = "Sembunyi",
-        ["Elige dificultad y tu rol, y espera en la puerta"] = "Pilih mode & peran lalu tunggu di pintu",
-        ["PASO 1 • ENCIENDE 4 LUCES"] = "TAHAP 1 • NYALAKAN 4 LAMPU",
-        ["Acércate a los 4 generadores de los barrios"] = "Pergi ke 4 generator distrik",
-        ["PASO 2 • PISA 3 SELLOS"] = "TAHAP 2 • INJAK 3 SEGEL",
-        ["Pisa los 3 discos rosas en el centro"] = "Injak 3 cakram merah muda di tengah",
-        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "TAHAP 3 • LARI KE GERBANG!",
-        ["Sigue las flechas del suelo hasta la salida azul"] = "Ikuti panah ke pintu keluar biru",
-        ["¡ÚLTIMOS SEGUNDOS!"] = "DETIK TERAKHIR!",
-        ["¡Cruza el Portón antes de que cierre!"] = "Lewati gerbang sebelum tertutup!",
-        ["7 PANES = SUPERPODER"] = "7 ROTI = KEKUATAN SUPER",
-        ["¡TURBO!"] = "TURBO!", ["A SALVO"] = "AMAN", ["✓ A SALVO"] = "✓ AMAN",
-        ["¡CORRE!"] = "LARI!", ["¡CORRE! USA TURBO (Q)"] = "LARI! TURBO (Q)",
-        ["Ingeniería"] = "Teknisi", ["Guardia"] = "Penjaga", ["Mensajero"] = "Pelari",
-        ["Reforzar"] = "Perkuat", ["Atraer"] = "Pancing", ["Ver luz"] = "Cari lampu",
-    },
-    ja = {
-        ["Fácil"] = "かんたん", ["Normal"] = "ふつう", ["Difícil"] = "むずかしい",
-        ["SALIR"] = "でる", ["VOLVER"] = "もどる", ["MENÚ"] = "メニュー",
-        ["CÓMO JUGAR"] = "あそびかた", ["AYUDA"] = "ヘルプ", ["IDIOMA"] = "げんご",
-        ["MÚSICA  ♪"] = "おんがく  ♪", ["SIN MÚSICA"] = "ミュート",
-        ["JUGAR    ›"] = "プレイ    ›", ["MONEDAS"] = "コイン", ["GIRO"] = "スピン",
-        ["TIENDA DE DISFRACES"] = "コスチューム", ["RULETA GRATIS"] = "むりょうルーレット",
-        ["EMOTES"] = "エモート", ["Sentarse"] = "すわる", ["Levantarse"] = "たつ",
-        ["MOVER"] = "いどう", ["USAR"] = "つかう", ["SALTAR"] = "ジャンプ", ["PODER"] = "スキル",
-        ["PLAZA"] = "ひろば", ["AMANECER"] = "あさ", ["MEDIANOCHE"] = "しんや",
-        ["LABERINTO"] = "めいろ", ["PRÓXIMAMENTE"] = "近日公開",
-        ["ELEGÍ UNA PUERTA"] = "ドアをえらぶ", ["JUGÁ EN GRUPO"] = "みんなで",
-        ["ESCAPÁ DE NOCHE"] = "よるの脱出", ["GANÁ PREMIOS"] = "ほうしゅう",
-        ["PUERTA ROJA 03"] = "あかいドア 03", ["PUERTA VIOLETA 02"] = "むらさきのドア 02",
-        ["PUERTA AZUL 07"] = "あおいドア 07", ["ESCAPE FINAL"] = "さいしゅう脱出",
-        ["¡ESCAPASTE!"] = "脱出せいこう！", ["¡TRAMPA!"] = "つかまった！", ["¡TE ATRAPÓ!"] = "つかまった！",
-        ["CONTINUAR"] = "つづける", ["ESPECTAR"] = "みる", ["PISTA"] = "ヒント",
-        ["REGLAS DEL PUEBLO"] = "ルール", ["Entrar en grupo"] = "みんなで入る",
-        ["Revisar"] = "しらべる", ["Esconderse"] = "かくれる",
-        ["Elige dificultad y tu rol, y espera en la puerta"] = "むずかしさと役をえらんでドアで待とう",
-        ["PASO 1 • ENCIENDE 4 LUCES"] = "ステップ1 • 4つのライトを点けよう",
-        ["Acércate a los 4 generadores de los barrios"] = "4つの発電機にちかづこう",
-        ["PASO 2 • PISA 3 SELLOS"] = "ステップ2 • 3つのシールをふもう",
-        ["Pisa los 3 discos rosas en el centro"] = "ちゅうおうのピンクの丸を3回ふもう",
-        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "ステップ3 • ゲートへ走れ！",
-        ["Sigue las flechas del suelo hasta la salida azul"] = "やじるしにそって青い出口へ",
-        ["¡ÚLTIMOS SEGUNDOS!"] = "のこりわずか！",
-        ["¡Cruza el Portón antes de que cierre!"] = "しまる前にゲートをぬけよう！",
-        ["7 PANES = SUPERPODER"] = "パン7こ = スーパーパワー",
-        ["¡TURBO!"] = "ターボ！", ["A SALVO"] = "あんぜん", ["✓ A SALVO"] = "✓ あんぜん",
-        ["¡CORRE!"] = "にげろ！", ["¡CORRE! USA TURBO (Q)"] = "にげろ！ターボ (Q)",
-        ["Ingeniería"] = "エンジニア", ["Guardia"] = "ガード", ["Mensajero"] = "ランナー",
-        ["Reforzar"] = "強化", ["Atraer"] = "おびきよせ", ["Ver luz"] = "ライト表示",
-    },
-    ko = {
-        ["Fácil"] = "쉬움", ["Normal"] = "보통", ["Difícil"] = "어려움",
-        ["SALIR"] = "나가기", ["VOLVER"] = "뒤로", ["MENÚ"] = "메뉴",
-        ["CÓMO JUGAR"] = "플레이 방법", ["AYUDA"] = "도움말", ["IDIOMA"] = "언어",
-        ["MÚSICA  ♪"] = "음악  ♪", ["SIN MÚSICA"] = "음소거",
-        ["JUGAR    ›"] = "플레이    ›", ["MONEDAS"] = "코인", ["GIRO"] = "스핀",
-        ["TIENDA DE DISFRACES"] = "코스튬 상점", ["RULETA GRATIS"] = "무료 룰렛",
-        ["EMOTES"] = "이모트", ["Sentarse"] = "앉기", ["Levantarse"] = "일어나기",
-        ["MOVER"] = "이동", ["USAR"] = "사용", ["SALTAR"] = "점프", ["PODER"] = "스킬",
-        ["PLAZA"] = "광장", ["AMANECER"] = "새벽", ["MEDIANOCHE"] = "자정",
-        ["LABERINTO"] = "미로", ["PRÓXIMAMENTE"] = "출시 예정",
-        ["ELEGÍ UNA PUERTA"] = "문 선택", ["JUGÁ EN GRUPO"] = "함께 플레이",
-        ["ESCAPÁ DE NOCHE"] = "밤의 탈출", ["GANÁ PREMIOS"] = "보상 획득",
-        ["PUERTA ROJA 03"] = "빨간 문 03", ["PUERTA VIOLETA 02"] = "보라 문 02",
-        ["PUERTA AZUL 07"] = "파란 문 07", ["ESCAPE FINAL"] = "최종 탈출",
-        ["¡ESCAPASTE!"] = "탈출 성공!", ["¡TRAMPA!"] = "함정!", ["¡TE ATRAPÓ!"] = "잡혔다!",
-        ["CONTINUAR"] = "계속하기", ["ESPECTAR"] = "관전", ["PISTA"] = "힌트",
-        ["REGLAS DEL PUEBLO"] = "마을 규칙", ["Entrar en grupo"] = "함께 들어가기",
-        ["Revisar"] = "조사", ["Esconderse"] = "숨기",
-        ["Elige dificultad y tu rol, y espera en la puerta"] = "난이도와 역할을 고르고 문 앞에서 대기하세요",
-        ["PASO 1 • ENCIENDE 4 LUCES"] = "1단계 • 조명 4개 켜기",
-        ["Acércate a los 4 generadores de los barrios"] = "4개의 발전기로 이동하세요",
-        ["PASO 2 • PISA 3 SELLOS"] = "2단계 • 봉인 3개 밟기",
-        ["Pisa los 3 discos rosas en el centro"] = "중앙의 분홍 원판 3개를 밟으세요",
-        ["PASO 3 • ¡CORRE AL PORTÓN!"] = "3단계 • 게이트로 달려!",
-        ["Sigue las flechas del suelo hasta la salida azul"] = "화살표를 따라 파란 출구로 이동하세요",
-        ["¡ÚLTIMOS SEGUNDOS!"] = "마지막 순간!",
-        ["¡Cruza el Portón antes de que cierre!"] = "닫히기 전에 게이트를 통과하세요!",
-        ["7 PANES = SUPERPODER"] = "빵 7개 = 초능력",
-        ["¡TURBO!"] = "터보!", ["A SALVO"] = "안전", ["✓ A SALVO"] = "✓ 안전",
-        ["¡CORRE!"] = "달려!", ["¡CORRE! USA TURBO (Q)"] = "달려! 터보 (Q)",
-        ["Ingeniería"] = "엔지니어", ["Guardia"] = "가드", ["Mensajero"] = "러너",
-        ["Reforzar"] = "강화", ["Atraer"] = "유인", ["Ver luz"] = "빛 표시",
-    },
-}
+-- Full high-volume Roblox languages (FR, DE, ID, JA, KO) loaded from IdiomasExtra.
+local EXTRA: { [string]: { [string]: string } } = { fr = {}, de = {}, id = {}, ja = {}, ko = {} }
+local extraModule = script.Parent and script.Parent:FindFirstChild("IdiomasExtra")
+if extraModule and extraModule:IsA("ModuleScript") then
+    local okExtra, rawExtra = pcall(require, extraModule)
+    if okExtra and type(rawExtra) == "string" then
+        local langs = { "fr", "de", "id", "ja", "ko" }
+        for line in string.gmatch(rawExtra, "[^\r\n]+") do
+            local cols = string.split(line, "|")
+            if #cols == 6 then
+                local key = cols[1]
+                for idx, code in langs do
+                    EXTRA[code][key] = cols[idx + 1]
+                end
+            end
+        end
+    end
+end
 
 local baseTbl = Translator.parse(source, { "AR", "EN", "PT" }, 2)
 local names = {}
@@ -1101,10 +946,34 @@ local PREFIXES = {
     "🆘 ", "🌧️ ", "🎬 ", "☕ ", "🔦 ", "🌐 ", "★ ",
 }
 
+-- Reverse lookup so text previously rendered in any dialect/language (e.g. es-es "Encuentra las tres llaves" or "A TI.")
+-- still resolves back to its canonical dictionary key when switching languages live.
+local reverseKey: { [string]: string } = {}
+local function indexForm(form: string?, key: string)
+    if form and form ~= "" and reverseKey[form] == nil then
+        reverseKey[form] = key
+    end
+end
+for key, entry in baseTbl.dict do
+    indexForm(key, key)
+    indexForm(entry[1], key)
+    indexForm(toSpainSpanish(entry[1]), key)
+    indexForm(toLatamSpanish(entry[1]), key)
+    indexForm(entry[2], key)
+    indexForm(toBritishEnglish(entry[2]), key)
+    indexForm(entry[3], key)
+    indexForm(toPortugalPortuguese(entry[3]), key)
+end
+for _, tbl in EXTRA do
+    for key, val in tbl do
+        indexForm(val, key)
+    end
+end
+
 local function translateSingle(raw: string): string
-    local entry = baseTbl.dict[raw]
-    if entry then
-        return applyDialect(entry, raw)
+    local canonical = reverseKey[raw]
+    if canonical then
+        return applyDialect(baseTbl.dict[canonical], canonical)
     end
     for _, tpl in templates do
         local caps = { string.match(raw, tpl.pattern) }
@@ -1120,10 +989,10 @@ function lang.translateText(raw: string): string
     if type(raw) ~= "string" or raw == "" then
         return raw
     end
-    -- Fast path: exact match
-    local direct = baseTbl.dict[raw]
-    if direct then
-        return applyDialect(direct, raw)
+    -- Fast path: exact match or known dialect/translated form
+    local canonical = reverseKey[raw]
+    if canonical then
+        return applyDialect(baseTbl.dict[canonical], canonical)
     end
     -- Leading/trailing whitespace preserved
     local lead, core, trail = string.match(raw, "^(%s*)(.-)(%s*)$")

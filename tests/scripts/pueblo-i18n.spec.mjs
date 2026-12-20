@@ -101,3 +101,69 @@ test("Idiomas.lua has no duplicate keys, exposes translateText/watchAll, and cov
     assert.match(iface, /langBtn:SetAttribute\("NoAutoI18n",\s*true\)/, "Interface.lua must protect langBtn with NoAutoI18n");
     assert.match(iface, /langGrid:SetAttribute\("NoAutoI18n",\s*true\)/, "Interface.lua must protect langGrid with NoAutoI18n");
 });
+
+test("IdiomasExtra.lua has 100% key parity, 6 non-empty columns (es|fr|de|id|ja|ko), matching %s counts, no tofu, and <195KB", () => {
+    const EXTRA_PATH = "src/games/escapa-pueblo-test/shared/IdiomasExtra.lua";
+    const baseContent = readFileSync(IDIOMAS_PATH, "utf8");
+    const extraContent = readFileSync(EXTRA_PATH, "utf8");
+
+    const byteSize = Buffer.byteLength(extraContent, "utf8");
+    assert.ok(byteSize < 195 * 1024, `IdiomasExtra.lua exceeds 195KB (${byteSize} bytes)`);
+
+    for (const glyph of TOFU_GLYPHS) {
+        assert.equal(extraContent.includes(glyph), false, `IdiomasExtra.lua contains tofu glyph ${JSON.stringify(glyph)}`);
+    }
+
+    const baseMatch = baseContent.match(/local\s+source\s*=\s*\[\[([\s\S]*?)\]\]/);
+    const extraMatch = extraContent.match(/return\s+\[=?\[([\s\S]*?)\]=?\]/);
+    assert.ok(baseMatch, "Missing source block in Idiomas.lua");
+    assert.ok(extraMatch, "Missing return [[...]] block in IdiomasExtra.lua");
+
+    const countPlaceholders = (s) => (s.match(/%s/g) || []).length;
+    const baseMap = new Map();
+    for (const line of baseMatch[1].split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const cols = trimmed.split("|");
+        baseMap.set(cols[0], cols);
+    }
+
+    const extraSeen = new Set();
+    const errors = [];
+    for (const [idx, line] of extraMatch[1].split(/\r?\n/).entries()) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const cols = trimmed.split("|");
+        if (cols.length !== 6 || cols.some((c) => c.trim().length === 0)) {
+            errors.push(`extra line ${idx + 1}: expected 6 non-empty columns, got ${cols.length}`);
+            continue;
+        }
+        const key = cols[0];
+        if (extraSeen.has(key)) errors.push(`duplicate key in IdiomasExtra: ${key}`);
+        extraSeen.add(key);
+        const baseCols = baseMap.get(key);
+        if (!baseCols) {
+            errors.push(`extra key not in Idiomas.lua: ${key}`);
+            continue;
+        }
+        const expected = countPlaceholders(key);
+        for (const [cIdx, col] of cols.entries()) {
+            if (countPlaceholders(col) !== expected) {
+                errors.push(`placeholder mismatch for ${JSON.stringify(key)} extra col ${cIdx}`);
+            }
+        }
+        for (const [cIdx, col] of baseCols.entries()) {
+            if (countPlaceholders(col) !== expected) {
+                errors.push(`placeholder mismatch for ${JSON.stringify(key)} base col ${cIdx}`);
+            }
+        }
+    }
+
+    for (const key of baseMap.keys()) {
+        if (!extraSeen.has(key)) {
+            errors.push(`missing key in IdiomasExtra.lua: ${key}`);
+        }
+    }
+
+    assert.deepEqual(errors, [], `IdiomasExtra.lua validation errors:\n${errors.slice(0, 20).join("\n")}`);
+});
