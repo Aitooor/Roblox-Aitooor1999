@@ -1943,6 +1943,10 @@ function Interface.start(apis)
             local gap = hint.Visible and 0 or -0.105
             shop.Position = u(0.904, 0.579 + gap)
             prizes.Position = u(0.904, 0.683 + gap)
+            local tags = hud:FindFirstChild("Tags")
+            if tags then
+                tags.Position = u(0.904, 0.787 + gap)
+            end
             prompt.Position = u(0.828, 0.746 + gap)
             shop.NextSelectionUp = hint.Visible and hint or nil
         end
@@ -2482,6 +2486,7 @@ function Interface.start(apis)
 
     -- Tags & Statuses button (right under PREMIOS) + shop/equip modal with live Minecraft-style 3-line preview.
     local tagsHud, tagsHudText = shortcut(hud, T("TAGS"), "Tags", 0.749)
+    tagsHud.Position = u(0.904, 0.787 + (hint.Visible and 0 or -0.105))
     tagsHud.Visible = false
     I.bind(tagsHudText, "TAGS")
 
