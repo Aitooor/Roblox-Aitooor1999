@@ -176,6 +176,25 @@ the Hub holds coordination data, and each working copy runs its own checks.
   `docs/lumen/ANALYSIS-0.8.4.md`.
 - When he sends a new Lumen version, compare it against the baseline hashes before porting.
 
+## Avoiding desync between PCs
+
+1. **Git is the source of truth for scripts; Studio is for map, UI layout and playtesting.**
+   Keep `Pueblo DEV` (universe `10791055759`, place `78512411467281`) private for testing;
+   never overwrite the official place (`10790258069` / `90894382439911`) from DEV. Whenever
+   scripts are synced into `Pueblo DEV`, commit and push the same day so Git and Team Create
+   never drift apart.
+2. **Short-lived branches, frequent PRs to `main`.** Open a PR (draft while QA is pending)
+   instead of keeping long-lived divergent branches. Start new tasks from updated `origin/main`.
+3. **Strict branch & backup ownership.** Aitor's AIs never delete Aldo's branches or
+   `backup/*` refs; Aldo's AIs never delete Aitor's branches or `backup/*` refs. Only delete
+   your own feature/fix branch after its PR is merged into `main`.
+4. **Keep workstation sync updated.** Pull `main` and re-run `scripts/setup-hub.ps1` (Windows)
+   or `scripts/setup-hub.sh` (macOS/Linux) whenever `scripts/git-sync.py` changes (for example
+   `26cea3f`, which stops re-uploading recovery refs for deleted worktrees).
+5. **Hub task hygiene.** Start with `hub_overview` + `claim_acquire`; end with
+   `handoff_sync` + `claim_release`, and mark superseded tasks `done` so `/ui/tasks` only shows
+   active work (completed history lives under **Show done** and the **Board**).
+
 ## CI
 
 `.github/workflows/verify.yml` runs the gate on manual dispatch: StyLua, Selene,
