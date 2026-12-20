@@ -2026,21 +2026,52 @@ function Interface.start(apis)
         })
         rgPages[i] = pgFrame
     end
-    -- Tab 1: Playtime Rewards (4 tiers)
+    -- Tab 1: Playtime Rewards (4 tiers, auto-cycling with escalating bonus)
     local PT_TIERS = {
-        { secs = 180, label = "3m", rew = "+15 ◆  +20 XP" },
-        { secs = 480, label = "8m", rew = "+25 ◆  +35 XP" },
-        { secs = 900, label = "15m", rew = "+40 ◆  +1 🎡" },
-        { secs = 1500, label = "25m", rew = "+65 ◆  +1 🎡" },
+        { secs = 180, label = "3m", monedas = 15, xp = 20, giros = 0 },
+        { secs = 480, label = "8m", monedas = 25, xp = 35, giros = 0 },
+        { secs = 900, label = "15m", monedas = 40, xp = 0, giros = 1 },
+        { secs = 1500, label = "25m", monedas = 65, xp = 0, giros = 1 },
     }
+    local function formatPlaytimeRew(def, mult)
+        local coins = math.floor(def.monedas * mult)
+        local parts = { "+" .. coins .. " ◆" }
+        if def.xp > 0 then
+            table.insert(parts, "+" .. math.floor(def.xp * mult) .. " XP")
+        end
+        if def.giros > 0 then
+            table.insert(parts, "+" .. def.giros .. " 🎡")
+        end
+        return table.concat(parts, "  ")
+    end
+    local ptBanner = new("TextLabel", rgPages[1], {
+        Name = "CicloBanner",
+        Position = UDim2.fromScale(0, 0),
+        Size = UDim2.fromScale(1, 0.11),
+        BackgroundColor3 = rgb("1b1838"),
+        TextColor3 = rgb(gold),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 11,
+        Text = T("CICLO %s • 4/4 = ¡RENUEVA + BONUS!", 1),
+        BorderSizePixel = 0,
+        ZIndex = 46,
+    })
+    round(ptBanner, 8)
+    new("UIStroke", ptBanner, { Color = rgb("5c4da8"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local ptGridFrame = new("Frame", rgPages[1], {
+        Position = UDim2.fromScale(0, 0.14),
+        Size = UDim2.fromScale(1, 0.86),
+        BackgroundTransparency = 1,
+        ZIndex = 45,
+    })
     local ptCards = {}
-    new("UIGridLayout", rgPages[1], {
+    new("UIGridLayout", ptGridFrame, {
         CellSize = UDim2.fromScale(0.48, 0.46),
         CellPadding = UDim2.fromScale(0.04, 0.08),
         SortOrder = Enum.SortOrder.LayoutOrder,
     })
     for i, def in PT_TIERS do
-        local c = new("Frame", rgPages[1], {
+        local c = new("Frame", ptGridFrame, {
             LayoutOrder = i,
             BackgroundColor3 = rgb("1e1c36"),
             BorderSizePixel = 0,
@@ -2050,7 +2081,7 @@ function Interface.start(apis)
         local cStroke = new("UIStroke", c, { Color = rgb("433f73"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
         local tLbl = label(c, "⏱ " .. def.label, 0.06, 0.10, 0.88, 0.24, gold, Enum.Font.GothamBlack)
         tLbl.ZIndex = 47
-        local rLbl = label(c, def.rew, 0.06, 0.36, 0.88, 0.22, white, Enum.Font.GothamBold)
+        local rLbl = label(c, formatPlaytimeRew(def, 1), 0.06, 0.36, 0.88, 0.22, white, Enum.Font.GothamBold)
         rLbl.ZIndex = 47
         local btn = new("TextButton", c, {
             Position = UDim2.fromScale(0.10, 0.64),
@@ -2070,7 +2101,7 @@ function Interface.start(apis)
                 playUiSound(1.45)
             end
         end)
-        ptCards[i] = { stroke = cStroke, btn = btn, def = def }
+        ptCards[i] = { stroke = cStroke, btn = btn, rLbl = rLbl, def = def }
     end
     -- Tab 2: Daily Streak + 3 Quests
     local dailyCard = new("Frame", rgPages[2], {
@@ -2106,13 +2137,25 @@ function Interface.start(apis)
             playUiSound(1.45)
         end
     end)
-    local QUEST_UI = {
-        { key = "Escapa 1 vez", goal = 1, rew = "+25 ◆" },
-        { key = "3 esquives, llaves o luces", goal = 3, rew = "+20 ◆" },
-        { key = "Gana 40 monedas jugando", goal = 40, rew = "+30 ◆ +1 🎡" },
+    local QUEST_TIER_UI = {
+        [1] = {
+            { key = "Escapa 1 vez", goal = 1, rew = "+25 ◆" },
+            { key = "%s esquives, llaves o luces", goal = 4, rew = "+20 ◆" },
+            { key = "Gana %s monedas jugando", goal = 60, rew = "+30 ◆ +1 🎡" },
+        },
+        [2] = {
+            { key = "Escapa %s veces", goal = 3, rew = "+50 ◆" },
+            { key = "%s esquives, llaves o luces", goal = 10, rew = "+45 ◆" },
+            { key = "Gana %s monedas jugando", goal = 160, rew = "+65 ◆ +1 🎡" },
+        },
+        [3] = {
+            { key = "Escapa %s veces", goal = 5, rew = "+90 ◆ +1 🎡" },
+            { key = "%s esquives, llaves o luces", goal = 20, rew = "+80 ◆" },
+            { key = "Gana %s monedas jugando", goal = 320, rew = "+110 ◆ +2 🎡" },
+        },
     }
     local qCards = {}
-    for i, qd in QUEST_UI do
+    for i, qd in QUEST_TIER_UI[1] do
         local qc = new("Frame", rgPages[2], {
             Position = UDim2.fromScale(0, 0.30 + (i - 1) * 0.235),
             Size = UDim2.fromScale(1, 0.205),
@@ -2122,7 +2165,7 @@ function Interface.start(apis)
         })
         round(qc, 10)
         local qStroke = new("UIStroke", qc, { Color = rgb("433f73"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-        local qLbl = left(label(qc, T(qd.key), 0.03, 0.12, 0.60, 0.36, white, Enum.Font.GothamBold))
+        local qLbl = left(label(qc, T(qd.key, qd.goal), 0.03, 0.12, 0.60, 0.36, white, Enum.Font.GothamBold))
         qLbl.ZIndex = 47
         local barBg = round(frame(qc, 0.03, 0.58, 0.58, 0.22, "0e0d20"), 999)
         barBg.ZIndex = 47
@@ -2195,8 +2238,12 @@ function Interface.start(apis)
         local nowSrv = workspace:GetServerTimeNow()
         local joined = p:GetAttribute("SesionInicio") or nowSrv
         local mask = p:GetAttribute("PlaytimeMask") or 0
+        local cycle = math.max(1, p:GetAttribute("PlaytimeCiclo") or 1)
+        local cycleMult = math.min(2.0, 1 + (cycle - 1) * 0.25)
         local elapsed = math.max(0, nowSrv - joined)
+        ptBanner.Text = T("CICLO %s • 4/4 = ¡RENUEVA + BONUS!", cycle)
         for i, pc in ptCards do
+            pc.rLbl.Text = formatPlaytimeRew(pc.def, cycleMult)
             local claimed = bit32.band(mask, bit32.lshift(1, i - 1)) ~= 0
             local rem = math.max(0, math.ceil(pc.def.secs - elapsed))
             if claimed then
@@ -2224,8 +2271,13 @@ function Interface.start(apis)
         if dayNum > 7 then
             dayNum = 1
         end
+        local qLvl = math.clamp(p:GetAttribute("MisionesNivel") or 1, 1, 3)
+        local remDay = 86400 - (math.floor(nowSrv) % 86400)
         dailyTitle.Text = T("RACHA DIARIA")
         dailySub.Text = T("DÍA %s", dayNum)
+            .. "  •  "
+            .. T("NIVEL %s/3", qLvl)
+            .. string.format("  •  ⏱ %02d:%02d", math.floor(remDay / 3600), math.floor((remDay % 3600) / 60))
         if dailyReady then
             hasReady = true
             dailyBtn.Text = T("RECLAMAR")
@@ -2236,25 +2288,27 @@ function Interface.start(apis)
             dailyBtn.BackgroundColor3 = rgb("26243d")
             dailyBtn.TextColor3 = rgb("9e9ab8")
         end
+        local tierDefs = QUEST_TIER_UI[qLvl]
         for i, qc in qCards do
+            local qDef = tierDefs[i]
             local cur = p:GetAttribute("Mision" .. i) or 0
             local claimed = p:GetAttribute("Mision" .. i .. "Reclamada") == true
-            local pct = math.clamp(cur / qc.def.goal, 0, 1)
-            qc.lbl.Text = T(qc.def.key)
+            local pct = math.clamp(cur / qDef.goal, 0, 1)
+            qc.lbl.Text = if qDef.goal == 1 then T(qDef.key) else T(qDef.key, qDef.goal)
             qc.fill.Size = UDim2.fromScale(pct, 1)
             if claimed then
                 qc.btn.Text = T("RECLAMADO")
                 qc.btn.BackgroundColor3 = rgb("26243d")
                 qc.btn.TextColor3 = rgb("9e9ab8")
                 qc.stroke.Color = rgb("39365a")
-            elseif cur >= qc.def.goal then
+            elseif cur >= qDef.goal then
                 hasReady = true
                 qc.btn.Text = T("RECLAMAR")
                 qc.btn.BackgroundColor3 = rgb(mint)
                 qc.btn.TextColor3 = rgb(ink)
                 qc.stroke.Color = rgb(mint)
             else
-                qc.btn.Text = cur .. "/" .. qc.def.goal .. " • " .. qc.def.rew
+                qc.btn.Text = cur .. "/" .. qDef.goal .. " • " .. qDef.rew
                 qc.btn.BackgroundColor3 = rgb("343154")
                 qc.btn.TextColor3 = rgb(white)
                 qc.stroke.Color = rgb("433f73")

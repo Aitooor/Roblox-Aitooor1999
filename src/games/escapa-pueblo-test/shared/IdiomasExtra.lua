@@ -677,4 +677,13 @@ PASO 2/3 • AGARRA LA LLAVE   %s|ÉTAPE 2/3 • PRENDS LA CLÉ   %s|SCHRITT 2/3
 CAZADOR|CHASSEUR|JÄGER|PEMBURU|ハンター|사냥꾼
 LEYENDA 67|LÉGENDE 67|LEGENDE 67|LEGENDA 67|レジェンド 67|전설 67
 NV %s|NV %s|LV %s|LV %s|LV %s|LV %s
+CICLO %s • 4/4 = ¡RENUEVA + BONUS!|CYCLE %s • 4/4 = RESET + BONUS !|ZYKLUS %s • 4/4 = NEU + BONUS!|SIKLUS %s • 4/4 = ULANG + BONUS!|サイクル %s • 4/4 = 更新+ボーナス！|사이클 %s • 4/4 = 갱신 + 보너스!
+NIVEL %s/3|NIVEAU %s/3|STUFE %s/3|LEVEL %s/3|レベル %s/3|레벨 %s/3
+Escapa %s veces|Échappe-toi %s fois|Entkomme %s Mal|Kabur %s kali|%s回脱出しよう|%s회 탈출
+%s esquives, llaves o luces|%s esquives, clés ou lumières|%s Ausweicher, Schlüssel oder Lichter|%s hindaran, kunci, atau lampu|回避・鍵・ライトを%s回|회피·열쇠·불빛 %s회
+Gana %s monedas jugando|Gagne %s pièces en jouant|Verdiene %s Münzen beim Spielen|Dapatkan %s koin saat bermain|プレイしてコインを%s枚集めよう|플레이하며 코인 %s개 획득
+¡Ciclo completado! +35 ◆ +1 🎡 • Nuevo ciclo|Cycle terminé ! +35 ◆ +1 🎡 • Nouveau cycle|Zyklus fertig! +35 ◆ +1 🎡 • Neuer Zyklus|Siklus selesai! +35 ◆ +1 🎡 • Siklus baru|サイクル完了！+35 ◆ +1 🎡 • 新サイクル|사이클 완료! +35 ◆ +1 🎡 • 새 사이클
+¡Nivel 1 completado! +40 ◆ +1 🎡 • Nivel 2|Niveau 1 terminé ! +40 ◆ +1 🎡 • Niveau 2|Stufe 1 fertig! +40 ◆ +1 🎡 • Stufe 2|Level 1 selesai! +40 ◆ +1 🎡 • Level 2|レベル1完了！+40 ◆ +1 🎡 • レベル2|레벨 1 완료! +40 ◆ +1 🎡 • 레벨 2
+¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO|Niveau 2 terminé ! +80 ◆ +2 🎡 • Niveau 3 PRO|Stufe 2 fertig! +80 ◆ +2 🎡 • Stufe 3 PRO|Level 2 selesai! +80 ◆ +2 🎡 • Level 3 PRO|レベル2完了！+80 ◆ +2 🎡 • レベル3 PRO|레벨 2 완료! +80 ◆ +2 🎡 • 레벨 3 PRO
+¡Misiones PRO completadas! +120 ◆ +2 🎡|Missions PRO terminées ! +120 ◆ +2 🎡|PRO-Quests fertig! +120 ◆ +2 🎡|Misi PRO selesai! +120 ◆ +2 🎡|PROクエスト完了！+120 ◆ +2 🎡|PRO 퀘스트 완료! +120 ◆ +2 🎡
 ]]

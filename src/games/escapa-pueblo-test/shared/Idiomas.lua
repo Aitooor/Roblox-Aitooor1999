@@ -678,6 +678,15 @@ PASO 2/3 • AGARRA LA LLAVE   %s|STEP 2/3 • GRAB THE KEY   %s|PASSO 2/3 • P
 CAZADOR|HUNTER|CAÇADOR
 LEYENDA 67|LEGEND 67|LENDA 67
 NV %s|LV %s|NV %s
+CICLO %s • 4/4 = ¡RENUEVA + BONUS!|CYCLE %s • 4/4 = RESET + BONUS!|CICLO %s • 4/4 = RENOVA + BÔNUS!
+NIVEL %s/3|LEVEL %s/3|NÍVEL %s/3
+Escapa %s veces|Escape %s times|Escape %s vezes
+%s esquives, llaves o luces|%s dodges, keys or lights|%s esquivas, chaves ou luzes
+Gana %s monedas jugando|Earn %s coins playing|Ganhe %s moedas jogando
+¡Ciclo completado! +35 ◆ +1 🎡 • Nuevo ciclo|Cycle complete! +35 ◆ +1 🎡 • New cycle|Ciclo concluído! +35 ◆ +1 🎡 • Novo ciclo
+¡Nivel 1 completado! +40 ◆ +1 🎡 • Nivel 2|Level 1 complete! +40 ◆ +1 🎡 • Level 2|Nível 1 concluído! +40 ◆ +1 🎡 • Nível 2
+¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO|Level 2 complete! +80 ◆ +2 🎡 • Level 3 PRO|Nível 2 concluído! +80 ◆ +2 🎡 • Nível 3 PRO
+¡Misiones PRO completadas! +120 ◆ +2 🎡|PRO quests complete! +120 ◆ +2 🎡|Missões PRO concluídas! +120 ◆ +2 🎡
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

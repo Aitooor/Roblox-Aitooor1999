@@ -52,6 +52,7 @@ local fields = {
     "Mision1Reclamada",
     "Mision2Reclamada",
     "Mision3Reclamada",
+    "MisionesNivel",
 }
 local PLAYTIME_TIERS = {
     { secs = 180, monedas = 15, xp = 20, giros = 0 },
@@ -68,11 +69,32 @@ local DAILY_REWARDS = {
     { monedas = 55, xp = 65, giros = 1 },
     { monedas = 80, xp = 100, giros = 3 },
 }
-local QUEST_DEFS = {
-    { goal = 1, monedas = 25, xp = 30, giros = 0 },
-    { goal = 3, monedas = 20, xp = 25, giros = 0 },
-    { goal = 40, monedas = 30, xp = 40, giros = 1 },
+local QUEST_TIERS = {
+    [1] = {
+        { goal = 1, monedas = 25, xp = 30, giros = 0 },
+        { goal = 4, monedas = 20, xp = 25, giros = 0 },
+        { goal = 60, monedas = 30, xp = 40, giros = 1 },
+    },
+    [2] = {
+        { goal = 3, monedas = 50, xp = 60, giros = 0 },
+        { goal = 10, monedas = 45, xp = 55, giros = 0 },
+        { goal = 160, monedas = 65, xp = 75, giros = 1 },
+    },
+    [3] = {
+        { goal = 5, monedas = 90, xp = 100, giros = 1 },
+        { goal = 20, monedas = 80, xp = 90, giros = 0 },
+        { goal = 320, monedas = 110, xp = 120, giros = 2 },
+    },
 }
+local QUEST_TIER_BONUS = {
+    [1] = { monedas = 40, xp = 50, giros = 1, msg = "¡Nivel 1 completado! +40 ◆ +1 🎡 • Nivel 2" },
+    [2] = { monedas = 80, xp = 90, giros = 2, msg = "¡Nivel 2 completado! +80 ◆ +2 🎡 • Nivel 3 PRO" },
+    [3] = { monedas = 120, xp = 150, giros = 2, msg = "¡Misiones PRO completadas! +120 ◆ +2 🎡" },
+}
+local function questDefsFor(p)
+    local lvl = math.clamp(tonumber(p:GetAttribute("MisionesNivel")) or 1, 1, #QUEST_TIERS)
+    return QUEST_TIERS[lvl], lvl
+end
 local CODES = {
     AURA67 = { monedas = 35, xp = 40, giros = 1 },
     SIXSEVEN = { monedas = 25, xp = 30, giros = 1 },
@@ -187,18 +209,23 @@ local function syncDailyState(p)
     p:SetAttribute("DiarioDisponible", p:GetAttribute("DiaLogin") ~= today)
     if p:GetAttribute("MisionesDia") ~= today then
         p:SetAttribute("MisionesDia", today)
+        p:SetAttribute("MisionesNivel", 1)
         p:SetAttribute("Mision1", 0)
         p:SetAttribute("Mision2", 0)
         p:SetAttribute("Mision3", 0)
         p:SetAttribute("Mision1Reclamada", false)
         p:SetAttribute("Mision2Reclamada", false)
         p:SetAttribute("Mision3Reclamada", false)
+    elseif not p:GetAttribute("MisionesNivel") then
+        p:SetAttribute("MisionesNivel", 1)
     end
     p:SetAttribute("SesionInicio", workspace:GetServerTimeNow())
     p:SetAttribute("PlaytimeMask", 0)
+    p:SetAttribute("PlaytimeCiclo", 1)
     if sessions[p] then
         sessions[p].joinedAt = os.clock()
         sessions[p].playtimeMask = 0
+        sessions[p].playtimeCycle = 1
     end
 end
 function P.resetStreak(p)
@@ -207,7 +234,8 @@ function P.resetStreak(p)
     end
 end
 local function addQuestProgress(p, slot, amount)
-    local def = QUEST_DEFS[slot]
+    local defs = questDefsFor(p)
+    local def = defs[slot]
     if not def or p:GetAttribute("Mision" .. slot .. "Reclamada") then
         return
     end
@@ -518,10 +546,23 @@ function P.start(state)
                 if os.clock() - (s.joinedAt or os.clock()) < def.secs then
                     return
                 end
+                local cycle = math.max(1, s.playtimeCycle or 1)
+                local mult = math.min(2.0, 1 + (cycle - 1) * 0.25)
                 s.playtimeMask = bit32.bor(s.playtimeMask or 0, bit)
-                p:SetAttribute("PlaytimeMask", s.playtimeMask)
-                grantDirect(p, def.monedas, def.xp, def.giros, "playtime_" .. tier)
-                state.Aviso:FireClient(p, "¡Recompensa reclamada!")
+                grantDirect(p, math.floor(def.monedas * mult), math.floor(def.xp * mult), def.giros, "playtime_" .. tier)
+                if s.playtimeMask == 15 then
+                    grantDirect(p, 35, 45, 1, "playtime_cycle_" .. cycle)
+                    s.playtimeCycle = cycle + 1
+                    s.playtimeMask = 0
+                    s.joinedAt = os.clock()
+                    p:SetAttribute("PlaytimeCiclo", s.playtimeCycle)
+                    p:SetAttribute("PlaytimeMask", 0)
+                    p:SetAttribute("SesionInicio", workspace:GetServerTimeNow())
+                    state.Aviso:FireClient(p, "¡Ciclo completado! +35 ◆ +1 🎡 • Nuevo ciclo")
+                else
+                    p:SetAttribute("PlaytimeMask", s.playtimeMask)
+                    state.Aviso:FireClient(p, "¡Recompensa reclamada!")
+                end
             elseif action == "daily" then
                 local today = math.floor(os.time() / 86400)
                 local lastDay = p:GetAttribute("DiaLogin")
@@ -538,10 +579,11 @@ function P.start(state)
                 state.Aviso:FireClient(p, "¡Racha diaria reclamada!")
             elseif action == "quest" then
                 local slot = tonumber(arg1)
-                if not slot or slot % 1 ~= 0 or slot < 1 or slot > #QUEST_DEFS then
+                local defs, lvl = questDefsFor(p)
+                if not slot or slot % 1 ~= 0 or slot < 1 or slot > #defs then
                     return
                 end
-                local def = QUEST_DEFS[slot]
+                local def = defs[slot]
                 if p:GetAttribute("Mision" .. slot .. "Reclamada") then
                     return
                 end
@@ -549,8 +591,28 @@ function P.start(state)
                     return
                 end
                 p:SetAttribute("Mision" .. slot .. "Reclamada", true)
-                grantDirect(p, def.monedas, def.xp, def.giros, "quest_" .. slot)
-                state.Aviso:FireClient(p, "¡Misión completada!")
+                grantDirect(p, def.monedas, def.xp, def.giros, "quest_" .. lvl .. "_" .. slot)
+                local allClaimed = p:GetAttribute("Mision1Reclamada") == true
+                    and p:GetAttribute("Mision2Reclamada") == true
+                    and p:GetAttribute("Mision3Reclamada") == true
+                if allClaimed then
+                    local bonus = QUEST_TIER_BONUS[lvl]
+                    if bonus then
+                        grantDirect(p, bonus.monedas, bonus.xp, bonus.giros, "quest_tier_" .. lvl)
+                    end
+                    if lvl < #QUEST_TIERS then
+                        p:SetAttribute("MisionesNivel", lvl + 1)
+                        p:SetAttribute("Mision1", 0)
+                        p:SetAttribute("Mision2", 0)
+                        p:SetAttribute("Mision3", 0)
+                        p:SetAttribute("Mision1Reclamada", false)
+                        p:SetAttribute("Mision2Reclamada", false)
+                        p:SetAttribute("Mision3Reclamada", false)
+                    end
+                    state.Aviso:FireClient(p, bonus and bonus.msg or "¡Misión completada!")
+                else
+                    state.Aviso:FireClient(p, "¡Misión completada!")
+                end
             elseif action == "code" then
                 if type(arg1) ~= "string" then
                     return
