@@ -32,7 +32,7 @@ Sentarse|Sit|Sentar
 ¡TE PUEDE OLER!|IT CAN SMELL YOU!|ELE PODE TE CHEIRAR!
 OCULTO EN EL ARBUSTO|HIDDEN IN THE BUSH|ESCONDIDO NO ARBUSTO
 LA PUERTA ROJA|THE RED DOOR|A PORTA VERMELHA
-01    /    LA PUERTA ROJA|01    /    THE RED DOOR|01    /    A PORTA VERMELHA
+03    /    LA PUERTA ROJA|03    /    THE RED DOOR|03    /    A PORTA VERMELHA
 Seguí las flechas rojas|Follow the red arrows|Siga as setas vermelhas
 Seguí las flechas hasta la Puerta Roja. Tu grupo entra con vos.|Follow the arrows to the Red Door. Your team comes with you.|Siga as setas até a Porta Vermelha. Seu grupo entra junto.
 Buscá llaves en los muebles. Si oís pasos, escondete.|Search furniture for keys. Hide if you hear footsteps.|Procure as chaves nos móveis. Se ouvir passos, esconda-se.
@@ -229,14 +229,14 @@ Palanca roja al norte|Red switch to the north|Alavanca vermelha ao norte
 Superá sus desafíos|Beat his challenges|Supere seus desafios
 antes de que se apague|before the arena|antes que se apague
 LA ARENA.|GOES DARK.|A ARENA.
-03    /    CIUDAD • APAGÓN|03    /    CITY • BLACKOUT|03    /    CIDADE • APAGÃO
+07    /    CIUDAD • APAGÓN|07    /    CITY • BLACKOUT|07    /    CIDADE • APAGÃO
 Encendé las cuatro luces|Power up all four lights|Acenda as quatro luzes
 antes de que te atrape|before you get caught by|antes que te pegue
 EL VIGÍA.|THE WATCHER.|O VIGIA.
 GENERAL|GENERAL|GERAL
-01 ROJA|01 RED|01 VERM.
+03 ROJA|03 RED|03 VERM.
 02 CEREDY|02 CEREDY|02 CEREDY
-03 CIUDAD|03 CITY|03 CIDADE
+07 CIUDAD|07 CITY|07 CIDADE
 Elegí una puerta en la plaza|Pick a door in the square|Escolha uma porta na praça
 Cada puerta tiene su propio modo, reglas y monstruo. ¡Nuevas puertas llegarán pronto!|Each door has its own mode, rules, and monster. More doors coming soon!|Cada porta tem seu modo, regras e monstro. Novas portas em breve!
 Jugá solo o en grupo|Play solo or with a team|Jogue só ou em grupo
@@ -262,11 +262,11 @@ Escapá de El Vigía usando refugios y agarrá 7 panes para activar SIX SEVEN.|E
 Cruzá el portón y escapá de noche|Cross the gate and escape at night|Atravesse o portão e fuja à noite
 Al cruzar el portón azul, El Vigía te perseguirá en el escape final del pueblo.|After crossing the blue gate, The Watcher hunts you in the final town escape.|Ao cruzar o portão azul, o Vigia persegue você na fuga final do vilarejo.
 Elegí una puerta para jugar|Pick a door to play|Escolha uma porta para jogar
-01 • LA PUERTA ROJA|01 • THE RED DOOR|01 • A PORTA VERMELHA
+03 • LA PUERTA ROJA|03 • THE RED DOOR|03 • A PORTA VERMELHA
 Encontrá 3 llaves y escapá del Cosechador|Find 3 keys and escape the Harvester|Encontre 3 chaves e fuja do Ceifador
 02 • JUEGOS DE CEREDY|02 • CEREDY'S GAMES|02 • JOGOS DO CEREDY
 Superá los minijuegos en la arena violeta|Beat the minigames in the violet arena|Vença os minijogos na arena violeta
-03 • CIUDAD • APAGÓN|03 • CITY • BLACKOUT|03 • CIDADE • APAGÃO
+07 • CIUDAD • APAGÓN|07 • CITY • BLACKOUT|07 • CIDADE • APAGÃO
 Elegí rol, encendé 4 luces y escapá de El Vigía|Pick a role, power 4 lights and escape The Watcher|Escolha um papel, acenda 4 luzes e fuja do Vigia
 ?  AYUDA|?  HELP|?  AJUDA
 💡 Acercate a una puerta para jugar o tocá ? AYUDA cuando quieras.|💡 Walk up to any door to play or tap ? HELP anytime.|💡 Vá até uma porta para jogar ou toque em ? AJUDA quando quiser.

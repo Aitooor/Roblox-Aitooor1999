@@ -151,7 +151,7 @@ function Interface.start(apis)
         group.Name = "Portada"
         local DOORS = {
             {
-                pill = "01    /    LA PUERTA ROJA",
+                pill = "03    /    LA PUERTA ROJA",
                 accent = red,
                 glow = "ff727b",
                 line1 = "Encontrá las tres llaves",
@@ -169,7 +169,7 @@ function Interface.start(apis)
                 showEyes = false,
             },
             {
-                pill = "03    /    CIUDAD • APAGÓN",
+                pill = "07    /    CIUDAD • APAGÓN",
                 accent = "1ea8e8",
                 glow = "72fff0",
                 line1 = "Encendé las cuatro luces",
@@ -290,7 +290,7 @@ function Interface.start(apis)
                 },
             },
             {
-                label = "01 ROJA",
+                label = "03 ROJA",
                 accent = "ff6775",
                 steps = {
                     {
@@ -342,7 +342,7 @@ function Interface.start(apis)
                 },
             },
             {
-                label = "03 CIUDAD",
+                label = "07 CIUDAD",
                 accent = "62f2ff",
                 steps = {
                     {
@@ -1141,9 +1141,9 @@ function Interface.start(apis)
         end)
     end
     local PLAZA_DOORS = {
-        { house = "Casa 3", title = "01 • LA PUERTA ROJA", tip = "Encontrá 3 llaves y escapá del Cosechador" },
+        { house = "Casa 3", title = "03 • LA PUERTA ROJA", tip = "Encontrá 3 llaves y escapá del Cosechador" },
         { house = "Casa 2", title = "02 • JUEGOS DE CEREDY", tip = "Superá los minijuegos en la arena violeta" },
-        { house = "Casa 7", title = "03 • CIUDAD • APAGÓN", tip = "Elegí rol, encendé 4 luces y escapá de El Vigía" },
+        { house = "Casa 7", title = "07 • CIUDAD • APAGÓN", tip = "Elegí rol, encendé 4 luces y escapá de El Vigía" },
     }
     p:SetAttribute("MenuPreparado", true)
     Run.RenderStepped:Connect(function(dt)
