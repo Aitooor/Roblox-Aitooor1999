@@ -691,4 +691,5 @@ Gana %s monedas jugando|Gagne %s pièces en jouant|Verdiene %s Münzen beim Spie
 🔑 BUSCA LA LLAVE DORADA   •   %s|🔑 CHERCHE LA CLÉ D'OR   •   %s|🔑 FINDE DEN GOLDENEN SCHLÜSSEL   •   %s|🔑 CARI KUNCI EMAS   •   %s|🔑 黄金の鍵を探せ   •   %s|🔑 황금 열쇠를 찾으세요   •   %s
 🚪 ¡CORRE AL PORTÓN!   •   %s|🚪 COURS AU PORTAIL !   •   %s|🚪 LAUF ZUM TOR!   •   %s|🚪 LARI KE GERBANG!   •   %s|🚪 ゲートへ走れ！   •   %s|🚪 정문으로 달리세요!   •   %s
 ⚠ ¡VIENE EL VIGÍA!|⚠ LE VEILLEUR ARRIVE !|⚠ DER WÄCHTER KOMMT!|⚠ PENGAWAS DATANG!|⚠ 監視者が来る！|⚠ 감시자가 옵니다!
+⚡ ¡SE APAGÓ UN GENERADOR! Vuelve a encender los 4|⚡ UN GÉNÉRATEUR S'EST ÉTEINT ! Rallume les 4|⚡ EIN GENERATOR IST AUS! Starte alle 4 neu|⚡ GENERATOR MATI! Nyalakan 4 lagi|⚡ 発電機が停止！4つ再起動せよ|⚡ 발전기가 꺼졌습니다! 4개를 다시 켜세요
 ]]

@@ -692,6 +692,7 @@ Gana %s monedas jugando|Earn %s coins playing|Ganhe %s moedas jogando
 🔑 BUSCA LA LLAVE DORADA   •   %s|🔑 FIND THE GOLDEN KEY   •   %s|🔑 PROCURE A CHAVE DOURADA   •   %s
 🚪 ¡CORRE AL PORTÓN!   •   %s|🚪 RUN TO THE GATE!   •   %s|🚪 CORRA AO PORTÃO!   •   %s
 ⚠ ¡VIENE EL VIGÍA!|⚠ WATCHER INCOMING!|⚠ O VIGIA ESTÁ VINDO!
+⚡ ¡SE APAGÓ UN GENERADOR! Vuelve a encender los 4|⚡ A GENERATOR SHUT OFF! Power all 4 again|⚡ UM GERADOR DESLIGOU! Ligue os 4 novamente
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

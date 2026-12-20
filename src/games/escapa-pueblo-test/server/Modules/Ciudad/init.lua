@@ -1645,7 +1645,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                     end
                 end
             end
-            if powered == 4 and not doorOpen then
+            if powered == 4 and not doorOpen and not hasKey then
                 doorOpen = true
                 alarmActive = true
                 electricDoor.CanCollide = false
@@ -1663,8 +1663,24 @@ return function(town, enter, leave, onEscape, registerReplay)
                 for p in members do
                     net:FireClient(p, "pop", "🚨 ¡PUERTA ELÉCTRICA ABIERTA! AGARRA LA LLAVE", 0)
                 end
+            elseif doorOpen and not hasKey and powered < 4 then
+                doorOpen = false
+                alarmActive = false
+                electricDoor.CanCollide = true
+                electricDoor.Transparency = 0.35
+                keyPart.Transparency = 1
+                for _, kp in keyParts do
+                    kp.Transparency = 1
+                end
+                keyLight.Enabled = false
+                keyBeam.Transparency = 1
+                keyTag.Enabled = false
+                alarmSound:Stop()
+                for p in members do
+                    net:FireClient(p, "pop", "⚡ ¡SE APAGÓ UN GENERADOR! Vuelve a encender los 4", 0)
+                end
             end
-            if doorOpen and not hasKey then
+            if doorOpen and powered == 4 and not hasKey then
                 for p, m in members do
                     if not m.down and not m.crossed and (flat(m.r) - keyPos).Magnitude <= 7.5 then
                         hasKey = true
