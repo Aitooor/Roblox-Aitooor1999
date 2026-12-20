@@ -376,7 +376,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             m.role = role
             m.hasFlashlight = isGuard or (#roster == 1)
             m.hasPistol = isGuard
-            m.battery = if isGuard then 100 elseif #roster == 1 then 55 else 0
+            m.battery = if isGuard then 100 elseif #roster == 1 then 65 else 0
             m.flashlightOn = false
             m.flashStunCd = 0
             m.pistolCd = 0
@@ -462,8 +462,8 @@ return function(town, enter, leave, onEscape, registerReplay)
             local part = Instance.new("Part")
             part.Name = "BateriaLinterna"
             part.Shape = Enum.PartType.Cylinder
-            part.Size = V(1.6, 0.9, 0.9)
-            part.CFrame = C(pos + V(0, 1.3, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+            part.Size = V(2.0, 1.15, 1.15)
+            part.CFrame = C(pos + V(0, 1.5, 0)) * CFrame.Angles(0, 0, math.pi / 2)
             part.Anchored = true
             part.CanCollide = false
             part.CanTouch = false
@@ -472,16 +472,50 @@ return function(town, enter, leave, onEscape, registerReplay)
             part.Color = Color3.fromHex("a6ff4d")
             local gl = Instance.new("PointLight")
             gl.Color = Color3.fromHex("a6ff4d")
-            gl.Range = 10
-            gl.Brightness = 1.6
+            gl.Range = 16
+            gl.Brightness = 2.6
             gl.Parent = part
+            local ring = Instance.new("Part")
+            ring.Name = "AroBateria"
+            ring.Shape = Enum.PartType.Cylinder
+            ring.Size = V(0.12, 3.4, 3.4)
+            ring.CFrame = C(pos + V(0, 0.14, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+            ring.Anchored = true
+            ring.CanCollide = false
+            ring.CanTouch = false
+            ring.CanQuery = false
+            ring.Material = Enum.Material.Neon
+            ring.Color = Color3.fromHex("a6ff4d")
+            ring.Transparency = 0.55
+            ring.Parent = part
             part.Parent = city
             return part
         end
+        local function pickBatterySpot()
+            if #streetSpots == 0 then
+                return nil
+            end
+            for _ = 1, 25 do
+                local cand = streetSpots[math.random(#streetSpots)]
+                local far = true
+                for _, b in batteries do
+                    if b.part and (cand - b.pos).Magnitude < 38 then
+                        far = false
+                        break
+                    end
+                end
+                if far then
+                    return cand
+                end
+            end
+            return streetSpots[math.random(#streetSpots)]
+        end
         if #streetSpots > 0 then
-            for _ = 1, math.min(3, #streetSpots) do
-                local spot = streetSpots[math.random(#streetSpots)]
-                table.insert(batteries, { pos = spot, part = makeBatteryPart(spot), respawnAt = 0 })
+            for _ = 1, math.min(6, #streetSpots) do
+                local spot = pickBatterySpot()
+                if spot then
+                    table.insert(batteries, { pos = spot, part = makeBatteryPart(spot), respawnAt = 0 })
+                end
             end
         end
 
@@ -509,6 +543,12 @@ return function(town, enter, leave, onEscape, registerReplay)
             led.CanQuery = false
             led.Material = Enum.Material.Neon
             led.Color = Color3.fromHex("ff2640")
+            local ledLight = Instance.new("PointLight")
+            ledLight.Name = "LedLight"
+            ledLight.Color = Color3.fromHex("ff2640")
+            ledLight.Range = 6
+            ledLight.Brightness = 1.2
+            ledLight.Parent = led
             led.Parent = padT
             padT.Parent = city
             return padT
@@ -1291,7 +1331,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                 local frozen = now < (m.frozenUntil or 0)
                 if m.hasFlashlight then
                     if m.flashlightOn then
-                        m.battery = math.max(0, (m.battery or 0) - dt * 14)
+                        m.battery = math.max(0, (m.battery or 0) - dt * 10)
                         if m.battery <= 0 then
                             m.flashlightOn = false
                         elseif not m.down and now >= (m.flashStunCd or 0) and now >= stun then
@@ -1316,14 +1356,18 @@ return function(town, enter, leave, onEscape, registerReplay)
                             pop(p, m, "🔋 +BATERÍA", 100)
                             bat.part:Destroy()
                             bat.part = nil
-                            bat.respawnAt = now + 22
+                            bat.respawnAt = now + 18
                             break
                         end
                     end
                 end
                 if not frozen and not m.down and not m.crossed then
                     for _, tr in traps do
-                        if now >= tr.rearmAt and (pos - tr.pos).Magnitude <= 4.5 then
+                        if
+                            now >= tr.rearmAt
+                            and (pos - tr.pos).Magnitude <= 2.7
+                            and math.abs(m.r.Position.Y - (tr.pos.Y + 3)) <= 3.0
+                        then
                             tr.rearmAt = now + 25
                             m.frozenUntil = now + 2.5
                             frozen = true
@@ -1478,7 +1522,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             end
             for _, bat in batteries do
                 if not bat.part and bat.respawnAt > 0 and now >= bat.respawnAt then
-                    local spot = if #streetSpots > 0 then streetSpots[math.random(#streetSpots)] else bat.pos
+                    local spot = pickBatterySpot() or bat.pos
                     bat.pos = spot
                     bat.part = makeBatteryPart(spot)
                     bat.respawnAt = 0
@@ -1488,6 +1532,10 @@ return function(town, enter, leave, onEscape, registerReplay)
                 local led = tr.part and tr.part:FindFirstChild("Led")
                 if led then
                     led.Color = Color3.fromHex(if now >= tr.rearmAt then "ff2640" else "35303a")
+                    local ledLight = led:FindFirstChild("LedLight")
+                    if ledLight then
+                        ledLight.Enabled = now >= tr.rearmAt
+                    end
                 end
             end
             local scanCountdown = 0
