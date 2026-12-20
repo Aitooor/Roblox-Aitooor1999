@@ -143,7 +143,7 @@ return function(gui, panel, net)
     local best = 0
     local phaseTitles = {
         { "PASO 1 • ENCIENDE 4 LUCES", "Acércate a los 4 generadores de los barrios", "76fff1" },
-        { "PASO 2 • PISA 3 SELLOS", "Pisa los 3 discos rosas en el centro", "ffbe4f" },
+        { "PASO 2 • ¡AGARRA LA LLAVE!", "🚨 ¡Se abrió la puerta eléctrica! El monstruo viene", "ffbe4f" },
         { "PASO 3 • ¡CORRE AL PORTÓN!", "Sigue las flechas del suelo hasta la salida azul", "ff497e" },
         { "¡ÚLTIMOS SEGUNDOS!", "¡Cruza el Portón antes de que cierre!", "ff1e3a" },
     }
@@ -339,33 +339,19 @@ return function(gui, panel, net)
             end
         end
     end
-    function api.tick(score, combo, cd, frenzy, mode, phase, danger, safe, streak, bounty)
-        stats.Text = string.format("%05d   •   PAN  %d/7", score, combo)
-        if streak and streak > 1 then
-            streakBadge.Visible = true
-            streakBadge.Text = if streak == 6.7 then "×6.7" else "×" .. tostring(streak)
-            streakBadge.BackgroundColor3 = if streak >= 6.7 then yellow elseif streak >= 5 then pink else lime
-            streakBadge.TextColor3 = Color3.fromHex("101829")
-        else
-            streakBadge.Visible = false
-        end
-        if bounty and bounty.text then
-            bountyLabel.Visible = true
-            bountyLabel.Text = string.format(
-                "🎯 %s  %d/%d  (%ds)",
-                bounty.text,
-                bounty.cur or 0,
-                bounty.goal or 1,
-                bounty.left or 0
-            )
-        else
-            bountyLabel.Visible = false
-        end
-        local ratio = if frenzy > 0 then math.clamp(frenzy / 6.7, 0, 1) else math.clamp((combo or 0) / 7, 0, 1)
+    function api.tick(score, _combo, cd, _frenzy, _mode, phase, danger, safe, _streak, _bounty, status)
+        local hasFl = status and status.hasFlashlight
+        local batPct = (status and status.battery) or 0
+        stats.Text = if hasFl
+            then string.format("%05d   •   🔋 %d%%", score, batPct)
+            else string.format("%05d   •   %s", score, if status and status.hasKey then "🔑 ✓" else "⚡")
+        streakBadge.Visible = false
+        bountyLabel.Visible = false
+        local ratio = if hasFl then math.clamp(batPct / 100, 0, 1) else math.clamp((phase or 1) / 3, 0, 1)
         streakFill.Size = UDim2.fromScale(ratio, 1)
-        streakFill.BackgroundColor3 = if frenzy > 0 then yellow elseif ratio >= 0.7 then pink else lime
+        streakFill.BackgroundColor3 = if hasFl and batPct <= 25 then pink elseif hasFl then lime else yellow
         local ch = game.Players.LocalPlayer.Character
-        if frenzy > 0 and ch then
+        if false and ch then
             if not frenzyHighlight or frenzyHighlight.Parent ~= ch then
                 if frenzyHighlight then
                     frenzyHighlight:Destroy()
@@ -390,28 +376,22 @@ return function(gui, panel, net)
             elseif input.TouchEnabled then "¡TURBO!"
             elseif input.GamepadEnabled then "X   TURBO"
             else "Q   TURBO"
-        event.Text = if frenzy > 0
-            then string.format("SIX SEVEN  •  %.1f s", frenzy)
+        local scanning = status and (status.scanCountdown or 0) > 0
+        local alarming = status and status.alarmActive == true
+        event.Text = if status and status.frozen
+            then "⚠ ¡PARALIZADO!"
+            elseif scanning then string.format("⚠ ESCANEO EN %d", status.scanCountdown)
+            elseif alarming and not (status and status.hasKey) then "🚨 ¡AGARRA LA LLAVE!"
             elseif phase == 3 then "¡CORRE AL PORTÓN!"
             elseif phase == 4 then "¡APAGÓN TOTAL!"
-            else ({
-                "🚋 TRANVÍA FANTASMA",
-                "🍞 PAN DOBLE ×2",
-                "⚡ APAGÓN ×2 PTS",
-                "🌧️ LLUVIA PANES 67",
-                "🤸 GRAVEDAD LUNAR",
-                "🔥 MODO OHIO ×3 PTS",
-            })[mode] or I.t("7 PANES = SUPERPODER")
-        event.BackgroundColor3 = if frenzy > 0
-                or mode == 3
-                or mode == 6
-                or (phase and phase >= 3)
+            else I.t("OSCURIDAD TOTAL")
+        event.BackgroundColor3 = if scanning or alarming or (status and status.frozen) or (phase and phase >= 3)
             then pink
-            else Color3.fromHex("6227ba")
-        if frenzy > 0 then
-            vStroke.Color = yellow
-            vStroke.Thickness = 10
-            vStroke.Transparency = if gui:GetAttribute("Calma") then 0.8 else 0.52 + 0.14 * math.sin(time() * 14)
+            else Color3.fromHex("1f223d")
+        if scanning or alarming or (status and status.frozen) then
+            vStroke.Color = Color3.fromHex("ff1e3a")
+            vStroke.Thickness = 16
+            vStroke.Transparency = if gui:GetAttribute("Calma") then 0.8 else 0.35 + 0.25 * math.sin(time() * 14)
         elseif danger and not safe then
             vStroke.Color = if phase and phase >= 3 then Color3.fromHex("ff1e3a") else pink
             vStroke.Thickness = 14

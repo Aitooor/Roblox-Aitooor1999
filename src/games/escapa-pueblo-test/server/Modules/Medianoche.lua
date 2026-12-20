@@ -100,6 +100,11 @@ local function machine(n, v, kind)
     end
     local ray = A.disc(b, "Señal", 0, 16.7, 0, 0.24, 19, col, "Neon")
     ray.Transparency = 0.49
+    local ringPad = A.disc(b, "AroGenerador", 0, 0.14, 0, kind == "Generador" and 12 or 8.5, 0.12, col, "Neon")
+    ringPad.Transparency = 0.45
+    ringPad.CanCollide = false
+    ringPad.CanTouch = false
+    ringPad.CanQuery = false
     return m
 end
 local function alarm(n, pos, now)
@@ -150,6 +155,15 @@ function M.close(n, players)
     if n.dodgeCooldown then
         table.clear(n.dodgeCooldown)
     end
+    if n.savedLighting then
+        local L = game:GetService("Lighting")
+        for k, val in n.savedLighting do
+            pcall(function()
+                (L :: any)[k] = val
+            end)
+        end
+        n.savedLighting = nil
+    end
 end
 function M.start(world, state, players, spawn, say)
     local count = 0
@@ -174,6 +188,23 @@ function M.start(world, state, players, spawn, say)
         dodgeCooldown = {},
         trail = nil,
     }
+    local L = game:GetService("Lighting")
+    n.savedLighting = {
+        ClockTime = L.ClockTime,
+        Brightness = L.Brightness,
+        Ambient = L.Ambient,
+        OutdoorAmbient = L.OutdoorAmbient,
+        FogColor = L.FogColor,
+        FogStart = L.FogStart,
+        FogEnd = L.FogEnd,
+    }
+    L.ClockTime = 0
+    L.Brightness = 0.1
+    L.Ambient = Color3.fromHex("070810")
+    L.OutdoorAmbient = Color3.fromHex("090b16")
+    L.FogColor = Color3.fromHex("05060b")
+    L.FogStart = 18
+    L.FogEnd = 86
     attr(n, "Guardias", rules.guards)
     attr(n, "Total", n.total)
     attr(n, "Carga", 0)
@@ -401,6 +432,9 @@ function M.plan(n, e, grid, edges, now, players, root, line)
             continue
         end
         local v = flat(r.Position)
+        if n.done > 0 and (v - power).Magnitude <= 14 then
+            continue
+        end
         local delta = v - e.pos
         local dist = delta.Magnitude
         if d.bush then

@@ -634,4 +634,44 @@ Se verificará la reserva pendiente|La réservation en attente sera vérifiée|A
 • Robux|• Robux|• Robux|• Robux|• Robux|• Robux
 Ciudadano Aura|Citoyen Aura|Bürger Aura|Warga Aura|オーラ市民|아우라 시민
 Ciudadano Sigma|Citoyen Sigma|Bürger Sigma|Warga Sigma|シグマ市民|시그마 시민
+Ciudadano|Citoyen|Bürger|Warga|市民|시민
+Pistola|Pistolet|Pistole|Pistol|ピストル|권총
+OSCURIDAD TOTAL|OBSCURITÉ TOTALE|VOLLE DUNKELHEIT|GELAP TOTAL|完全な闇|완전한 어둠
+Votá la dificultad • El rol es aleatorio al empezar|Vote la difficulté • Rôle aléatoire au départ|Schwierigkeit wählen • Rolle ist zufällig|Pilih kesulitan • Peran acak saat mulai|難易度に投票 • ロールは開始時ランダム|난이도 투표 • 역할은 시작 시 무작위
+⚡ ¡MONSTRUO CEGADO!|⚡ MONSTRE AVEUGLÉ !|⚡ MONSTER GEBLENDET!|⚡ MONSTER BUTA!|⚡ モンスターを目潰し！|⚡ 몬스터 실명!
+🔫 ¡MONSTRUO ATURDIDO!|🔫 MONSTRE ÉTOURDI !|🔫 MONSTER BETÄUBT!|🔫 MONSTER PINGSAN!|🔫 モンスターをスタン！|🔫 몬스터 기절!
+🔫 ¡DISPARO DE DISTRACCIÓN!|🔫 TIR DE DISTRACTION !|🔫 ABLENKUNGSSCHUSS!|🔫 TEMBAKAN PENGALIH!|🔫 陽動ショット！|🔫 유인 사격!
+🔋 +BATERÍA|🔋 +BATTERIE|🔋 +BATTERIE|🔋 +BATERAI|🔋 +バッテリー|🔋 +배터리
+🔋 SIN BATERÍA|🔋 PLUS DE BATTERIE|🔋 KEINE BATTERIE|🔋 BATERAI HABIS|🔋 バッテリー切れ|🔋 배터리 없음
+👁️ TE HA DETECTADO|👁️ IL T'A REPÉRÉ|👁️ ES HAT DICH ENTDECKT|👁️ DIA MENEMUKANMU|👁️ 見つかった|👁️ 들켰다
+👁️ ¡LUZ!|👁️ LUMIÈRE !|👁️ LICHT!|👁️ CAHAYA!|👁️ 光だ！|👁️ 빛!
+👁️ CERCA...|👁️ PROCHE...|👁️ NAH...|👁️ DEKAT...|👁️ 近い…|👁️ 가까워...
+👁️ ESCANEO COMPLETADO|👁️ SCAN TERMINÉ|👁️ SCAN ABGESCHLOSSEN|👁️ PINDAI SELESAI|👁️ スキャン完了|👁️ 스캔 완료
+🔔 ¡TRAMPA ACTIVADA!|🔔 PIÈGE ACTIVÉ !|🔔 FALLE AUSGELÖST!|🔔 PERANGKAP AKTIF!|🔔 罠が作動！|👁️ 함정 발동!
+🔔 ¡TRAMPA! PARALIZADO 2.5s|🔔 PIÈGE ! FIGÉ 2.5s|🔔 FALLE! 2.5s GELÄHMT|🔔 PERANGKAP! BEKU 2.5d|🔔 罠！2.5秒停止|🔔 함정! 2.5초 정지
+🚨 ¡ALARMAS ACTIVADAS!|🚨 ALARMES ACTIVÉES !|🚨 ALARME AUSGELÖST!|🚨 ALARM BERBUNYI!|🚨 警報発動！|🚨 경보 발동!
+🚨 ¡PUERTA ELÉCTRICA ABIERTA! AGARRA LA LLAVE|🚨 PORTE ÉLECTRIQUE OUVERTE ! PRENDS LA CLÉ|🚨 STROMTÜR OFFEN! SCHNAPP DEN SCHLÜSSEL|🚨 PINTU LISTRIK TERBUKA! AMBIL KUNCI|🚨 電気ドア開放！鍵を取れ|🚨 전기 문 개방! 열쇠를 잡으세요
+🔑 ¡LLAVE OBTENIDA! ¡AL PORTÓN!|🔑 CLÉ OBTENUE ! AU PORTAIL !|🔑 SCHLÜSSEL ERHALTEN! ZUM TOR!|🔑 KUNCI DIDAPAT! KE GERBANG!|🔑 鍵を入手！ゲートへ！|🔑 열쇠 획득! 정문으로!
+⚠ ESCANEO EN %s|⚠ SCAN DANS %s|⚠ SCAN IN %s|⚠ PINDAI DALAM %s|⚠ スキャンまで %s|⚠ 스캔까지 %s
+⚠ ESCANEO EN %s — ¡CORRE A UNA LUZ!|⚠ SCAN DANS %s — COURS VERS UNE LUMIÈRE !|⚠ SCAN IN %s — LAUF ZUM LICHT!|⚠ PINDAI DALAM %s — LARI KE CAHAYA!|⚠ スキャンまで %s — 光へ走れ！|⚠ 스캔까지 %s — 빛으로 달리세요!
+✓ PROTEGIDO POR LA LUZ|✓ PROTÉGÉ PAR LA LUMIÈRE|✓ DURCH LICHT GESCHÜTZT|✓ DILINDUNGI CAHAYA|✓ 光に守られた|✓ 빛으로 보호됨
+⚠ ¡ESCANEADO! PARALIZADO 2.5s|⚠ SCANNÉ ! FIGÉ 2.5s|⚠ GESCANNT! 2.5s GELÄHMT|⚠ TERPINDAI! BEKU 2.5d|⚠ スキャンされた！2.5秒停止|⚠ 스캔됨! 2.5초 정지
+⚠ ¡PARALIZADO!|⚠ FIGÉ !|⚠ GELÄHMT!|⚠ BEKU!|⚠ 停止中！|⚠ 정지됨!
+⚠ ¡PARALIZADO! Espera 2.5 s|⚠ FIGÉ ! Attends 2.5 s|⚠ GELÄHMT! Warte 2.5 s|⚠ BEKU! Tunggu 2.5 dtk|⚠ 停止中！2.5秒待機|⚠ 정지됨! 2.5초 대기
+🚨 ¡AGARRA LA LLAVE!|🚨 PRENDS LA CLÉ !|🚨 SCHNAPP DEN SCHLÜSSEL!|🚨 AMBIL KUNCI!|🚨 鍵を取れ！|🚨 열쇠를 잡으세요!
+🚨 ¡PUERTA ABIERTA! Agarra la llave del centro|🚨 PORTE OUVERTE ! Prends la clé au centre|🚨 TÜR OFFEN! Hol den Schlüssel in der Mitte|🚨 PINTU TERBUKA! Ambil kunci di tengah|🚨 ドア開放！中央の鍵を取れ|🚨 문 개방! 중앙의 열쇠를 잡으세요
+PASO 2 • ¡AGARRA LA LLAVE!|ÉTAPE 2 • PRENDS LA CLÉ !|SCHRITT 2 • HOL DEN SCHLÜSSEL!|LANGKAH 2 • AMBIL KUNCI!|ステップ 2 • 鍵を取れ！|2단계 • 열쇠를 잡으세요!
+🚨 ¡Se abrió la puerta eléctrica! El monstruo viene|🚨 Porte électrique ouverte ! Le monstre arrive|🚨 Stromtür offen! Das Monster kommt|🚨 Pintu listrik terbuka! Monster datang|🚨 電気ドア開放！モンスターが来る|🚨 전기 문이 열렸습니다! 몬스터가 옵니다
+PASO 2/3 • AGARRA LA LLAVE   %s|ÉTAPE 2/3 • PRENDS LA CLÉ   %s|SCHRITT 2/3 • HOL DEN SCHLÜSSEL   %s|LANGKAH 2/3 • AMBIL KUNCI   %s|ステップ 2/3 • 鍵を取れ   %s|2/3단계 • 열쇠 획득   %s
+🔦 Guardia • [F] Linterna + [G] Pistola aturdidora|🔦 Garde • [F] Lampe + [G] Pistolet paralysant|🔦 Wache • [F] Lampe + [G] Betäubungspistole|🔦 Penjaga • [F] Senter + [G] Pistol kejut|🔦 ガード • [F] ライト + [G] スタン銃|🔦 가드 • [F] 손전등 + [G] 스턴 권총
+🔦 Ciudadano • Enciende 4 generadores ([F] Linterna)|🔦 Citoyen • Allume 4 générateurs ([F] Lampe)|🔦 Bürger • 4 Generatoren starten ([F] Lampe)|🔦 Warga • Nyalakan 4 generator ([F] Senter)|🔦 市民 • 発電機4つ起動 ([F] ライト)|🔦 시민 • 발전기 4개 가동 ([F] 손전등)
+⚡ Ciudadano • Enciende los 4 generadores|⚡ Citoyen • Allume les 4 générateurs|⚡ Bürger • Starte die 4 Generatoren|⚡ Warga • Nyalakan 4 generator|⚡ 市民 • 発電機を4つ起動しよう|⚡ 시민 • 발전기 4개를 켜세요
+⚡ ¡ESQUIVE!|⚡ ESQUIVE !|⚡ AUSGEWICHEN!|⚡ HINDARAN!|⚡ 回避！|⚡ 회피!
+⚡ ¡ATURDIDO!|⚡ ÉTOURDI !|⚡ BETÄUBT!|⚡ PINGSAN!|⚡ スタン！|⚡ 기절!
+⚠ ¡VIGÍA ACELERADO!|⚠ VEILLEUR ACCÉLÉRÉ !|⚠ WÄCHTER SCHNELLER!|⚠ PENGAWAS DIPERCEPAT!|⚠ 監視者が加速！|⚠ 감시자 가속!
+⚡ ¡APAGÓN RELÁMPAGO!|⚡ PANNE ÉCLAIR !|⚡ BLITZ-STROMAUSFALL!|⚡ PEMADAMAN KILAT!|⚡ フラッシュ停電！|⚡ 번개 정전!
+⚠ ¡SOMBRAS DENSA!|⚠ OMBRES DENSES !|⚠ DICHTE SCHATTEN!|⚠ BAYANGAN PEKAT!|⚠ 深い影！|⚠ 짙은 그림자!
+🚨 ¡TENSIÓN MÁXIMA!|🚨 TENSION MAXIMALE !|🚨 HÖCHSTE SPANNUNG!|🚨 TEGANGAN MAKSIMAL!|🚨 最大の緊張！|🚨 최고 긴장!
+🎬 ¡CINE AURORA! LUZ ON|🎬 CINÉMA AURORA ! LUMIÈRE ON|🎬 AURORA-KINO! LICHT AN|🎬 BIOSKOP AURORA! LAMPU ON|🎬 オーロラシネマ！点灯|🎬 오로라 시네마! 점등
+🔧 ¡TALLER 67! LISTO|🔧 ATELIER 67 ! PRÊT|🔧 WERKSTATT 67! BEREIT|🔧 BENGKEL 67! SIAP|🔧 ワークショップ 67！準備OK|🔧 작업실 67! 준비 완료
 ]]

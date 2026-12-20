@@ -6,9 +6,9 @@ local District = require(script.District)
 local build = require(script.City)
 local Progreso = require(script.Parent.Progreso)
 local V, C = Vector3.new, CFrame.new
-local roles = { "Ingeniería", "Guardia", "Mensajero" }
-local colors = { "ffc352", "59cdfc", "ce94ff" }
-local function outfit(char, role)
+local roles = { "Ciudadano", "Guardia" }
+local colors = { "63f4b8", "59cdfc" }
+local function outfit(char, role, hasFlashlight)
     local kit = Instance.new("Folder")
     kit.Name = "Brigada"
     kit.Parent = char
@@ -36,17 +36,38 @@ local function outfit(char, role)
     if torso then
         local w = torso.Size.X + 0.19
         local d = torso.Size.Z + 0.26
-        attach(torso, V(w, 1.56, d), V(0, 0, 0), ({ "99502a", "20334c", "513964" })[role])
+        attach(torso, V(w, 1.56, d), V(0, 0, 0), if role == 2 then "20334c" else "2b3847")
         for _, s in { -1, 1 } do
             attach(torso, V(0.23, 1.6, d + 0.05), V(w * 0.31 * s, 0, 0), colors[role]).Material = Enum.Material.Neon
         end
-        attach(torso, V(1.34, 1.48, 0.65), V(0, 0, d * 0.5 + 0.29), "253244")
+        attach(torso, V(1.34, 1.48, 0.65), V(0, 0, d * 0.5 + 0.29), "1b2230")
     end
-    if head and role ~= 3 then
-        attach(head, V(1.52, 0.59, 1.49), V(0, 0.52, 0), if role == 1 then colors[1] else "14273d")
-        attach(head, V(1.65, 0.12, 1.86), V(0, 0.29, -0.15), colors[role])
+    if head and role == 2 then
+        attach(head, V(1.52, 0.59, 1.49), V(0, 0.52, 0), "14273d")
+        attach(head, V(1.65, 0.12, 1.86), V(0, 0.29, -0.15), colors[2])
     end
-    return kit
+    local beam = nil
+    if torso and hasFlashlight then
+        local lamp = attach(torso, V(0.42, 0.42, 1.15), V(0.95, 0.2, -1.05), "1c202c")
+        if lamp then
+            lamp.Name = "Linterna"
+            local lens = attach(torso, V(0.36, 0.36, 0.12), V(0.95, 0.2, -1.65), "fff4b8")
+            if lens then
+                lens.Material = Enum.Material.Neon
+            end
+            beam = Instance.new("SpotLight")
+            beam.Name = "LinternaBeam"
+            beam.Face = Enum.NormalId.Front
+            beam.Angle = 54
+            beam.Range = 52
+            beam.Brightness = 8
+            beam.Color = Color3.fromHex("fff6d2")
+            beam.Shadows = false
+            beam.Enabled = false
+            beam.Parent = lamp
+        end
+    end
+    return kit, beam
 end
 local function gate(town)
     local houses = town:WaitForChild("Casas")
@@ -262,9 +283,7 @@ return function(town, enter, leave, onEscape, registerReplay)
     end)
     net.OnServerEvent:Connect(function(p, cmd, arg)
         local m = members[p]
-        if cmd == "role" and m and not running and (arg == 1 or arg == 2 or arg == 3) then
-            m.choice = arg
-        elseif cmd == "support" and m and action and time() >= (m.nextAction or 0) then
+        if cmd == "support" and m and action and time() >= (m.nextAction or 0) then
             m.nextAction = time() + 0.3
             action(p, m, arg)
         elseif cmd == "dash" and not (m and m.crossed) and m and m.ready and not m.down and time() >= m.ready then
@@ -331,12 +350,37 @@ return function(town, enter, leave, onEscape, registerReplay)
             table.insert(drops, origin + d * 17)
             table.insert(drops, origin + d * 28)
         end
-        local initial = 0
+        local streetSpots = {}
+        for _, v in drops do
+            if (v - origin).Magnitude > 34 then
+                table.insert(streetSpots, v)
+            end
+        end
+        drops = {} -- Removed excessive coin/bread spam for horror atmosphere.
 
+        local roster = {}
         for p, m in members do
+            table.insert(roster, { p = p, m = m })
+        end
+        for i = #roster, 2, -1 do
+            local j = math.random(i)
+            roster[i], roster[j] = roster[j], roster[i]
+        end
+        local guardQuota = if #roster >= 2 then math.max(1, math.floor(#roster / 3)) else 0
+        local initial = 0
+        for idx, entry in roster do
+            local p, m = entry.p, entry.m
             initial += 1
-            local role = m.choice or 3
+            local isGuard = idx <= guardQuota
+            local role = if isGuard then 2 else 1
             m.role = role
+            m.hasFlashlight = isGuard or (#roster == 1)
+            m.hasPistol = isGuard
+            m.battery = if isGuard then 100 elseif #roster == 1 then 55 else 0
+            m.flashlightOn = false
+            m.flashStunCd = 0
+            m.pistolCd = 0
+            m.frozenUntil = 0
             m.score = 0
             m.combo = 0
             m.streak = 0
@@ -355,8 +399,10 @@ return function(town, enter, leave, onEscape, registerReplay)
             m.ready = 0
             m.immune = 0
             m.taken = {}
-            m.kit = outfit(p.Character, role)
-            m.h.WalkSpeed = if role == 3 then 23 else 19
+            local kit, beamInst = outfit(p.Character, role, m.hasFlashlight)
+            m.kit = kit
+            m.beam = beamInst
+            m.h.WalkSpeed = if role == 2 then 20 else 21
             m.h.UseJumpPower = true
             m.h.JumpPower = 50
             local a = initial * 2.4
@@ -403,12 +449,134 @@ return function(town, enter, leave, onEscape, registerReplay)
         siren.Size = V(3, 10, 3)
         local goldId = nil
         local goldPos = nil
-        local nextGold = start + 6
+        local nextGold = math.huge
         local powerup = nil
-        local nextPowerup = start + 14
+        local nextPowerup = math.huge
         local bounty = nil
-        local nextBounty = start + 24
+        local nextBounty = math.huge
         local bountyIndex = 0
+
+        -- Horror mechanics: scarce batteries (respawn 22s), floor traps with bell, electric door + key + alarms, global scan
+        local batteries = {}
+        local function makeBatteryPart(pos)
+            local part = Instance.new("Part")
+            part.Name = "BateriaLinterna"
+            part.Shape = Enum.PartType.Cylinder
+            part.Size = V(1.6, 0.9, 0.9)
+            part.CFrame = C(pos + V(0, 1.3, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+            part.Anchored = true
+            part.CanCollide = false
+            part.CanTouch = false
+            part.CanQuery = false
+            part.Material = Enum.Material.Neon
+            part.Color = Color3.fromHex("a6ff4d")
+            local gl = Instance.new("PointLight")
+            gl.Color = Color3.fromHex("a6ff4d")
+            gl.Range = 10
+            gl.Brightness = 1.6
+            gl.Parent = part
+            part.Parent = city
+            return part
+        end
+        if #streetSpots > 0 then
+            for _ = 1, math.min(3, #streetSpots) do
+                local spot = streetSpots[math.random(#streetSpots)]
+                table.insert(batteries, { pos = spot, part = makeBatteryPart(spot), respawnAt = 0 })
+            end
+        end
+
+        local traps = {}
+        local function makeTrapPart(pos)
+            local padT = Instance.new("Part")
+            padT.Name = "TrampaSuelo"
+            padT.Shape = Enum.PartType.Cylinder
+            padT.Size = V(0.28, 4.6, 4.6)
+            padT.CFrame = C(pos + V(0, 0.16, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+            padT.Anchored = true
+            padT.CanCollide = false
+            padT.CanTouch = false
+            padT.CanQuery = false
+            padT.Material = Enum.Material.CorrodedMetal
+            padT.Color = Color3.fromHex("231c22")
+            local led = Instance.new("Part")
+            led.Name = "Led"
+            led.Shape = Enum.PartType.Ball
+            led.Size = V(0.5, 0.5, 0.5)
+            led.CFrame = C(pos + V(0, 0.35, 0))
+            led.Anchored = true
+            led.CanCollide = false
+            led.CanTouch = false
+            led.CanQuery = false
+            led.Material = Enum.Material.Neon
+            led.Color = Color3.fromHex("ff2640")
+            led.Parent = padT
+            padT.Parent = city
+            return padT
+        end
+        if #streetSpots > 0 then
+            local usedTrap = {}
+            for _ = 1, math.min(7, #streetSpots) do
+                local idx = math.random(#streetSpots)
+                if not usedTrap[idx] then
+                    usedTrap[idx] = true
+                    local spot = streetSpots[idx]
+                    table.insert(traps, { pos = spot, part = makeTrapPart(spot), rearmAt = 0 })
+                end
+            end
+        end
+
+        local alarmSound = Instance.new("Sound")
+        alarmSound.Name = "AlarmaCiudad"
+        alarmSound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+        alarmSound.PlaybackSpeed = 0.42
+        alarmSound.Volume = 0.75
+        alarmSound.Looped = true
+        alarmSound.Parent = city
+
+        local bellSound = Instance.new("Sound")
+        bellSound.Name = "CampanaTrampa"
+        bellSound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+        bellSound.PlaybackSpeed = 0.72
+        bellSound.Volume = 0.9
+        bellSound.Parent = city
+
+        local electricDoor = Instance.new("Part")
+        electricDoor.Name = "PuertaElectrica"
+        electricDoor.Size = V(10, 10, 1.2)
+        electricDoor.CFrame = C(origin + V(0, 5, -14))
+        electricDoor.Anchored = true
+        electricDoor.CanCollide = true
+        electricDoor.Material = Enum.Material.Neon
+        electricDoor.Color = Color3.fromHex("ff4060")
+        electricDoor.Transparency = 0.35
+        electricDoor.Parent = city
+
+        local keyPos = origin + V(0, 2.4, -20)
+        local keyPart = Instance.new("Part")
+        keyPart.Name = "LlaveEscape"
+        keyPart.Shape = Enum.PartType.Ball
+        keyPart.Size = V(2.0, 2.0, 2.0)
+        keyPart.CFrame = C(keyPos)
+        keyPart.Anchored = true
+        keyPart.CanCollide = false
+        keyPart.CanTouch = false
+        keyPart.CanQuery = false
+        keyPart.Material = Enum.Material.Neon
+        keyPart.Color = Color3.fromHex("ffd45a")
+        keyPart.Transparency = 1
+        local keyLight = Instance.new("PointLight")
+        keyLight.Color = Color3.fromHex("ffd45a")
+        keyLight.Range = 22
+        keyLight.Brightness = 4
+        keyLight.Enabled = false
+        keyLight.Parent = keyPart
+        keyPart.Parent = city
+
+        local doorOpen = false
+        local hasKey = false
+        local alarmActive = false
+        local nextScan = start + (if currentLevel == 3 then 22 else 28)
+        local lastScanWarn = 0
         local lastTauntAt = 0
         local function vigiaTaunt(text)
             local nowT = time()
@@ -546,7 +714,7 @@ return function(town, enter, leave, onEscape, registerReplay)
             net:FireClient(p, "pop", what, value)
         end
         local function caught(p, m)
-            vigiaTaunt("¡AURA -1000! 💀")
+            vigiaTaunt("👁️ TE HA DETECTADO")
             if m.noSale and not deadline then
                 remove(p, "EL VIGÍA TE ATRAPÓ", Grid.rank(m.score or 0, lastPhase, false))
                 return
@@ -610,59 +778,26 @@ return function(town, enter, leave, onEscape, registerReplay)
                 return
             end
             if not m.crossed then
-                if arg ~= "skill" or currentPhase >= 3 then
-                    return
-                end
-                if m.role == 1 and now >= (m.boostReady or 0) then
-                    m.boostReady = now + 18
-                    local targetStation = nil
-                    local lowest = math.huge
-                    for i = 1, 4 do
-                        local s = stations[i]
-                        if s.expires > now and s.expires < lowest then
-                            lowest = s.expires
-                            targetStation = s
-                        end
-                    end
-                    if targetStation then
-                        targetStation.expires = math.min(start + ROUND_TIME, targetStation.expires + 18)
-                        pop(p, m, "⚡ ¡RED REFORZADA! +18s", 150)
+                if arg == "flashlight" and m.hasFlashlight then
+                    if m.battery > 0 then
+                        m.flashlightOn = not m.flashlightOn
                     else
-                        m.fastNext = true
-                        pop(p, m, "⚡ ¡PRÓXIMA LUZ INSTANTÁNEA!", 150)
+                        m.flashlightOn = false
+                        pop(p, m, "🔋 SIN BATERÍA", 0)
                     end
-                elseif m.role == 2 and now >= (m.whistleReady or 0) then
-                    m.whistleReady = now + 20
-                    distract(flat(m.r), 4)
-                    pop(p, m, "📣 ¡VEN AQUÍ, VIGÍA!", 120)
-                elseif m.role == 3 and now >= (m.markReady or 0) then
-                    local best = math.huge
-                    local labels = { "CINE", "MERCADO", "TALLER", "METRO" }
-                    for i = 1, 4 do
-                        local s = stations[i]
-                        if s.expires <= now then
-                            local gap = (s.pos - flat(m.r)).Magnitude
-                            if gap < best then
-                                best = gap
-                                mark = s.pos
-                                markName = labels[i]
-                            end
-                        end
+                    return
+                elseif arg == "pistol" and m.hasPistol and now >= (m.pistolCd or 0) then
+                    m.pistolCd = now + 16
+                    local pPos = flat(m.r)
+                    distract(pPos, 6)
+                    local dir = monster - pPos
+                    if dir.Magnitude <= 50 and clear(pPos, monster) and (dir.Magnitude < 0.01 or m.r.CFrame.LookVector:Dot(dir.Unit) >= 0.2) then
+                        stun = math.max(stun, now + 2.5)
+                        pop(p, m, "🔫 ¡MONSTRUO ATURDIDO!", 200)
+                    else
+                        pop(p, m, "🔫 ¡DISPARO DE DISTRACCIÓN!", 120)
                     end
-                    if best == math.huge then
-                        for i, v in venues do
-                            local gap = (v.center - flat(m.r)).Magnitude
-                            if gap < best then
-                                best = gap
-                                mark = v.center
-                                markName = labels[i]
-                            end
-                        end
-                    end
-                    markOwner = m
-                    markUntil = now + 8
-                    m.markReady = now + 18
-                    pop(p, m, "🧭 ¡LUZ MARCADA!", 80)
+                    return
                 end
                 return
             end
@@ -928,11 +1063,11 @@ return function(town, enter, leave, onEscape, registerReplay)
                                 "pop",
                                 ({
                                     "🚋 TRANVÍA FANTASMA",
-                                    "🍞 ¡LLUVIA DE PANES ×2!",
-                                    "⚡ ¡APAGÓN RELÁMPAGO ×2!",
-                                    "🌧️ ¡LLUVIA DE PANES 67!",
+                                    "⚠ ¡VIGÍA ACELERADO!",
+                                    "⚡ ¡APAGÓN RELÁMPAGO!",
+                                    "⚠ ¡SOMBRAS DENSA!",
                                     "🤸 ¡GRAVEDAD LUNAR!",
-                                    "🔥 ¡MODO OHIO ×3 PTS!",
+                                    "🚨 ¡TENSIÓN MÁXIMA!",
                                 })[nextKind],
                                 0
                             )
@@ -1105,7 +1240,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                         m.combo = 0
                         m.frenzy = now + 6.7
                         m.frenzyBumpUsed = false
-                        vigiaTaunt("¡BAJA ESE AURA! ⚡")
+                        vigiaTaunt("👁️ TE HA DETECTADO")
                         pop(p, m, "¡SIX SEVEN!  6.7 s", 670 * ohioMult)
                     end
                     goldId = nil
@@ -1147,20 +1282,66 @@ return function(town, enter, leave, onEscape, registerReplay)
                             m.combo = 0
                             m.frenzy = now + 6.7
                             m.frenzyBumpUsed = false
-                            vigiaTaunt("¡BAJA ESE AURA! ⚡")
+                            vigiaTaunt("👁️ TE HA DETECTADO")
                             pop(p, m, "¡SIX SEVEN!  6.7 s", 670 * ohioMult)
                         end
                         break
                     end
                 end
-                m.h.JumpPower = if event == 5 then 78 else 50
-                m.h.WalkSpeed = if now < m.dash
-                    then 48
-                    elseif now < (m.padBoost or 0) then 46
-                    elseif now < m.frenzy then 33 + (if now < (m.speedBoost or 0) then 6 else 0)
-                    elseif event == 2 then 28.5 + (if now < (m.speedBoost or 0) then 6 else 0)
-                    elseif m.role == 3 then 25.5 + (if now < (m.speedBoost or 0) then 6 else 0)
-                    else 22 + (if now < (m.speedBoost or 0) then 6 else 0)
+                local frozen = now < (m.frozenUntil or 0)
+                if m.hasFlashlight then
+                    if m.flashlightOn then
+                        m.battery = math.max(0, (m.battery or 0) - dt * 14)
+                        if m.battery <= 0 then
+                            m.flashlightOn = false
+                        elseif not m.down and now >= (m.flashStunCd or 0) and now >= stun then
+                            local toM = monster - pos
+                            if toM.Magnitude <= 42 and toM.Magnitude > 0.1 and clear(pos, monster) then
+                                local look = m.r.CFrame.LookVector
+                                if Vector3.new(look.X, 0, look.Z).Unit:Dot(Vector3.new(toM.X, 0, toM.Z).Unit) >= 0.55 then
+                                    stun = math.max(stun, now + 3.2)
+                                    m.flashStunCd = now + 6.0
+                                    pop(p, m, "⚡ ¡MONSTRUO CEGADO!", 200)
+                                    vigiaTaunt("👁️ ¡LUZ!")
+                                end
+                            end
+                        end
+                    end
+                    if m.beam then
+                        m.beam.Enabled = m.flashlightOn == true and (m.battery or 0) > 0
+                    end
+                    for _, bat in batteries do
+                        if bat.part and (pos - bat.pos).Magnitude <= 7.5 then
+                            m.battery = math.min(100, (m.battery or 0) + 65)
+                            pop(p, m, "🔋 +BATERÍA", 100)
+                            bat.part:Destroy()
+                            bat.part = nil
+                            bat.respawnAt = now + 22
+                            break
+                        end
+                    end
+                end
+                if not frozen and not m.down and not m.crossed then
+                    for _, tr in traps do
+                        if now >= tr.rearmAt and (pos - tr.pos).Magnitude <= 4.5 then
+                            tr.rearmAt = now + 25
+                            m.frozenUntil = now + 2.5
+                            frozen = true
+                            bellSound:Play()
+                            distract(tr.pos, 7)
+                            vigiaTaunt("🔔 ¡TRAMPA ACTIVADA!")
+                            pop(p, m, "🔔 ¡TRAMPA! PARALIZADO 2.5s", 0)
+                            break
+                        end
+                    end
+                end
+                m.h.JumpPower = if frozen then 0 elseif event == 5 then 72 else 50
+                m.h.WalkSpeed = if frozen
+                    then 0
+                    elseif now < m.dash then 44
+                    elseif now < (m.padBoost or 0) then 42
+                    elseif m.role == 2 then 21 + (if now < (m.speedBoost or 0) then 5 else 0)
+                    else 22 + (if now < (m.speedBoost or 0) then 5 else 0)
             end
             local left = if deadline then deadline - now else ROUND_TIME - elapsed
             local powered = 0
@@ -1199,6 +1380,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                         and currentPhase < 3
                         and m.h.Health > 0
                         and m.r.Parent == p.Character
+                        and m.role == 1
                         and (m.r.Position - s.pos).Magnitude <= 9
                         and s.expires - now < 12
                     then
@@ -1242,7 +1424,7 @@ return function(town, enter, leave, onEscape, registerReplay)
                                         m.taken[id] = nil
                                         freed += 1
                                     end
-                                    pop(p, m, "🎬 ¡CINE AURORA! +PANES", 150 * ohioMult)
+                                    pop(p, m, "🎬 ¡CINE AURORA! LUZ ON", 150)
                                 elseif vKind == 2 then
                                     for q, other in members do
                                         if not other.down and not other.crossed then
@@ -1257,12 +1439,12 @@ return function(town, enter, leave, onEscape, registerReplay)
                                             other.boostReady = 0
                                             other.whistleReady = 0
                                             other.markReady = 0
-                                            pop(q, other, "🔧 ¡TALLER 67! SKILLS LISTAS", 100 * ohioMult)
+                                            pop(q, other, "🔧 ¡TALLER 67! LISTO", 100)
                                         end
                                     end
                                 elseif vKind == 4 then
                                     stun = math.max(stun, now + 2.5)
-                                    vigiaTaunt("¡CORTOCIRCUITO! ⚡")
+                                    vigiaTaunt("👁️ TE HA DETECTADO")
                                     for q, other in members do
                                         if not other.down and not other.crossed then
                                             pop(q, other, "🚇 ¡METRO 67! VIGÍA PARALIZADO", 150 * ohioMult)
@@ -1294,7 +1476,103 @@ return function(town, enter, leave, onEscape, registerReplay)
             if core.on ~= active then
                 update(core, active)
             end
-            local newPhase = if deadline and left <= 5 then 4 else Grid.phase(powered, held, left)
+            for _, bat in batteries do
+                if not bat.part and bat.respawnAt > 0 and now >= bat.respawnAt then
+                    local spot = if #streetSpots > 0 then streetSpots[math.random(#streetSpots)] else bat.pos
+                    bat.pos = spot
+                    bat.part = makeBatteryPart(spot)
+                    bat.respawnAt = 0
+                end
+            end
+            for _, tr in traps do
+                local led = tr.part and tr.part:FindFirstChild("Led")
+                if led then
+                    led.Color = Color3.fromHex(if now >= tr.rearmAt then "ff2640" else "35303a")
+                end
+            end
+            local scanCountdown = 0
+            if currentPhase < 3 and pending == 0 then
+                local rem = nextScan - now
+                if rem <= 3 and rem > 0 then
+                    scanCountdown = math.ceil(rem)
+                    if scanCountdown ~= lastScanWarn then
+                        lastScanWarn = scanCountdown
+                        for p in members do
+                            net:FireClient(p, "pop", "⚠ ESCANEO EN " .. scanCountdown, 0)
+                        end
+                    end
+                elseif rem <= 0 then
+                    nextScan = now + (if currentLevel == 3 then 22 else 28)
+                    lastScanWarn = 0
+                    local nearestScanned = nil
+                    local bestDist = math.huge
+                    for p, m in members do
+                        if not m.down and not m.crossed then
+                            local pPos = flat(m.r)
+                            if safe(pPos) then
+                                pop(p, m, "✓ PROTEGIDO POR LA LUZ", 80)
+                            else
+                                m.frozenUntil = now + 2.5
+                                pop(p, m, "⚠ ¡ESCANEADO! PARALIZADO 2.5s", 0)
+                                local hl = Instance.new("Highlight")
+                                hl.Name = "ScanMark"
+                                hl.FillColor = Color3.fromHex("ff2640")
+                                hl.OutlineColor = Color3.fromHex("ff8899")
+                                hl.FillTransparency = 0.55
+                                hl.Parent = p.Character
+                                task.delay(2.5, function()
+                                    if hl.Parent then
+                                        hl:Destroy()
+                                    end
+                                end)
+                                local d = (pPos - monster).Magnitude
+                                if d < bestDist then
+                                    bestDist = d
+                                    nearestScanned = pPos
+                                end
+                            end
+                        end
+                    end
+                    if nearestScanned then
+                        distract(nearestScanned, 6)
+                        burstUntil = now + 2.5
+                        vigiaTaunt("👁️ ESCANEO COMPLETADO")
+                    end
+                end
+            end
+            if powered == 4 and not doorOpen then
+                doorOpen = true
+                alarmActive = true
+                electricDoor.CanCollide = false
+                electricDoor.Transparency = 1
+                keyPart.Transparency = 0.05
+                keyLight.Enabled = true
+                alarmSound:Play()
+                distract(origin, 8)
+                vigiaTaunt("🚨 ¡ALARMAS ACTIVADAS!")
+                for p in members do
+                    net:FireClient(p, "pop", "🚨 ¡PUERTA ELÉCTRICA ABIERTA! AGARRA LA LLAVE", 0)
+                end
+            end
+            if doorOpen and not hasKey then
+                for p, m in members do
+                    if not m.down and not m.crossed and (flat(m.r) - keyPos).Magnitude <= 7.5 then
+                        hasKey = true
+                        keyPart.Transparency = 1
+                        keyLight.Enabled = false
+                        held = 15
+                        Progreso.award(p, "Ciudad", "Sello")
+                        pop(p, m, "🔑 ¡LLAVE OBTENIDA! ¡AL PORTÓN!", 300)
+                        distract(flat(m.r), 7)
+                        break
+                    end
+                end
+            end
+            local newPhase = if deadline and left <= 5
+                then 4
+                elseif hasKey then 3
+                elseif doorOpen then 2
+                else 1
             if newPhase ~= currentPhase then
                 currentPhase = newPhase
                 if currentPhase > lastPhase then
@@ -1316,11 +1594,14 @@ return function(town, enter, leave, onEscape, registerReplay)
                     nextBurst = now + 8
                 end
                 local speed = if now < warningUntil
-                    then 10
-                    elseif now < burstUntil then 33
-                    elseif now < recoverUntil then 11
-                    elseif chasing or now < decoyUntil then 23
-                    else 16
+                    then 12
+                    elseif now < burstUntil then 37
+                    elseif now < recoverUntil then 13
+                    elseif chasing or now < decoyUntil then 26
+                    else 20
+                if alarmActive then
+                    speed += 5
+                end
                 local waveBonus = if event == 3 or event == 6 then 2 else 0
                 move(dt, (speed + waveBonus + (if currentPhase >= 3 then 4 else 0)) * cfg.speedMult)
             end
@@ -1369,8 +1650,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                     m.frenzyBumpUsed = true
                     stun = now + 2.2
                     m.immune = math.max(m.immune, now + 1.2)
-                    pop(p, m, "💥 ¡SIGMA BUMP!", 300 * ohioMult)
-                    vigiaTaunt("¡ESO DOLIÓ BRO! 💥")
+                    pop(p, m, "⚡ ¡ATURDIDO!", 200)
+                    vigiaTaunt("👁️ TE HA DETECTADO")
                 elseif
                     now >= stun
                     and distance >= 7.2
@@ -1387,10 +1668,10 @@ return function(town, enter, leave, onEscape, registerReplay)
                     pop(
                         p,
                         m,
-                        if isAnkle then "⚡ ¡ROMPETOBILLOS!" else "⚡ ¡POR LOS PELOS!",
+                        if isAnkle then "⚡ ¡ESQUIVE!" else "⚡ ¡POR LOS PELOS!",
                         (if isAnkle then 200 else 150) * ohioMult
                     )
-                    vigiaTaunt("¡MIS TOBILLOS! 😭")
+                    vigiaTaunt("👁️ CERCA...")
                     if bounty and bounty.kind == 2 and not m.bountyDone then
                         m.bountyCur = (m.bountyCur or 0) + 1
                         if m.bountyCur >= bounty.goal then
@@ -1564,7 +1845,6 @@ return function(town, enter, leave, onEscape, registerReplay)
                         burst = now < burstUntil,
                         mark = if now < markUntil then mark else nil,
                         label = markName,
-                        battery = m.battery == true,
                         streak = streakMult(m.streak or 0),
                         bounty = if bounty and not m.bountyDone
                             then {
@@ -1574,13 +1854,18 @@ return function(town, enter, leave, onEscape, registerReplay)
                                 left = math.max(0, math.ceil(bounty.untilAt - now)),
                             }
                             else nil,
-                        skill = if currentPhase >= 3
-                            then false
-                            elseif m.role == 1 then now >= (m.boostReady or 0)
-                            elseif m.role == 2 then now >= (m.whistleReady or 0)
-                            elseif m.role == 3 then now >= (m.markReady or 0)
-                            else false,
+                        skill = if m.hasFlashlight then (m.battery or 0) > 0 else false,
                         skillCd = skillCd,
+                        hasFlashlight = m.hasFlashlight == true,
+                        flashlightOn = m.flashlightOn == true,
+                        battery = math.floor(m.battery or 0),
+                        hasPistol = m.hasPistol == true,
+                        pistolCd = math.max(0, math.ceil((m.pistolCd or 0) - now)),
+                        scanCountdown = scanCountdown,
+                        frozen = now < (m.frozenUntil or 0),
+                        alarmActive = alarmActive,
+                        hasKey = hasKey,
+                        doorOpen = doorOpen,
                     }
                 )
             end

@@ -35,7 +35,7 @@ local queueBox = Instance.new("Frame")
 queueBox.Name = "Dificultad"
 queueBox.AnchorPoint = Vector2.new(0.5, 0.5)
 queueBox.Position = UDim2.fromScale(0.5, 0.72)
-queueBox.Size = UDim2.fromScale(0.54, 0.255)
+queueBox.Size = UDim2.fromScale(0.54, 0.175)
 queueBox.BackgroundColor3 = Color3.fromHex("16142c")
 queueBox.BackgroundTransparency = 0.04
 queueBox.BorderSizePixel = 0
@@ -51,13 +51,13 @@ queueStroke.Thickness = 2
 queueStroke.Transparency = 0.15
 queueStroke.Parent = queueBox
 local queueConstraint = Instance.new("UISizeConstraint")
-queueConstraint.MinSize = Vector2.new(330, 152)
-queueConstraint.MaxSize = Vector2.new(540, 192)
+queueConstraint.MinSize = Vector2.new(330, 108)
+queueConstraint.MaxSize = Vector2.new(540, 136)
 queueConstraint.Parent = queueBox
 local queueTitle = Instance.new("TextLabel")
 queueTitle.Name = "Titulo"
-queueTitle.Position = UDim2.fromScale(0.035, 0.06)
-queueTitle.Size = UDim2.fromScale(0.93, 0.18)
+queueTitle.Position = UDim2.fromScale(0.035, 0.09)
+queueTitle.Size = UDim2.fromScale(0.93, 0.24)
 queueTitle.BackgroundTransparency = 1
 queueTitle.TextColor3 = Color3.fromHex("fff5dc")
 queueTitle.Font = Enum.Font.GothamBlack
@@ -67,13 +67,7 @@ queueTitle.Parent = queueBox
 local queueTitleMax = Instance.new("UITextSizeConstraint")
 queueTitleMax.MaxTextSize = 15
 queueTitleMax.Parent = queueTitle
-local roleRow = Instance.new("Frame")
-roleRow.Name = "Roles"
-roleRow.Position = UDim2.fromScale(0.027, 0.64)
-roleRow.Size = UDim2.fromScale(0.946, 0.28)
-roleRow.BackgroundTransparency = 1
-roleRow.Parent = queueBox
-local district = require(script.Parent:WaitForChild("DistritoHUD"))(gui, panel, net, theme, roleRow)
+local district = require(script.Parent:WaitForChild("DistritoHUD"))(gui, panel, net, theme)
 local stunned = false
 local charging = false
 local header = panel(gui, "Estado", 0, 6, 336, 31, 14)
@@ -106,8 +100,8 @@ local voteButtons = {}
 for i = 1, 3 do
     local b = Instance.new("TextButton")
     b.Name = "Voto" .. i
-    b.Position = UDim2.fromScale(0.027 + (i - 1) * 0.32, 0.28)
-    b.Size = UDim2.fromScale(0.304, 0.30)
+    b.Position = UDim2.fromScale(0.027 + (i - 1) * 0.32, 0.42)
+    b.Size = UDim2.fromScale(0.304, 0.45)
     b.BackgroundColor3 = Color3.fromHex(theme.LevelColors[i])
     b.TextColor3 = Color3.fromHex(theme.Ink)
     b.Font = Enum.Font.GothamBlack
@@ -144,10 +138,10 @@ local tauntLabel = nil
 local tauntUntil = 0
 local currentPhase = 1
 local phaseLighting = {
-    [1] = { Ambient = Color3.fromHex("323047"), OutdoorAmbient = Color3.fromHex("424969"), Brightness = 0.76 },
-    [2] = { Ambient = Color3.fromHex("472844"), OutdoorAmbient = Color3.fromHex("683b52"), Brightness = 0.88 },
-    [3] = { Ambient = Color3.fromHex("5a1f2b"), OutdoorAmbient = Color3.fromHex("3d2a4e"), Brightness = 0.96 },
-    [4] = { Ambient = Color3.fromHex("4d0c16"), OutdoorAmbient = Color3.fromHex("2e0911"), Brightness = 0.62 },
+    [1] = { Ambient = Color3.fromHex("06070d"), OutdoorAmbient = Color3.fromHex("080a14"), Brightness = 0.08 },
+    [2] = { Ambient = Color3.fromHex("18050b"), OutdoorAmbient = Color3.fromHex("1e0810"), Brightness = 0.14 },
+    [3] = { Ambient = Color3.fromHex("24060d"), OutdoorAmbient = Color3.fromHex("260a14"), Brightness = 0.18 },
+    [4] = { Ambient = Color3.fromHex("30040a"), OutdoorAmbient = Color3.fromHex("28050b"), Brightness = 0.12 },
 }
 local function applyPhaseLight(phase)
     local cfg = phaseLighting[phase]
@@ -222,11 +216,14 @@ local function start(job, center, points, order)
     end
     for k, value in
         {
-            ClockTime = 0.3,
-            Brightness = 0.76,
-            Ambient = Color3.fromHex("323047"),
-            OutdoorAmbient = Color3.fromHex("424969"),
-            ExposureCompensation = -0.23,
+            ClockTime = 0,
+            Brightness = 0.08,
+            Ambient = Color3.fromHex("06070d"),
+            OutdoorAmbient = Color3.fromHex("080a14"),
+            ExposureCompensation = -0.45,
+            FogColor = Color3.fromHex("05060b"),
+            FogStart = 18,
+            FogEnd = 82,
         }
     do
         saved[k] = light[k]
@@ -295,8 +292,15 @@ local function start(job, center, points, order)
     local beat = 0
     local pulse = Instance.new("Sound")
     pulse.SoundId = "rbxasset://sounds/volume_slider.ogg"
-    pulse.Volume = 0.17
+    pulse.Volume = 0.35
     pulse.Parent = world
+    local heartbeat = Instance.new("Sound")
+    heartbeat.Name = "LatidoCorazon"
+    heartbeat.SoundId = "rbxasset://sounds/action_jump_land.mp3"
+    heartbeat.PlaybackSpeed = 0.35
+    heartbeat.Volume = 0
+    heartbeat.Parent = world
+    local heartBeatCd = 0
     tauntAnchor = Instance.new("Part")
     tauntAnchor.Name = "VigiaTaunt"
     tauntAnchor.Size = V(1, 1, 1)
@@ -334,11 +338,19 @@ local function start(job, center, points, order)
         end
         phase += math.min(step.Magnitude * 0.36, 0.6) + dt * 0.58
         local range = (root.Position - pos).Magnitude
-        if not sealed and math.floor(phase / math.pi) ~= lastFoot and range < 85 then
-            footsteps.Volume = (1 - range / 85) * 0.65
+        if not sealed and math.floor(phase / math.pi) ~= lastFoot and range < 95 then
+            footsteps.Volume = (1 - range / 95) * 1.15
             footsteps:Play()
         end
         lastFoot = math.floor(phase / math.pi)
+        local nearRatio = math.clamp(1 - range / 58, 0, 1)
+        heartBeatCd -= dt
+        if not sealed and nearRatio > 0.08 and heartBeatCd <= 0 then
+            heartBeatCd = math.max(0.32, 0.95 - nearRatio * 0.6)
+            heartbeat.Volume = 0.2 + nearRatio * 0.85
+            heartbeat.PlaybackSpeed = 0.34 + nearRatio * 0.14
+            heartbeat:Play()
+        end
         beat -= dt
         if beat <= 0 then
             beat = 0.94 / track.PlaybackSpeed
@@ -429,7 +441,7 @@ net.OnClientEvent:Connect(
         mode,
         bonk,
         phase,
-        sealProg,
+        _sealProg,
         _goldId,
         _goldPos,
         gatePos,
@@ -524,7 +536,7 @@ net.OnClientEvent:Connect(
             activeLevel = b or 2
             local votes = left or { 0, 0, 0 }
             header.Text = "CIUDAD   /   " .. levelNames[activeLevel] .. "   •   " .. a .. " s"
-            queueTitle.Text = I.t("Elige dificultad y tu rol, y espera en la puerta")
+            queueTitle.Text = I.t("Votá la dificultad • El rol es aleatorio al empezar")
             for i = 1, 3 do
                 local btn = voteButtons[i]
                 local count = votes[i] or 0
@@ -560,7 +572,8 @@ net.OnClientEvent:Connect(
                 danger,
                 safe,
                 status.streak,
-                status.bounty
+                status.bounty,
+                status
             )
             if gatePos and not escapePos then
                 escapePos = gatePos
@@ -568,10 +581,12 @@ net.OnClientEvent:Connect(
             local mins = math.floor(left / 60)
             local secs = left % 60
             local pNum = phase or currentPhase
-            if pNum == 1 then
+            if status.scanCountdown and status.scanCountdown > 0 then
+                header.Text = string.format("⚠ ESCANEO EN %d — ¡CORRE A UNA LUZ!", status.scanCountdown)
+            elseif pNum == 1 then
                 header.Text = string.format("PASO 1/3 • ENCIENDE 4 LUCES   %d:%02d", mins, secs)
             elseif pNum == 2 then
-                header.Text = string.format("PASO 2/3 • PISA 3 SELLOS   %d:%02d", mins, secs)
+                header.Text = string.format("PASO 2/3 • AGARRA LA LLAVE   %d:%02d", mins, secs)
             else
                 header.Text = string.format("PASO 3/3 • ¡CORRE AL PORTÓN!   %d:%02d", mins, secs)
             end
@@ -611,24 +626,17 @@ net.OnClientEvent:Connect(
                 escapeMarker.Parent.Enabled = pNum >= 3
                 escapeMarker.Text = "🚪 PORTÓN • " .. math.floor((root.Position - escapePos).Magnitude) .. " m"
             end
-            local perk = if role == "Ingeniería"
-                then "🔧 Mecánico • Repara 2× rápido (+25s)"
-                elseif role == "Mensajero" then if status.battery
-                    then "🔋 ¡BATERÍA LISTA! Toca una luz para encenderla ya"
-                    else "⚡ Veloz • Agarra 3 panes = 🔋 Batería"
-                elseif used then "🛡️ Guardia • Escudo usado (usa 📣 Atraer)"
-                else "🛡️ Guardia • Escudo listo ×1"
-            hint.Text = if left <= 0
-                then "Sin energía. ¡Sobrevive hasta el final!"
-                elseif pNum >= 3 and escapePos
-                then "¡Corre al Portón azul! Sigue las flechas del suelo"
+            local perk = if role == "Guardia"
+                then "🔦 Guardia • [F] Linterna + [G] Pistola aturdidora"
+                elseif status.hasFlashlight then "🔦 Ciudadano • Enciende 4 generadores ([F] Linterna)"
+                else "⚡ Ciudadano • Enciende los 4 generadores"
+            hint.Text = if status.frozen
+                then "⚠ ¡PARALIZADO! Espera 2.5 s"
+                elseif left <= 0 then "Sin energía. ¡Sobrevive hasta el final!"
+                elseif pNum >= 3 and escapePos then "¡Corre al Portón azul! Sigue las flechas del suelo"
+                elseif status.doorOpen and not status.hasKey then "🚨 ¡PUERTA ABIERTA! Agarra la llave del centro"
                 elseif repair then perk .. "\n⚡ Reconectando… " .. repair .. " s"
-                elseif all then string.format(
-                    "Pisa los 3 discos rosas del centro (%d/3 • %.0f%%)",
-                    math.floor(held / 5),
-                    (sealProg or 0) * 100
-                )
-                else perk .. "\nEnciende las 4 luces para abrir el centro"
+                else perk .. "\nEnciende las 4 luces para abrir la puerta eléctrica"
             status.low = low
             district.update(status, role, hint, warning, root, left, header)
             arcade.enableTurbo(not status.crossed and not status.trapped)

@@ -22,6 +22,11 @@ return function(gui, panel, net, theme, roleRow)
             if b and b.Visible and b.Active and handlers[1] then
                 handlers[1]()
             end
+        elseif key.KeyCode == Enum.KeyCode.G or key.KeyCode == Enum.KeyCode.ButtonB then
+            local b = buttons[2]
+            if b and b.Visible and b.Active and handlers[2] then
+                handlers[2]()
+            end
         end
     end)
     for i = 1, 5 do
@@ -128,15 +133,13 @@ return function(gui, panel, net, theme, roleRow)
             b.Position = UDim2.new(0.5, (i - 2.5) * 92, 0, 154)
         end
         table.clear(handlers)
-        if cmd == "queue" then
-            queue()
-        elseif cmd == "exit" then
+        if cmd == "exit" then
             choice = 3
             target = 1
             last = ""
         end
     end
-    local function update(s, role, hint, warning, root, seconds, header)
+    local function update(s, _role, hint, warning, root, seconds, header)
         local alert = s.low or ""
         if s.crossed then
             local t = s.targets
@@ -170,18 +173,25 @@ return function(gui, panel, net, theme, roleRow)
             if s.final then
                 header.Text = "¡ÚLTIMA SALIDA!   " .. seconds .. " s"
             end
-            if s.skill then
-                local label = if role == "Ingeniería"
-                    then "[F] ⚡ " .. I.t("Reforzar")
-                    elseif role == "Guardia" then "[F] 📣 " .. I.t("Atraer")
-                    else "[F] 🧭 " .. I.t("Ver luz")
-                buttons[1].Size = UDim2.fromOffset(146, 36)
-                buttons[1].Position = UDim2.new(0.5, 0, 0, 154)
-                button(1, label, send("skill"))
-            elseif (s.skillCd or 0) > 0 then
-                buttons[1].Size = UDim2.fromOffset(110, 36)
-                buttons[1].Position = UDim2.new(0.5, 0, 0, 154)
-                button(1, "⏳ " .. tostring(math.ceil(s.skillCd)) .. "s", nil)
+            if s.hasFlashlight then
+                local pct = s.battery or 0
+                local onTag = if s.flashlightOn then "ON" else "OFF"
+                local xOff = if s.hasPistol then -82 else 0
+                buttons[1].Size = UDim2.fromOffset(154, 36)
+                buttons[1].Position = UDim2.new(0.5, xOff, 0, 154)
+                button(1, string.format("[F] 🔦 %s %d%%", onTag, pct), send("flashlight"))
+                buttons[1].BackgroundColor3 = Color3.fromHex(if s.flashlightOn then "ffe169" elseif pct > 0 then theme.Mint else "3a364d")
+                buttons[1].TextColor3 = Color3.fromHex(if pct > 0 then theme.Ink else theme.Cream)
+            end
+            if s.hasPistol then
+                buttons[2].Size = UDim2.fromOffset(144, 36)
+                buttons[2].Position = UDim2.new(0.5, 82, 0, 154)
+                local pCd = s.pistolCd or 0
+                if pCd <= 0 then
+                    button(2, "[G] 🔫 " .. I.t("Pistola"), send("pistol"))
+                else
+                    button(2, "⏳ " .. tostring(pCd) .. "s", nil)
+                end
             end
             if s.mark and root then
                 hint.Text = "🧭 LUZ: "

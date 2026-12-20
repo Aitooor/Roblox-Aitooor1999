@@ -635,6 +635,46 @@ Se verificará la reserva pendiente|Pending reservation will be verified|A reser
 • Robux|• Robux|• Robux
 Ciudadano Aura|Citizen Aura|Cidadão Aura
 Ciudadano Sigma|Citizen Sigma|Cidadão Sigma
+Ciudadano|Citizen|Cidadão
+Pistola|Pistol|Pistola
+OSCURIDAD TOTAL|TOTAL DARKNESS|ESCURIDÃO TOTAL
+Votá la dificultad • El rol es aleatorio al empezar|Vote difficulty • Role is random at start|Vote na dificuldade • Papel aleatório ao começar
+⚡ ¡MONSTRUO CEGADO!|⚡ MONSTER BLINDED!|⚡ MONSTRO CEGADO!
+🔫 ¡MONSTRUO ATURDIDO!|🔫 MONSTER STUNNED!|🔫 MONSTRO ATORDOADO!
+🔫 ¡DISPARO DE DISTRACCIÓN!|🔫 DISTRACTION SHOT!|🔫 TIRO DE DISTRAÇÃO!
+🔋 +BATERÍA|🔋 +BATTERY|🔋 +BATERIA
+🔋 SIN BATERÍA|🔋 NO BATTERY|🔋 SEM BATERIA
+👁️ TE HA DETECTADO|👁️ IT FOUND YOU|👁️ ELE TE DETECTOU
+👁️ ¡LUZ!|👁️ LIGHT!|👁️ LUZ!
+👁️ CERCA...|👁️ CLOSE...|👁️ PERTO...
+👁️ ESCANEO COMPLETADO|👁️ SCAN COMPLETE|👁️ VARREDURA CONCLUÍDA
+🔔 ¡TRAMPA ACTIVADA!|🔔 TRAP TRIGGERED!|🔔 ARMADILHA ATIVADA!
+🔔 ¡TRAMPA! PARALIZADO 2.5s|🔔 TRAP! FROZEN 2.5s|🔔 ARMADILHA! PARALISADO 2.5s
+🚨 ¡ALARMAS ACTIVADAS!|🚨 ALARMS TRIGGERED!|🚨 ALARMES ATIVADOS!
+🚨 ¡PUERTA ELÉCTRICA ABIERTA! AGARRA LA LLAVE|🚨 ELECTRIC DOOR OPEN! GRAB THE KEY|🚨 PORTA ELÉTRICA ABERTA! PEGUE A CHAVE
+🔑 ¡LLAVE OBTENIDA! ¡AL PORTÓN!|🔑 KEY OBTAINED! TO THE GATE!|🔑 CHAVE OBTIDA! AO PORTÃO!
+⚠ ESCANEO EN %s|⚠ SCAN IN %s|⚠ VARREDURA EM %s
+⚠ ESCANEO EN %s — ¡CORRE A UNA LUZ!|⚠ SCAN IN %s — RUN TO A LIGHT!|⚠ VARREDURA EM %s — CORRA PARA UMA LUZ!
+✓ PROTEGIDO POR LA LUZ|✓ PROTECTED BY LIGHT|✓ PROTEGIDO PELA LUZ
+⚠ ¡ESCANEADO! PARALIZADO 2.5s|⚠ SCANNED! FROZEN 2.5s|⚠ ESCANEADO! PARALISADO 2.5s
+⚠ ¡PARALIZADO!|⚠ FROZEN!|⚠ PARALISADO!
+⚠ ¡PARALIZADO! Espera 2.5 s|⚠ FROZEN! Wait 2.5 s|⚠ PARALISADO! Espere 2.5 s
+🚨 ¡AGARRA LA LLAVE!|🚨 GRAB THE KEY!|🚨 PEGUE A CHAVE!
+🚨 ¡PUERTA ABIERTA! Agarra la llave del centro|🚨 DOOR OPEN! Grab the key in the center|🚨 PORTA ABERTA! Pegue a chave no centro
+PASO 2 • ¡AGARRA LA LLAVE!|STEP 2 • GRAB THE KEY!|PASSO 2 • PEGUE A CHAVE!
+🚨 ¡Se abrió la puerta eléctrica! El monstruo viene|🚨 Electric door opened! The monster is coming|🚨 A porta elétrica abriu! O monstro vem aí
+PASO 2/3 • AGARRA LA LLAVE   %s|STEP 2/3 • GRAB THE KEY   %s|PASSO 2/3 • PEGUE A CHAVE   %s
+🔦 Guardia • [F] Linterna + [G] Pistola aturdidora|🔦 Guard • [F] Flashlight + [G] Stun pistol|🔦 Guarda • [F] Lanterna + [G] Pistola atordoante
+🔦 Ciudadano • Enciende 4 generadores ([F] Linterna)|🔦 Citizen • Power 4 generators ([F] Flashlight)|🔦 Cidadão • Ligue 4 geradores ([F] Lanterna)
+⚡ Ciudadano • Enciende los 4 generadores|⚡ Citizen • Power the 4 generators|⚡ Cidadão • Ligue os 4 geradores
+⚡ ¡ESQUIVE!|⚡ DODGE!|⚡ ESQUIVA!
+⚡ ¡ATURDIDO!|⚡ STUNNED!|⚡ ATORDOADO!
+⚠ ¡VIGÍA ACELERADO!|⚠ WATCHER SPEEDING UP!|⚠ VIGIA ACELERADO!
+⚡ ¡APAGÓN RELÁMPAGO!|⚡ FLASH BLACKOUT!|⚡ APAGÃO RELÂMPAGO!
+⚠ ¡SOMBRAS DENSA!|⚠ THICK SHADOWS!|⚠ SOMBRAS DENSAS!
+🚨 ¡TENSIÓN MÁXIMA!|🚨 MAX TENSION!|🚨 TENSÃO MÁXIMA!
+🎬 ¡CINE AURORA! LUZ ON|🎬 AURORA CINEMA! LIGHT ON|🎬 CINE AURORA! LUZ ON
+🔧 ¡TALLER 67! LISTO|🔧 WORKSHOP 67! READY|🔧 OFICINA 67! PRONTO
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
