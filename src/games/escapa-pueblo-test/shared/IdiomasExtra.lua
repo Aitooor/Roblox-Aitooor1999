@@ -865,4 +865,10 @@ Imparable|Inarrêtable|Unaufhaltsam|Tak terhentikan|無敵モード|멈출 수 �
 Top del servidor|Top du serveur|Server-Top|Top server|サーバーTOP|서버 톱
 🔥 ¡RACHA DE %s ESCAPES! +%s% ◆|🔥 SÉRIE DE %s ÉVASIONS ! +%s% ◆|🔥 %sER-FLUCHTSERIE! +%s% ◆|🔥 STREAK %s KABUR! +%s% ◆|🔥 %s連続脱出！ +%s% ◆|🔥 %s연속 탈출! +%s% ◆
 🔥 Racha: %s (+%s% ◆)|🔥 Série : %s (+%s% ◆)|🔥 Serie: %s (+%s% ◆)|🔥 Streak: %s (+%s% ◆)|🔥 連続: %s (+%s% ◆)|🔥 연속: %s (+%s% ◆)
+TEST GRATIS|ESSAI GRATUIT|GRATIS-TEST|UJI GRATIS|無料お試し|무료 체험
+✓ ACTIVO|✓ ACTIF|✓ AKTIV|✓ AKTIF|✓ 装備中|✓ 장착됨
+RARO|RARE|SELTEN|LANGKA|レア|레어
+ÉPICO|ÉPIQUE|EPISCH|EPIK|エピック|에픽
+MÍTICO|MYTHIQUE|MYTHISCH|MITIS|ミシック|신화
+TOP|TOP|TOP|TOP|TOP|TOP
 ]]

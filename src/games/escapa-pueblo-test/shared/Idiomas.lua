@@ -866,6 +866,12 @@ Imparable|Unstoppable|Imparável
 Top del servidor|Server top|Top do servidor
 🔥 ¡RACHA DE %s ESCAPES! +%s% ◆|🔥 %s ESCAPE STREAK! +%s% ◆|🔥 SEQUÊNCIA DE %s FUGAS! +%s% ◆
 🔥 Racha: %s (+%s% ◆)|🔥 Streak: %s (+%s% ◆)|🔥 Sequência: %s (+%s% ◆)
+TEST GRATIS|FREE TEST|TESTE GRÁTIS
+✓ ACTIVO|✓ ACTIVE|✓ ATIVO
+RARO|RARE|RARO
+ÉPICO|EPIC|ÉPICO
+MÍTICO|MYTHIC|MÍTICO
+TOP|TOP|TOP
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

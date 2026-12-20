@@ -2494,157 +2494,262 @@ function Interface.start(apis)
         Name = "TagsModal",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromScale(0.58, 0.68),
+        Size = UDim2.fromScale(0.68, 0.78),
         BackgroundColor3 = rgb(ink),
         BackgroundTransparency = 0.03,
         Visible = false,
         ZIndex = 46,
     })
     styleTiendaShell(tagsModal)
-    new("UISizeConstraint", tagsModal, { MaxSize = Vector2.new(600, 440), MinSize = Vector2.new(340, 310) })
-    local tgTitle = new("TextLabel", tagsModal, {
-        Position = UDim2.fromOffset(18, 10),
-        Size = UDim2.new(1, -90, 0, 28),
+    new("UISizeConstraint", tagsModal, { MaxSize = Vector2.new(860, 580), MinSize = Vector2.new(460, 340) })
+
+    -- Integrated header: Title | Tabs (TAGS / ESTADOS) | Test pill | Close
+    local tgHeader = new("Frame", tagsModal, {
+        Position = UDim2.fromScale(0.025, 0.022),
+        Size = UDim2.fromScale(0.95, 0.095),
         BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBlack,
-        TextSize = 19,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextColor3 = rgb(gold),
-        Text = "🏷️ " .. T("TAGS Y ESTADOS"),
         ZIndex = 47,
     })
-    local tgClose = new("TextButton", tagsModal, {
-        Name = "CerrarTags",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -12, 0, 10),
-        Size = UDim2.fromOffset(34, 34),
+    local tgTitle = new("TextLabel", tgHeader, {
+        Position = UDim2.fromScale(0, 0.08),
+        Size = UDim2.fromScale(0.22, 0.84),
+        BackgroundTransparency = 1,
         Font = Enum.Font.GothamBlack,
-        TextSize = 20,
+        TextScaled = true,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextColor3 = rgb(gold),
+        Text = "🏷️ " .. T("TAGS"),
+        ZIndex = 48,
+    })
+    local tgClose = new("TextButton", tgHeader, {
+        Name = "CerrarTags",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.fromScale(1, 0.5),
+        Size = UDim2.fromOffset(36, 36),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 21,
         Text = "×",
         AutoButtonColor = true,
         BorderSizePixel = 0,
-        ZIndex = 47,
+        ZIndex = 48,
     })
     styleTiendaClose(tgClose)
-
-    local tgDemoPill = new("TextLabel", tagsModal, {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -50, 0, 14),
-        Size = UDim2.fromOffset(230, 22),
-        BackgroundColor3 = rgb("1e3a32"),
-        BackgroundTransparency = 0.12,
-        Font = Enum.Font.GothamBold,
-        TextSize = 10,
+    local tgDemoPill = new("TextLabel", tgHeader, {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -46, 0.5, 0),
+        Size = UDim2.fromScale(0.18, 0.62),
+        BackgroundColor3 = rgb("143d32"),
+        BackgroundTransparency = 0.08,
+        Font = Enum.Font.GothamBlack,
+        TextScaled = true,
         TextColor3 = rgb("7effd4"),
-        Text = T("PRUEBA GRATIS • En producción cuesta Robux"),
+        Text = "✨ " .. T("TEST GRATIS"),
         Visible = catalog.simulacion == true,
-        ZIndex = 47,
+        ZIndex = 48,
     })
     round(tgDemoPill, 999)
-    new("UIStroke", tgDemoPill, { Color = rgb("5bffb0"), Thickness = 1.1, Transparency = 0.35 })
+    new("UIPadding", tgDemoPill, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) })
+    new("UIStroke", tgDemoPill, { Color = rgb("5bffb0"), Thickness = 1.4, Transparency = 0.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 
-    -- Live Minecraft-style stacked preview banner
+    local tgActiveTab = 1
+    local tgTabBtns = {}
+
+    -- Hero live preview stage with avatar headshot + 3-line Minecraft stack + star-burst equip FX
     local tgPreview = new("Frame", tagsModal, {
-        Position = UDim2.fromOffset(16, 48),
-        Size = UDim2.new(1, -32, 0, 74),
+        Position = UDim2.fromScale(0.025, 0.135),
+        Size = UDim2.fromScale(0.95, 0.215),
         BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        ZIndex = 47,
+    })
+    round(tgPreview, 14)
+    shadeCard(tgPreview, "2b1a52", "120f29", 75)
+    new("UIStroke", tgPreview, { Color = rgb("bc88ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local tgPrevGlow = new("Frame", tgPreview, {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromScale(0.7, 1.3),
+        BackgroundColor3 = rgb("8c52ff"),
+        BackgroundTransparency = 0.88,
         BorderSizePixel = 0,
         ZIndex = 47,
     })
-    round(tgPreview, 13)
-    shadeCard(tgPreview, "261a47", "141129", 75)
-    new("UIStroke", tgPreview, { Color = rgb("bc88ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local tgPrevTagCap = new("TextLabel", tgPreview, {
-        Position = UDim2.fromOffset(10, 4),
-        Size = UDim2.fromOffset(90, 14),
+    round(tgPrevGlow, 999)
+    local tgAvatarRing = new("Frame", tgPreview, {
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.fromScale(0.045, 0.5),
+        Size = UDim2.fromScale(0.14, 0.78),
+        BackgroundColor3 = rgb("141129"),
+        BorderSizePixel = 0,
+        ZIndex = 48,
+    })
+    new("UIAspectRatioConstraint", tgAvatarRing, { AspectRatio = 1 })
+    round(tgAvatarRing, 999)
+    local tgAvatarStroke = new("UIStroke", tgAvatarRing, { Color = rgb("5ceeff"), Thickness = 2.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local tgAvatarImg = new("ImageLabel", tgAvatarRing, {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromScale(0.92, 0.92),
         BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        TextSize = 10,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextColor3 = rgb("9ea2c7"),
+        Image = "",
+        ZIndex = 49,
+    })
+    round(tgAvatarImg, 999)
+    task.spawn(function()
+        local ok, url = pcall(function()
+            return game:GetService("Players"):GetUserThumbnailAsync(
+                p.UserId,
+                Enum.ThumbnailType.HeadShot,
+                Enum.ThumbnailSize.Size100x100
+            )
+        end)
+        if ok and url and tgAvatarImg.Parent then
+            tgAvatarImg.Image = url
+        end
+    end)
+
+    local tgPrevTagCap = new("TextLabel", tgPreview, {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.fromScale(0.975, 0.08),
+        Size = UDim2.fromScale(0.16, 0.20),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBlack,
+        TextScaled = true,
+        TextXAlignment = Enum.TextXAlignment.Right,
+        TextColor3 = rgb("b8a8e8"),
         Text = T("Vista previa"),
         ZIndex = 48,
     })
+    local tgUnequipBtn = new("TextButton", tgPreview, {
+        Name = "QuitarActivo",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.fromScale(0.975, 0.58),
+        Size = UDim2.fromOffset(32, 32),
+        BackgroundColor3 = rgb("3b1d36"),
+        TextColor3 = rgb("ff8ba3"),
+        Font = Enum.Font.GothamBlack,
+        TextSize = 18,
+        Text = "×",
+        Visible = false,
+        BorderSizePixel = 0,
+        ZIndex = 50,
+    })
+    round(tgUnequipBtn, 999)
+    new("UIStroke", tgUnequipBtn, { Color = rgb("ff5c7c"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+
     local tgPrevStack = new("Frame", tgPreview, {
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.52),
-        Size = UDim2.new(0.92, 0, 0, 64),
+        Position = UDim2.fromScale(0.51, 0.52),
+        Size = UDim2.fromScale(0.66, 0.86),
         BackgroundTransparency = 1,
         ZIndex = 48,
     })
+    local tgPrevScale = new("UIScale", tgPrevStack, { Scale = 1 })
     new("UIListLayout", tgPrevStack, {
         FillDirection = Enum.FillDirection.Vertical,
         HorizontalAlignment = Enum.HorizontalAlignment.Center,
         VerticalAlignment = Enum.VerticalAlignment.Center,
-        Padding = UDim.new(0, 3),
+        Padding = UDim.new(0, 4),
         SortOrder = Enum.SortOrder.LayoutOrder,
     })
     local tgPrevLine1 = new("TextLabel", tgPrevStack, {
         LayoutOrder = 1,
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 19),
+        Size = UDim2.fromOffset(0, 22),
         BackgroundColor3 = rgb("382a10"),
-        BackgroundTransparency = 0.2,
+        BackgroundTransparency = 0.14,
         Font = Enum.Font.GothamBlack,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = rgb("ffd452"),
         Text = "",
         ZIndex = 49,
     })
-    round(tgPrevLine1, 6)
-    new("UIPadding", tgPrevLine1, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
-    local tgPrevLine1Stroke = new("UIStroke", tgPrevLine1, { Color = rgb("ffd452"), Thickness = 1.2, Transparency = 0.2 })
+    round(tgPrevLine1, 7)
+    new("UIPadding", tgPrevLine1, { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
+    local tgPrevLine1Stroke = new("UIStroke", tgPrevLine1, { Color = rgb("ffd452"), Thickness = 1.4, Transparency = 0.15 })
     local tgPrevLine2 = new("TextLabel", tgPrevStack, {
         LayoutOrder = 2,
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 21),
+        Size = UDim2.fromOffset(0, 24),
         BackgroundColor3 = rgb("1b1836"),
-        BackgroundTransparency = 0.14,
+        BackgroundTransparency = 0.08,
         Font = Enum.Font.GothamBlack,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = rgb("5ceeff"),
         Text = "NV 1 • EXPLORADOR",
         ZIndex = 49,
     })
     round(tgPrevLine2, 999)
-    new("UIPadding", tgPrevLine2, { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9) })
-    new("UIStroke", tgPrevLine2, { Color = rgb("5ceeff"), Thickness = 1.2, Transparency = 0.2 })
+    new("UIPadding", tgPrevLine2, { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) })
+    new("UIStroke", tgPrevLine2, { Color = rgb("5ceeff"), Thickness = 1.4, Transparency = 0.15 })
     local tgPrevLine3 = new("TextLabel", tgPrevStack, {
         LayoutOrder = 3,
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 17),
+        Size = UDim2.fromOffset(0, 19),
         BackgroundColor3 = rgb("0c0b18"),
-        BackgroundTransparency = 0.34,
+        BackgroundTransparency = 0.25,
         Font = Enum.Font.GothamBold,
-        TextSize = 10,
+        TextSize = 11,
         TextColor3 = rgb("7effd4"),
         Text = "",
         ZIndex = 49,
     })
-    round(tgPrevLine3, 5)
-    new("UIPadding", tgPrevLine3, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+    round(tgPrevLine3, 6)
+    new("UIPadding", tgPrevLine3, { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9) })
 
-    local tgActiveTab = 1
-    local tgTabBtns = {}
-    local tgScroll = new("ScrollingFrame", tagsModal, {
-        Position = UDim2.fromOffset(16, 166),
-        Size = UDim2.new(1, -32, 1, -180),
+    local function burstPreviewStars(colHex)
+        for j = 1, 8 do
+            local ang = (j / 8) * math.pi * 2
+            local star = new("TextLabel", tgPreview, {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.51, 0.50),
+                Size = UDim2.fromOffset(22, 22),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBlack,
+                TextScaled = true,
+                TextColor3 = rgb(if j % 2 == 0 then gold else (colHex or mint)),
+                Text = "★",
+                Rotation = 0,
+                ZIndex = 52,
+            })
+            tween(star, 0.48, {
+                Position = UDim2.fromScale(0.51 + math.cos(ang) * 0.26, 0.50 + math.sin(ang) * 0.42),
+                TextTransparency = 1,
+                Rotation = 160,
+            })
+            game:GetService("Debris"):AddItem(star, 0.52)
+        end
+    end
+
+    -- 0-Scroll 4x2 collectible card grid (all 8 items visible at once!)
+    local tgGrid = new("Frame", tagsModal, {
+        Name = "CuadriculaTags",
+        Position = UDim2.fromScale(0.025, 0.375),
+        Size = UDim2.fromScale(0.95, 0.595),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        ScrollBarThickness = 5,
-        ScrollBarImageColor3 = rgb(gold),
-        CanvasSize = UDim2.fromOffset(0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
         ZIndex = 47,
     })
-    new("UIGridLayout", tgScroll, {
-        CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.485, 0, 0, 74),
+    new("UIGridLayout", tgGrid, {
+        CellPadding = UDim2.fromScale(0.018, 0.055),
+        CellSize = UDim2.fromScale(0.236, 0.47),
         SortOrder = Enum.SortOrder.LayoutOrder,
+        FillDirectionMaxCells = 4,
     })
-    new("UIPadding", tgScroll, { PaddingBottom = UDim.new(0, 6), PaddingRight = UDim.new(0, 4) })
 
-    local function updateTagsPreview()
+    local function tierForPrice(price)
+        if price >= 140 then
+            return { key = "TOP", col = "ffd452" }
+        elseif price >= 75 then
+            return { key = "MÍTICO", col = "5bffb0" }
+        elseif price >= 45 then
+            return { key = "ÉPICO", col = "ff6ee7" }
+        end
+        return { key = "RARO", col = "5ceeff" }
+    end
+
+    local function updateTagsPreview(previewItem, previewIsTag)
         local lvl = 1 + math.floor(math.sqrt(math.max(0, p:GetAttribute("XP") or 0) / 25))
         local stats = p:FindFirstChild("leaderstats")
         local escapes = stats and stats:FindFirstChild("Escapes") and stats.Escapes.Value or 0
@@ -2663,21 +2768,27 @@ function Interface.start(apis)
             rIcon, rName = "🧭", "EXPLORADOR"
         end
         tgPrevLine2.Text = T("NV %s", tostring(lvl)) .. "  " .. rIcon .. "  " .. T(rName)
-        local tagDef = TagsCatalog.getTag(p:GetAttribute("TagActivo"))
+        local tagDef = if previewItem and previewIsTag
+            then previewItem
+            else TagsCatalog.getTag(p:GetAttribute("TagActivo"))
         if tagDef then
             tgPrevLine1.Visible = true
             tgPrevLine1.Text = tagDef.icon .. " " .. T(tagDef.label)
             tgPrevLine1.TextColor3 = rgb(tagDef.color)
             tgPrevLine1.BackgroundColor3 = rgb(tagDef.bg)
             tgPrevLine1Stroke.Color = rgb(tagDef.color)
+            tgAvatarStroke.Color = rgb(tagDef.color)
         else
             tgPrevLine1.Visible = true
             tgPrevLine1.Text = T("Sin tag")
-            tgPrevLine1.TextColor3 = rgb("7d81a8")
+            tgPrevLine1.TextColor3 = rgb("8c90ba")
             tgPrevLine1.BackgroundColor3 = rgb("1e1c33")
             tgPrevLine1Stroke.Color = rgb("393463")
+            tgAvatarStroke.Color = rgb("5ceeff")
         end
-        local stDef = TagsCatalog.getStatus(p:GetAttribute("EstadoActivo"))
+        local stDef = if previewItem and not previewIsTag
+            then previewItem
+            else TagsCatalog.getStatus(p:GetAttribute("EstadoActivo"))
         if stDef then
             tgPrevLine3.Visible = true
             tgPrevLine3.Text = stDef.icon .. " " .. T(stDef.label)
@@ -2685,14 +2796,16 @@ function Interface.start(apis)
         else
             tgPrevLine3.Visible = true
             tgPrevLine3.Text = T("Sin estado")
-            tgPrevLine3.TextColor3 = rgb("7d81a8")
+            tgPrevLine3.TextColor3 = rgb("8c90ba")
         end
+        local activeId = p:GetAttribute(if tgActiveTab == 1 then "TagActivo" else "EstadoActivo") or ""
+        tgUnequipBtn.Visible = activeId ~= ""
     end
 
     local function renderTagsGrid()
-        tgTitle.Text = "🏷️ " .. T("TAGS Y ESTADOS")
+        tgTitle.Text = "🏷️ " .. T("TAGS")
         tgPrevTagCap.Text = T("Vista previa")
-        tgDemoPill.Text = T("PRUEBA GRATIS • En producción cuesta Robux")
+        tgDemoPill.Text = "✨ " .. T("TEST GRATIS")
         tgTabBtns[1].Text = "🏷️ " .. T("TAGS")
         tgTabBtns[2].Text = "💬 " .. T("ESTADOS")
         local tgAccents = { "ffbf43", "58e4ff" }
@@ -2711,8 +2824,8 @@ function Interface.start(apis)
                 line.Visible = sel
             end
         end
-        for _, child in tgScroll:GetChildren() do
-            if child:IsA("Frame") then
+        for _, child in tgGrid:GetChildren() do
+            if child:IsA("GuiObject") then
                 child:Destroy()
             end
         end
@@ -2723,101 +2836,173 @@ function Interface.start(apis)
         for idx, item in list do
             local owned = TagsCatalog.hasOwned(ownedRaw, item.id)
             local equipped = owned and activeId == item.id
-            local card = new("Frame", tgScroll, {
+            local tier = tierForPrice(item.price)
+            local card = new("TextButton", tgGrid, {
+                Name = "Card_" .. item.id,
                 LayoutOrder = idx,
+                Text = "",
+                AutoButtonColor = false,
                 BackgroundColor3 = Color3.new(1, 1, 1),
                 BorderSizePixel = 0,
                 ZIndex = 48,
             })
-            round(card, 12)
+            round(card, 13)
             shadeCardColor(
                 card,
-                rgb(item.color):Lerp(rgb("251839"), equipped and 0.35 or 0.62),
-                rgb("201636"),
+                rgb(item.color):Lerp(rgb("251839"), equipped and 0.28 or 0.52),
+                rgb("1b1332"),
                 75
             )
             new("UIStroke", card, {
-                Color = rgb(equipped and item.color or (owned and "5bffb0" or "b395e3")),
-                Thickness = equipped and 2.2 or 1.6,
-                Transparency = equipped and 0.02 or 0.15,
+                Color = rgb(equipped and item.color or (item.price >= 140 and tier.col or (owned and "5bffb0" or "b395e3"))),
+                Thickness = equipped and 2.6 or (item.price >= 140 and 2.0 or (owned and 1.8 or 1.5)),
+                Transparency = 0.04,
                 ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             })
-            local badge = new("TextLabel", card, {
-                Position = UDim2.fromOffset(10, 8),
-                Size = UDim2.new(1, -92, 0, 24),
-                BackgroundColor3 = rgb(if isTag then item.bg else "121024"),
+            local cardScale = new("UIScale", card, { Scale = 1 })
+            -- Subtle top sheen
+            local sheen = round(frame(card, 0.10, 0.03, 0.80, 0.045, "ffffff", 0.78), 999)
+            sheen.ZIndex = 49
+            -- Micro rarity pill (top-left)
+            local rar = new("TextLabel", card, {
+                Position = UDim2.fromScale(0.06, 0.07),
+                Size = UDim2.fromScale(0.42, 0.13),
+                BackgroundColor3 = rgb(ink),
+                BackgroundTransparency = 0.22,
                 Font = Enum.Font.GothamBlack,
-                TextSize = 11,
-                TextColor3 = rgb(item.color),
-                Text = item.icon .. " " .. T(item.label),
-                TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 9,
+                TextColor3 = rgb(tier.col),
+                Text = T(tier.key),
                 ZIndex = 49,
             })
-            round(badge, 6)
-            if isTag then
-                new("UIStroke", badge, { Color = rgb(item.color), Thickness = 1.1, Transparency = 0.25 })
+            round(rar, 999)
+            new("UIStroke", rar, { Color = rgb(tier.col), Thickness = 1.0, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            -- Owned checkmark (top-right)
+            if owned then
+                local chk = new("TextLabel", card, {
+                    AnchorPoint = Vector2.new(1, 0),
+                    Position = UDim2.fromScale(0.94, 0.065),
+                    Size = UDim2.fromScale(0.16, 0.145),
+                    BackgroundColor3 = rgb("1bc98e"),
+                    Font = Enum.Font.GothamBlack,
+                    TextScaled = true,
+                    TextColor3 = rgb(ink),
+                    Text = "✓",
+                    ZIndex = 49,
+                })
+                new("UIAspectRatioConstraint", chk, { AspectRatio = 1 })
+                round(chk, 999)
             end
-            new("TextLabel", card, {
-                AnchorPoint = Vector2.new(1, 0),
-                Position = UDim2.new(1, -10, 0, 10),
-                Size = UDim2.fromOffset(74, 20),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamBlack,
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Right,
-                TextColor3 = rgb(owned and "7effd4" or gold),
-                Text = if owned then T("✓ TUYO") else item.price .. " R$",
-                ZIndex = 49,
-            })
-            local actBtn = new("TextButton", card, {
-                AnchorPoint = Vector2.new(0.5, 1),
-                Position = UDim2.new(0.5, 0, 1, -8),
-                Size = UDim2.new(1, -20, 0, 28),
-                BackgroundColor3 = rgb(if equipped then ink elseif owned then "1bc98e" else ink),
-                BackgroundTransparency = if owned and not equipped then 0 else 0.13,
-                Font = Enum.Font.GothamBlack,
-                TextSize = 11,
-                TextColor3 = rgb(if equipped then mint elseif owned then ink else gold),
-                Text = if equipped
-                    then T("EQUIPADO ✓")
-                    elseif owned then T("EQUIPAR")
-                    else T("COMPRAR • %s R$", tostring(item.price)),
-                AutoButtonColor = true,
+            -- Huge centered medallion icon
+            local med = new("Frame", card, {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.35),
+                Size = UDim2.fromScale(0.50, 0.40),
+                BackgroundColor3 = rgb("141029"),
+                BackgroundTransparency = 0.25,
                 BorderSizePixel = 0,
                 ZIndex = 49,
             })
-            round(actBtn, 7)
-            actBtn.Activated:Connect(function()
+            new("UIAspectRatioConstraint", med, { AspectRatio = 1 })
+            round(med, 999)
+            new("UIStroke", med, { Color = rgb(item.color), Thickness = 2.1, Transparency = 0.08, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            local ico = new("TextLabel", med, {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.fromScale(0.76, 0.76),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBlack,
+                TextScaled = true,
+                TextColor3 = rgb(white),
+                Text = item.icon,
+                ZIndex = 50,
+            })
+            ico.Name = "Icono"
+            -- Short bold item label
+            local nm = new("TextLabel", card, {
+                Position = UDim2.fromScale(0.06, 0.555),
+                Size = UDim2.fromScale(0.88, 0.165),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBlack,
+                TextScaled = true,
+                TextColor3 = rgb(equipped and item.color or white),
+                Text = T(item.label),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                ZIndex = 49,
+            })
+            nm.Name = "Nombre"
+            -- Compact bottom CTA pill
+            local cta = new("TextLabel", card, {
+                AnchorPoint = Vector2.new(0.5, 1),
+                Position = UDim2.fromScale(0.5, 0.94),
+                Size = UDim2.fromScale(0.84, 0.19),
+                BackgroundColor3 = rgb(if equipped then ink elseif owned then "1bc98e" else ink),
+                BackgroundTransparency = if owned and not equipped then 0 else 0.13,
+                Font = Enum.Font.GothamBlack,
+                TextScaled = true,
+                TextColor3 = rgb(if equipped then mint elseif owned then ink else gold),
+                Text = if equipped then T("✓ ACTIVO") elseif owned then T("EQUIPAR") else item.price .. " R$",
+                ZIndex = 49,
+            })
+            round(cta, 999)
+            new("UIPadding", cta, { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 2) })
+            if equipped then
+                new("UIStroke", cta, { Color = rgb(mint), Thickness = 1.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            end
+            -- Hover-to-preview + dopamine bounce
+            card.MouseEnter:Connect(function()
+                tween(cardScale, 0.10, { Scale = 1.05 })
+                tween(tgPrevScale, 0.10, { Scale = 1.06 })
+                updateTagsPreview(item, isTag)
+            end)
+            card.MouseLeave:Connect(function()
+                tween(cardScale, 0.12, { Scale = 1 })
+                tween(tgPrevScale, 0.12, { Scale = 1 })
+                updateTagsPreview()
+            end)
+            card.Activated:Connect(function()
                 if not retencion then
                     return
                 end
+                cardScale.Scale = 0.93
+                tween(cardScale, 0.16, { Scale = 1.04 })
+                burstPreviewStars(item.color)
                 if owned then
                     local nextId = if equipped then "" else item.id
                     retencion:FireServer(if isTag then "tag_equip" else "status_equip", nextId)
                 else
                     retencion:FireServer(if isTag then "tag_buy" else "status_buy", item.id)
                 end
-                playUiSound(equipped and 0.92 or 1.28)
+                playUiSound(equipped and 0.92 or 1.32)
             end)
         end
         updateTagsPreview()
     end
 
+    tgUnequipBtn.Activated:Connect(function()
+        if not retencion then
+            return
+        end
+        retencion:FireServer(if tgActiveTab == 1 then "tag_equip" else "status_equip", "")
+        playUiSound(0.88)
+    end)
+
     local tgAccentsInit = { "ffbf43", "58e4ff" }
     for i = 1, 2 do
-        local tb = new("TextButton", tagsModal, {
-            Position = UDim2.fromOffset(16 + (i - 1) * 146, 128),
-            Size = UDim2.fromOffset(138, 32),
+        local tb = new("TextButton", tgHeader, {
+            Position = UDim2.fromScale(0.24 + (i - 1) * 0.225, 0.08),
+            Size = UDim2.fromScale(0.21, 0.84),
             BackgroundColor3 = rgb(i == 1 and "332057" or "211939"),
             Font = Enum.Font.GothamBlack,
-            TextSize = 12,
+            TextScaled = true,
             TextColor3 = rgb(i == 1 and tgAccentsInit[1] or white),
             Text = if i == 1 then "🏷️ " .. T("TAGS") else "💬 " .. T("ESTADOS"),
-            AutoButtonColor = true,
+            AutoButtonColor = false,
             BorderSizePixel = 0,
-            ZIndex = 47,
+            ZIndex = 48,
         })
         round(tb, 9)
+        new("UIPadding", tb, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5) })
         new("UIStroke", tb, {
             Color = rgb(i == 1 and tgAccentsInit[1] or "574474"),
             Thickness = i == 1 and 3 or 1.2,
@@ -2826,11 +3011,11 @@ function Interface.start(apis)
         local stripe = round(frame(tb, 0.21, 0.88, 0.58, 0.08, tgAccentsInit[i]), 4)
         stripe.Name = "Line"
         stripe.Visible = i == 1
-        stripe.ZIndex = 48
+        stripe.ZIndex = 49
         tb.Activated:Connect(function()
             tgActiveTab = i
             renderTagsGrid()
-            playUiSound(1.1)
+            playUiSound(1.12)
         end)
         tgTabBtns[i] = tb
     end
