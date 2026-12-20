@@ -261,6 +261,13 @@ Usá Turbo [Q] y tu poder [F]|Use Turbo [Q] and your skill [F]|Use Turbo [Q] e s
 Escapá de El Vigía usando refugios y agarrá 7 panes para activar SIX SEVEN.|Escape The Watcher using shelters and grab 7 toasts to trigger SIX SEVEN.|Fuja do Vigia usando abrigos e pegue 7 pães para ativar SIX SEVEN.
 Cruzá el portón y escapá de noche|Cross the gate and escape at night|Atravesse o portão e fuja à noite
 Al cruzar el portón azul, El Vigía te perseguirá en el escape final del pueblo.|After crossing the blue gate, The Watcher hunts you in the final town escape.|Ao cruzar o portão azul, o Vigia persegue você na fuga final do vilarejo.
+Elegí una puerta para jugar|Pick a door to play|Escolha uma porta para jogar
+01 • LA PUERTA ROJA|01 • THE RED DOOR|01 • A PORTA VERMELHA
+Encontrá 3 llaves y escapá del Cosechador|Find 3 keys and escape the Harvester|Encontre 3 chaves e fuja do Ceifador
+02 • JUEGOS DE CEREDY|02 • CEREDY'S GAMES|02 • JOGOS DO CEREDY
+Superá los minijuegos en la arena violeta|Beat the minigames in the violet arena|Vença os minijogos na arena violeta
+03 • CIUDAD • APAGÓN|03 • CITY • BLACKOUT|03 • CIDADE • APAGÃO
+Elegí rol, encendé 4 luces y escapá de El Vigía|Pick a role, power 4 lights and escape The Watcher|Escolha um papel, acenda 4 luzes e fuja do Vigia
 ]]
 local Translator = require(
     game:GetService("ReplicatedStorage")

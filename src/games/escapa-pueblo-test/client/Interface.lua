@@ -476,7 +476,7 @@ function Interface.start(apis)
     hud.Visible = false
     local top = round(frame(hud, 0.246, 0.079, 0.508, 0.111, ink, 0.07), 13)
     local status = label(top, "PLAZA", 0.04, 0.11, 0.92, 0.28, gold)
-    local taskLabel = label(top, "Acercate a una puerta roja", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
+    local taskLabel = label(top, "Elegí una puerta para jugar", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
     local hint, hintText = shortcut(hud, "PISTA", "Pista", 0.435)
     local mute, muteText = button(screen, "MÚSICA  ♪", 0.834, 0.329, 0.147, 0.074, ink, white)
     local toast = round(frame(hud, 0.186, 0.766, 0.628, 0.088, ink, 0.06))
@@ -1074,6 +1074,13 @@ function Interface.start(apis)
         end)
     end
     local last, pan = 0, 0
+    local plazaEnteredAt = 0
+    local plazaSpawnPos = nil
+    local PLAZA_DOORS = {
+        { house = "Casa 3", title = "01 • LA PUERTA ROJA", tip = "Encontrá 3 llaves y escapá del Cosechador" },
+        { house = "Casa 2", title = "02 • JUEGOS DE CEREDY", tip = "Superá los minijuegos en la arena violeta" },
+        { house = "Casa 7", title = "03 • CIUDAD • APAGÓN", tip = "Elegí rol, encendé 4 luces y escapá de El Vigía" },
+    }
     p:SetAttribute("MenuPreparado", true)
     Run.RenderStepped:Connect(function(dt)
         local t = os.clock()
@@ -1119,12 +1126,46 @@ function Interface.start(apis)
         local ttl = string.format("%d:%02d", math.floor(sec / 60), sec % 60)
         local k = state:GetAttribute("Llaves") or 0
         local f = state:GetAttribute("Faros") or 0
-        local stage, obj = T("PLAZA"), T("Seguí las flechas rojas")
+        local stage, obj = T("PLAZA"), T("Elegí una puerta para jugar")
+        local showPlazaBanner = false
         if p:GetAttribute("EnEspera") then
+            plazaEnteredAt = 0
+            plazaSpawnPos = nil
             phase = "Espera"
             stage = T("PARTIDA EN CURSO")
             obj = T("Esperá la próxima ronda en la plaza")
-        elseif phase == "Grupo" then
+        elseif phase == "Plaza" then
+            local rr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+            if plazaEnteredAt == 0 then
+                plazaEnteredAt = t
+                plazaSpawnPos = rr and rr.Position
+            end
+            local nearDoor = nil
+            local houses = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Casas")
+            if rr and houses then
+                for _, info in PLAZA_DOORS do
+                    local house = houses:FindFirstChild(info.house)
+                    local entry = house and house:FindFirstChild("Entrada")
+                    if entry and (rr.Position - entry.Position).Magnitude <= 24 then
+                        nearDoor = info
+                        break
+                    end
+                end
+            end
+            if nearDoor then
+                stage = T(nearDoor.title)
+                obj = T(nearDoor.tip)
+                showPlazaBanner = true
+            elseif (t - plazaEnteredAt) < 8 and (not plazaSpawnPos or not rr or (rr.Position - plazaSpawnPos).Magnitude < 18) then
+                stage = T("PLAZA")
+                obj = T("Elegí una puerta para jugar")
+                showPlazaBanner = true
+            end
+        else
+            plazaEnteredAt = 0
+            plazaSpawnPos = nil
+        end
+        if not p:GetAttribute("EnEspera") and phase == "Grupo" then
             stage = T("LA PUERTA ROJA")
                 .. "   •   "
                 .. T(theme.Levels[state:GetAttribute("Nivel") or 2])
@@ -1194,7 +1235,7 @@ function Interface.start(apis)
             end
         end
         local inMini = theme.inMinigame(p)
-        top.Visible = not victory.Visible and not inMini
+        top.Visible = not victory.Visible and not inMini and (phase ~= "Plaza" or showPlazaBanner)
         if victory.Visible or inMini or notice.Text == "" then
             toast.Visible = false
         end
