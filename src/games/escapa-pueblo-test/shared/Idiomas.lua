@@ -675,6 +675,9 @@ PASO 2/3 • AGARRA LA LLAVE   %s|STEP 2/3 • GRAB THE KEY   %s|PASSO 2/3 • P
 🚨 ¡TENSIÓN MÁXIMA!|🚨 MAX TENSION!|🚨 TENSÃO MÁXIMA!
 🎬 ¡CINE AURORA! LUZ ON|🎬 AURORA CINEMA! LIGHT ON|🎬 CINE AURORA! LUZ ON
 🔧 ¡TALLER 67! LISTO|🔧 WORKSHOP 67! READY|🔧 OFICINA 67! PRONTO
+CAZADOR|HUNTER|CAÇADOR
+LEYENDA 67|LEGEND 67|LENDA 67
+NV %s|LV %s|NV %s
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

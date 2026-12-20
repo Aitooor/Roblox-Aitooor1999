@@ -18,15 +18,28 @@ local colors = {
     { "101a41", "4663bf", "65ffeb" },
 }
 local partida = ReplicatedStorage:FindFirstChild("Partida")
-local function rankInfo(escapes)
-    if escapes >= 7 then
-        return "LEYENDA", Color3.fromRGB(255, 118, 224)
-    elseif escapes >= 3 then
-        return "AURA 67", Color3.fromRGB(255, 205, 82)
-    elseif escapes >= 1 then
-        return "EXPLORADOR", Color3.fromRGB(110, 232, 255)
+local function levelFromXp(xp)
+    return 1 + math.floor(math.sqrt(math.max(0, xp or 0) / 25))
+end
+local function rankInfo(level, escapes)
+    local effective = math.max(
+        level,
+        if (escapes or 0) >= 7
+            then 15
+            elseif (escapes or 0) >= 3 then 10
+            elseif (escapes or 0) >= 1 then 3
+            else 1
+    )
+    if effective >= 15 then
+        return "🔥", "LEYENDA 67", Color3.fromRGB(255, 110, 231)
+    elseif effective >= 10 then
+        return "👑", "AURA 67", Color3.fromRGB(255, 210, 87)
+    elseif effective >= 6 then
+        return "⚡", "CAZADOR", Color3.fromRGB(91, 255, 176)
+    elseif effective >= 3 then
+        return "🧭", "EXPLORADOR", Color3.fromRGB(92, 238, 255)
     end
-    return "NOVATO", Color3.fromRGB(235, 240, 255)
+    return "⭐", "NOVATO", Color3.fromRGB(230, 236, 255)
 end
 local function updateTitle(p)
     local ch = p.Character
@@ -35,38 +48,112 @@ local function updateTitle(p)
         return
     end
     local gui = head:FindFirstChild("TituloAura")
-    if not gui then
+    if not gui or not gui:FindFirstChild("Placa") then
+        if gui then
+            gui:Destroy()
+        end
         gui = Instance.new("BillboardGui")
         gui.Name = "TituloAura"
-        gui.Size = UDim2.fromOffset(170, 44)
-        gui.StudsOffset = Vector3.new(0, 2.7, 0)
-        gui.MaxDistance = 55
+        gui.Size = UDim2.fromOffset(204, 30)
+        gui.StudsOffset = Vector3.new(0, 2.15, 0)
+        gui.MaxDistance = 42
         gui.AlwaysOnTop = false
         gui.LightInfluence = 0
         gui.Adornee = head
 
+        local pill = Instance.new("Frame")
+        pill.Name = "Placa"
+        pill.AutomaticSize = Enum.AutomaticSize.X
+        pill.Size = UDim2.fromOffset(0, 28)
+        pill.AnchorPoint = Vector2.new(0.5, 0.5)
+        pill.Position = UDim2.fromScale(0.5, 0.5)
+        pill.BackgroundColor3 = Color3.fromRGB(18, 16, 36)
+        pill.BackgroundTransparency = 0.16
+        pill.BorderSizePixel = 0
+        pill.Parent = gui
+
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(1, 0)
+        corner.Parent = pill
+
+        local stroke = Instance.new("UIStroke")
+        stroke.Name = "Borde"
+        stroke.Thickness = 1.6
+        stroke.Transparency = 0.15
+        stroke.Parent = pill
+
+        local pad = Instance.new("UIPadding")
+        pad.PaddingLeft = UDim.new(0, 8)
+        pad.PaddingRight = UDim.new(0, 8)
+        pad.PaddingTop = UDim.new(0, 3)
+        pad.PaddingBottom = UDim.new(0, 3)
+        pad.Parent = pill
+
+        local layout = Instance.new("UIListLayout")
+        layout.FillDirection = Enum.FillDirection.Horizontal
+        layout.VerticalAlignment = Enum.VerticalAlignment.Center
+        layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        layout.Padding = UDim.new(0, 5)
+        layout.SortOrder = Enum.SortOrder.LayoutOrder
+        layout.Parent = pill
+
+        local levelLabel = Instance.new("TextLabel")
+        levelLabel.Name = "Nivel"
+        levelLabel.LayoutOrder = 1
+        levelLabel.AutomaticSize = Enum.AutomaticSize.X
+        levelLabel.Size = UDim2.fromOffset(0, 20)
+        levelLabel.BackgroundColor3 = Color3.fromRGB(36, 32, 66)
+        levelLabel.BackgroundTransparency = 0.1
+        levelLabel.BorderSizePixel = 0
+        levelLabel.Font = Enum.Font.GothamBlack
+        levelLabel.TextSize = 11
+        levelLabel.TextColor3 = Color3.fromRGB(255, 245, 220)
+        levelLabel.Parent = pill
+        Instance.new("UICorner", levelLabel).CornerRadius = UDim.new(1, 0)
+        local levelPad = Instance.new("UIPadding")
+        levelPad.PaddingLeft = UDim.new(0, 6)
+        levelPad.PaddingRight = UDim.new(0, 6)
+        levelPad.Parent = levelLabel
+
+        local iconLabel = Instance.new("TextLabel")
+        iconLabel.Name = "Icono"
+        iconLabel.LayoutOrder = 2
+        iconLabel.BackgroundTransparency = 1
+        iconLabel.Size = UDim2.fromOffset(16, 20)
+        iconLabel.Font = Enum.Font.GothamBold
+        iconLabel.TextSize = 13
+        iconLabel:SetAttribute("NoAutoI18n", true)
+        iconLabel.Parent = pill
+
         local rankLabel = Instance.new("TextLabel")
         rankLabel.Name = "Rango"
+        rankLabel.LayoutOrder = 3
         rankLabel.BackgroundTransparency = 1
-        rankLabel.Size = UDim2.fromScale(1, 0.56)
-        rankLabel.Position = UDim2.fromScale(0, 0)
+        rankLabel.AutomaticSize = Enum.AutomaticSize.X
+        rankLabel.Size = UDim2.fromOffset(0, 20)
         rankLabel.Font = Enum.Font.GothamBlack
-        rankLabel.TextScaled = true
-        rankLabel.TextStrokeTransparency = 0.25
-        rankLabel.TextStrokeColor3 = Color3.fromRGB(18, 12, 30)
-        rankLabel.Parent = gui
+        rankLabel.TextSize = 13
+        rankLabel.TextStrokeTransparency = 0.35
+        rankLabel.TextStrokeColor3 = Color3.fromRGB(10, 8, 22)
+        rankLabel.Parent = pill
 
-        local streakLabel = Instance.new("TextLabel")
-        streakLabel.Name = "Racha"
-        streakLabel.BackgroundTransparency = 1
-        streakLabel.Size = UDim2.fromScale(1, 0.44)
-        streakLabel.Position = UDim2.fromScale(0, 0.56)
-        streakLabel.Font = Enum.Font.GothamBold
-        streakLabel.TextScaled = true
-        streakLabel.TextColor3 = Color3.fromRGB(255, 168, 76)
-        streakLabel.TextStrokeTransparency = 0.3
-        streakLabel.TextStrokeColor3 = Color3.fromRGB(18, 12, 30)
-        streakLabel.Parent = gui
+        local extraLabel = Instance.new("TextLabel")
+        extraLabel.Name = "Extra"
+        extraLabel.LayoutOrder = 4
+        extraLabel.AutomaticSize = Enum.AutomaticSize.X
+        extraLabel.Size = UDim2.fromOffset(0, 20)
+        extraLabel.BackgroundColor3 = Color3.fromRGB(48, 28, 22)
+        extraLabel.BackgroundTransparency = 0.15
+        extraLabel.BorderSizePixel = 0
+        extraLabel.Font = Enum.Font.GothamBlack
+        extraLabel.TextSize = 11
+        extraLabel:SetAttribute("NoAutoI18n", true)
+        extraLabel.Parent = pill
+        Instance.new("UICorner", extraLabel).CornerRadius = UDim.new(1, 0)
+        local extraPad = Instance.new("UIPadding")
+        extraPad.PaddingLeft = UDim.new(0, 6)
+        extraPad.PaddingRight = UDim.new(0, 6)
+        extraPad.Parent = extraLabel
 
         gui.Parent = head
     end
@@ -74,28 +161,50 @@ local function updateTitle(p)
     local escapesVal = stats and stats:FindFirstChild("Escapes")
     local escapes = escapesVal and escapesVal.Value or 0
     local streak = p:GetAttribute("RachaEscapes") or 0
-    local title, color = rankInfo(escapes)
+    local lvl = levelFromXp(p:GetAttribute("XP") or 0)
+    local icon, title, color = rankInfo(lvl, escapes)
 
-    local rankLabel = gui:FindFirstChild("Rango")
-    if rankLabel then
-        rankLabel.Text = title
-        rankLabel.TextColor3 = color
-        if streak > 0 then
-            rankLabel.Size = UDim2.fromScale(1, 0.56)
-            rankLabel.Position = UDim2.fromScale(0, 0)
-        else
-            rankLabel.Size = UDim2.fromScale(1, 0.62)
-            rankLabel.Position = UDim2.fromScale(0, 0.19)
+    local pill = gui:FindFirstChild("Placa")
+    if pill then
+        local stroke = pill:FindFirstChild("Borde")
+        if stroke then
+            stroke.Color = color
+        end
+        local levelLabel = pill:FindFirstChild("Nivel")
+        if levelLabel then
+            levelLabel.Text = "NV " .. tostring(lvl)
+        end
+        local iconLabel = pill:FindFirstChild("Icono")
+        if iconLabel then
+            iconLabel.Text = icon
+        end
+        local rankLabel = pill:FindFirstChild("Rango")
+        if rankLabel then
+            rankLabel.Text = title
+            rankLabel.TextColor3 = color
+        end
+        local extraLabel = pill:FindFirstChild("Extra")
+        if extraLabel then
+            if streak >= 2 then
+                extraLabel.Visible = true
+                extraLabel.Text = "🔥×" .. streak
+                extraLabel.TextColor3 = Color3.fromRGB(255, 178, 78)
+                extraLabel.BackgroundColor3 = Color3.fromRGB(58, 30, 18)
+            elseif escapes >= 1 then
+                extraLabel.Visible = true
+                extraLabel.Text = "🏆 " .. escapes
+                extraLabel.TextColor3 = Color3.fromRGB(255, 224, 118)
+                extraLabel.BackgroundColor3 = Color3.fromRGB(44, 36, 20)
+            else
+                extraLabel.Visible = false
+            end
         end
     end
-    local streakLabel = gui:FindFirstChild("Racha")
-    if streakLabel then
-        streakLabel.Visible = streak > 0
-        if streak > 0 then
-            streakLabel.Text = "🔥 x" .. streak
-        end
-    end
-    gui.Enabled = partida ~= nil and partida:GetAttribute("Fase") == "Plaza"
+    local inPlaza = partida ~= nil and partida:GetAttribute("Fase") == "Plaza"
+    local hidden = p:GetAttribute("EnCiudad") == true
+        or p:GetAttribute("EnCeredy") == true
+        or p:GetAttribute("Oculto") == true
+    gui.Enabled = inPlaza and not hidden
 end
 local function watchPlayer(p)
     p.CharacterAdded:Connect(function(ch)
@@ -103,9 +212,11 @@ local function watchPlayer(p)
             updateTitle(p)
         end
     end)
-    p:GetAttributeChangedSignal("RachaEscapes"):Connect(function()
-        updateTitle(p)
-    end)
+    for _, attr in { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto" } do
+        p:GetAttributeChangedSignal(attr):Connect(function()
+            updateTitle(p)
+        end)
+    end
     task.spawn(function()
         local stats = p:WaitForChild("leaderstats", 15)
         local escapes = stats and stats:WaitForChild("Escapes", 15)
