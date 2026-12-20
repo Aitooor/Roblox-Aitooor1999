@@ -343,6 +343,35 @@ function Round.start(apis)
             d.safe = clock() + 1.4
         end
     end)
+    local function setMenuLock(ch, locked)
+        if not ch then
+            return
+        end
+        local r = ch:FindFirstChild("HumanoidRootPart")
+        if r and r:IsA("BasePart") then
+            r.Anchored = locked
+            if locked then
+                r.AssemblyLinearVelocity = V(0, 0, 0)
+                r.AssemblyAngularVelocity = V(0, 0, 0)
+            end
+        end
+        for _, part in ch:GetDescendants() do
+            if part:IsA("BasePart") then
+                if locked then
+                    if part:GetAttribute("MenuCollidePrev") == nil then
+                        part:SetAttribute("MenuCollidePrev", part.CanCollide)
+                    end
+                    part.CanCollide = false
+                else
+                    local prev = part:GetAttribute("MenuCollidePrev")
+                    if prev ~= nil then
+                        part.CanCollide = prev == true
+                        part:SetAttribute("MenuCollidePrev", nil)
+                    end
+                end
+            end
+        end
+    end
     rescue.OnServerEvent:Connect(function(p, act)
         local d = players[p]
         if not d or not d.out then
@@ -357,6 +386,7 @@ function Round.start(apis)
             if r then
                 r.CFrame = C(0, 4, 38)
             end
+            setMenuLock(p.Character, true)
         end
     end)
     local function allPlace()
@@ -402,6 +432,7 @@ function Round.start(apis)
                 r.AssemblyLinearVelocity = V(0, 0, 0)
                 r.AssemblyAngularVelocity = V(0, 0, 0)
                 ch:PivotTo(C(0, 4, 32))
+                setMenuLock(ch, true)
             end
             ch:SetAttribute("Listo", true)
         end
@@ -448,6 +479,7 @@ function Round.start(apis)
             waiting[p] = d
             p:SetAttribute("EnEspera", true)
         end
+        setMenuLock(p.Character, false)
         place(p, d)
         p:SetAttribute("Activo", true)
     end)

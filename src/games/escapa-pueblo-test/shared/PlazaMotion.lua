@@ -155,6 +155,9 @@ local function angleDelta(fromYaw: number, toYaw: number): number
 end
 
 local function isEligible(pl: Player): (boolean, Vector3?)
+    if not pl:GetAttribute("Activo") then
+        return false, nil
+    end
     local ch = pl.Character
     local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
     if not hrp or not hrp:IsA("BasePart") then
@@ -593,6 +596,8 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
 
     return function(t: number, dt: number)
         local stepDt = math.min(dt, 0.1)
+        local localPl = Players.LocalPlayer
+        local localInMenu = localPl ~= nil and not localPl:GetAttribute("Activo")
 
         -- Check for NPC-to-NPC brainrot chat pairings
         for i = 1, #agents do
@@ -617,6 +622,7 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
         end
 
         for _, a in agents do
+            a.prompt.Enabled = not localInMenu
             local moving = false
             local moveSpeed = 0
 
