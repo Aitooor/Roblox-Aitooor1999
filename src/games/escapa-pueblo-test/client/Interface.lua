@@ -1406,6 +1406,28 @@ function Interface.start(apis)
         { house = "Casa 2", title = "02 • JUEGOS DE CEREDY", tip = "Superá los minijuegos en la arena violeta" },
         { house = "Casa 7", title = "07 • CIUDAD • APAGÓN", tip = "Elegí rol, encendé 4 luces y escapá de El Vigía" },
     }
+    local PLAZA_SHOPS = {
+        {
+            name = "RULETA",
+            title = "RULETA GRATIS",
+            tip = "Pisá el círculo violeta o tocá [E] para girar y ganar skins",
+        },
+        {
+            name = "DISFRACES",
+            title = "TIENDA DE DISFRACES",
+            tip = "Pisá el círculo rosa o tocá [E] para comprar skins con monedas",
+        },
+        {
+            name = "HUEVOS Y COFRES",
+            title = "HUEVOS Y COFRES",
+            tip = "Pisá el círculo turquesa o tocá [E] para abrir mascotas y alas",
+        },
+        {
+            name = "PASE DE BATALLA",
+            title = "PASE DE BATALLA",
+            tip = "Pisá el círculo naranja o tocá [E] para ver tus premios y XP",
+        },
+    }
     p:SetAttribute("MenuPreparado", true)
     Run.RenderStepped:Connect(function(dt)
         local t = os.clock()
@@ -1477,9 +1499,27 @@ function Interface.start(apis)
                     end
                 end
             end
+            local nearShop = nil
+            if not nearDoor and rr then
+                local feria = workspace:FindFirstChild("Pueblo") and workspace.Pueblo:FindFirstChild("Feria")
+                if feria then
+                    for _, info in PLAZA_SHOPS do
+                        local booth = feria:FindFirstChild(info.name)
+                        local entry = booth and booth:FindFirstChild("Entrada")
+                        if entry and (rr.Position - entry.Position).Magnitude <= 16 then
+                            nearShop = info
+                            break
+                        end
+                    end
+                end
+            end
             if nearDoor then
                 stage = T(nearDoor.title)
                 obj = T(nearDoor.tip)
+                showPlazaBanner = true
+            elseif nearShop then
+                stage = T(nearShop.title)
+                obj = T(nearShop.tip)
                 showPlazaBanner = true
             elseif (t - plazaEnteredAt) < 8 and (not plazaSpawnPos or not rr or (rr.Position - plazaSpawnPos).Magnitude < 18) then
                 stage = T("PLAZA")

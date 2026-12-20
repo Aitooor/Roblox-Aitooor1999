@@ -319,6 +319,12 @@ USAR / HABLAR|USE / TALK|USAR / FALAR
 REVISAR / ESCONDER|SEARCH / HIDE|PROCURAR / ESCONDER
 INTERACTUAR|INTERACT|INTERAGIR
 REPARAR|REPAIR|CONSERTAR
+RULETA GRATIS|FREE SPIN WHEEL|ROLETA GRÁTIS
+Pisá el círculo violeta o tocá [E] para girar y ganar skins|Step on the purple pad or press [E] to spin for skins|Pise no círculo roxo ou aperte [E] para girar e ganhar skins
+TIENDA DE DISFRACES|COSTUME SHOP|LOJA DE FANTASIAS
+Pisá el círculo rosa o tocá [E] para comprar skins con monedas|Step on the pink pad or press [E] to buy outfits with coins|Pise no círculo rosa ou aperte [E] para comprar fantasias
+Pisá el círculo turquesa o tocá [E] para abrir mascotas y alas|Step on the teal pad or press [E] to unlock pets and wings|Pise no círculo turquesa ou aperte [E] para abrir pets e asas
+Pisá el círculo naranja o tocá [E] para ver tus premios y XP|Step on the orange pad or press [E] to view rewards and XP|Pise no círculo laranja ou aperte [E] para ver prêmios e XP
 ]]
 local Translator = require(
     game:GetService("ReplicatedStorage")

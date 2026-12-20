@@ -131,6 +131,86 @@ return function(state)
         end
     end
 
+    -- Upgrade all 4 Plaza shop floor pads (outer breathing halo, orbiting diamonds, double forward chevron, rising ring).
+    local shopConfigs = {
+        { name = "RULETA", main = Color3.fromHex("a864ff"), core = Color3.fromHex("ebd6ff") },
+        { name = "DISFRACES", main = Color3.fromHex("ff4d84"), core = Color3.fromHex("ffd4e5") },
+        { name = "HUEVOS Y COFRES", main = Color3.fromHex("1ae6d2"), core = Color3.fromHex("cafffa") },
+        { name = "PASE DE BATALLA", main = Color3.fromHex("ff9d3b"), core = Color3.fromHex("ffe4b8") },
+    }
+    local legacyMarcas = {}
+    local shopPads = {}
+    local feria = workspace.Pueblo:FindFirstChild("Feria")
+    if feria then
+        for _, scfg in shopConfigs do
+            local booth = feria:FindFirstChild(scfg.name)
+            local entrada = booth and booth:FindFirstChild("Entrada")
+            local tarima = booth and booth:FindFirstChild("Tarima")
+            if booth and entrada and tarima then
+                for _, ch in booth:GetChildren() do
+                    if ch:IsA("BasePart") and ch.Name == "Marca" then
+                        table.insert(legacyMarcas, ch)
+                        ch.LocalTransparencyModifier = 1
+                    end
+                end
+                local center = V(entrada.Position.X, 0.34, entrada.Position.Z)
+                local dir = V(tarima.Position.X - center.X, 0, tarima.Position.Z - center.Z).Unit
+                local baseCF = CFrame.lookAt(center, center + dir)
+                local cylRot = CFrame.Angles(0, 0, math.rad(90))
+                local halo = makeGuidePart(
+                    V(0.06, 6.85, 6.85),
+                    scfg.main,
+                    Enum.Material.Neon,
+                    CFrame.new(center - V(0, 0.14, 0)) * cylRot
+                )
+                halo.Shape = Enum.PartType.Cylinder
+                local ringBase = CFrame.new(center + V(0, 0.08, 0)) * cylRot
+                local ring = makeGuidePart(V(0.08, 5.75, 5.75), scfg.main, Enum.Material.Neon, ringBase)
+                ring.Shape = Enum.PartType.Cylinder
+                local orbs = {}
+                for k = 1, 4 do
+                    local orb = makeGuidePart(
+                        V(0.46, 0.08, 0.46),
+                        scfg.core,
+                        Enum.Material.Neon,
+                        CFrame.new(center)
+                    )
+                    table.insert(orbs, { part = orb, phase = (k - 1) * math.pi * 0.5 })
+                end
+                local padChevs = {}
+                for s = 1, 2 do
+                    local cOrigin = baseCF * CFrame.new(0, 0.02, 0.65 - (s - 1) * 1.15)
+                    local pBacks = {}
+                    local pNeons = {}
+                    for side = -1, 1, 2 do
+                        local off = cOrigin * CFrame.new(side * 0.62, 0, 0.46) * CFrame.Angles(0, -side * wingAngle, 0)
+                        table.insert(
+                            pBacks,
+                            makeGuidePart(
+                                V(1.65, 0.05, 0.58),
+                                outlineColor,
+                                Enum.Material.SmoothPlastic,
+                                off * CFrame.new(0, -0.02, 0)
+                            )
+                        )
+                        table.insert(pNeons, makeGuidePart(V(1.45, 0.08, 0.36), scfg.main, Enum.Material.Neon, off))
+                    end
+                    local pCoreCF = cOrigin * CFrame.new(0, 0.02, -0.14) * CFrame.Angles(0, math.rad(45), 0)
+                    local pCore = makeGuidePart(V(0.50, 0.09, 0.50), scfg.core, Enum.Material.Neon, pCoreCF)
+                    table.insert(padChevs, { seq = s, backs = pBacks, neons = pNeons, core = pCore })
+                end
+                table.insert(shopPads, {
+                    center = center,
+                    halo = halo,
+                    ring = ring,
+                    ringBase = ringBase,
+                    orbs = orbs,
+                    chevs = padChevs,
+                })
+            end
+        end
+    end
+
     local last = 0
     game:GetService("RunService").Heartbeat:Connect(function()
         local t = os.clock()
@@ -142,8 +222,52 @@ return function(state)
         local phase = state:GetAttribute("Fase")
         local inArena = cf.Position.X > 200 or game.Players.LocalPlayer:GetAttribute("EnCeredy")
         local lobby = (phase == "Plaza" or phase == "Grupo") and not inArena
+        local showShops = lobby and feria ~= nil and feria.Parent == workspace.Pueblo
         for _, v in legacyArrows do
             v.LocalTransparencyModifier = 1
+        end
+        for _, v in legacyMarcas do
+            v.LocalTransparencyModifier = 1
+        end
+        for _, pad in shopPads do
+            if not showShops then
+                pad.halo.LocalTransparencyModifier = 1
+                pad.ring.LocalTransparencyModifier = 1
+                for _, o in pad.orbs do
+                    o.part.LocalTransparencyModifier = 1
+                end
+                for _, pc in pad.chevs do
+                    for _, b in pc.backs do
+                        b.LocalTransparencyModifier = 1
+                    end
+                    for _, n in pc.neons do
+                        n.LocalTransparencyModifier = 1
+                    end
+                    pc.core.LocalTransparencyModifier = 1
+                end
+            else
+                local breath = 0.5 + 0.5 * math.sin(t * 2.8)
+                pad.halo.LocalTransparencyModifier = 0.45 - 0.25 * breath
+                local cycle = (t * 0.65) % 1
+                pad.ring.CFrame = pad.ringBase + V(0, cycle * 0.77, 0)
+                pad.ring.LocalTransparencyModifier = 0.52 + 0.48 * cycle
+                for _, o in pad.orbs do
+                    local ang = t * 1.45 + o.phase
+                    local opos = pad.center + V(math.cos(ang) * 2.35, 0.04, math.sin(ang) * 2.35)
+                    o.part.CFrame = CFrame.new(opos) * CFrame.Angles(0, -ang + math.rad(45), 0)
+                    o.part.LocalTransparencyModifier = 0.15
+                end
+                for _, pc in pad.chevs do
+                    local w = 0.5 + 0.5 * math.cos(t * 5.0 - pc.seq * 1.2)
+                    for _, b in pc.backs do
+                        b.LocalTransparencyModifier = 0.18
+                    end
+                    for _, n in pc.neons do
+                        n.LocalTransparencyModifier = 0.52 - 0.52 * (w ^ 1.5)
+                    end
+                    pc.core.LocalTransparencyModifier = 0.80 - 0.80 * (w ^ 2.2)
+                end
+            end
         end
         for _, ch in chevrons do
             if not lobby then
