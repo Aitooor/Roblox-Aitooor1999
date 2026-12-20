@@ -20,7 +20,8 @@ local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
 local hudKit=apis and apis.CustomHudKit
 local rgb=hudKit and hudKit.rgb or Color3.fromHex
 local u=hudKit and hudKit.u or UDim2.fromScale
-local ink,white,gold,mint,red="141329","fff5dc","ffcd4d","65ffda","fa394b"
+local theme=require(RS.Games.EscapaPuebloTest.PuebloHud)
+local ink,white,gold,mint,red=theme.Ink,theme.Cream,theme.Gold,theme.Mint,theme.Danger
 local new=hudKit.new
 local round=hudKit.round
 local frame=hudKit.frame
@@ -566,7 +567,7 @@ Run.RenderStepped:Connect(function(dt)
  if p:GetAttribute("EnEspera") then
   phase="Espera" stage=T("PARTIDA EN CURSO") obj=T("Esperá la próxima ronda en la plaza")
  elseif phase=="Grupo" then
-  stage=T("LA PUERTA ROJA").."   •   "..T(({"Fácil","Normal","Difícil"})[state:GetAttribute("Nivel") or 2]).."   •   "..(state:GetAttribute("Grupo") or 0).." "..T("en grupo")
+  stage=T("LA PUERTA ROJA").."   •   "..T(theme.Levels[state:GetAttribute("Nivel") or 2]).."   •   "..(state:GetAttribute("Grupo") or 0).." "..T("en grupo")
   obj=T(p:GetAttribute("EnPuerta") and "Entramos juntos en %s" or "Acercate para entrar • %s",sec)
  elseif phase=="Casa" then local rr=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
   local y=rr and rr.Position.Y or 0
@@ -599,7 +600,7 @@ Run.RenderStepped:Connect(function(dt)
   local pv,onscreen=cam:WorldToViewportPoint(marker.Position)
   if not onscreen then hintText.Text=pv.X<cam.ViewportSize.X/2 and "◀ ◀" or "▶ ▶" end
  end
- local inMini=p:GetAttribute("EnCiudad")==true or p:GetAttribute("EnCeredy")==true
+ local inMini=theme.inMinigame(p)
  top.Visible=not victory.Visible and not inMini
  if victory.Visible or inMini or notice.Text=="" then toast.Visible=false end
  if inMini then alert.Visible=false end

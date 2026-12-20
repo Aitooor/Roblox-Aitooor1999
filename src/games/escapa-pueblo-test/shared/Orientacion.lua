@@ -2,17 +2,17 @@
 return function(ui,hud,p,state,I,world)
  local frame,round,new,label,button=ui.frame,ui.round,ui.new,ui.label,ui.button
  local T=I.t
- local levels={"Fácil","Normal","Difícil"}
- local colors={"63f4b8","ffd35a","ff7c83"}
+ local theme=require(script.Parent.PuebloHud)
+ local levels,colors=theme.Levels,theme.LevelColors
  local box=round(frame(hud,.23,.574,.54,.17,"16142c",.04),14)
  box.Name="Dificultad" box.Visible=false
  new("UIStroke",box,{Color=Color3.fromHex("7167ac"),Thickness=2})
  local title=label(box,"",.035,.09,.93,.23,"fff5dc")
  local votes={}
  for i,color in colors do
-  local b,tx=button(box,"",.027+(i-1)*.32,.424,.304,.443,color,"18152e")
+  local b,tx=button(box,"",.027+(i-1)*.32,.424,.304,.443,color,theme.Ink)
   b.Name="Nivel"..i
-  local stroke=new("UIStroke",b,{Color=Color3.new(1,1,1),Thickness=3,Enabled=false})
+  local stroke=theme.voteOutline(b)
   votes[i]={tx=tx,stroke=stroke}
   b.Activated:Connect(function() state.Votar:FireServer(i) end)
  end

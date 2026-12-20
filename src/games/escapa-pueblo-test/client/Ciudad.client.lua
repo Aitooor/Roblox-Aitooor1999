@@ -3,6 +3,7 @@ local player = players.LocalPlayer
 local rs = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local light = game:GetService("Lighting")
+local theme = require(rs:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("PuebloHud"))
 local net = rs:WaitForChild("CiudadApagon")
 local V, C, R = Vector3.new, CFrame.new, CFrame.Angles
 local gui = Instance.new("ScreenGui")
@@ -18,9 +19,9 @@ local function panel(parent, name, x, y, w, h, size, button)
     t.AnchorPoint = Vector2.new(0.5, 0)
     t.Position = UDim2.new(0.5, x, 0, y)
     t.BackgroundTransparency = 0.12
-    t.BackgroundColor3 = Color3.fromHex("101829")
-    t.TextColor3 = Color3.fromHex("e2f4ff")
-    t.Font = Enum.Font.GothamBold
+    t.BackgroundColor3 = Color3.fromHex(theme.Ink)
+    t.TextColor3 = Color3.fromHex(theme.Cream)
+    t.Font = if button then Enum.Font.GothamBlack else Enum.Font.GothamBold
     t.TextSize = size
     t.Text = ""
     t.BorderSizePixel = 0
@@ -38,14 +39,18 @@ for i = 1, 4 do
     cells[i] = panel(gui, "Circuito", (i - 2.5) * 85, 41, 81, 29, 13)
 end
 local quit = panel(gui, "Salir", 132, 119, 72, 30, 12, true)
-quit.Text = "SALIR"
+quit.Text = theme.Exit
+quit.BackgroundColor3 = Color3.fromHex(theme.Mint)
+quit.TextColor3 = Color3.fromHex(theme.Ink)
+header.TextColor3 = Color3.fromHex(theme.Gold)
 quit.Activated:Connect(function()
     net:FireServer("leave")
 end)
 local warning = panel(gui, "Alerta", 0, 119, 180, 30, 12)
 warning.Visible = false
 warning.TextColor3 = Color3.fromHex("ffb57d")
-local levelNames = { "Fácil", "Normal", "Difícil" }
+local levelNames = theme.Levels
+local voteOutlines = {}
 local activeLevel = 2
 local myVote = nil
 local voteButtons = {}
@@ -60,7 +65,7 @@ voteRow.Parent = gui
 for i = 1, 3 do
     local b = panel(voteRow, "Voto" .. i, (i - 2) * 114, 0, 108, 34, 13, true)
     b.Text = levelNames[i]
-    b.Font = Enum.Font.GothamBlack
+    voteOutlines[i] = theme.voteOutline(b)
     b.Activated:Connect(function()
         myVote = i
         net:FireServer("vote", i)
@@ -392,8 +397,9 @@ net.OnClientEvent:Connect(
                 local isWinner = i == activeLevel
                 local isMine = i == myVote
                 btn.Text = (if isMine then "✓ " else "") .. levelNames[i] .. " (" .. count .. ")"
-                btn.BackgroundColor3 = Color3.fromHex(if isWinner then "1b5b5f" else "101829")
-                btn.TextColor3 = if isWinner then cyan else Color3.fromHex("e2f4ff")
+                btn.BackgroundColor3 = Color3.fromHex(theme.LevelColors[i])
+                btn.TextColor3 = Color3.fromHex(theme.Ink)
+                voteOutlines[i].Enabled = isWinner
             end
         elseif cmd == "seal" and active then
             header.Text = "FASE 1 COMPLETADA • ¡AL PUEBLO!"

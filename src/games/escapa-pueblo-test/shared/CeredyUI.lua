@@ -4,7 +4,8 @@ local Games = require(script.Parent.CeredyGames)
 local Gesto = require(script.Parent.Gesto)
 local V = Vector3.new
 local O = V(0, 2, 950)
-local ink, plum, cream, gold, red, mint = "100e20", "302145", "fff1d7", "ffc85a", "ff5076", "64f0c7"
+local theme = require(script.Parent.PuebloHud)
+local ink, plum, cream, gold, red, mint = theme.Ink, "302145", theme.Cream, theme.Gold, theme.Danger, theme.Mint
 return function(kit, screen)
     local me = Players.LocalPlayer
     local net = game.ReplicatedStorage:WaitForChild("Ceredy")
@@ -22,7 +23,7 @@ return function(kit, screen)
     local top = round(frame(root, 0.2, 0.044, 0.6, 0.088, ink, 0.07), 14)
     local header = label(top, "", 0.03, 0.22, 0.62, 0.56, gold)
     local timer = label(top, "", 0.68, 0.21, 0.12, 0.58, mint)
-    local exit = kit.button(top, "SALIR", 0.82, 0.15, 0.15, 0.7, "813958", cream)
+    local exit = kit.button(top, theme.Exit, 0.82, 0.15, 0.15, 0.7, mint, ink)
     exit.Activated:Connect(function()
         action:FireServer("Leave")
     end)

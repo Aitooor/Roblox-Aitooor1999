@@ -17,7 +17,37 @@
         "$className": "StarterPlayerScripts",
         "Ciudad": {
           "$path": "../../src/games/escapa-pueblo-test/client/Ciudad.client.lua"
+        },
+        "CiudadArcade": {
+          "$path": "../../src/games/escapa-pueblo-test/client/CiudadArcade.lua"
         }
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Games": {
+        "EscapaPuebloTest": {
+          "PuebloHud": {
+            "$path": "../../src/games/escapa-pueblo-test/shared/PuebloHud.lua"
+          },
+          "Vigia": {
+            "$path": "../../src/games/escapa-pueblo-test/shared/Vigia.lua"
+          },
+          "$className": "Folder"
+        },
+        "$className": "Folder"
+      },
+      "Framework": {
+        "Capability": {
+          "ReceiptLedger": {
+            "SecondChance": {
+              "$path": "../../src/framework/capabilities/ReceiptLedger/shared/SecondChance.lua"
+            },
+            "$className": "Folder"
+          },
+          "$className": "Folder"
+        },
+        "$className": "Folder"
       }
     }
   }

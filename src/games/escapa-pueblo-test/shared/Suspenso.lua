@@ -4,13 +4,14 @@ local u=UDim2.fromScale
 return function(ui,screen,hud,p,state,I,sound)
  local frame,round,button,label,new=ui.frame,ui.round,ui.button,ui.label,ui.new
  local cam=workspace.CurrentCamera
- local mint,white,ink,gold="55fada","fff6dc","171331","ffcf48"
+ local theme=require(script.Parent.PuebloHud)
+ local mint,white,ink,gold=theme.Mint,theme.Cream,theme.Ink,theme.Gold
  local coin=round(frame(hud,.018,.231,.144,.072,"242044",.06),21)
  local num=label(coin,"0",.35,.14,.58,.72,gold)
  local mark=round(frame(coin,.046,.12,.29,.76,"ffad18"),100)
  new("UIAspectRatioConstraint",mark,{AspectRatio=1})
  label(mark,"◆",.12,.09,.76,.81,"fff8a4")
- local leave=button(hud,"SALIR",.407,.64,.186,.079,mint,ink)
+ local leave=button(hud,theme.Exit,.407,.64,.186,.079,mint,ink)
  leave.Name="Salir" leave.Visible=false
  local hiddenTop=frame(hud,0,0,1,.21,"060411",.18)
  local hiddenLow=frame(hud,0,.75,1,.25,"060411",.18)
