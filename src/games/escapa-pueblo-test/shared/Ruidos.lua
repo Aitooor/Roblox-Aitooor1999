@@ -159,16 +159,32 @@ function M.ui(ui, screen, hud, p, state, I, audio, output)
         open,
         { Thickness = 2, Color = Color3.fromHex("b78aff"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
     )
-    local panel = round(frame(hud, 0.187, 0.202, 0.626, 0.591, ink, 0.015), 16)
+    local panel = round(frame(hud, 0.187, 0.19, 0.626, 0.62, ink, 0.016), 17)
     panel.Visible = false
     panel.Name = "Sonidos"
-    new("UIStroke", panel, { Thickness = 3, Color = Color3.fromHex("ab80ef") })
-    local title = label(panel, "EMOTES", 0.055, 0.046, 0.35, 0.1, "ffd268")
+    panel.BackgroundColor3 = Color3.new(1, 1, 1)
+    new("UIGradient", panel, {
+        Color = ColorSequence.new(Color3.fromHex("45277a"), Color3.fromHex("111331")),
+        Rotation = 62,
+    })
+    new("UIStroke", panel, {
+        Color = Color3.fromHex("bc88ff"),
+        Thickness = 3,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+    local title = label(panel, "♪ EMOTES", 0.045, 0.042, 0.38, 0.105, "ffcd4d")
     title.TextXAlignment = Enum.TextXAlignment.Left
-    local balance = label(panel, "", 0.48, 0.05, 0.33, 0.08, "ffcc52")
-    local close = button(panel, "×", 0.874, 0.03, 0.093, 0.13, "b32a51", white)
-    local sub = label(panel, "", 0.035, 0.163, 0.93, 0.086, "e6ddff", Enum.Font.GothamMedium)
+    local balance = label(panel, "", 0.46, 0.046, 0.36, 0.09, "ffcd4d")
+    local close = button(panel, "×", 0.888, 0.036, 0.082, 0.115, "dc355d", white)
+    round(close, 9)
+    new("UIStroke", close, {
+        Color = Color3.fromHex("ff8ba3"),
+        Thickness = 2,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+    local sub = label(panel, "", 0.035, 0.163, 0.93, 0.06, "e6ddff", Enum.Font.GothamMedium)
     sub.TextWrapped = true
+    sub.Visible = false
     local rows = {}
     local armed = nil
     panel:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -223,7 +239,7 @@ function M.ui(ui, screen, hud, p, state, I, audio, output)
             if row.frame.Visible then
                 count += 1
                 local col = (count - 1) % 2
-                row.frame.Position = UDim2.fromScale(0.035 + col * 0.475, 0.274 + math.floor((count - 1) / 2) * 0.232)
+                row.frame.Position = UDim2.fromScale(0.035 + col * 0.475, 0.195 + math.floor((count - 1) / 2) * 0.258)
             end
             row.text.Text = own and (cd > 0 and cd .. " s" or T(lobby and "Probar" or "Hacer ruido"))
                 or (armed == i and T("Confirmar") .. " ◆ " .. row.item.cost or "◆ " .. row.item.cost)
@@ -234,19 +250,34 @@ function M.ui(ui, screen, hud, p, state, I, audio, output)
             frame(
                 panel,
                 0.035 + ((i - 1) % 2) * 0.475,
-                0.274 + math.floor((i - 1) / 2) * 0.232,
+                0.195 + math.floor((i - 1) / 2) * 0.258,
                 0.455,
-                0.20,
-                i > 3 and "432b61" or "2d2852"
+                0.232,
+                "332057"
             ),
-            10
+            12
         )
-        for j, h in { 3, 5, 8, 4, 6 } do
-            round(frame(box, 0.019 + j * 0.023, 0.24 - h * 0.019, 0.015, h * 0.038, item.col), 4)
+        box.BackgroundColor3 = Color3.new(1, 1, 1)
+        new("UIGradient", box, {
+            Color = ColorSequence.new(
+                Color3.fromHex(item.col):Lerp(Color3.fromHex("251839"), 0.45),
+                Color3.fromHex("211738")
+            ),
+            Rotation = 75,
+        })
+        new("UIStroke", box, {
+            Color = Color3.fromHex("b395e3"),
+            Thickness = 1.8,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        for j, h in { 4, 6, 9, 5, 7 } do
+            round(frame(box, 0.02 + j * 0.023, 0.26 - h * 0.02, 0.016, h * 0.04, item.col), 4)
         end
-        local l = label(box, item.name, 0.18, 0.065, 0.78, 0.355, white)
+        local l = label(box, item.name, 0.19, 0.075, 0.77, 0.36, white)
         l.TextXAlignment = Enum.TextXAlignment.Left
-        local act, txt = button(box, "", 0.04, 0.508, 0.92, 0.396, item.col, ink)
+        local act, txt = button(box, "", 0.045, 0.54, 0.91, 0.37, ink, item.col)
+        round(act, 7)
+        act.BackgroundTransparency = 0.13
         act.Name = "Emote" .. i
         rows[i] = { frame = box, text = txt, item = item }
         act.Activated:Connect(function()
