@@ -29,7 +29,14 @@ local cache = {}
 local byId = {}
 for key, item in config do
     if item.id > 0 then
-        byId[item.id] = key
+        byId[item.id] = { key = key, amount = 1 }
+    end
+    if item.packs then
+        for qty, packId in item.packs do
+            if packId > 0 then
+                byId[packId] = { key = key, amount = qty }
+            end
+        end
     end
 end
 local P = require(
@@ -130,7 +137,7 @@ local function unlock(p, d)
         sync(p, d.data)
     end
 end
-local function change(p, key, receipt)
+local function change(p, key, receipt, amount)
     local d = cache[p]
     if not d or d.busy then
         return false
@@ -138,6 +145,7 @@ local function change(p, key, receipt)
     if key and (not config[key] or type(receipt) ~= "string" or receipt == "") then
         return false
     end
+    local add = math.clamp(math.floor(tonumber(amount) or 1), 1, 10)
     d.busy = true
     local saved = saveInventory(p.UserId, d, function(tab)
         tab = inventory(tab, os.time())
@@ -148,7 +156,7 @@ local function change(p, key, receipt)
             end
             if not previous then
                 tab.receipts[receipt] = key
-                tab[key] += 1
+                tab[key] += add
             end
         end
         return tab
@@ -414,8 +422,8 @@ return function(state, handlers)
     ms.ProcessReceipt = function(receipt)
         local retry = Enum.ProductPurchaseDecision.NotProcessedYet
         local p = Players:GetPlayerByUserId(receipt.PlayerId)
-        local key = byId[receipt.ProductId]
-        if not p or demo or game.GameId ~= 10790258069 or not key then
+        local entry = byId[receipt.ProductId]
+        if not p or demo or game.GameId ~= 10790258069 or not entry then
             return retry
         end
         if type(receipt.PurchaseId) ~= "string" or receipt.PurchaseId == "" then
@@ -428,7 +436,7 @@ return function(state, handlers)
             end
             task.wait(0.1)
         end
-        if change(p, key, receipt.PurchaseId) then
+        if change(p, entry.key, receipt.PurchaseId, entry.amount) then
             if p.Parent == Players then
                 state.Aviso:FireClient(p, "¡Equipo recibido!")
             end
@@ -512,7 +520,8 @@ return function(state, handlers)
                     consume(p, key, finish)
                 end
             elseif action == "Prueba" and demo then
-                if change(p, key, game.HttpService:GenerateGUID(false)) then
+                local qty = math.clamp(math.floor(tonumber(offer) or 1), 1, 10)
+                if change(p, key, game.HttpService:GenerateGUID(false), qty) then
                     state.Aviso:FireClient(p, "¡Equipo recibido!")
                 end
             elseif action == "Usar" and d.data and d.data[key] > 0 then

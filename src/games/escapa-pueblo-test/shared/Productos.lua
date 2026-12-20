@@ -11,6 +11,13 @@ return {
         precio = 100,
         nombre = "Pistola de luz",
         detalle = "Elimina a un monstruo visible a menos de 55 pasos. Un uso.",
+        packs = { [3] = 0, [5] = 0 },
     },
-    Luna = { id = 3748333396, precio = 75, nombre = "Escudo lunar", detalle = "Te protege 15 segundos. Un uso." },
+    Luna = {
+        id = 3748333396,
+        precio = 75,
+        nombre = "Escudo lunar",
+        detalle = "Te protege 15 segundos. Un uso.",
+        packs = { [3] = 0, [5] = 0 },
+    },
 }

@@ -270,6 +270,47 @@ return function(ui, screen, hud, p, state, I)
         require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Productos)
     local ms = game:GetService("MarketplaceService")
     local purchase, uses, prices = {}, {}, {}
+    local ownedBadges, lastCounts, selectedQty, qtyBtns = {}, {}, { Luz = 1, Luna = 1 }, {}
+    local pendingChain = nil
+    local QTY_OPTIONS = { 1, 3, 5 }
+    local function updateQtyVisual(key)
+        local cur = selectedQty[key] or 1
+        local rowBtns = qtyBtns[key]
+        if not rowBtns then
+            return
+        end
+        for qty, b in rowBtns do
+            local active = qty == cur
+            b.BackgroundColor3 = Color3.fromHex(active and gold or ink)
+            b.BackgroundTransparency = active and 0 or 0.16
+            b.TextLabel.TextColor3 = Color3.fromHex(active and ink or white)
+            local st = b:FindFirstChildOfClass("UIStroke")
+            if st then
+                st.Color = Color3.fromHex(active and white or "8d73bd")
+                st.Thickness = active and 2 or 1.2
+            end
+        end
+    end
+    ms.PromptProductPurchaseFinished:Connect(function(userId, productId, wasPurchased)
+        if not pendingChain or userId ~= p.UserId or productId ~= pendingChain.productId then
+            return
+        end
+        if not wasPurchased then
+            pendingChain = nil
+            return
+        end
+        pendingChain.remaining -= 1
+        if pendingChain.remaining > 0 then
+            local nextProd = pendingChain.productId
+            task.defer(function()
+                if pendingChain and pendingChain.productId == nextProd and pendingChain.remaining > 0 then
+                    ms:PromptProductPurchase(p, nextProd)
+                end
+            end)
+        else
+            pendingChain = nil
+        end
+    end)
     if demo then
         label(tabs[3], "PRUEBA GRATIS • Equipo por sesión", 0.01, 0, 0.98, 0.115, mint)
     end
@@ -291,10 +332,34 @@ return function(ui, screen, hud, p, state, I)
         vp.CurrentCamera = camera
         camera.CFrame = CFrame.lookAt(Vector3.new(2.7, 1.5, 4.7), Vector3.zero)
         table.insert(previewItems, model)
-        label(row, item.nombre, 0.19, 0.092, 0.426, 0.298, gold)
+        label(row, item.nombre, 0.19, 0.092, 0.31, 0.298, gold)
+        local ownPill = round(frame(row, 0.505, 0.10, 0.115, 0.26, ink, 0.12), 999)
+        ownPill.Name = "Cantidad" .. key
+        local ownStroke = new("UIStroke", ownPill, {
+            Color = Color3.fromHex("6e5b96"),
+            Thickness = 1.6,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        local ownScale = new("UIScale", ownPill, { Scale = 1 })
+        local ownTxt = label(ownPill, "×0", 0.06, 0.08, 0.88, 0.84, white, Enum.Font.GothamBlack)
+        ownedBadges[key] = { pill = ownPill, txt = ownTxt, stroke = ownStroke, scale = ownScale }
+        lastCounts[key] = p:GetAttribute(key) or 0
         local desc = label(row, item.detalle, 0.185, 0.429, 0.43, 0.478, white, Enum.Font.GothamMedium)
         desc.TextWrapped = true
-        local buy, tx = button(row, "", 0.64, 0.211, 0.334, 0.583, mint, ink)
+        qtyBtns[key] = {}
+        for qi, qVal in QTY_OPTIONS do
+            local qb = button(row, "×" .. qVal, 0.64 + (qi - 1) * 0.114, 0.09, 0.106, 0.24, ink, white)
+            qb.Name = "Cant" .. key .. qVal
+            qb.TextLabel.TextScaled = true
+            edge(qb, "8d73bd", 1.2)
+            qtyBtns[key][qVal] = qb
+            qb.Activated:Connect(function()
+                selectedQty[key] = qVal
+                updateQtyVisual(key)
+            end)
+        end
+        updateQtyVisual(key)
+        local buy, tx = button(row, "", 0.64, 0.37, 0.334, 0.53, mint, ink)
         buy.Name = "Comprar" .. key
         purchase[key] = tx
         if catalog.ventas and item.id > 0 then
@@ -311,11 +376,18 @@ return function(ui, screen, hud, p, state, I)
             if not catalog.permite(state, key, true) then
                 return
             end
+            local qty = selectedQty[key] or 1
             if demo then
-                remote:FireServer("Prueba", key)
-                panel.Visible = false
+                remote:FireServer("Prueba", key, qty)
             elseif prices[key] and p:GetAttribute("EquipoListo") then
-                ms:PromptProductPurchase(p, item.id)
+                local packId = item.packs and item.packs[qty]
+                if packId and packId > 0 then
+                    pendingChain = nil
+                    ms:PromptProductPurchase(p, packId)
+                else
+                    pendingChain = { productId = item.id, remaining = qty }
+                    ms:PromptProductPurchase(p, item.id)
+                end
             end
         end)
         local b, l =
@@ -401,9 +473,28 @@ return function(ui, screen, hud, p, state, I)
         for key, tx in purchase do
             local item = config[key]
             local count = p:GetAttribute(key) or 0
+            local qty = selectedQty[key] or 1
+            local badge = ownedBadges[key]
+            if badge then
+                badge.txt.Text = "×" .. count
+                badge.txt.TextColor3 = Color3.fromHex(count > 0 and mint or "b9add4")
+                badge.stroke.Color = Color3.fromHex(count > 0 and mint or "6e5b96")
+                if count > (lastCounts[key] or 0) then
+                    badge.scale.Scale = 1.28
+                    game.TweenService
+                        :Create(badge.scale, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+                        :Play()
+                end
+                lastCounts[key] = count
+            end
             tx.Parent.Visible = catalog.permite(state, key, true)
-            tx.Text = demo and (T("Probar") .. " • " .. item.precio .. " Robux")
-                or (p:GetAttribute("EquipoListo") and prices[key] and prices[key] .. " Robux" or T("No disponible"))
+            local totalDemo = item.precio * qty
+            local totalLive = prices[key] and (prices[key] * qty)
+            tx.Text = demo and (T("Probar") .. " ×" .. qty .. " • " .. totalDemo .. " Robux")
+                or (
+                    p:GetAttribute("EquipoListo") and totalLive and ("×" .. qty .. " • " .. totalLive .. " Robux")
+                    or T("No disponible")
+                )
 
             uses[key].Parent.Visible = not p:GetAttribute("EnEspera")
                 and count > 0
