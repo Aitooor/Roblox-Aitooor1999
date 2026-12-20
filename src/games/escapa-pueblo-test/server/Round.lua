@@ -23,9 +23,15 @@ function Round.start(apis)
 
     -- En este pueblo | Control de la partida en el servidor.
     local Players = game:GetService("Players")
+    local Physics = game:GetService("PhysicsService")
     local SS = game.ServerStorage
     local RS = game.ReplicatedStorage
     local Run = game:GetService("RunService")
+    pcall(function()
+        Physics:RegisterCollisionGroup("MenuFantasma")
+        Physics:CollisionGroupSetCollidable("MenuFantasma", "Default", false)
+        Physics:CollisionGroupSetCollidable("MenuFantasma", "MenuFantasma", false)
+    end)
     local A = require(
         game:GetService("ServerScriptService")
             :WaitForChild("Games")
@@ -355,20 +361,10 @@ function Round.start(apis)
                 r.AssemblyAngularVelocity = V(0, 0, 0)
             end
         end
+        local group = locked and "MenuFantasma" or "Default"
         for _, part in ch:GetDescendants() do
             if part:IsA("BasePart") then
-                if locked then
-                    if part:GetAttribute("MenuCollidePrev") == nil then
-                        part:SetAttribute("MenuCollidePrev", part.CanCollide)
-                    end
-                    part.CanCollide = false
-                else
-                    local prev = part:GetAttribute("MenuCollidePrev")
-                    if prev ~= nil then
-                        part.CanCollide = prev == true
-                        part:SetAttribute("MenuCollidePrev", nil)
-                    end
-                end
+                part.CollisionGroup = group
             end
         end
     end
