@@ -12,6 +12,7 @@ local key = game.JobId
 local sessions = {}
 local P = {}
 local fwEconomy, fwProgress = nil, nil
+local roundState = nil
 function P.bindFramework(economy, progress)
     fwEconomy = economy
     fwProgress = progress
@@ -270,7 +271,11 @@ function P.award(p, mode, reason)
             local streak = (p:GetAttribute("RachaEscapes") or 0) + 1
             p:SetAttribute("RachaEscapes", streak)
             if streak > 1 and coins > 0 then
-                coins += math.floor(coins * math.min(streak - 1, 5) * 0.10)
+                local bonusPct = math.min(streak - 1, 5) * 10
+                coins += math.floor(coins * bonusPct / 100)
+                if roundState and roundState:FindFirstChild("Aviso") then
+                    roundState.Aviso:FireClient(p, string.format("🔥 ¡RACHA DE %d ESCAPES! +%d%% ◆", streak, bonusPct))
+                end
             end
         end
         if (p:GetAttribute("RachaEscapes") or 0) >= 3 then
@@ -536,6 +541,7 @@ local function init(p)
     end
 end
 function P.start(state)
+    roundState = state
     if state then
         local retRemote = state:FindFirstChild("Retencion")
         if not retRemote then

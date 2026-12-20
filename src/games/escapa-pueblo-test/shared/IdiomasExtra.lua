@@ -863,4 +863,6 @@ Sin miedo|Sans peur|Furchtlos|Tanpa takut|恐れ知らず|두려움 없음
 Cazando al Vigía|Chasse le Veilleur|Jagt den Wächter|Memburu Pengawas|見張り役を狩る|감시자 사냥 중
 Imparable|Inarrêtable|Unaufhaltsam|Tak terhentikan|無敵モード|멈출 수 없음
 Top del servidor|Top du serveur|Server-Top|Top server|サーバーTOP|서버 톱
+🔥 ¡RACHA DE %s ESCAPES! +%s% ◆|🔥 SÉRIE DE %s ÉVASIONS ! +%s% ◆|🔥 %sER-FLUCHTSERIE! +%s% ◆|🔥 STREAK %s KABUR! +%s% ◆|🔥 %s連続脱出！ +%s% ◆|🔥 %s연속 탈출! +%s% ◆
+🔥 Racha: %s (+%s% ◆)|🔥 Série : %s (+%s% ◆)|🔥 Serie: %s (+%s% ◆)|🔥 Streak: %s (+%s% ◆)|🔥 連続: %s (+%s% ◆)|🔥 연속: %s (+%s% ◆)
 ]]

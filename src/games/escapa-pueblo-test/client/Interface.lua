@@ -1920,14 +1920,7 @@ function Interface.start(apis)
             tip = "Tocá [E] para ver tus premios y XP",
         },
     }
-    -- Retention UI: escape streak pill + REGALOS button with red badge + modal (Playtime / Quests+Daily / Codes).
-    local streakPill = round(frame(hud, 0.162, 0.242, 0.072, 0.056, "ff6a2b", 0.06), 999)
-    streakPill.Name = "RachaPlaza"
-    streakPill.Visible = false
-    new("UIStroke", streakPill, { Color = rgb("ffd86b"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local streakLbl = label(streakPill, "🔥 x1", 0.06, 0.12, 0.88, 0.76, white, Enum.Font.GothamBlack)
-    streakLbl.TextScaled = true
-
+    -- Retention UI: REGALOS button with red badge + modal (Playtime / Quests+Daily / Codes).
     local regalosHud = new("TextButton", hud, {
         Name = "RegalosPlaza",
         Text = "",
@@ -2128,8 +2121,16 @@ function Interface.start(apis)
     new("UIStroke", dailyCard, { Color = rgb("b485ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
     local dailyTitle = left(label(dailyCard, T("RACHA DIARIA"), 0.04, 0.14, 0.56, 0.34, gold, Enum.Font.GothamBlack))
     dailyTitle.ZIndex = 47
-    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.04, 0.52, 0.56, 0.32, white, Enum.Font.GothamBold))
+    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.04, 0.52, 0.30, 0.32, white, Enum.Font.GothamBold))
     dailySub.ZIndex = 47
+    local streakMissionsPill = round(frame(dailyCard, 0.35, 0.50, 0.27, 0.38, "ff6a2b", 0.08), 999)
+    streakMissionsPill.Name = "RachaMisiones"
+    streakMissionsPill.Visible = false
+    streakMissionsPill.ZIndex = 47
+    new("UIStroke", streakMissionsPill, { Color = rgb("ffd86b"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local streakMissionsLbl = label(streakMissionsPill, "", 0.06, 0.08, 0.88, 0.84, white, Enum.Font.GothamBlack)
+    streakMissionsLbl.TextScaled = true
+    streakMissionsLbl.ZIndex = 48
     local dailyBtn = new("TextButton", dailyCard, {
         Name = "ReclamarDiario",
         AnchorPoint = Vector2.new(1, 0.5),
@@ -2335,7 +2336,10 @@ function Interface.start(apis)
         end
         regalosDot.Visible = hasReady
         local sr = p:GetAttribute("RachaEscapes") or 0
-        streakLbl.Text = "🔥 x" .. sr
+        streakMissionsPill.Visible = sr >= 2
+        if sr >= 2 then
+            streakMissionsLbl.Text = T("🔥 Racha: %s (+%s% ◆)", tostring(sr), tostring(math.min(sr - 1, 5) * 10))
+        end
     end
     regalosHud.Activated:Connect(function()
         regalosModal.Visible = not regalosModal.Visible
@@ -2923,7 +2927,6 @@ function Interface.start(apis)
         helpHud.Visible = phase == "Plaza" and not inMini and not victory.Visible and not menu.Visible
         regalosHud.Visible = helpHud.Visible
         tagsHud.Visible = helpHud.Visible
-        streakPill.Visible = helpHud.Visible and (p:GetAttribute("RachaEscapes") or 0) > 0
         if not helpHud.Visible and regalosModal.Visible then
             regalosModal.Visible = false
         end

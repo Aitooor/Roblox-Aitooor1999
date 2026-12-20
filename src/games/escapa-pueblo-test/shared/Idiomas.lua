@@ -864,6 +864,8 @@ Sin miedo|Fearless|Sem medo
 Cazando al Vigía|Hunting the Watcher|Caçando o Vigia
 Imparable|Unstoppable|Imparável
 Top del servidor|Server top|Top do servidor
+🔥 ¡RACHA DE %s ESCAPES! +%s% ◆|🔥 %s ESCAPE STREAK! +%s% ◆|🔥 SEQUÊNCIA DE %s FUGAS! +%s% ◆
+🔥 Racha: %s (+%s% ◆)|🔥 Streak: %s (+%s% ◆)|🔥 Sequência: %s (+%s% ◆)
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
