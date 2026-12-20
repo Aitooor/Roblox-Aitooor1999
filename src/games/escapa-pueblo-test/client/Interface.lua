@@ -180,14 +180,24 @@ function Interface.start(apis)
         }
         local chapter = round(frame(group, 0, 0, 0.72, 0.077, red), 6)
         chapter.Name = "Capitulo"
-        local chapterText = label(chapter, DOORS[1].pill, 0.04, 0.17, 0.92, 0.66)
+        chapter.ZIndex = 20
+        new("UIStroke", chapter, {
+            Color = rgb(white),
+            Thickness = 1.4,
+            Transparency = 0.72,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        local chapterText = label(chapter, DOORS[1].pill, 0.04, 0.17, 0.82, 0.66)
+        chapterText.ZIndex = 21
+        local chapterArrow = label(chapter, "▼", 0.86, 0.17, 0.10, 0.66, white, Enum.Font.GothamBlack)
+        chapterArrow.ZIndex = 21
         local chapterBtn = new("TextButton", chapter, {
             Name = "CambiarPuerta",
             Text = "",
             Size = u(1, 1),
             BackgroundTransparency = 1,
             AutoButtonColor = false,
-            ZIndex = 4,
+            ZIndex = 22,
         })
         left(label(group, "EN ESTE", 0, 0.11, 0.95, 0.165, white))
         local title = left(label(group, "PUEBLO", -0.006, 0.242, 0.98, 0.221, gold))
@@ -225,9 +235,65 @@ function Interface.start(apis)
                 { Transparency = 0.88 }
             ):Play()
         end
+        local dropW = 0.76
+        local dropH = 0.072 * #DOORS + 0.036
+        local dropdown = round(frame(group, 0, 0.088, dropW, dropH, "12112a", 0.03), 10)
+        dropdown.Name = "DesplegablePuertas"
+        dropdown.Visible = false
+        dropdown.ZIndex = 30
+        dropdown.ClipsDescendants = true
+        local dropdownStroke = new("UIStroke", dropdown, {
+            Color = rgb(DOORS[1].accent),
+            Thickness = 1.8,
+            Transparency = 0.18,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        new("UIPadding", dropdown, {
+            PaddingTop = UDim.new(0, 6),
+            PaddingBottom = UDim.new(0, 6),
+            PaddingLeft = UDim.new(0, 6),
+            PaddingRight = UDim.new(0, 6),
+        })
+        new("UIListLayout", dropdown, {
+            FillDirection = Enum.FillDirection.Vertical,
+            Padding = UDim.new(0, 5),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
         local doorIndex = 1
+        local dropdownOpen = false
+        local lastDoorSwitch = os.clock()
+        local dropdownRows = {}
+        local function refreshDropdownRows()
+            local cur = DOORS[doorIndex]
+            dropdownStroke.Color = rgb(cur.accent)
+            for idx, r in dropdownRows do
+                local active = idx == doorIndex
+                local d = DOORS[idx]
+                r.btn.BackgroundColor3 = rgb(active and "28254d" or "181632")
+                r.stroke.Color = rgb(active and d.accent or "3c3866")
+                r.stroke.Transparency = active and 0.08 or 0.55
+                r.check.Visible = active
+            end
+        end
+        local function setDropdownOpen(open)
+            dropdownOpen = open
+            Tween:Create(chapterArrow, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Rotation = open and 180 or 0,
+            }):Play()
+            if open then
+                refreshDropdownRows()
+                dropdown.Size = UDim2.fromScale(dropW, 0.01)
+                dropdown.Visible = true
+                Tween:Create(dropdown, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                    Size = UDim2.fromScale(dropW, dropH),
+                }):Play()
+            else
+                dropdown.Visible = false
+            end
+        end
         local function showDoor(idx)
             doorIndex = ((idx - 1) % #DOORS) + 1
+            lastDoorSwitch = os.clock()
             local d = DOORS[doorIndex]
             Tween:Create(chapter, TweenInfo.new(0.28), { BackgroundColor3 = rgb(d.accent) }):Play()
             Tween:Create(copyBar, TweenInfo.new(0.28), { BackgroundColor3 = rgb(d.accent) }):Play()
@@ -237,22 +303,115 @@ function Interface.start(apis)
             I.bind(copyLine2, d.line2)
             I.bind(second, d.line3)
             eyes.Visible = d.showEyes
+            refreshDropdownRows()
         end
+        for idx, d in DOORS do
+            local row = new("TextButton", dropdown, {
+                Name = "OpcionPuerta" .. idx,
+                LayoutOrder = idx,
+                Size = UDim2.new(1, 0, 1 / #DOORS, -4),
+                BackgroundColor3 = rgb("181632"),
+                BackgroundTransparency = 0.04,
+                AutoButtonColor = false,
+                Text = "",
+                ZIndex = 31,
+            })
+            round(row, 8)
+            local rStroke = new("UIStroke", row, {
+                Color = rgb("3c3866"),
+                Thickness = 1.4,
+                Transparency = 0.55,
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            })
+            local accentPill = new("Frame", row, {
+                Size = UDim2.new(0, 6, 0.64, 0),
+                Position = UDim2.new(0, 7, 0.18, 0),
+                BackgroundColor3 = rgb(d.accent),
+                BorderSizePixel = 0,
+                ZIndex = 32,
+            })
+            round(accentPill, 999)
+            local rowText = left(label(row, d.pill, 0.07, 0.16, 0.80, 0.68, white, Enum.Font.GothamBlack))
+            rowText.ZIndex = 32
+            I.bind(rowText, d.pill)
+            local check = label(row, "✓", 0.88, 0.16, 0.09, 0.68, d.glow, Enum.Font.GothamBlack)
+            check.ZIndex = 32
+            check.Visible = idx == doorIndex
+            row.MouseEnter:Connect(function()
+                if idx ~= doorIndex then
+                    row.BackgroundColor3 = rgb("2a2752")
+                end
+            end)
+            row.MouseLeave:Connect(function()
+                if idx ~= doorIndex then
+                    row.BackgroundColor3 = rgb("181632")
+                end
+            end)
+            row.Activated:Connect(function()
+                showDoor(idx)
+                lastDoorSwitch = os.clock() + 1.5
+                setDropdownOpen(false)
+            end)
+            dropdownRows[idx] = { btn = row, stroke = rStroke, check = check }
+        end
+        refreshDropdownRows()
         chapterBtn.Activated:Connect(function()
-            showDoor(doorIndex + 1)
+            setDropdownOpen(not dropdownOpen)
+        end)
+        game:GetService("UserInputService").InputBegan:Connect(function(k, used)
+            if not dropdownOpen then
+                return
+            end
+            if (k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
+                setDropdownOpen(false)
+            elseif k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch then
+                local pos = k.Position
+                local dp, ds = dropdown.AbsolutePosition, dropdown.AbsoluteSize
+                local cp, cs = chapter.AbsolutePosition, chapter.AbsoluteSize
+                local inDrop = pos.X >= dp.X and pos.X <= dp.X + ds.X and pos.Y >= dp.Y and pos.Y <= dp.Y + ds.Y
+                local inChip = pos.X >= cp.X and pos.X <= cp.X + cs.X and pos.Y >= cp.Y and pos.Y <= cp.Y + cs.Y
+                if not inDrop and not inChip then
+                    setDropdownOpen(false)
+                end
+            end
+        end)
+        game:GetService("GuiService").MenuOpened:Connect(function()
+            if dropdownOpen then
+                setDropdownOpen(false)
+            end
+        end)
+        menu:GetPropertyChangedSignal("Visible"):Connect(function()
+            if not menu.Visible and dropdownOpen then
+                setDropdownOpen(false)
+            end
+        end)
+        group:GetPropertyChangedSignal("Visible"):Connect(function()
+            if not group.Visible and dropdownOpen then
+                setDropdownOpen(false)
+            end
         end)
         task.spawn(function()
             while menu.Parent do
-                task.wait(4.5)
-                if menu.Visible and group.Visible then
+                task.wait(0.5)
+                if menu.Visible and group.Visible and not dropdownOpen and (os.clock() - lastDoorSwitch) >= 4.5 then
                     showDoor(doorIndex + 1)
                 end
             end
         end)
         play, playText = button(group, "JUGAR    ›", 0, 0.762, 0.536, 0.143, gold, ink)
         play.Name = "Jugar"
+        play.Activated:Connect(function()
+            if dropdownOpen then
+                setDropdownOpen(false)
+            end
+        end)
         local help, helpText = button(group, "CÓMO JUGAR", 0.569, 0.762, 0.431, 0.143, "24223e", white)
         help.Name = "ComoJugar"
+        help.Activated:Connect(function()
+            if dropdownOpen then
+                setDropdownOpen(false)
+            end
+        end)
         helpText.Size = u(0.88, 0.52)
         helpText.Position = u(0.06, 0.24)
         new("UIStroke", help, { Color = rgb("958aa8"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
