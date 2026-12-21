@@ -40,17 +40,21 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
         PlayerState.sync(player)
     end)
 
-    remotes.BuyEgg.OnServerEvent:Connect(function(player: Player, eggId: any)
+    remotes.BuyEgg.OnServerEvent:Connect(function(player: Player, eggId: any, quoted: any)
         local egg = if type(eggId) == "string" then Eggs.byId(eggId) else nil
         if not egg then
             return
         end
         local p = PlayerState.get(player)
-        if p.coins < egg.cost then
-            promptRobux(player, egg.id, egg.nameKey, egg.cost)
+        local price = Eggs.quote(egg, workspace:GetServerTimeNow())
+        if quoted ~= nil and price ~= quoted then
             return
         end
-        p.coins -= egg.cost
+        if p.coins < price then
+            promptRobux(player, egg.id, egg.nameKey, price)
+            return
+        end
+        p.coins -= price
         p.eggs[egg.id] = (p.eggs[egg.id] or 0) + 1
         PlayerState.sync(player)
     end)

@@ -34,8 +34,13 @@ function ModalRender.tab(
         eggControls.render(state, remotes, t, addCard)
         for _, egg in ipairs(Eggs.list()) do
             local qty = (state.eggs and state.eggs[egg.id]) or 0
-            addCard(t(egg.nameKey) .. "\n" .. t("buy") .. " " .. tostring(egg.cost), UiTheme.BG_TOP, function()
-                remotes.BuyEgg:FireServer(egg.id)
+            local price, seconds = Eggs.quote(egg, workspace:GetServerTimeNow())
+            local text = t(egg.nameKey) .. "\n" .. t("buy") .. " " .. price
+            if seconds > 0 then
+                text ..= string.format("  -20%%\n%02d:%02d", math.floor(seconds / 60), seconds % 60)
+            end
+            addCard(text, if seconds > 0 then UiTheme.GOLD else UiTheme.BG_TOP, function()
+                remotes.BuyEgg:FireServer(egg.id, price)
             end)
             if qty > 0 then
                 addCard(t(egg.nameKey) .. " x" .. tostring(qty) .. "\n" .. t("hatch"), UiTheme.GREEN, function()

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Banana Astronaut is now available as an R15 skin.
+
+- One egg costs 20% fewer coins every half hour. The server rejects stale displayed prices after rotation.
+
 - Added Neon Cyber Cat, ambient music with a pause button, rising combo pitch, break and coin sounds, button clicks, boss alerts and rare hatch cues.
 
 - Nearby visible creatures hop locally as a unit. Falling meteors leave a short trail in their mutation color.

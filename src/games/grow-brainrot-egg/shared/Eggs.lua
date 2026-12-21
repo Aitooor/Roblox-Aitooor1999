@@ -68,4 +68,12 @@ function Eggs.byId(id: string): Egg?
     return BY_ID[id]
 end
 
+function Eggs.quote(egg: Egg, now: number): (number, number)
+    local slot = math.floor(now / 1800)
+    if LIST[slot % #LIST + 1].id == egg.id then
+        return math.floor(egg.cost * 0.8), (slot + 1) * 1800 - math.floor(now)
+    end
+    return egg.cost, 0
+end
+
 return Eggs
