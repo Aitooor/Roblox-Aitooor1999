@@ -1284,11 +1284,42 @@ return function(state: Instance)
             for model, origin in poses do
                 if (camPos - origin.Position).Magnitude <= 135 then
                     local beat = t * 2 + origin.X
-                    model:PivotTo(
-                        origin
-                            * frame(0, 0.19 * math.sin(beat), 0)
-                            * rotate(0, 0.24 * math.sin(beat * 0.6), 0.045 * math.cos(beat))
-                    )
+                    local targetCF = origin
+                        * frame(0, 0.19 * math.sin(beat), 0)
+                        * rotate(0, 0.24 * math.sin(beat * 0.6), 0.045 * math.cos(beat))
+                    if model.Name == "Alas" then
+                        local centro = model:FindFirstChild("Centro")
+                        local alaIzq = model:FindFirstChild("AlaIzq")
+                        local alaDer = model:FindFirstChild("AlaDer")
+                        if
+                            centro
+                            and centro:IsA("Model")
+                            and alaIzq
+                            and alaIzq:IsA("Model")
+                            and alaDer
+                            and alaDer:IsA("Model")
+                        then
+                            local scale = (model:GetAttribute("Tam") :: number?) or model:GetScale()
+                            local phase = t * 2.8
+                            local flap = 0.24 + math.sin(phase) * 0.22
+                            local lift = math.cos(phase) * 0.05
+                            centro:PivotTo(targetCF)
+                            alaIzq:PivotTo(
+                                targetCF
+                                    * frame(-0.34 * scale, 0.14 * scale, 0.06 * scale)
+                                    * rotate(lift, flap, -flap * 0.16)
+                            )
+                            alaDer:PivotTo(
+                                targetCF
+                                    * frame(0.34 * scale, 0.14 * scale, 0.06 * scale)
+                                    * rotate(lift, -flap, flap * 0.16)
+                            )
+                        else
+                            model:PivotTo(targetCF)
+                        end
+                    else
+                        model:PivotTo(targetCF)
+                    end
                 end
             end
         end
