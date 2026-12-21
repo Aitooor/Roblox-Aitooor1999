@@ -13,7 +13,6 @@ local ModalPanels = {}
 local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
 end
-
 function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): any
     local currentTab: string? = nil
     local lastState: any = { coins = 0, ownedTools = {}, eggs = {}, collection = {}, rebirths = 0, rebirthCost = 5000 }
