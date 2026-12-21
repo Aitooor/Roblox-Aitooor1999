@@ -51,6 +51,21 @@ apply them.
 - Tooling: `tests/scripts/*.spec.mjs` (Node) and `*.spec.sh` (bash).
 - A bug fix gets a spec that fails before and passes after.
 
+## Versioning (SemVer 2.0.0)
+
+- Release versions use **Semantic Versioning 2.0.0**: `MAJOR.MINOR.PATCH[-prerelease][+p<PlaceVersion>]`.
+- Single source of truth for *Escapa de este pueblo*: `src/games/escapa-pueblo-test/shared/Version.lua`
+  (currently `0.9.0-dev`; becomes `1.0.0` on official production launch to `90894382439911`).
+- At runtime, `server/Bootstrap.server.lua` exposes `ReplicatedStorage:GetAttribute("GameVersion")`.
+- Roblox `PlaceVersion` (e.g. `119`, `120`) is **build metadata only** (`+p120`), never the release name.
+  Example in Swarm Hub notes, `CHANGELOG.md`, and `HistorialDeCambios`: `v0.9.0-dev+p120`.
+- Bump rules:
+  - `MAJOR`: first public launch (`1.0.0`), major season/overhaul, or breaking DataStore/save schema.
+  - `MINOR`: new gameplay features, doors, modes, cosmetics, shop systems, or UI overhauls (`0.9.0-dev` -> `0.10.0-dev`).
+  - `PATCH`: bug fixes, balance tweaks, i18n fixes, or HUD/visual polish (`0.9.0-dev` -> `0.9.1-dev`).
+  - `Prerelease`: `"dev"` in `Pueblo DEV`, `"beta.N"` / `"rc.N"` for staging, `nil` for official live releases.
+- The monorepo `CHANGELOG.md` keeps its own SemVer sequence (`3.10.1`, `[Unreleased]`) while noting game versions.
+
 ## Assets
 
 - Only free assets: Creator Store with `maxPrice=0`, CC0 kits. `AssetKit` is the registry.

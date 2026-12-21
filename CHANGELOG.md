@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ciudad now uses shorter streets, tracks survivors around corners and shows a single next objective. Guards can restore power if every citizen is down. The light pistol is hidden outside active Casa and Noche play without consuming inventory.
 
 ### Added
+- **SemVer 2.0.0 versioning policy** (`docs/CONVENTIONS.md`, `AGENTS.md`, `src/games/escapa-pueblo-test/shared/Version.lua`): established `MAJOR.MINOR.PATCH[-prerelease][+p<PlaceVersion>]` with *Escapa de este pueblo* baseline `0.9.0-dev`, runtime `ReplicatedStorage:GetAttribute("GameVersion")`, and unit tests (`tests/games/Version.spec.luau`). Roblox `PlaceVersion` is now build metadata only (`+p<N>`).
 - **Ciudad / Distrito 67 (`escapa-pueblo-test`, PR `#10`):**
   - Distinct roles (**Ingeniería**, **Guardia**, **Mensajero**) with `[F]` / gamepad `Y` skill shortcut and always-visible cooldown pill (`⏳ Xs`).
   - Guardia `1×` auto-shield feedback (`🛡️ ¡ESCUDO ACTIVADO! +300` pts + `2s` immunity).

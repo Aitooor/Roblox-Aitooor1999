@@ -101,6 +101,9 @@ docs/                       guides, conventions, plans, specs
    the official production place (`90894382439911`).
 7. Commit with Conventional Commits (`feat(scope): ...`, `fix(scope): ...`,
    `refactor(scope): ...`). Push to `origin/main` when the user asked for it.
+   Use **SemVer 2.0.0** (`MAJOR.MINOR.PATCH[-prerelease][+p<PlaceVersion>]`) as documented in
+   `docs/CONVENTIONS.md` and `src/games/escapa-pueblo-test/shared/Version.lua`; never use a raw
+   Roblox `PlaceVersion` (e.g., `v119`) as the release version name.
 8. If the Swarm Hub MCP/API (`https://aldoaitor.casaarias.eu`) is configured, call `hub_overview`
    at session start, acquire locks with `claim_acquire` before editing hot files, and call
    `handoff_sync` + `board_post` before finishing or switching AI apps.
