@@ -26,7 +26,7 @@ function GlobalAnnounce.Init(ctx: any): any
     local function broadcast(tier: string, title: string, message: string, actorName: string?)
         local item = Banner.build(config, tier, title, message, actorName)
         show:FireAllClients(item)
-        announced:Fire(item)
+        announced:fire(item)
     end
 
     local function announceDrop(player: Player, itemName: string, rarity: string, oddsLabel: string?)

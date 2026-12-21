@@ -5,8 +5,8 @@ local Theme = require(script.Parent.UiTheme)
 
 return function(gui: ScreenGui)
     local hp = Instance.new("Frame")
-    hp.Name, hp.Size = "PlayerHealth", UDim2.fromOffset(210, 24)
-    hp.Position, hp.BackgroundColor3 = UDim2.new(0.5, -105, 0, 110), Theme.BG_DARK
+    hp.Name, hp.Size = "PlayerHealth", UDim2.fromOffset(152, 24)
+    hp.Position, hp.BackgroundColor3 = UDim2.fromOffset(14, 14), Theme.BG_DARK
     hp.Visible, hp.Parent = false, gui
     Theme.corner(hp, 12)
     local fill = Instance.new("Frame")
@@ -39,7 +39,7 @@ return function(gui: ScreenGui)
         show("ComboMeter", not hidden and gui:GetAttribute("ShowCombo") == true)
         show("StatusBanner", not hidden and not fighting)
         show("BossBar", not hidden and fighting == true)
-        hp.Visible = not hidden and h ~= nil and h.Health < h.MaxHealth
+        hp.Visible = not hidden and h ~= nil
         if hp.Visible and h then
             local fraction = math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1)
             fill.Size = UDim2.fromScale(fraction, 1)

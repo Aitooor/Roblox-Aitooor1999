@@ -11,6 +11,8 @@ export type Profile = {
     ledger: any,
     unlockedZones: { [string]: boolean },
     challengeDone: boolean,
+    journeyProgress: number?,
+    journeyAlt: number?,
     starterEgg: boolean,
     playedSeconds: number,
     milestoneTimes: { [string]: number },
@@ -54,6 +56,7 @@ export type Profile = {
     giantEggEnergy: number?,
     giantEggLevel: number?,
     giantEggMutation: string?,
+    giantEggReserve: { [string]: number }?,
 }
 
 return {}

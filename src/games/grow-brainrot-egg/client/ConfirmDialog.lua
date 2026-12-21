@@ -8,6 +8,21 @@ local locale = game:GetService("LocalizationService").RobloxLocaleId
 local es = locale:sub(1, 2) == "es"
 
 local function describe(d: any): string
+    if d.kind == "sell" then
+        return string.format(
+            if es then "Vender %d mascotas\n+%d monedas\n−%d CPS" else "Sell %d pets\n+%d coins\n−%d CPS",
+            d.count,
+            d.payout,
+            d.loss
+        )
+    elseif d.kind == "feed" then
+        return string.format(
+            if es then "Alimentar huevo\n%s ×%d\n+%d energía" else "Feed egg\n%s ×%d\n+%d energy",
+            d.name,
+            d.count,
+            d.energy
+        )
+    end
     if d.kind == "rebirth" then
         local taskName = require(script.Parent.JourneyText)(d.challenge)
         local goal = (if d.ready then "✓ " else "• ") .. taskName

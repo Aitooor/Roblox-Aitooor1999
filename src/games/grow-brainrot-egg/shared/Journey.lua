@@ -8,12 +8,35 @@ function Journey.target(level: number): string
     if level == 1 then
         return "crystal"
     end
-    return ({ "boss", "nest", "crystal" })[(level - 2) % 3 + 1]
+    return ({ "boss", "smash", "hatch", "fusion", "crystal", "nest" })[(level - 2) % 6 + 1]
 end
 
-function Journey.record(p: any, event: string)
-    if Journey.target(p.rebirths) == event then
-        p.challengeDone = true
+function Journey.goal(level: number): number
+    return ({
+        smash = 8,
+        hatch = 3,
+        fusion = 1,
+        crystal = if level == 1 then 1 else 4,
+        nest = if level == 0 then 1 else 2,
+        boss = 1,
+    })[Journey.target(level)] or 1
+end
+
+function Journey.record(p: any, event: string, amount: number?)
+    if p.challengeDone then
+        return
+    end
+    local target = Journey.target(p.rebirths)
+    if target == "boss" and event == "crystal" then
+        p.journeyAlt = (p.journeyAlt or 0) + (amount or 1)
+        if p.journeyAlt >= 6 then
+            p.challengeDone = true
+        end
+    elseif target == event then
+        p.journeyProgress = (p.journeyProgress or 0) + (amount or 1)
+        if p.journeyProgress >= Journey.goal(p.rebirths) then
+            p.challengeDone = true
+        end
     end
 end
 
@@ -24,7 +47,11 @@ function Journey.ascend(p: any, expected: number, price: number): boolean
     p.rebirths += 1
     p.coins = 75
     p.challengeDone = false
+    p.journeyProgress, p.journeyAlt = 0, 0
     p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
+    if p.rebirths % 5 == 0 then
+        p.eggs.galaxy_egg = (p.eggs.galaxy_egg or 0) + 1
+    end
     return true
 end
 

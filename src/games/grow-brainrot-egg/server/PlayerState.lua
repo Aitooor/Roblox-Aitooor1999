@@ -15,6 +15,7 @@ export type Profile = PlayerTypes.Profile
 local FriendBoostService = require(script.Parent.FriendBoostService)
 local Storage = require(script.Parent.ProfileStorage)
 local newProfile = require(script.Parent.NewProfile)
+local PlotMilestones = require(script.Parent.PlotMilestones)
 local snapshot = require(script.Parent.ProfileSnapshot)
 local PlayerState = {}
 local profiles: { [Player]: Profile } = {}
@@ -76,6 +77,7 @@ function PlayerState.sync(player: Player)
         return
     end
     local p = PlayerState.get(player)
+    PlotMilestones.update(player, p.collection)
     if #p.creatures > 0 and not p.milestoneTimes.FirstPet then
         require(script.Parent.JourneyMetrics)(player, p, "FirstPet")
     end

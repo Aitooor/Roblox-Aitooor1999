@@ -41,8 +41,11 @@ function HitFeedback.start(remotes: { [string]: RemoteEvent }, gui: ScreenGui?)
     local burst = require(script.Parent.MeteorBurst)
     remotes.HitVfx.OnClientEvent:Connect(
         function(pos: Vector3, dmg: number, id: string, broken: boolean, isCrit: boolean?)
-            burst(pos, id, broken)
-            shakePower = math.min(0.65, shakePower + (if isCrit then 0.35 else 0.2))
+            local reduced = gui and gui:GetAttribute("ReducedEffects") == true
+            if not reduced then
+                burst(pos, id, broken)
+                shakePower = math.min(0.65, shakePower + (if isCrit then 0.35 else 0.2))
+            end
             showPopup(pos, dmg, isCrit)
             if bumpCombo then
                 bumpCombo()

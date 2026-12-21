@@ -7,6 +7,7 @@ local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRule
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
+local Patterns = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorPatterns)
 local PlayerState = require(script.Parent.PlayerState)
 local FunnelTracker = require(script.Parent.FunnelTracker)
 local QuestService = require(script.Parent.QuestService)
@@ -52,11 +53,21 @@ function MeteorDamage.apply(
     info: any,
     dmg: number,
     remotes: { [string]: RemoteEvent },
-    clearAndRespawn: (BasePart, any) -> ()
+    clearAndRespawn: (BasePart, any) -> (),
+    manual: boolean?
 )
     local combo, comboMult = bumpCombo(player)
     local isCrit = math.random() < 0.15
-    local finalDmg = math.max(1, math.floor((if isCrit then dmg * 3 else dmg) * comboMult))
+    local now = workspace:GetServerTimeNow()
+    local epoch = target:GetAttribute("PatternEpoch") or now
+    local phase, _, cycle = Patterns.window(now, epoch, target:GetAttribute("ZoneMult") == 3)
+    info.precision = info.precision or {}
+    local precise = manual and phase == "precision" and info.precision[player.UserId] ~= cycle
+    if precise then
+        info.precision[player.UserId] = cycle
+    end
+    local factor = if precise then 1.5 elseif phase == "covered" then 0.8 else 1
+    local finalDmg = math.max(1, math.floor((if isCrit then dmg * 3 else dmg) * comboMult * factor))
     local broken = info.hp <= finalDmg
     remotes.HitVfx:FireClient(player, target.Position, finalDmg, info.mutId, broken, isCrit, combo)
     info.hp -= finalDmg
@@ -65,11 +76,13 @@ function MeteorDamage.apply(
         target.Size = Vector3.one * (3.45 + 0.75 * math.max(0, info.hp / math.max(1, info.maxHp)))
     end
     if broken then
+        local journey = require(ReplicatedStorage.Games.GrowBrainrotEgg.Journey)
+        journey.record(p, "smash")
         local mut = Mutations.byId(info.mutId) or Mutations.list()[1]
         local zMult = tonumber(target:GetAttribute("ZoneMult")) or 1
         PlayerState.addCoins(player, math.floor(18 * mut.mult * zMult * comboMult))
         if zMult == 3 then
-            require(game.ReplicatedStorage.Games.GrowBrainrotEgg.Journey).record(p, "crystal")
+            journey.record(p, "crystal")
         end
         p.passXp += 1
         p.essences[mut.id] = (p.essences[mut.id] or 0) + 1

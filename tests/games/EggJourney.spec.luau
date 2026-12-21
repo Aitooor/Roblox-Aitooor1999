@@ -26,14 +26,16 @@ restore(other, { creatures = { { cps = 10 } }, coins = 5 })
 assert(not other.starterEgg and other.creatures[1].baseCps == 10)
 assert(not journey.unlock(other, gate) and other.coins == 5)
 p.creatures = { { baseCps = 42 } }
-for level, goal in { "nest", "crystal", "boss", "nest", "crystal", "boss" } do
+for level, goal in { "nest", "crystal", "boss", "smash", "hatch", "fusion", "crystal", "nest", "boss" } do
     local n = level - 1
     local price = mathRules.rebirthCost(n)
     assert(journey.target(n) == goal)
     p.coins = price
     journey.record(p, "wrong")
     assert(not journey.ascend(p, n, price))
-    journey.record(p, goal)
+    for _ = 1, journey.goal(n) do
+        journey.record(p, goal)
+    end
     p.coins -= 1
     assert(not journey.ascend(p, n, price))
     p.coins += 1

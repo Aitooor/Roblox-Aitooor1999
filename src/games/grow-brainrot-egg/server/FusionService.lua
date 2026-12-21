@@ -30,6 +30,7 @@ function FusionService.start(remotes: { [string]: RemoteEvent }, announceFn: ((s
             return
         end
         p.creatures = nextList :: { PlayerTypes.CreatureEntry }
+        require(ReplicatedStorage.Games.GrowBrainrotEgg.Journey).record(p, "fusion")
         CreatureSpawn.refresh(player, p.creatures)
         QuestService.record(player, "fuse_1", 1)
         remotes.ToastMsg:FireClient(player, string.format("★ Fused %s (%s)!", b.name, string.upper(nextMut.id)))

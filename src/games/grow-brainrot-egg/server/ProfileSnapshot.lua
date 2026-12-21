@@ -26,6 +26,8 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         coins = p.coins,
         starterEgg = p.starterEgg,
         challengeDone = p.challengeDone,
+        journeyProgress = p.journeyProgress or 0,
+        journeyAlt = p.journeyAlt or 0,
         unlockedZones = p.unlockedZones,
         cps = cps,
         essences = p.essences,
@@ -34,6 +36,7 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         eggs = p.eggs,
         creatureCount = #p.creatures,
         creatures = sliceCreatures(p.creatures),
+        petStacks = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetSort).stacks(p.creatures),
         autoSell = p.autoSell,
         autoSmash = p.autoSmash,
         collection = p.collection,
@@ -60,7 +63,7 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         toolEnchant = p.toolEnchant,
         giantEgg = (function()
             local lv = p.giantEggLevel or 1
-            local en = p.giantEggEnergy or 0
+            local en = GiantEggRules.total(GiantEggRules.reserve(p))
             local goal = GiantEggRules.energyGoal(lv)
             local stage = GiantEggRules.stageFor(en, goal)
             return { energy = en, goal = goal, stage = stage, level = lv, mutation = p.giantEggMutation or "normal" }

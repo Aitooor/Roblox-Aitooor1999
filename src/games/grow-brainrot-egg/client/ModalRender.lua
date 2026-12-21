@@ -31,7 +31,16 @@ function ModalRender.tab(
     if ModalStore.render(tab, state, remotes, t, add) then
         return
     end
-    if tab == "pets" then
+    if tab == "settings" then
+        local gui = game.Players.LocalPlayer.PlayerGui:FindFirstChild("GrowBrainrotHud")
+        if gui then
+            local reduced = gui:GetAttribute("ReducedEffects") == true
+            add("EFECTOS REDUCIDOS\n" .. (if reduced then "ON" else "OFF"), UiTheme.GREEN, function()
+                gui:SetAttribute("ReducedEffects", not reduced)
+                navigate("settings")
+            end)
+        end
+    elseif tab == "pets" then
         require(script.Parent.PetInventoryCards)(state, remotes, add, navigate)
     elseif tab == "tools" then
         local ench = EnchantRules.byId(state.toolEnchant)

@@ -37,7 +37,7 @@ function UiTheme.responsiveScale(gui: ScreenGui)
     local function update()
         local cam = workspace.CurrentCamera
         if cam then
-            scale.Scale = math.clamp(math.min(cam.ViewportSize.X / 1100, cam.ViewportSize.Y / 680), 0.65, 1.15)
+            scale.Scale = math.clamp(math.min(cam.ViewportSize.X / 1000, cam.ViewportSize.Y / 460), 0.65, 1.15)
         end
     end
     update()

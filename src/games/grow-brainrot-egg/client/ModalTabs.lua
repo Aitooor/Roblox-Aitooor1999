@@ -10,6 +10,7 @@ local TABS = {
     { id = "book", key = "collection" },
     { id = "avatars", key = "avatars" },
     { id = "store", key = "store" },
+    { id = "settings", label = "AJUSTES" },
 }
 local EXTRA_TITLES: { [string]: string } = {
     pets = "MIS PETS BRAINROT",
@@ -21,6 +22,7 @@ local EXTRA_TITLES: { [string]: string } = {
     fuse = "FUSIÓN x3",
     rebirth = "RENACER",
     trade = "INTERCAMBIO",
+    settings = "AJUSTES",
 }
 
 local function makeHint(parent: Instance, text: string, order: number)

@@ -8,6 +8,9 @@ local labels = {
     gift = { "Hatch your free egg", "Abre tu huevo gratis" },
     mine = { "Smash a meteor", "Rompe un meteoro" },
     upgrade = { "Upgrade your pickaxe", "Mejora tu pico" },
+    smash = { "Break meteors", "Rompe meteoros" },
+    hatch = { "Hatch eggs", "Abre huevos" },
+    fusion = { "Fuse pets", "Fusiona mascotas" },
 }
 return function(key: string): string
     local row = (labels :: { [string]: { string } })[key]

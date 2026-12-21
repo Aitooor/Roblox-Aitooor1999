@@ -63,4 +63,75 @@ function GiantEggRules.hatchRewardCoins(level: number, mutMult: number): number
     return math.floor(250 * lv * mult)
 end
 
+-- Reserve energy by mutation so overflow survives hatching and saving.
+function GiantEggRules.reserve(p: any): { [string]: number }
+    if type(p.giantEggReserve) == "table" then
+        return table.clone(p.giantEggReserve)
+    end
+    local amount = math.max(0, math.floor(tonumber(p.giantEggEnergy) or 0))
+    local id = if MUT_RANK[p.giantEggMutation] then p.giantEggMutation else "normal"
+    return if amount > 0 then { [id] = amount } else {}
+end
+
+function GiantEggRules.total(reserve: { [string]: number }): number
+    local n = 0
+    for id, amount in pairs(reserve) do
+        if MUT_RANK[id] and type(amount) == "number" and amount > 0 then
+            n += math.floor(amount)
+        end
+    end
+    return n
+end
+
+function GiantEggRules.dominant(reserve: { [string]: number }): string
+    local best = "normal"
+    for id, amount in pairs(reserve) do
+        if MUT_RANK[id] and amount > 0 and MUT_RANK[id] > MUT_RANK[best] then
+            best = id
+        end
+    end
+    return best
+end
+
+function GiantEggRules.energyOf(id: string): number
+    return MUT_ENERGY[id] or 0
+end
+
+function GiantEggRules.add(reserve: { [string]: number }, id: string, count: number): number
+    local energy = MUT_ENERGY[id]
+    if not energy or count <= 0 then
+        return 0
+    end
+    local added = energy * math.floor(count)
+    reserve[id] = (reserve[id] or 0) + added
+    return added
+end
+
+function GiantEggRules.hatch(reserve: { [string]: number }, level: number): string?
+    local goal = GiantEggRules.energyGoal(level)
+    if GiantEggRules.total(reserve) < goal then
+        return nil
+    end
+    local ids = {}
+    for id in pairs(MUT_RANK) do
+        table.insert(ids, id)
+    end
+    table.sort(ids, function(a, b)
+        return MUT_RANK[a] < MUT_RANK[b]
+    end)
+    local best = "normal"
+    for _, id in ids do
+        local used = math.min(goal, reserve[id] or 0)
+        if used > 0 then
+            best = id
+            reserve[id] -= used
+            goal -= used
+        end
+        if goal == 0 then
+            break
+        end
+    end
+    return best
+end
+
 return GiantEggRules

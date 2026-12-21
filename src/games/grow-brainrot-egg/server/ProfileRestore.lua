@@ -14,7 +14,7 @@ return function(profile: any, data: any)
                 flags[tonumber(id) or 0] = flag
             end
             profile[key] = flags
-        elseif profile[key] ~= nil then
+        elseif key == "giantEggReserve" or profile[key] ~= nil then
             profile[key] = value
         end
     end

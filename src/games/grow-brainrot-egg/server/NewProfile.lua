@@ -15,6 +15,8 @@ return function(): PlayerTypes.Profile
         creatures = {},
         unlockedZones = {},
         challengeDone = false,
+        journeyProgress = 0,
+        journeyAlt = 0,
         starterEgg = true,
         playedSeconds = 0,
         milestoneTimes = {},

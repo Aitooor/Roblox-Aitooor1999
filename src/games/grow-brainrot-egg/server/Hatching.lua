@@ -48,6 +48,7 @@ return function(remotes: { [string]: RemoteEvent })
             p.starterEgg = false
         end
         p.eggs[egg.id] -= count
+        require(ReplicatedStorage.Games.GrowBrainrotEgg.Journey).record(p, "hatch", count)
         local results = {}
         local luck = PlayerState.luck(p, FriendBoostService.count(player))
         for i = 1, count do

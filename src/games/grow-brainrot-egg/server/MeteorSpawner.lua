@@ -11,6 +11,7 @@ local MeteorSpawner = {}
 local meteors: { [BasePart]: any }, bossCallback: ((Player, number) -> ())?, rng = {}, nil, Random.new()
 
 function MeteorSpawner.registerBoss(part: BasePart, hp: number)
+    part:SetAttribute("PatternEpoch", workspace:GetServerTimeNow())
     meteors[part] = { hp = hp, maxHp = hp, mutId = "galaxy", isBoss = true }
 end
 function MeteorSpawner.clearBoss(part: BasePart)
@@ -18,6 +19,7 @@ function MeteorSpawner.clearBoss(part: BasePart)
 end
 local function spawnMeadow(idx: number)
     local part, info = MeadowMeteors(idx)
+    part:SetAttribute("PatternEpoch", workspace:GetServerTimeNow())
     meteors[part] = info
 end
 
@@ -31,6 +33,7 @@ function MeteorSpawner.spawnOnPlot(plot: PlotBuilder.Plot)
             end, luck, Events.currentBonus())
             local hp = math.floor(25 * mut.mult)
             local part = require(script.Parent.MeteorPart)(plot, name, i, mut)
+            part:SetAttribute("PatternEpoch", workspace:GetServerTimeNow())
             meteors[part] = { hp = hp, maxHp = hp, mutId = mut.id, plot = plot }
         end
     end
@@ -46,7 +49,14 @@ function MeteorSpawner.findNearest(pos: Vector3, maxDist: number): BasePart?
     return best
 end
 
-function MeteorSpawner.damageAny(plr: Player, p: PlayerState.Profile, target: BasePart, dmg: number, remotes: any)
+function MeteorSpawner.damageAny(
+    plr: Player,
+    p: PlayerState.Profile,
+    target: BasePart,
+    dmg: number,
+    remotes: any,
+    manual: boolean?
+)
     local info = meteors[target]
     if not info or not target.Parent then
         return
@@ -64,7 +74,7 @@ function MeteorSpawner.damageAny(plr: Player, p: PlayerState.Profile, target: Ba
         elseif plot then
             MeteorSpawner.spawnOnPlot(plot)
         end
-    end)
+    end, manual)
 end
 
 function MeteorSpawner.start(remotes: { [string]: RemoteEvent }, onBossHit: (Player, number) -> ())
@@ -91,7 +101,7 @@ function MeteorSpawner.start(remotes: { [string]: RemoteEvent }, onBossHit: (Pla
         local p, tool, dmg = PlayerState.get(plr), MeteorDamage.toolAndDmg(PlayerState.get(plr))
         if os.clock() - p.lastHit >= tool.cooldown * 0.7 then
             p.lastHit = os.clock()
-            MeteorSpawner.damageAny(plr, p, target, dmg * 2, remotes)
+            MeteorSpawner.damageAny(plr, p, target, dmg * 2, remotes, true)
         end
     end)
 end

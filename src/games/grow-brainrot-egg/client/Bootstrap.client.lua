@@ -38,6 +38,8 @@ end, function()
 end)
 modals = ModalPanels.build(hud.gui, remotes)
 require(script.Parent.ConfirmDialog)(hud.gui, remotes.ConfirmAction)
+require(script.Parent.GiantFeedPicker)(hud.gui, remotes.FeedGiantEgg)
+require(script.Parent.PatternView)(hud.gui)
 
 if booted.apis and booted.apis.Audio then
     require(script.Parent.EggAudio)(hud.gui, remotes, booted.apis.Audio)

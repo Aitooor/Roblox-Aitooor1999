@@ -48,6 +48,7 @@ return function(remotes: any, spawnBossFn: any, announceFn: any, triggerShowerFn
             p.luckBoostUntil = math.max(p.luckBoostUntil, os.time()) + 1800
         elseif key == "skip_rebirth" then
             p.challengeDone = false
+            p.journeyProgress, p.journeyAlt = 0, 0
             p.rebirths += 1
             p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
         elseif key == "secret_egg_pack" then

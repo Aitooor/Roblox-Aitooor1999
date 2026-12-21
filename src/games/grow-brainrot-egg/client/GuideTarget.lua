@@ -65,17 +65,31 @@ return function(s: any): Vector3?
             goal, target = "mine", nearest(pos, false)
         end
         detail = "  •  " .. s.giantEgg.energy .. "/" .. s.giantEgg.goal
+    elseif goal == "smash" then
+        target = nearest(pos, pos.Z < -171)
+    elseif goal == "hatch" then
+        target = pad("Egg_meteor_egg")
+    elseif goal == "fusion" then
+        target = pad("Fuse")
     else
-        local gate = if pos.Z > -171 then 2 elseif goal == "boss" and pos.Z > -269 then 3 else nil
+        local waiting = goal == "boss" and (player:GetAttribute("BossWait") or 0) > 0
+        local gate = if pos.Z > -171 then 2 elseif goal == "boss" and not waiting and pos.Z > -269 then 3 else nil
         local map = workspace:FindFirstChild("PhysicalMap")
         local door = gate and map and map:FindFirstChild("ZoneGateBarrier_" .. gate)
         if door and door:IsA("BasePart") then
             target = door.Position
+        elseif waiting then
+            goal, target = "crystal", nearest(pos, true)
+            detail = "  •  Jefe " .. tostring(player:GetAttribute("BossWait")) .. "s"
         elseif goal == "crystal" then
             target = nearest(pos, true)
         else
             target = Vector3.new(0, 5, -320)
         end
+    end
+    local original = Journey.target(s.rebirths)
+    if not s.starterEgg and not s.challengeDone and goal == original then
+        detail ..= "  •  " .. tostring(s.journeyProgress or 0) .. "/" .. tostring(Journey.goal(s.rebirths))
     end
     player:SetAttribute("JourneyHint", text(goal) .. detail)
     return target

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local PetSort = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetSort)
 local CreatureSpawn = require(script.Parent.CreatureSpawn)
 local PlayerState = require(script.Parent.PlayerState)
+local Confirm = require(script.Parent.ConfirmAction)
 
 local PetManager = {}
 
@@ -25,13 +26,28 @@ local function sellWeak(player: Player, remotes: { [string]: RemoteEvent })
         remotes.ToastMsg:FireClient(player, "No weak normal pets to sell!")
         return
     end
-    p.creatures = kept
-    CreatureSpawn.refresh(player, p.creatures)
-    if payout > 0 then
+    local signature = PetSort.signature(p.creatures)
+    local after = table.clone(p)
+    after.creatures = kept
+    local loss = PlayerState.cpsOf(p) - PlayerState.cpsOf(after)
+    Confirm.ask(player, remotes, {
+        kind = "sell",
+        count = soldCount,
+        payout = payout,
+        loss = loss,
+        cost = 0,
+        balance = p.coins,
+    }, function()
+        if PetSort.signature(p.creatures) ~= signature then
+            remotes.ToastMsg:FireClient(player, "El inventario cambió. Revisa la venta de nuevo.")
+            return
+        end
+        p.creatures = kept
+        CreatureSpawn.refresh(player, p.creatures)
         PlayerState.addCoins(player, payout)
-    end
-    remotes.ToastMsg:FireClient(player, string.format("Sold %d weak pets for $%d!", soldCount, payout))
-    PlayerState.sync(player)
+        remotes.ToastMsg:FireClient(player, string.format("Vendidas %d mascotas por %d monedas", soldCount, payout))
+        PlayerState.sync(player)
+    end)
 end
 
 function PetManager.start(remotes: { [string]: RemoteEvent })
