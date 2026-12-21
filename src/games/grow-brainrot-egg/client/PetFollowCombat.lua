@@ -84,9 +84,12 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
                 local at = p.attackPos + Vector3.new(0, hop, 0)
                 targetCf = CFrame.lookAt(at, at + root.CFrame.LookVector) * CFrame.Angles(0, math.pi, 0)
             else
-                local row, col = math.floor((p.slot - 1) / 4), (p.slot - 1) % 4
+                -- Keep companions beside the player and ahead of the camera.
+                local row, lane = math.floor((p.slot - 1) / 4), (p.slot - 1) % 4
+                local side = if lane % 2 == 0 then -1 else 1
+                local x = side * (5.2 + math.floor(lane / 2) * 2.8)
                 local bob = math.sin(now * 3.8 + p.slot) * 0.42
-                targetCf = root.CFrame * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
+                targetCf = root.CFrame * CFrame.new(x, 1.2 + bob, -1.5 - row * 3)
             end
             p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.2))
         end

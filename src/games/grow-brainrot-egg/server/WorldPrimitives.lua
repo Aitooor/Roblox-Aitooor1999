@@ -28,6 +28,7 @@ function WorldPrimitives.sign(parent: BasePart, text: string, color: Color3, off
     lbl.TextColor3, lbl.Font, lbl.TextScaled, lbl.Text = color, Enum.Font.GothamBlack, true, text
     lbl.TextStrokeColor3, lbl.TextStrokeTransparency = rgb(18, 22, 36), 0.12
     lbl.Parent = gui
+    return gui
 end
 
 function WorldPrimitives.prompt(parent: Instance, action: string, obj: string, tab: string): ProximityPrompt

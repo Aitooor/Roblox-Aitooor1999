@@ -25,6 +25,10 @@ local function findLabel(partName: string): TextLabel?
     local world = Workspace:FindFirstChild("BrainrotWorld")
     local body = if world then world:FindFirstChild(partName) else nil
     local gui = if body then body:FindFirstChildWhichIsA("BillboardGui") else nil
+    if gui then
+        gui.Size = UDim2.fromOffset(180, 28)
+        gui.MaxDistance = 18
+    end
     return if gui then gui:FindFirstChildWhichIsA("TextLabel") else nil
 end
 

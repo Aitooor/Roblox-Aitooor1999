@@ -30,7 +30,8 @@ function GuideBeam.start()
         NumberSequenceKeypoint.new(1, 0.2),
     })
     beam.LightEmission, beam.Parent = 0.45, anchor
-    RunService.Heartbeat:Connect(function()
+    local elapsed = 0
+    RunService.Heartbeat:Connect(function(dt)
         local hrp = Players.LocalPlayer.Character
             and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
         if not hrp then
@@ -41,6 +42,12 @@ function GuideBeam.start()
             a0.Parent, a0.Position = hrp, Vector3.new(0, -2.5, 0)
         end
         local target = destination
+        elapsed += dt
+        if elapsed >= 0.5 then
+            elapsed = 0
+            local distance = if target then math.floor((target - hrp.Position).Magnitude + 0.5) else nil
+            Players.LocalPlayer:SetAttribute("JourneyDistance", distance)
+        end
         if target then
             anchor.Position = target + Vector3.new(0, 0.4, 0)
             beam.Enabled = (target - hrp.Position).Magnitude > 6

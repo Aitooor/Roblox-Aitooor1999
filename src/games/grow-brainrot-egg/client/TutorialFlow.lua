@@ -1,6 +1,7 @@
 --!strict
 local Theme = require(script.Parent.UiTheme)
 local player = game.Players.LocalPlayer
+local spanish = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
 local TutorialFlow = {}
 local token = 0
 function TutorialFlow.notify(gui: ScreenGui, text: string)
@@ -16,31 +17,49 @@ end
 function TutorialFlow.start(gui: ScreenGui)
     local hint = Instance.new("TextButton")
     hint.Name = "NextGoal"
-    hint.Size, hint.Position = UDim2.fromOffset(420, 46), UDim2.new(0.5, -210, 1, -64)
+    hint.Size, hint.Position = UDim2.fromOffset(340, 58), UDim2.new(0.5, -170, 1, -76)
     hint.BackgroundColor3, hint.BackgroundTransparency = Theme.BG_DARK, 0.12
-    hint.TextColor3, hint.Font, hint.TextScaled = Theme.TEXT, Enum.Font.GothamBold, true
+    hint.Text, hint.AutoButtonColor = "", false
     hint.Parent = gui
+    local title = Instance.new("TextLabel")
+    title.Size, title.Position = UDim2.new(1, -24, 0, 17), UDim2.fromOffset(12, 4)
+    title.BackgroundTransparency, title.TextColor3 = 1, Theme.GOLD
+    title.Font, title.TextSize, title.TextXAlignment = Enum.Font.GothamBold, 11, Enum.TextXAlignment.Left
+    title.Parent = hint
+    local body = Instance.new("TextLabel")
+    body.Size, body.Position = UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 22)
+    body.BackgroundTransparency, body.TextColor3 = 1, Theme.TEXT
+    body.Font, body.TextSize, body.TextXAlignment = Enum.Font.GothamBold, 17, Enum.TextXAlignment.Left
+    body.TextTruncate, body.Parent = Enum.TextTruncate.AtEnd, hint
     local gift = require(script.Parent.JourneyText)("gift")
     local remote = game.ReplicatedStorage.GrowBrainrotRemotes.HatchEgg
     hint.Activated:Connect(function()
-        if player:GetAttribute("StarterEgg") and hint.Text == gift then
+        if player:GetAttribute("StarterEgg") and body.Text == gift then
             remote:FireServer("meteor_egg")
         end
     end)
     Theme.corner(hint, 18)
     Theme.stroke(hint, Theme.BORDER, 2)
-    local pad = Instance.new("UIPadding")
-    pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
-    pad.PaddingTop, pad.PaddingBottom, pad.Parent = UDim.new(0, 5), UDim.new(0, 5), hint
     local function update()
-        hint.Text = gui:GetAttribute("Notice") or player:GetAttribute("JourneyHint") or ""
-        hint.Visible = hint.Text ~= "" and not gui:GetAttribute("HudHidden")
-        hint.Selectable, hint.AutoButtonColor = hint.Text == gift, hint.Text == gift
-        hint.BackgroundColor3 = if hint.Text == gift then Color3.fromRGB(21, 155, 105) else Theme.BG_DARK
+        local notice = gui:GetAttribute("Notice")
+        body.Text = notice or player:GetAttribute("JourneyHint") or ""
+        hint.Visible = body.Text ~= "" and not gui:GetAttribute("HudHidden")
+        local canHatch = body.Text == gift and player:GetAttribute("StarterEgg") == true
+        hint.Selectable, hint.AutoButtonColor = canHatch, canHatch
+        title.Text = if notice
+            then (if spanish then "AVISO" else "NOTICE")
+            elseif canHatch then (if spanish then "OBJETIVO  •  PULSA PARA ABRIR" else "GOAL  •  TAP TO HATCH")
+            else (if spanish then "OBJETIVO" else "GOAL")
+        local distance = player:GetAttribute("JourneyDistance")
+        if not notice and not canHatch and type(distance) == "number" then
+            title.Text ..= "  •  " .. tostring(distance) .. " studs"
+        end
+        hint.BackgroundColor3 = if canHatch then Color3.fromRGB(21, 110, 82) else Theme.BG_DARK
     end
     gui:GetAttributeChangedSignal("HudHidden"):Connect(update)
     gui:GetAttributeChangedSignal("Notice"):Connect(update)
     player:GetAttributeChangedSignal("JourneyHint"):Connect(update)
+    player:GetAttributeChangedSignal("JourneyDistance"):Connect(update)
     update()
     task.spawn(require(script.Parent.ArrivalView), gui)
 end
