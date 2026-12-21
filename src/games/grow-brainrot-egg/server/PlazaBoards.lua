@@ -1,22 +1,27 @@
 --!strict
--- Leaderboards grounded on Terrain with sturdy posts and Spanish titles.
+-- Leaderboards anchored at MapAnchors.Board_* facing the plaza.
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local WP = require(script.Parent.WorldPrimitives)
 local rgb = Color3.fromRGB
 
-local function groundY(x: number, z: number, fallback: number): number
+local function anchorPos(name: string, fallback: Vector3): Vector3
+    local anchors = Workspace:FindFirstChild("MapAnchors")
+    local mk = if anchors then anchors:FindFirstChild(name) else nil
+    if mk and mk:IsA("BasePart") then
+        return mk.Position
+    end
     local rp = RaycastParams.new()
     rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { Workspace.Terrain }
-    local hit = Workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -120, 0), rp)
-    return if hit then hit.Position.Y else fallback
+    local hit = Workspace:Raycast(Vector3.new(fallback.X, 60, fallback.Z), Vector3.new(0, -120, 0), rp)
+    return if hit then hit.Position else fallback
 end
 
-local function board(world: Folder, x: number, title: string, tint: Color3)
-    local gy = groundY(x, -35, 5.85)
-    local slab = WP.part(world, title, Vector3.new(12, 8, 0.7), Vector3.new(x, gy + 6.2, -35), rgb(25, 17, 58))
-    slab.CFrame = CFrame.lookAt(slab.Position, Vector3.new(0, gy + 6.2, 14))
+local function board(world: Folder, anchorName: string, fx: number, title: string, tint: Color3)
+    local base = anchorPos(anchorName, Vector3.new(fx, 6, 56))
+    local slab = WP.part(world, title, Vector3.new(12, 8, 0.7), base + Vector3.new(0, 6.2, 0), rgb(25, 17, 58))
+    slab.CFrame = CFrame.lookAt(slab.Position, Vector3.new(0, slab.Position.Y, 0))
     for _, sx in { -4.6, 4.6 } do
         local post =
             WP.part(world, "BoardPost", Vector3.new(0.8, 3.4, 0.8), slab.Position, rgb(112, 74, 46), Enum.Material.Wood)
@@ -59,9 +64,9 @@ local function board(world: Folder, x: number, title: string, tint: Color3)
 end
 
 return function(world: Folder)
-    local coins = board(world, -13.5, "MONEDAS", rgb(255, 201, 60))
-    local rebirths = board(world, 0, "RENACIMIENTOS", rgb(76, 255, 204))
-    local hits = board(world, 13.5, "DA\u{00D1}O AL JEFE", rgb(255, 105, 181))
+    local coins = board(world, "Board_Coins", -13.5, "MONEDAS", rgb(255, 201, 60))
+    local rebirths = board(world, "Board_Rebirths", 0, "RENACIMIENTOS", rgb(76, 255, 204))
+    local hits = board(world, "Board_Damage", 13.5, "DA\u{00D1}O AL JEFE", rgb(255, 105, 181))
     while world.Parent do
         coins("PlazaCoins")
         rebirths("PlazaRebirths")

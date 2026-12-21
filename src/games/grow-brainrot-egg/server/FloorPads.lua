@@ -1,5 +1,5 @@
 --!strict
--- Physical floor pads grounded via terrain raycast: wide spacing, distinct egg tiers, Spanish labels.
+-- Sleek glowing circular interaction rings anchored to MapAnchors (nearby-only signs, MaxDistance=28).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -18,38 +18,39 @@ local EGG_COLORS = {
     rgb(255, 216, 77),
 }
 
-local function groundY(x: number, z: number, fallback: number): number
+local function anchorPos(name: string, fallback: Vector3): Vector3
+    local anchors = Workspace:FindFirstChild("MapAnchors")
+    local mk = if anchors then anchors:FindFirstChild(name) else nil
+    if mk and mk:IsA("BasePart") then
+        return mk.Position
+    end
     local rp = RaycastParams.new()
     rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { Workspace.Terrain }
-    local hit = Workspace:Raycast(v(x, 60, z), v(0, -120, 0), rp)
-    return if hit then hit.Position.Y + 0.15 else fallback
+    local hit = Workspace:Raycast(v(fallback.X, 60, fallback.Z), v(0, -120, 0), rp)
+    return if hit then hit.Position + v(0, 0.15, 0) else fallback
 end
 
-local function makePad(root: Folder, name: string, pos: Vector3, c: Color3, title: string, sub: string, mesh: string?)
+local function makeRing(root: Folder, name: string, pos: Vector3, c: Color3, title: string, sub: string, mesh: string?)
+    local rot = CFrame.Angles(0, 0, math.pi / 2)
     local rim = Instance.new("Part")
-    rim.Name, rim.Size, rim.Anchored = name .. "_Rim", v(6.6, 0.72, 6.6), true
-    rim.Position, rim.Color, rim.Material = pos - v(0, 0.14, 0), c, Enum.Material.Neon
+    rim.Name, rim.Shape, rim.Size, rim.Anchored = name .. "_Rim", Enum.PartType.Cylinder, v(0.22, 6.2, 6.2), true
+    rim.CFrame, rim.Color, rim.Material = CFrame.new(pos) * rot, c, Enum.Material.Neon
     rim.CanCollide, rim.CanTouch, rim.CanQuery, rim.Parent = false, false, false, root
     local pad = Instance.new("Part")
-    pad.Name, pad.Size, pad.Anchored = name, v(5.8, 0.84, 5.8), true
-    pad.Position, pad.Color, pad.Material = pos, c:Lerp(rgb(28, 32, 52), 0.35), Enum.Material.SmoothPlastic
-    pad.Parent = root
-    local sg = Instance.new("SurfaceGui")
-    sg.Face, sg.AlwaysOnTop, sg.Parent = Enum.NormalId.Top, false, pad
-    local lbl = Instance.new("TextLabel")
-    lbl.Size, lbl.BackgroundTransparency = UDim2.fromScale(0.92, 0.85), 1
-    lbl.Position, lbl.Font, lbl.TextScaled = UDim2.fromScale(0.04, 0.08), Enum.Font.GothamBlack, true
-    lbl.TextColor3, lbl.TextStrokeTransparency = Color3.new(1, 1, 1), 0.15
-    lbl.Text, lbl.Parent = title .. "\n" .. sub, sg
+    pad.Name, pad.Shape, pad.Size, pad.Anchored = name, Enum.PartType.Cylinder, v(0.32, 5.4, 5.4), true
+    pad.CFrame, pad.Color, pad.Material =
+        CFrame.new(pos) * rot, c:Lerp(rgb(28, 32, 52), 0.45), Enum.Material.SmoothPlastic
+    pad.Transparency, pad.Parent = 0.25, root
     local bb = Instance.new("BillboardGui")
-    bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromScale(6.2, 1.45), v(0, 4.5, 0), 50, pad
-    local bl = lbl:Clone()
-    bl.Size, bl.Position, bl.Text = UDim2.fromScale(1, 1), UDim2.new(), title .. " " .. sub
-    bl.TextColor3, bl.TextStrokeColor3, bl.TextStrokeTransparency =
-        c:Lerp(Color3.new(1, 1, 1), 0.35), rgb(18, 22, 36), 0.08
-    bl.Parent = bb
+    bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(170, 38), v(0, 4.6, 0), 28, pad
+    local bl = Instance.new("TextLabel")
+    bl.Size, bl.BackgroundColor3, bl.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(20, 16, 48), 0.12
+    bl.Font, bl.TextScaled, bl.Text = Enum.Font.GothamBlack, true, title .. " " .. sub
+    bl.TextColor3, bl.Parent = c:Lerp(Color3.new(1, 1, 1), 0.35), bb
+    local uc, us = Instance.new("UICorner"), Instance.new("UIStroke")
+    uc.CornerRadius, uc.Parent, us.Color, us.Thickness, us.Parent = UDim.new(0.45, 0), bl, c, 2, bl
     if mesh then
-        MeshHelper.clone(mesh, pad, CFrame.new(pos + v(0, 2.3, 0)), c, 0.78)
+        MeshHelper.clone(mesh, pad, CFrame.new(pos + v(0, 2.2, 0)), c, 0.85)
     end
     return pad
 end
@@ -69,27 +70,25 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Workspace
     local root = world:FindFirstChild("FloorPads") or Instance.new("Folder")
     root.Name, root.Parent = "FloorPads", world
-    local y = 5.95
-    local eggOffsets = { v(14, 0, 20), v(22, 0, 10), v(25, 0, 0), v(22, 0, -10), v(14, 0, -20) }
+    local eggOffsets = { v(38, 6.2, 22), v(44, 6.2, 11), v(46, 6.2, 0), v(44, 6.2, -11), v(38, 6.2, -22) }
     for i, egg in ipairs(Eggs.list()) do
-        local off = eggOffsets[i] or v(20, 0, -22 + (i - 1) * 10)
-        local x, z, c = center.X + off.X, center.Z + off.Z, EGG_COLORS[((i - 1) % #EGG_COLORS) + 1]
-        local pos = v(x, groundY(x, z, y), z)
-        local pad = makePad(root, "Pad_Egg_" .. egg.id, pos, c, "HUEVO", tostring(egg.cost), "BrainrotEgg")
+        local pos = anchorPos("Pad_Egg_" .. i, eggOffsets[i] or center + v(40, 0, -22 + (i - 1) * 10))
+        local c = EGG_COLORS[((i - 1) % #EGG_COLORS) + 1]
+        local pad = makeRing(root, "Pad_Egg_" .. egg.id, pos, c, "HUEVO", tostring(egg.cost), "BrainrotEgg")
         onTouch(pad, function(p)
             FloorPadActions.hatch(p, egg, remotes)
         end)
     end
     local extras = {
-        { "Pad_UpgradeTool", -16, 12, rgb(72, 194, 255), "PICO", "+UP", "CosmicPickaxe", FloorPadActions.upgradeTool },
-        { "Pad_Fuse", -16, 0, rgb(198, 102, 255), "FUSI\u{00D3}N", "x3", "CrystalCluster", FloorPadActions.fuse },
-        { "Pad_Rebirth", -16, -12, rgb(255, 174, 58), "RENACER", "x2", "MeteorRock", FloorPadActions.rebirth },
+        { "Pad_UpgradeTool", v(-33.5, 6.2, -18), rgb(72, 194, 255), "PICO", "+UP", nil, FloorPadActions.upgradeTool },
+        { "Pad_Fuse", v(-33.5, 6.2, 10), rgb(198, 102, 255), "FUSI\u{00D3}N", "x3", nil, FloorPadActions.fuse },
+        { "Pad_Rebirth", v(-33.5, 6.2, 24), rgb(255, 174, 58), "RENACER", "x2", nil, FloorPadActions.rebirth },
     }
     for _, ex in ipairs(extras) do
-        local x, z = center.X + ex[2], center.Z + ex[3]
-        local pad = makePad(root, ex[1], v(x, groundY(x, z, y), z), ex[4], ex[5], ex[6], ex[7])
+        local pos = anchorPos(ex[1], ex[2])
+        local pad = makeRing(root, ex[1], pos, ex[3], ex[4], ex[5], ex[6])
         onTouch(pad, function(plr)
-            ex[8](plr, remotes)
+            ex[7](plr, remotes)
         end)
     end
 end

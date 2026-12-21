@@ -1,24 +1,77 @@
 --!strict
--- Animated R15 shopkeeper NPCs grounded on Terrain with crisp Spanish greeting signs.
+-- Animated R15 shopkeeper NPCs anchored at MapAnchors.Npc_* (nearby-only signs, MaxDistance=26).
 local RS, RunService, WS =
     game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("Workspace")
 local PlazaNpcs = {}
 local v, rgb = Vector3.new, Color3.fromRGB
 local idleConn: RBXScriptConnection? = nil
 local SPOTS = {
-    { id = "1", name = "NpcTools", x = -22, z = 4, text = "\u{00A1}MEJORAR!", color = rgb(82, 232, 255) },
-    { id = "2", name = "NpcEggs", x = 26, z = -14, text = "\u{00A1}HUEVOS!", color = rgb(82, 255, 168) },
-    { id = "3", name = "NpcWheel", x = -21, z = 14, text = "\u{00A1}RULETA!", color = rgb(255, 206, 56) },
-    { id = "4", name = "NpcAvatars", x = 26, z = 12, text = "\u{00A1}SKINS!", color = rgb(255, 96, 198) },
-    { id = "5", name = "NpcRebirth", x = 6, z = -26, text = "\u{00A1}RENACER!", color = rgb(188, 112, 255) },
-    { id = "6", name = "NpcFuse", x = -22, z = -10, text = "\u{00A1}FUSI\u{00D3}N x3!", color = rgb(255, 196, 64) },
+    {
+        id = "1",
+        name = "NpcTools",
+        anchor = "Npc_1",
+        x = -37,
+        z = -15,
+        text = "\u{00A1}MEJORAR!",
+        color = rgb(82, 232, 255),
+    },
+    {
+        id = "2",
+        name = "NpcEggs",
+        anchor = "Npc_2",
+        x = 34,
+        z = -8,
+        text = "\u{00A1}HUEVOS!",
+        color = rgb(82, 255, 168),
+    },
+    {
+        id = "3",
+        name = "NpcWheel",
+        anchor = "Npc_3",
+        x = -30,
+        z = 32,
+        text = "\u{00A1}RULETA!",
+        color = rgb(255, 206, 56),
+    },
+    {
+        id = "4",
+        name = "NpcAvatars",
+        anchor = "Npc_4",
+        x = -37,
+        z = -1,
+        text = "\u{00A1}SKINS!",
+        color = rgb(255, 96, 198),
+    },
+    {
+        id = "5",
+        name = "NpcRebirth",
+        anchor = "Npc_5",
+        x = -37,
+        z = 27,
+        text = "\u{00A1}RENACER!",
+        color = rgb(188, 112, 255),
+    },
+    {
+        id = "6",
+        name = "NpcFuse",
+        anchor = "Npc_6",
+        x = -37,
+        z = 13,
+        text = "\u{00A1}FUSI\u{00D3}N x3!",
+        color = rgb(255, 196, 64),
+    },
 }
 
-local function groundY(x: number, z: number, fallback: number): number
+local function anchorPos(spot: any): Vector3
+    local anchors = WS:FindFirstChild("MapAnchors")
+    local mk = if anchors then anchors:FindFirstChild(spot.anchor) else nil
+    if mk and mk:IsA("BasePart") then
+        return mk.Position + v(0, 3.0, 0)
+    end
     local rp = RaycastParams.new()
     rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { WS.Terrain }
-    local hit = WS:Raycast(v(x, 60, z), v(0, -120, 0), rp)
-    return if hit then hit.Position.Y else fallback
+    local hit = WS:Raycast(v(spot.x, 60, spot.z), v(0, -120, 0), rp)
+    return v(spot.x, (if hit then hit.Position.Y else 5.85) + 3.0, spot.z)
 end
 
 local function addGreeting(npc: Model, text: string, color: Color3)
@@ -27,12 +80,12 @@ local function addGreeting(npc: Model, text: string, color: Color3)
         return
     end
     local gui = Instance.new("BillboardGui")
-    gui.Size, gui.StudsOffset, gui.MaxDistance, gui.Parent = UDim2.fromScale(5.4, 1.25), v(0, 3.3, 0), 42, head
+    gui.Size, gui.StudsOffset, gui.MaxDistance, gui.Parent = UDim2.fromScale(4.6, 1.1), v(0, 3.2, 0), 26, head
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(18, 14, 48), 0.08
     lbl.TextColor3, lbl.Font, lbl.TextScaled, lbl.Text, lbl.Parent = color, Enum.Font.GothamBlack, true, text, gui
     local uc, us = Instance.new("UICorner"), Instance.new("UIStroke")
-    uc.CornerRadius, uc.Parent, us.Color, us.Thickness, us.Parent = UDim.new(0, 10), lbl, color, 2.2, lbl
+    uc.CornerRadius, uc.Parent, us.Color, us.Thickness, us.Parent = UDim.new(0, 10), lbl, color, 2, lbl
 end
 
 local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
@@ -53,9 +106,9 @@ local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
     if not (root and root:IsA("BasePart")) then
         return npc:Destroy(), nil
     end
-    local y = groundY(spot.x, spot.z, 5.85) + 3.0
+    local pos = anchorPos(spot)
     npc.PrimaryPart, root.Anchored = root, true
-    local baseCf = CFrame.lookAt(v(spot.x, y, spot.z), v(0, y, 0))
+    local baseCf = CFrame.lookAt(pos, v(0, pos.Y, 0))
     npc:PivotTo(baseCf)
     addGreeting(npc, spot.text, spot.color)
     return npc, baseCf

@@ -1,5 +1,5 @@
 --!strict
--- Places stylized 3D reward chests grounded on Terrain (Free Hourly + VIP Gold) on the sunny plaza.
+-- Places stylized 3D reward chests at MapAnchors (nearby-only signs, Spanish labels).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -12,13 +12,18 @@ local WP = require(script.Parent.WorldPrimitives)
 
 local ChestService = {}
 local v, rgb = Vector3.new, Color3.fromRGB
-local VIP_OFFER = { itemId = "vip", label = "VIP Tag+Aura", coinCost = 0, robuxPrice = 349 }
+local VIP_OFFER = { itemId = "vip", label = "VIP + Aura", coinCost = 0, robuxPrice = 349 }
 
-local function groundY(x: number, z: number, fallback: number): number
+local function anchorPos(name: string, fallback: Vector3): Vector3
+    local anchors = Workspace:FindFirstChild("MapAnchors")
+    local mk = if anchors then anchors:FindFirstChild(name) else nil
+    if mk and mk:IsA("BasePart") then
+        return mk.Position
+    end
     local rp = RaycastParams.new()
     rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { Workspace.Terrain }
-    local hit = Workspace:Raycast(v(x, 60, z), v(0, -120, 0), rp)
-    return if hit then hit.Position.Y else fallback
+    local hit = Workspace:Raycast(v(fallback.X, 60, fallback.Z), v(0, -120, 0), rp)
+    return if hit then hit.Position else fallback
 end
 
 local function formatWait(seconds: number): string
@@ -43,9 +48,12 @@ local function buildChest(root: Instance, name: string, pos: Vector3, glowC: Col
     end
     local light = Instance.new("PointLight")
     light.Color, light.Brightness, light.Range, light.Parent = glowC, 1.2, 12, body
-    WP.sign(body, title, glowC, 3.0)
+    local gui = WP.sign(body, title, glowC, 3.0)
+    if gui and gui:IsA("BillboardGui") then
+        gui.MaxDistance = 30
+    end
     local pp = Instance.new("ProximityPrompt")
-    pp.ActionText, pp.ObjectText, pp.RequiresLineOfSight = "Claim", title, false
+    pp.ActionText, pp.ObjectText, pp.RequiresLineOfSight = "Reclamar", title, false
     pp.MaxActivationDistance, pp.HoldDuration, pp.Parent = 12, 0, body
     return pp
 end
@@ -62,33 +70,37 @@ local function handleClaim(player: Player, chestId: string, remotes: { [string]:
             remotes.RobuxPrompt:FireClient(player, VIP_OFFER)
         elseif reason == "cooldown" then
             local loc = player.LocaleId
-            local title = LocalePack.t(loc, spec.id)
-            remotes.ToastMsg:FireClient(player, `{title}: {LocalePack.t(loc, "chest_wait")} {formatWait(waitLeft)}`)
+            remotes.ToastMsg:FireClient(
+                player,
+                `{LocalePack.t(loc, spec.id)}: {LocalePack.t(loc, "chest_wait")} {formatWait(waitLeft)}`
+            )
         end
         return
     end
-    local profileAny: any = p
-    profileAny.chestClaims = if type(profileAny.chestClaims) == "table" then profileAny.chestClaims else {}
-    profileAny.chestClaims[chestId] = now
+    local pa: any = p
+    pa.chestClaims = if type(pa.chestClaims) == "table" then pa.chestClaims else {}
+    pa.chestClaims[chestId] = now
     local coins = ChestRules.coinReward(spec, p.rebirths)
     PlayerState.addCoins(player, coins)
     p.eggs[spec.eggId] = (p.eggs[spec.eggId] or 0) + 1
     p.freeSpins += spec.spins
     local loc = player.LocaleId
-    local coinLbl, spinLbl = LocalePack.t(loc, "coins"), LocalePack.t(loc, "spins")
     remotes.ToastMsg:FireClient(
         player,
-        `{LocalePack.t(loc, "chest_claimed")} +{coins} {coinLbl}, +1, +{spec.spins} {spinLbl}`
+        `{LocalePack.t(loc, "chest_claimed")} +{coins} {LocalePack.t(loc, "coins")}, +{spec.spins} {LocalePack.t(
+            loc,
+            "spins"
+        )}`
     )
     PlayerState.sync(player)
 end
 
-function ChestService.start(center: Vector3, remotes: { [string]: RemoteEvent })
+function ChestService.start(_center: Vector3, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Instance.new("Folder")
     world.Name, world.Parent = "BrainrotWorld", Workspace
-    local fx, fz, vx, vz = center.X - 24, center.Z + 18, center.X + 24, center.Z + 18
-    local freeP = buildChest(world, "FreeChest", v(fx, groundY(fx, fz, 5.8), fz), rgb(82, 224, 255), "COFRE GRATIS")
-    local vipP = buildChest(world, "VipChest", v(vx, groundY(vx, vz, 5.8), vz), rgb(255, 212, 68), "COFRE VIP")
+    local freeP =
+        buildChest(world, "FreeChest", anchorPos("FreeChest", v(-16, 6, 46)), rgb(82, 224, 255), "COFRE GRATIS")
+    local vipP = buildChest(world, "VipChest", anchorPos("VipChest", v(16, 6, 46)), rgb(255, 212, 68), "COFRE VIP")
     freeP.Triggered:Connect(function(player: Player)
         handleClaim(player, "free_chest", remotes)
     end)

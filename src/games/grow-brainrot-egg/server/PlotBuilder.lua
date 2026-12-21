@@ -1,5 +1,5 @@
 --!strict
--- Builds the Cosmic Plaza and 6 private plots, and assigns plots per player.
+-- Preserves physical Studio map when Workspace.PhysicalMap exists; otherwise builds Cosmic Plaza.
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
@@ -29,8 +29,18 @@ function PlotBuilder.build(): (Vector3, { Plot })
     local root = Instance.new("Folder")
     root.Name = "BrainrotWorld"
     root.Parent = Workspace
-    require(script.Parent.CosmicLighting)()
-    WP.buildPlaza(root)
+
+    local hasPhysical = Workspace:FindFirstChild("PhysicalMap") ~= nil
+    local anchors = Workspace:FindFirstChild("MapAnchors")
+    local bossMarker = if anchors then anchors:FindFirstChild("BossCenter") else nil
+    local bossCenter = if bossMarker and bossMarker:IsA("BasePart")
+        then bossMarker.Position
+        else Vector3.new(0, 6.2, -148)
+
+    if not hasPhysical then
+        require(script.Parent.CosmicLighting)()
+        WP.buildPlaza(root)
+    end
     task.spawn(require(script.Parent.PlazaBoards), root)
 
     table.clear(plots)
@@ -40,9 +50,11 @@ function PlotBuilder.build(): (Vector3, { Plot })
         local folder = Instance.new("Folder")
         folder.Name = "Plot" .. tostring(i)
         folder.Parent = root
-        require(script.Parent.PlotIsland)(folder, origin)
-        PlotDecor.decorate(folder, i, origin, ang)
-        PlazaProps.buildIncubator(folder, origin + Vector3.new(-9, 1, -8))
+        if not hasPhysical then
+            require(script.Parent.PlotIsland)(folder, origin)
+            PlotDecor.decorate(folder, i, origin, ang)
+            PlazaProps.buildIncubator(folder, origin + Vector3.new(-9, 1, -8))
+        end
         table.insert(plots, {
             index = i,
             origin = origin,
@@ -63,7 +75,7 @@ function PlotBuilder.build(): (Vector3, { Plot })
             playerPlot[plr] = nil
         end
     end)
-    return Vector3.new(0, 4.5, 0), plots
+    return bossCenter, plots
 end
 
 function PlotBuilder.assign(player: Player): Plot?

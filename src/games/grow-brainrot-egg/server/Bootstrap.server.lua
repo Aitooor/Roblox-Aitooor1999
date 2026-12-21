@@ -34,7 +34,7 @@ local TradeService = require(script.Parent.TradeService)
 
 local bossCenter = PlotBuilder.build()
 local bw = workspace:FindFirstChild("BrainrotWorld")
-if bw and bw:IsA("Folder") then
+if bw and bw:IsA("Folder") and not workspace:FindFirstChild("PhysicalMap") then
     require(script.Parent.PlazaDecor).build(bw)
 end
 local booted = Runner.startServer(Game)
