@@ -43,6 +43,37 @@ local function rankInfo(level, escapes)
     end
     return "⭐", "NOVATO", Color3.fromRGB(230, 236, 255)
 end
+local function computeTitleOffset(p, ch, head)
+    local baseTop = head.Size.Y * 0.5
+    local topY = baseTop
+    local suit = p:GetAttribute("TrajeActivo") or 0
+    local suitTop = ({
+        [1] = 2.55,
+        [2] = 2.65,
+        [3] = 2.25,
+        [4] = 1.95,
+        [5] = 3.15,
+    })[suit]
+    if suitTop then
+        topY = math.max(topY, suitTop)
+    end
+    local cabeza = p:GetAttribute("Cabeza")
+    if type(cabeza) == "string" and cabeza ~= "" then
+        topY = math.max(topY, 2.65)
+    end
+    for _, item in ch:GetChildren() do
+        if item:IsA("Accessory") then
+            local handle = item:FindFirstChild("Handle")
+            if handle and handle:IsA("BasePart") and handle.Transparency < 0.95 then
+                local rel = handle.Position.Y + handle.Size.Y * 0.5 - head.Position.Y
+                if rel > baseTop and rel < 4.5 then
+                    topY = math.max(topY, rel)
+                end
+            end
+        end
+    end
+    return math.max(2.35, topY + 1.45)
+end
 local function updateTitle(p)
     local ch = p.Character
     local head = ch and ch:FindFirstChild("Head")
@@ -57,7 +88,7 @@ local function updateTitle(p)
         gui = Instance.new("BillboardGui")
         gui.Name = "TituloAura"
         gui.Size = UDim2.fromOffset(260, 74)
-        gui.StudsOffset = Vector3.new(0, 2.35, 0)
+        gui.StudsOffset = Vector3.zero
         gui.MaxDistance = 42
         gui.AlwaysOnTop = false
         gui.LightInfluence = 0
@@ -359,6 +390,8 @@ local function updateTitle(p)
             end
         end
     end
+    gui.StudsOffset = Vector3.zero
+    gui.StudsOffsetWorldSpace = Vector3.new(0, computeTitleOffset(p, ch, head), 0)
     local inPlaza = partida ~= nil and partida:GetAttribute("Fase") == "Plaza"
     local hidden = p:GetAttribute("EnCiudad") == true
         or p:GetAttribute("EnCeredy") == true
@@ -366,12 +399,29 @@ local function updateTitle(p)
     gui.Enabled = inPlaza and not hidden
 end
 local function watchPlayer(p)
-    p.CharacterAdded:Connect(function(ch)
-        if ch:WaitForChild("Head", 5) then
+    local function bindCharacter(ch)
+        if not ch or ch:GetAttribute("_TituloBound") then
+            return
+        end
+        ch:SetAttribute("_TituloBound", true)
+        ch.ChildAdded:Connect(function(child)
+            if child:IsA("Accessory") or child.Name == "Disfraz" then
+                task.defer(updateTitle, p)
+            end
+        end)
+        ch.ChildRemoved:Connect(function(child)
+            if child:IsA("Accessory") or child.Name == "Disfraz" then
+                task.defer(updateTitle, p)
+            end
+        end)
+        if ch:FindFirstChild("Head") or ch:WaitForChild("Head", 5) then
             updateTitle(p)
         end
+    end
+    p.CharacterAdded:Connect(function(ch)
+        task.spawn(bindCharacter, ch)
     end)
-    for _, attr in { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto", "TagActivo", "EstadoActivo" } do
+    for _, attr in { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto", "TagActivo", "EstadoActivo", "Cabeza", "TrajeActivo" } do
         p:GetAttributeChangedSignal(attr):Connect(function()
             updateTitle(p)
         end)
@@ -387,12 +437,7 @@ local function watchPlayer(p)
         end
     end)
     if p.Character then
-        task.spawn(function()
-            local ch = p.Character
-            if ch and (ch:FindFirstChild("Head") or ch:WaitForChild("Head", 5)) then
-                updateTitle(p)
-            end
-        end)
+        task.spawn(bindCharacter, p.Character)
     end
 end
 for _, p in Players:GetPlayers() do
