@@ -45,6 +45,7 @@ local function rankInfo(level, escapes)
 end
 local function computeTitleOffset(p, ch, head)
     local baseTop = head.Size.Y * 0.5
+    local headScale = math.clamp(math.max(head.Size.Y * 0.92, math.min(head.Size.X, head.Size.Z) * 0.86), 0.55, 1.75)
     local topY = baseTop
     local suit = p:GetAttribute("TrajeActivo") or 0
     local suitTop = ({
@@ -55,11 +56,12 @@ local function computeTitleOffset(p, ch, head)
         [5] = 3.15,
     })[suit]
     if suitTop then
-        topY = math.max(topY, suitTop)
+        topY = math.max(topY, suitTop * headScale)
     end
     local cabeza = p:GetAttribute("Cabeza")
     if type(cabeza) == "string" and cabeza ~= "" then
-        topY = math.max(topY, 2.65)
+        local crownScale = math.clamp(math.max(head.Size.Y, math.min(head.Size.X, head.Size.Z)) / 1.15, 0.62, 1.50)
+        topY = math.max(topY, baseTop + 1.45 * crownScale)
     end
     for _, item in ch:GetChildren() do
         if item:IsA("Accessory") then
@@ -501,9 +503,11 @@ return function(ch, id, preview)
             return part
         end
     end
-    local headScale = math.clamp(math.max(head.Size.X * 0.56, head.Size.Y * 0.96), 0.95, 1.32)
+    local headScale = math.clamp(math.max(head.Size.Y * 0.92, math.min(head.Size.X, head.Size.Z) * 0.86), 0.55, 1.75)
     local b = tailor(head, headScale)
-    local q = tailor(body, math.clamp(math.max(body.Size.X * 0.53, body.Size.Z * 0.9), 0.94, 1.35))
+    local refH = body.Name == "UpperTorso" and 1.65 or 2.0
+    local bodyScale = math.clamp(math.max(body.Size.X / 2.0, body.Size.Y / refH, body.Size.Z / 1.05), 0.55, 1.75)
+    local q = tailor(body, bodyScale)
     local function gem(base, x, y, z, size, color)
         return base("Gema", x, y, z, size, size, 0.12, color, "Neon", R(0, 0, pi / 4))
     end
@@ -526,7 +530,7 @@ return function(ch, id, preview)
         local side = s > 0 and "Left" or "Right"
         local arm = ch:FindFirstChild(side .. "LowerArm") or ch:FindFirstChild(side .. " Arm")
         if arm then
-            local sleeve = tailor(arm, math.clamp(arm.Size.X, 0.69, 1.13))
+            local sleeve = tailor(arm, math.clamp(math.max(arm.Size.X, arm.Size.Z), 0.45, 1.65))
             sleeve("Brazal", 0, -0.13, 0, 1.05, 0.54, 1.11, coat, "Fabric")
             sleeve("Ribete", 0, -0.37, 0, 1.1, 0.13, 1.15, jewel, "Metal")
         end

@@ -198,6 +198,7 @@ end
 return function(state, ui, hud, screen, I)
     controls(state, ui, hud, screen, I)
     local models = {}
+    local wingState = {}
     local wheel, base
     local function delete(p)
         if models[p] then
@@ -206,6 +207,23 @@ return function(state, ui, hud, screen, I)
             end
             models[p] = nil
         end
+        wingState[p] = nil
+    end
+    local function getVisibleHeadTop(ch, head)
+        local baseTop = head.Size.Y * 0.5
+        local topY = baseTop
+        for _, item in ch:GetChildren() do
+            if item:IsA("Accessory") then
+                local handle = item:FindFirstChild("Handle")
+                if handle and handle:IsA("BasePart") and handle.Transparency < 0.95 then
+                    local rel = handle.Position.Y + handle.Size.Y * 0.5 - head.Position.Y
+                    if rel > baseTop and rel < 2.2 then
+                        topY = math.max(topY, rel)
+                    end
+                end
+            end
+        end
+        return topY
     end
     game.Players.PlayerRemoving:Connect(delete)
     local run = game:GetService("RunService")
@@ -221,8 +239,21 @@ return function(state, ui, hud, screen, I)
             if not root or not h then
                 continue
             end
+            local head = ch:FindFirstChild("Head")
+            local charH = h.HipHeight + root.Size.Y + (head and head.Size.Y or 1.2)
+            local cScale = math.clamp(charH / 5.0, 0.72, 1.35)
+            if carpet:GetAttribute("Tam") ~= cScale then
+                carpet:ScaleTo(cScale)
+                carpet:SetAttribute("Tam", cScale)
+            end
             local leg = ch:FindFirstChild("Left Leg")
-            local offset = h.HipHeight + root.Size.Y * 0.5 + 0.23 + (leg and leg.Size.Y or 0)
+            local foot = ch:FindFirstChild("LeftFoot") or ch:FindFirstChild("RightFoot")
+            local offset
+            if foot then
+                offset = math.max(1.2, (root.Position.Y - (foot.Position.Y - foot.Size.Y * 0.5)) + 0.14 * cScale)
+            else
+                offset = h.HipHeight + root.Size.Y * 0.5 + 0.18 * cScale + (leg and leg.Size.Y or 0)
+            end
             carpet:PivotTo(root.CFrame * C(0, -offset, 0))
         end
     end)
@@ -258,6 +289,7 @@ return function(state, ui, hud, screen, I)
                 delete(p)
                 continue
             end
+            local torso = ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso") or r
             models[p] = models[p] or {}
             local group = models[p]
             for _, it in catalog.items do
@@ -271,6 +303,9 @@ return function(state, ui, hud, screen, I)
                         o:Destroy()
                         group[it.id] = nil
                     end
+                    if it.slot == "Espalda" then
+                        wingState[p] = nil
+                    end
                     continue
                 end
                 local fresh = not o
@@ -283,7 +318,9 @@ return function(state, ui, hud, screen, I)
                     o.Parent = workspace
                 end
                 if it.slot == "Pet" then
-                    local cf = r.CFrame * C(2.8, 0.12 + 0.36 * math.sin(t * 3), 2.2) * R(0, math.pi, 0)
+                    local sideX = math.max(2.2, torso.Size.X * 1.15 + 0.85)
+                    local hoverY = (head.Position.Y - r.Position.Y) - 0.35 + 0.30 * math.sin(t * 3)
+                    local cf = r.CFrame * C(sideX, hoverY, 2.0) * R(0, math.pi, 0)
                     if fresh or (o:GetPivot().Position - cf.Position).Magnitude > 18 then
                         o:PivotTo(cf)
                     else
@@ -292,14 +329,51 @@ return function(state, ui, hud, screen, I)
                 elseif it.slot == "Vuelo" then
                     continue
                 elseif it.slot == "Espalda" then
-                    local scale = plaza and 0.76 or 0.49
+                    local bodyScale = math.clamp((torso.Size.X * 0.5 + torso.Size.Y * 0.5) / 1.8, 0.55, 1.45)
+                    local scale = bodyScale * (plaza and 0.78 or 0.56)
                     if o:GetAttribute("Tam") ~= scale then
                         o:ScaleTo(scale)
                         o:SetAttribute("Tam", scale)
                     end
-                    o:PivotTo(r.CFrame * C(0, 0.15, 0.9))
+                    local backZ = torso.Size.Z * 0.5 + 0.08 * scale
+                    local upY = torso.Name == "UpperTorso" and torso.Size.Y * 0.08 or torso.Size.Y * 0.22
+                    local baseCf = torso.CFrame * C(0, upY, backZ)
+                    local centro = o:FindFirstChild("Centro")
+                    local alaIzq = o:FindFirstChild("AlaIzq")
+                    local alaDer = o:FindFirstChild("AlaDer")
+                    if centro and alaIzq and alaDer then
+                        local ws = wingState[p]
+                        if not ws then
+                            ws = { phase = 0, amp = 0.14 }
+                            wingState[p] = ws
+                        end
+                        local spd = Vector2.new(r.AssemblyLinearVelocity.X, r.AssemblyLinearVelocity.Z).Magnitude
+                        local air = p:GetAttribute("Volando") == true or h.FloorMaterial == Enum.Material.Air
+                        local freq, targetAmp = 2.1, 0.14
+                        if air then
+                            freq, targetAmp = 8.2, 0.44
+                        elseif spd > 4 then
+                            freq, targetAmp = 5.4, 0.28
+                        end
+                        ws.phase += dt * freq
+                        ws.amp += (targetAmp - ws.amp) * math.min(1, dt * 8)
+                        local flap = 0.26 + math.sin(ws.phase) * ws.amp
+                        local lift = math.cos(ws.phase) * ws.amp * 0.22
+                        centro:PivotTo(baseCf)
+                        alaIzq:PivotTo(baseCf * C(-0.34 * scale, 0.14 * scale, 0.06 * scale) * R(lift, flap, -flap * 0.16))
+                        alaDer:PivotTo(baseCf * C(0.34 * scale, 0.14 * scale, 0.06 * scale) * R(lift, -flap, flap * 0.16))
+                    else
+                        o:PivotTo(baseCf)
+                    end
                 else
-                    o:PivotTo(head.CFrame * C(0, 1.31 + 0.11 * math.sin(t * 3), 0))
+                    local headScale = math.clamp(math.max(head.Size.Y, math.min(head.Size.X, head.Size.Z)) / 1.15, 0.62, 1.50)
+                    local crownScale = headScale * 0.85
+                    if o:GetAttribute("Tam") ~= crownScale then
+                        o:ScaleTo(crownScale)
+                        o:SetAttribute("Tam", crownScale)
+                    end
+                    local topY = getVisibleHeadTop(ch, head)
+                    o:PivotTo(head.CFrame * C(0, topY + 0.36 * headScale + 0.07 * math.sin(t * 3), 0))
                 end
             end
         end
