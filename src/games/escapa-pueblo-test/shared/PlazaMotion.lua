@@ -188,11 +188,7 @@ local function avoidStatue(pos: Vector3, stepVec: Vector3): Vector3
     return candidate
 end
 
-local function makeBubble(
-    head: Part,
-    name: string,
-    strokeHex: string
-): (BillboardGui, TextLabel, UIStroke)
+local function makeBubble(head: Part, name: string, strokeHex: string): (BillboardGui, TextLabel, UIStroke)
     local bubble = Instance.new("BillboardGui")
     bubble.Name = name
     bubble.Size = UDim2.fromOffset(172, 40)
@@ -401,8 +397,7 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
 
     if cfg.style == "cap" then
         -- Aura67 Neon Festival Explorer
-        local indigo, darkVest, cream, cyan, pink, pack =
-            "3d1e78", "1f143d", "fff5e4", "65ffda", "ff497e", "18172b"
+        local indigo, darkVest, cream, cyan, pink, pack = "3d1e78", "1f143d", "fff5e4", "65ffda", "ff497e", "18172b"
         addBody(v(1.98, 2.0, 1.04), indigo, frame())
         addBody(v(0.92, 1.82, 0.14), darkVest, frame(0, -0.02, -0.5))
         addBody(v(1.94, 0.34, 1.18), cream, frame(0, 0.92, -0.02), Enum.Material.Fabric)
@@ -411,7 +406,13 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
         addBody(v(0.4, 0.24, 0.12), "ffc949", frame(0, -0.82, -0.58), Enum.Material.Metal)
         for _, side in { -1, 1 } do
             addBody(v(0.56, 0.44, 0.12), darkVest, frame(side * 0.58, -0.34, -0.54))
-            addBody(v(0.12, 0.12, 0.08), "ffc949", frame(side * 0.58, -0.22, -0.6), Enum.Material.Metal, Enum.PartType.Ball)
+            addBody(
+                v(0.12, 0.12, 0.08),
+                "ffc949",
+                frame(side * 0.58, -0.22, -0.6),
+                Enum.Material.Metal,
+                Enum.PartType.Ball
+            )
         end
         local badge = addBody(v(0.44, 0.3, 0.09), cyan, frame(-0.56, 0.44, -0.56), Enum.Material.Neon)
         local badgeGui = Instance.new("BillboardGui")
@@ -524,7 +525,13 @@ local function buildCitizen(parent: Instance, cfg: CitizenCfg): NpcAgent
         -- Chunky retro headphones/earmuffs with glowing gold rings
         addHead(v(1.82, 0.18, 0.24), "24223e", frame(0, 2.4, 0))
         for _, side in { -1, 1 } do
-            addHead(v(0.26, 0.58, 0.58), crimson, frame(side * 0.9, 1.72, 0), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+            addHead(
+                v(0.26, 0.58, 0.58),
+                crimson,
+                frame(side * 0.9, 1.72, 0),
+                Enum.Material.SmoothPlastic,
+                Enum.PartType.Ball
+            )
             addHead(v(0.12, 0.34, 0.34), "ffd24d", frame(side * 1.0, 1.72, 0), Enum.Material.Neon, Enum.PartType.Ball)
         end
 
@@ -741,23 +748,29 @@ local function spawnPlazaNpcs(parent: Instance): (number, number) -> ()
 
             for _, pl in Players:GetPlayers() do
                 local ok, pPos = isEligible(pl)
-                if ok and pPos then
+                if ok and pPos and math.abs(pPos.Y - a.pos.Y) < 4.5 then
                     local delta = v(a.pos.X - pPos.X, 0, a.pos.Z - pPos.Z)
                     local dist = delta.Magnitude
-                    if dist < 3.0 then
+                    if dist < 1.95 then
                         local away = if dist > 0.05 then delta.Unit else v(1, 0, 0)
-                        a.pushVel = away * 22
-                        if t >= a.pushCooldown then
-                            clearChat(a, t)
-                            a.mode = "angry"
-                            a.targetPlayer = pl
-                            a.angryUntil = t + 3.6
-                            a.pushCooldown = t + 0.85
-                            a.angryIdx = (a.angryIdx % #ANGRY_LINES) + 1
-                            a.bubbleLabel.Text = ANGRY_LINES[a.angryIdx]
-                            setBubbleColor(a, ANGRY_COLOR)
+                        local root = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+                        local vel = if root and root:IsA("BasePart")
+                            then v(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z)
+                            else Vector3.zero
+                        if vel.Magnitude >= 8.5 and vel.Unit:Dot(away) >= 0.35 then
+                            a.pushVel = away * math.clamp(vel.Magnitude * 0.9, 10, 16)
+                            if t >= a.pushCooldown then
+                                clearChat(a, t)
+                                a.mode = "angry"
+                                a.targetPlayer = pl
+                                a.angryUntil = t + 3.6
+                                a.pushCooldown = t + 3.2
+                                a.angryIdx = (a.angryIdx % #ANGRY_LINES) + 1
+                                a.bubbleLabel.Text = ANGRY_LINES[a.angryIdx]
+                                setBubbleColor(a, ANGRY_COLOR)
+                            end
+                            break
                         end
-                        break
                     end
                 end
             end
@@ -1153,10 +1166,8 @@ local function setupStatueWink(town: Instance): (number) -> ()
         eye.sheen.Position = UDim2.fromScale(-0.35 + p * 1.7, 0.5)
         eye.sheen.BackgroundTransparency = 1 - eased * (1 - minAlpha)
         eye.lens.Color = eye.lensColor:Lerp(WARM_TINT, eased * warmAmount)
-        eye.glint.Size = eye.glintSize:Lerp(
-            v(eye.glintSize.X * 1.18, eye.glintSize.Y * 1.03, eye.glintSize.Z),
-            eased * 0.6
-        )
+        eye.glint.Size =
+            eye.glintSize:Lerp(v(eye.glintSize.X * 1.18, eye.glintSize.Y * 1.03, eye.glintSize.Z), eased * 0.6)
     end
 
     return function(t: number)
