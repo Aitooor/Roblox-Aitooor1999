@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local ChestRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.ChestRules)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local PlayerState = require(script.Parent.PlayerState)
 local WP = require(script.Parent.WorldPrimitives)
 
@@ -44,7 +45,9 @@ local function handleClaim(player: Player, chestId: string, remotes: { [string]:
         if reason == "vip" then
             remotes.RobuxPrompt:FireClient(player, VIP_OFFER)
         elseif reason == "cooldown" then
-            remotes.ToastMsg:FireClient(player, `{spec.label} ready in {formatWait(waitLeft)}`)
+            local loc = player.LocaleId
+            local title = LocalePack.t(loc, spec.id)
+            remotes.ToastMsg:FireClient(player, `{title}: {LocalePack.t(loc, "chest_wait")} {formatWait(waitLeft)}`)
         end
         return
     end
@@ -55,7 +58,12 @@ local function handleClaim(player: Player, chestId: string, remotes: { [string]:
     PlayerState.addCoins(player, coins)
     p.eggs[spec.eggId] = (p.eggs[spec.eggId] or 0) + 1
     p.freeSpins += spec.spins
-    remotes.ToastMsg:FireClient(player, `{spec.label}: +{coins} coins, +1 egg, +{spec.spins} spin(s)!`)
+    local loc = player.LocaleId
+    local coinLbl, spinLbl = LocalePack.t(loc, "coins"), LocalePack.t(loc, "spins")
+    remotes.ToastMsg:FireClient(
+        player,
+        `{LocalePack.t(loc, "chest_claimed")} +{coins} {coinLbl}, +1, +{spec.spins} {spinLbl}`
+    )
     PlayerState.sync(player)
 end
 

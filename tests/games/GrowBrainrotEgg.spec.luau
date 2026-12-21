@@ -12,7 +12,7 @@ local Mutations = require("../../src/games/grow-brainrot-egg/shared/Mutations")
 local Tools = require("../../src/games/grow-brainrot-egg/shared/Tools")
 local Version = require("../../src/games/grow-brainrot-egg/shared/Version")
 
-assert(Version.LABEL == "1.0.0-rc2", "expected SemVer 1.0.0-rc2")
+assert(Version.LABEL == "1.0.0-rc3", "expected SemVer 1.0.0-rc3")
 assert(#Mutations.list() == 7, "expected 7 mutations")
 assert(#Brainrots.list() == 20, "expected 20 brainrot creatures")
 assert(#Eggs.list() == 5, "expected 5 eggs")

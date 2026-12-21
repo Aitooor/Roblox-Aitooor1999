@@ -4,8 +4,8 @@ return function(shell: Frame)
     grid.AutomaticCanvasSize = Enum.AutomaticSize.Y
     grid.CanvasSize = UDim2.new()
     grid.ScrollBarThickness = 4
-    grid.Position = UDim2.fromOffset(18, 60)
-    grid.Size = UDim2.new(1, -36, 1, -76)
+    grid.Position = UDim2.fromOffset(18, 86)
+    grid.Size = UDim2.new(1, -36, 1, -100)
     grid.BackgroundTransparency = 1
     grid.Parent = shell
     local layout = Instance.new("UIGridLayout")

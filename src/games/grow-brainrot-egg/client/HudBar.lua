@@ -26,14 +26,20 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
         { id = "trade", label = t("trade"), color = Color3.fromRGB(98, 198, 92) },
     }
     local buttons: { TextButton } = {}
+    local badges: { [string]: Frame } = {}
     for i, item in ipairs(tabs) do
         local pos = UDim2.fromOffset(0, (i - 1) * 36)
         local btn = UiTheme.pillButton(bar, item.label, item.color, pos, UDim2.fromOffset(98, 32))
-        btn.Name = item.id
-        btn.LayoutOrder = i
+        btn.Name, btn.LayoutOrder = item.id, i
         btn.Activated:Connect(function()
             onOpen(item.id)
         end)
+        local dot = Instance.new("Frame")
+        dot.Size, dot.AnchorPoint = UDim2.fromOffset(10, 10), Vector2.new(1, 0)
+        dot.Position, dot.BackgroundColor3 = UDim2.new(1, -2, 0, -2), UiTheme.GOLD
+        dot.BorderSizePixel, dot.Visible, dot.Parent = 0, false, btn
+        UiTheme.corner(dot, 99)
+        badges[item.id] = dot
         table.insert(buttons, btn)
     end
 
@@ -60,6 +66,13 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
     if workspace.CurrentCamera then
         workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(applyLayout)
     end
+    return {
+        setBadges = function(flags: { [string]: boolean })
+            for id, dot in pairs(badges) do
+                dot.Visible = flags[id] == true
+            end
+        end,
+    }
 end
 
 return HudBar

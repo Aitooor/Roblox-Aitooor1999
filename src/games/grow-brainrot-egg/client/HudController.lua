@@ -5,6 +5,7 @@ local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BadgeRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.BadgeRules)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local HudBar = require(script.Parent.HudBar)
 local NumberFormat = require(script.Parent.NumberFormat)
@@ -66,7 +67,7 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     bossTxt.TextSize, bossTxt.Text = 14, t("boss_soon") .. " 20s"
 
     local banner = StatusBanner.build(gui, t, onTeleport or function() end)
-    HudBar.build(gui, t, onOpen)
+    local bar = HudBar.build(gui, t, onOpen)
     return {
         gui = gui,
         setClimate = banner.setClimate,
@@ -74,6 +75,7 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
             coinsLbl.Text = NumberFormat.compact(s.coins) .. " " .. t("coins")
             cpsLbl.Text = "+" .. NumberFormat.compact(s.cps) .. t("cps") .. " | R" .. tostring(s.rebirths or 0)
             banner.setState(s)
+            bar.setBadges(BadgeRules.compute(s))
         end,
         setBoss = function(b: any)
             local active = b.active and b.maxHp > 0

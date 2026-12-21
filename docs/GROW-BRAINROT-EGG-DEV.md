@@ -80,6 +80,11 @@ default localized name. The universe display name is the player-facing title.
   wired live Friend Boost into `Hatching.lua` luck, and added
   `docs/LAUNCH-CHECKLIST-V1.md` (storefront art prompts ready; generation
   pending image server capacity).
+- `v1.0.0-rc3` added top modal tab strip with luminous active underline,
+  `LB`/`RB` hints, click-outside backdrop (`ModalTabs`), dynamic tab titles,
+  sidebar notification badge dots (`BadgeRules`), 3D plaza stall/incubator
+  localization (`PlazaLocalizer`), and 12-language chest toast messages
+  (`LocaleV10`, `ChestService`).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG
