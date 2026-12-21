@@ -57,16 +57,37 @@ function WorldPrimitives.stall(root: Folder, name: string, pos: Vector3, color: 
 end
 
 function WorldPrimitives.buildPlaza(root: Folder)
-    WorldPrimitives.part(root, "Ground", v(280, 4, 280), v(0, -2, 0), rgb(20, 16, 48))
-    cyl(root, "PlazaRim", 0.6, 88.5, 0.3, rgb(142, 92, 255), Enum.Material.Neon)
-    cyl(root, "CosmicPlaza", 0.8, 86, 0.4, rgb(42, 26, 88))
+    local slate, grass, stone = Enum.Material.Slate, Enum.Material.Grass, Enum.Material.Cobblestone
+    cyl(root, "IslandCliffA", 6, 86, -3.2, rgb(46, 36, 78), slate)
+    cyl(root, "IslandCliffB", 7, 66, -9, rgb(38, 28, 66), slate)
+    cyl(root, "IslandCliffC", 7, 42, -15.5, rgb(30, 22, 54), slate)
+    cyl(root, "PlazaRim", 0.45, 93, 0.1, rgb(142, 92, 255), Enum.Material.Neon)
+    cyl(root, "PlazaGrassRim", 1.1, 92, 0.25, rgb(68, 178, 146), grass)
+    cyl(root, "CosmicPlaza", 0.9, 78, 0.45, rgb(72, 56, 130), stone)
     cyl(root, "BossCrater", 1.2, 22, 0.9, rgb(188, 136, 255), Enum.Material.Neon)
-    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(28, 18, 62))
+    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(38, 24, 78))
+    for i = 1, 6 do
+        local ang = ((i - 1) / 6) * math.pi * 2
+        local spoke = WorldPrimitives.part(
+            root,
+            "PlazaSpoke" .. tostring(i),
+            v(1.4, 0.14, 24),
+            v(0, 0.94, 0),
+            rgb(142, 92, 255),
+            Enum.Material.Neon
+        )
+        spoke.CFrame = CFrame.new(math.cos(ang) * 25, 0.94, math.sin(ang) * 25)
+            * CFrame.Angles(0, -ang + math.pi / 2, 0)
+        spoke.CanCollide, spoke.CanTouch, spoke.CanQuery = false, false, false
+    end
     local spawn = Instance.new("SpawnLocation")
-    spawn.Name, spawn.Size, spawn.Position = "PlazaSpawn", v(10, 1, 10), v(0, 0.9, 26)
-    spawn.Anchored, spawn.Transparency, spawn.Color = true, 0.6, rgb(188, 136, 255)
+    spawn.Name, spawn.Size, spawn.Position = "PlazaSpawn", v(10, 1, 10), v(0, 1.1, 26)
+    spawn.Anchored, spawn.Transparency, spawn.Color = true, 0.55, rgb(188, 136, 255)
     spawn.Parent = root
     require(script.Parent.PlazaProps).buildPlazaStations(root)
+    local scenery = require(script.Parent.WorldScenery)
+    scenery.buildPlazaScenery(root)
+    scenery.buildSkyIslands(root)
 end
 
 return WorldPrimitives

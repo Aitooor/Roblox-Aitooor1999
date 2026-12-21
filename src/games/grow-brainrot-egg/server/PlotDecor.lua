@@ -2,6 +2,7 @@
 -- Glowing cosmic bridges, welcoming neon archways, and corner light pillars per plot.
 
 local WP = require(script.Parent.WorldPrimitives)
+local WorldScenery = require(script.Parent.WorldScenery)
 
 local PlotDecor = {}
 local v, rgb, NEON = Vector3.new, Color3.fromRGB, Enum.Material.Neon
@@ -58,6 +59,24 @@ function PlotDecor.decorate(folder: Folder, index: number, origin: Vector3, ang:
             l.Color, l.Brightness, l.Range = accent, 1.4, 20
             l.Parent = cap
         end
+    end
+    local rune = box(
+        folder,
+        "MeteorRune",
+        v(0.28, 14.5, 14.5),
+        CFrame.new(origin + v(6, 0.55, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+        accent,
+        NEON,
+        false
+    )
+    rune.Shape, rune.Transparency = Enum.PartType.Cylinder, 0.4
+    WorldScenery.addTree(folder, origin + v(-18.5, 0.3, -18.5), accent, 0.82)
+    WorldScenery.addTree(folder, origin + v(18.5, 0.3, -18.5), accent, 0.78)
+    WorldScenery.addCrystals(folder, origin + v(-18.5, 0.3, 18.5), accent, 0.8)
+    WorldScenery.addCrystals(folder, origin + v(18.5, 0.3, 18.5), accent, 0.8)
+    for _, side in { -18.2, 18.2 } do
+        box(folder, "SideRail", v(0.32, 0.85, 32), CFrame.new(origin + v(side, 1.25, 0)), accent, NEON, false).Transparency =
+            0.25
     end
 end
 

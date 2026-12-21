@@ -85,6 +85,14 @@ default localized name. The universe display name is the player-facing title.
   sidebar notification badge dots (`BadgeRules`), 3D plaza stall/incubator
   localization (`PlazaLocalizer`), and 12-language chest toast messages
   (`LocaleV10`, `ChestService`).
+- `v2.0.0-alpha1` overhauled the 3D world, glossy arcade UI, and tactile VFX:
+  twilight-sunset lighting (`CosmicLighting` + SunRays/ColorCorrection),
+  multi-tier floating cosmic islands with grass rims, cliffs, trees, crystal
+  clusters, obelisks, waterfalls, and 6 sky islands (`WorldScenery`,
+  `WorldPrimitives`, `PlotBuilder`, `PlotDecor`), glossy cards (`CardBuilder`,
+  `UiTheme.gloss`), 2-column arcade icon sidebar (`HudBar`), glossy stat pills
+  and Boss HP bar (`HudController`), 3D welded pickaxe with swing tween and
+  enchant sparkles (`ToolVisual`), and magnetic gold coin orbs (`CoinOrbs`).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

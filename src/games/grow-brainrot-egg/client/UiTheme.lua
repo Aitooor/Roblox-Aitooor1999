@@ -46,43 +46,53 @@ function UiTheme.responsiveScale(gui: ScreenGui)
     end
 end
 
+function UiTheme.gloss(parent: GuiObject, baseColor: Color3)
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new(baseColor:Lerp(Color3.new(1, 1, 1), 0.22), baseColor:Lerp(Color3.new(), 0.22))
+    grad.Rotation, grad.Parent = 90, parent
+    local sheen = Instance.new("Frame")
+    sheen.Name, sheen.Size, sheen.Position = "GlossSheen", UDim2.new(1, -6, 0.36, 0), UDim2.fromOffset(3, 2)
+    sheen.BackgroundColor3, sheen.BackgroundTransparency = Color3.new(1, 1, 1), 0.82
+    sheen.BorderSizePixel, sheen.ZIndex, sheen.Parent = 0, 1, parent
+    UiTheme.corner(sheen, 8)
+end
+
 function UiTheme.pillButton(parent: Instance, text: string, color: Color3, pos: UDim2, size: UDim2): TextButton
     local btn = Instance.new("TextButton")
-    btn.Text = text
-    btn.Position = pos
-    btn.Size = size
-    btn.BackgroundColor3 = color
-    btn.TextColor3 = UiTheme.TEXT
-    btn.Font = Enum.Font.GothamBlack
-    btn.TextScaled = true
+    btn.Text, btn.Position, btn.Size = text, pos, size
+    btn.BackgroundColor3, btn.TextColor3 = color, UiTheme.TEXT
+    btn.Font, btn.TextScaled, btn.ClipsDescendants = Enum.Font.GothamBlack, true, true
+    btn.TextStrokeTransparency, btn.TextStrokeColor3 = 0.35, Color3.fromRGB(18, 12, 36)
     btn.Parent = parent
+    local pad = Instance.new("UIPadding")
+    pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 4), UDim.new(0, 4)
+    pad.PaddingTop, pad.PaddingBottom, pad.Parent = UDim.new(0, 2), UDim.new(0, 2), btn
     UiTheme.corner(btn, 12)
-    UiTheme.stroke(btn, UiTheme.BORDER, 2)
+    UiTheme.stroke(btn, color:Lerp(Color3.new(1, 1, 1), 0.38), 2)
+    UiTheme.gloss(btn, color)
     return btn
 end
 
 function UiTheme.modalShell(parent: ScreenGui, title: string, onClose: () -> ()): Frame
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.fromOffset(620, 390)
-    frame.AnchorPoint = Vector2.new(0.5, 0.5)
-    frame.Position = UDim2.fromScale(0.5, 0.5)
-    frame.BackgroundColor3 = UiTheme.BG_DARK
-    frame.Visible = false
-    frame.Parent = parent
-    UiTheme.corner(frame, 14)
-    UiTheme.stroke(frame, UiTheme.BORDER, 2)
+    frame.Size, frame.AnchorPoint = UDim2.fromOffset(620, 390), Vector2.new(0.5, 0.5)
+    frame.Position, frame.BackgroundColor3 = UDim2.fromScale(0.5, 0.5), UiTheme.BG_DARK
+    frame.Visible, frame.ClipsDescendants, frame.Parent = false, true, parent
+    UiTheme.corner(frame, 16)
+    UiTheme.stroke(frame, UiTheme.BORDER, 3)
     UiTheme.gradient(frame)
+    local bar = Instance.new("Frame")
+    bar.Name, bar.Size = "HeaderBar", UDim2.new(1, 0, 0, 46)
+    bar.BackgroundColor3, bar.BorderSizePixel, bar.Parent = UiTheme.BG_TOP, 0, frame
+    UiTheme.gloss(bar, UiTheme.BG_TOP)
     local lbl = Instance.new("TextLabel")
-    lbl.Text = title
-    lbl.Size = UDim2.new(1, -76, 0, 44)
-    lbl.Position = UDim2.fromOffset(20, 8)
-    lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = UiTheme.TEXT
-    lbl.Font = Enum.Font.GothamBlack
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.TextSize = 24
+    lbl.Text, lbl.Size, lbl.Position = title, UDim2.new(1, -76, 0, 44), UDim2.fromOffset(20, 2)
+    lbl.BackgroundTransparency, lbl.TextColor3 = 1, UiTheme.TEXT
+    lbl.Font, lbl.TextSize, lbl.ZIndex = Enum.Font.GothamBlack, 24, 3
+    lbl.TextStrokeTransparency, lbl.TextXAlignment = 0.3, Enum.TextXAlignment.Left
     lbl.Parent = frame
-    local close = UiTheme.pillButton(frame, "X", UiTheme.CLOSE_RED, UDim2.new(1, -50, 0, 10), UDim2.fromOffset(36, 36))
+    local close = UiTheme.pillButton(frame, "X", UiTheme.CLOSE_RED, UDim2.new(1, -46, 0, 6), UDim2.fromOffset(36, 34))
+    close.ZIndex = 4
     close.Activated:Connect(onClose)
     return frame
 end

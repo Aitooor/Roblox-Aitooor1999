@@ -40,7 +40,7 @@ function PlotBuilder.build(): (Vector3, { Plot })
         local folder = Instance.new("Folder")
         folder.Name = "Plot" .. tostring(i)
         folder.Parent = root
-        WP.part(folder, "Pad", Vector3.new(36, 0.8, 36), origin, Color3.fromRGB(36, 28, 78))
+        require(script.Parent.PlotIsland)(folder, origin)
         PlotDecor.decorate(folder, i, origin, ang)
         PlazaProps.buildIncubator(folder, origin + Vector3.new(-9, 1, -8))
         table.insert(plots, {

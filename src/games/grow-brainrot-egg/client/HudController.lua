@@ -1,5 +1,5 @@
 --!strict
--- Responsive HUD bar (Coins, CPS, Rebirths, Boss HP, Weather/Boosts/TP, quick-action buttons).
+-- Glossy arcade HUD pills (Coins, CPS/Rebirths, Boss HP, Weather/Boosts/TP, 2-col icon tiles).
 
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
@@ -18,17 +18,19 @@ local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
 end
 
-local function makeLabel(
-    parent: Instance,
-    size: UDim2,
-    pos: UDim2,
-    color: Color3,
-    align: Enum.TextXAlignment
-): TextLabel
+local function makeStatPill(parent: Instance, color: Color3, border: Color3, pos: UDim2, text: string): TextLabel
+    local pill = Instance.new("Frame")
+    pill.Size, pill.AnchorPoint = UDim2.fromOffset(204, 48), Vector2.new(0.5, 0)
+    pill.Position, pill.BackgroundColor3, pill.ClipsDescendants = pos, color, true
+    pill.Parent = parent
+    UiTheme.corner(pill, 14)
+    UiTheme.stroke(pill, border, 2.5)
+    UiTheme.gloss(pill, color)
     local lbl = Instance.new("TextLabel")
-    lbl.Size, lbl.Position, lbl.BackgroundTransparency = size, pos, 1
-    lbl.TextColor3, lbl.Font, lbl.TextSize = color, Enum.Font.GothamBlack, 18
-    lbl.TextXAlignment, lbl.Parent = align, parent
+    lbl.Size, lbl.Position, lbl.BackgroundTransparency = UDim2.new(1, -18, 1, 0), UDim2.fromOffset(9, 0), 1
+    lbl.Font, lbl.TextSize, lbl.TextColor3 = Enum.Font.GothamBlack, 19, UiTheme.TEXT
+    lbl.TextStrokeTransparency, lbl.TextScaled, lbl.ZIndex = 0.25, true, 3
+    lbl.Text, lbl.Parent = text, pill
     return lbl
 end
 
@@ -38,33 +40,39 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
     UiTheme.responsiveScale(gui)
 
-    local top = Instance.new("Frame")
-    top.Size, top.AnchorPoint = UDim2.fromOffset(420, 52), Vector2.new(0.5, 0)
-    top.Position, top.BackgroundColor3, top.Parent = UDim2.new(0.5, 0, 0, 14), UiTheme.BG_DARK, gui
-    UiTheme.corner(top, 14)
-    UiTheme.stroke(top, UiTheme.BORDER, 2)
-    UiTheme.gradient(top)
-
-    local coinsLbl =
-        makeLabel(top, UDim2.new(0.55, -12, 1, 0), UDim2.fromOffset(14, 0), UiTheme.GOLD, Enum.TextXAlignment.Left)
-    coinsLbl.Text = "75 " .. t("coins")
-    local cpsLbl =
-        makeLabel(top, UDim2.new(0.45, -12, 1, 0), UDim2.fromScale(0.55, 0), UiTheme.GREEN, Enum.TextXAlignment.Right)
-    cpsLbl.Text = "+0" .. t("cps") .. " | R0"
+    local coinsLbl = makeStatPill(
+        gui,
+        Color3.fromRGB(168, 112, 18),
+        UiTheme.GOLD,
+        UDim2.new(0.5, -110, 0, 14),
+        "◆ 75 " .. t("coins")
+    )
+    local cpsLbl = makeStatPill(
+        gui,
+        Color3.fromRGB(22, 118, 86),
+        UiTheme.GREEN,
+        UDim2.new(0.5, 110, 0, 14),
+        "⚡ +0" .. t("cps") .. " • R0"
+    )
 
     local bossFrame = Instance.new("Frame")
-    bossFrame.Size, bossFrame.AnchorPoint = UDim2.fromOffset(380, 34), Vector2.new(0.5, 0)
-    bossFrame.Position, bossFrame.BackgroundColor3, bossFrame.Parent = UDim2.new(0.5, 0, 0, 74), UiTheme.BG_DARK, gui
-    UiTheme.corner(bossFrame, 10)
-    UiTheme.stroke(bossFrame, Color3.fromRGB(255, 76, 178), 2)
+    bossFrame.Size, bossFrame.AnchorPoint = UDim2.fromOffset(400, 34), Vector2.new(0.5, 0)
+    bossFrame.Position, bossFrame.BackgroundColor3 = UDim2.new(0.5, 0, 0, 72), UiTheme.BG_DARK
+    bossFrame.ClipsDescendants, bossFrame.Parent = true, gui
+    UiTheme.corner(bossFrame, 11)
+    UiTheme.stroke(bossFrame, Color3.fromRGB(255, 76, 178), 2.5)
 
     local bossFill = Instance.new("Frame")
     bossFill.Size = UDim2.fromScale(0, 1)
-    bossFill.BackgroundColor3, bossFill.Parent = Color3.fromRGB(255, 76, 178), bossFrame
+    bossFill.BackgroundColor3, bossFill.BorderSizePixel, bossFill.Parent = Color3.fromRGB(246, 62, 168), 0, bossFrame
     UiTheme.corner(bossFill, 10)
+    UiTheme.gloss(bossFill, Color3.fromRGB(255, 86, 188))
 
-    local bossTxt = makeLabel(bossFrame, UDim2.fromScale(1, 1), UDim2.new(), UiTheme.TEXT, Enum.TextXAlignment.Center)
-    bossTxt.TextSize, bossTxt.Text = 14, t("boss_soon") .. " 20s"
+    local bossTxt = Instance.new("TextLabel")
+    bossTxt.Size, bossTxt.BackgroundTransparency, bossTxt.ZIndex = UDim2.fromScale(1, 1), 1, 3
+    bossTxt.Font, bossTxt.TextSize, bossTxt.TextColor3 = Enum.Font.GothamBlack, 15, UiTheme.TEXT
+    bossTxt.TextStrokeTransparency, bossTxt.Text = 0.25, "☄️ " .. t("boss_soon") .. " 20s"
+    bossTxt.Parent = bossFrame
 
     local banner = StatusBanner.build(gui, t, onTeleport or function() end)
     local bar = HudBar.build(gui, t, onOpen)
@@ -72,8 +80,8 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
         gui = gui,
         setClimate = banner.setClimate,
         setState = function(s: any)
-            coinsLbl.Text = NumberFormat.compact(s.coins) .. " " .. t("coins")
-            cpsLbl.Text = "+" .. NumberFormat.compact(s.cps) .. t("cps") .. " | R" .. tostring(s.rebirths or 0)
+            coinsLbl.Text = "◆ " .. NumberFormat.compact(s.coins) .. " " .. t("coins")
+            cpsLbl.Text = "⚡ +" .. NumberFormat.compact(s.cps) .. t("cps") .. " • R" .. tostring(s.rebirths or 0)
             banner.setState(s)
             bar.setBadges(BadgeRules.compute(s))
         end,
@@ -81,8 +89,10 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
             local active = b.active and b.maxHp > 0
             bossFill.Size = UDim2.fromScale(if active then math.clamp(b.hp / b.maxHp, 0, 1) else 0, 1)
             bossTxt.Text = if active
-                then t("boss_title") .. " " .. NumberFormat.compact(b.hp) .. "/" .. NumberFormat.compact(b.maxHp)
-                else t("boss_soon") .. " " .. tostring(b.timeLeft or 0) .. "s"
+                then "☄️ " .. t("boss_title") .. " " .. NumberFormat.compact(b.hp) .. "/" .. NumberFormat.compact(
+                    b.maxHp
+                )
+                else "☄️ " .. t("boss_soon") .. " " .. tostring(b.timeLeft or 0) .. "s"
         end,
     }
 end

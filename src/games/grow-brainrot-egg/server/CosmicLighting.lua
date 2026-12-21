@@ -1,24 +1,23 @@
 --!strict
 local lighting = game:GetService("Lighting")
 return function()
-    lighting.ClockTime = 20.5
-    lighting.Brightness = 2
-    lighting.OutdoorAmbient = Color3.fromRGB(114, 110, 164)
-    lighting.EnvironmentDiffuseScale = 0.55
+    lighting.ClockTime = 16.6
+    lighting.Brightness = 2.6
+    lighting.OutdoorAmbient = Color3.fromRGB(148, 138, 198)
+    lighting.Ambient = Color3.fromRGB(98, 92, 148)
+    lighting.EnvironmentDiffuseScale = 0.75
+    lighting.EnvironmentSpecularScale = 0.6
     local sky = lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
-    sky.StarCount = 3000
-    sky.CelestialBodiesShown = true
-    sky.Parent = lighting
+    sky.StarCount, sky.CelestialBodiesShown, sky.Parent = 3000, true, lighting
     local atmosphere = lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-    atmosphere.Density = 0.18
-    atmosphere.Offset = 0.15
-    atmosphere.Color = Color3.fromRGB(161, 168, 238)
-    atmosphere.Decay = Color3.fromRGB(102, 62, 165)
-    atmosphere.Haze = 0.6
-    atmosphere.Parent = lighting
+    atmosphere.Density, atmosphere.Offset = 0.22, 0.25
+    atmosphere.Color = Color3.fromRGB(196, 178, 255)
+    atmosphere.Decay = Color3.fromRGB(255, 162, 218)
+    atmosphere.Glare, atmosphere.Haze, atmosphere.Parent = 0.25, 1.2, lighting
     local bloom = lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
-    bloom.Intensity = 0.28
-    bloom.Size = 18
-    bloom.Threshold = 1.3
-    bloom.Parent = lighting
+    bloom.Intensity, bloom.Size, bloom.Threshold, bloom.Parent = 0.24, 20, 1.25, lighting
+    local rays = lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
+    rays.Intensity, rays.Spread, rays.Parent = 0.14, 0.75, lighting
+    local cc = lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
+    cc.Saturation, cc.Contrast, cc.Brightness, cc.Parent = 0.22, 0.08, 0.04, lighting
 end

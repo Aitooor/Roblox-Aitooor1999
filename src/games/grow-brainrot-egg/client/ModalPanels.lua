@@ -3,6 +3,7 @@ local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CardBuilder = require(script.Parent.CardBuilder)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local ModalRender = require(script.Parent.ModalRender)
 local ModalTabs = require(script.Parent.ModalTabs)
@@ -33,11 +34,8 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     end, close)
     local grid, layout = require(script.Parent.PanelGrid)(shell)
     local function addCard(label: string, color: Color3, onClick: (() -> ())?)
-        local btn = UiTheme.pillButton(grid, label, color, UDim2.new(), UDim2.fromOffset(188, 62))
+        local btn = CardBuilder.make(grid, label, color, UDim2.fromOffset(188, 62), onClick)
         btn.LayoutOrder, btn.Selectable = #grid:GetChildren(), onClick ~= nil
-        if onClick then
-            btn.Activated:Connect(onClick)
-        end
     end
 
     local function render(tab: string)
