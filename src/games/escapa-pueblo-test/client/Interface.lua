@@ -2135,45 +2135,54 @@ function Interface.start(apis)
         Name = "RegalosModal",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromScale(0.56, 0.64),
+        Size = UDim2.fromScale(0.64, 0.72),
         BackgroundColor3 = rgb(ink),
         BackgroundTransparency = 0.03,
         Visible = false,
         ZIndex = 45,
     })
     styleTiendaShell(regalosModal)
-    new("UISizeConstraint", regalosModal, { MaxSize = Vector2.new(580, 420), MinSize = Vector2.new(300, 240) })
+    new("UISizeConstraint", regalosModal, { MaxSize = Vector2.new(740, 490), MinSize = Vector2.new(300, 240) })
     local regalosModalScale = new("UIScale", regalosModal, { Scale = 1 })
-    local rgTitle = new("TextLabel", regalosModal, {
-        Position = UDim2.fromOffset(18, 12),
-        Size = UDim2.new(1, -64, 0, 28),
+    local rgHeader = new("Frame", regalosModal, {
+        Position = UDim2.fromScale(0.03, 0.025),
+        Size = UDim2.fromScale(0.94, 0.10),
+        BackgroundTransparency = 1,
+        ZIndex = 46,
+    })
+    local rgTitle = new("TextLabel", rgHeader, {
+        Position = UDim2.fromScale(0, 0.08),
+        Size = UDim2.fromScale(0.28, 0.84),
         BackgroundTransparency = 1,
         TextXAlignment = Enum.TextXAlignment.Left,
         Font = Enum.Font.GothamBlack,
-        TextSize = 19,
+        TextScaled = true,
         TextColor3 = rgb(gold),
         Text = "🎁 " .. T("REGALOS"),
-        ZIndex = 46,
+        ZIndex = 47,
     })
-    local rgClose = new("TextButton", regalosModal, {
+    local rgClose = new("TextButton", rgHeader, {
         Name = "CerrarRegalos",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -14, 0, 10),
-        Size = UDim2.fromOffset(34, 34),
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.fromScale(1, 0.5),
+        Size = UDim2.fromScale(0.075, 0.84),
         Font = Enum.Font.GothamBlack,
         TextSize = 20,
         Text = "×",
         BorderSizePixel = 0,
-        ZIndex = 46,
+        ZIndex = 47,
     })
+    new("UIAspectRatioConstraint", rgClose, { AspectRatio = 1 })
     styleTiendaClose(rgClose)
     local rgTabs = {}
+    local rgTabDots = {}
     local rgPages = {}
     local rgActiveTab = 1
-    local rgTabNames = { "TIEMPO", "MISIONES", "CÓDIGOS" }
-    local rgTabAccents = { "ffbf43", "58e4ff", "ff678b" }
-    local rgTabIcons = { "⏱ ", "🎯 ", "🎟️ " }
+    local rgTabNames = { "TIEMPO", "MISIONES" }
+    local rgTabAccents = { "ffbf43", "58e4ff" }
+    local rgTabIcons = { "⏱ ", "🎯 " }
     local function setRgTab(idx)
+        idx = math.clamp(idx, 1, #rgTabNames)
         rgActiveTab = idx
         for i, b in rgTabs do
             local on = i == idx
@@ -2183,7 +2192,7 @@ function Interface.start(apis)
             local st = b:FindFirstChildOfClass("UIStroke")
             if st then
                 st.Color = rgb(on and acc or "574474")
-                st.Thickness = on and 3 or 1.2
+                st.Thickness = on and 2.8 or 1.3
             end
             local line = b:FindFirstChild("Line")
             if line then
@@ -2195,23 +2204,36 @@ function Interface.start(apis)
         end
     end
     for i, key in rgTabNames do
-        local tb = new("TextButton", regalosModal, {
+        local tb = new("TextButton", rgHeader, {
             Name = "TabRegalos" .. i,
-            Position = UDim2.new(0.035 + (i - 1) * 0.315, 0, 0, 48),
-            Size = UDim2.new(0.30, 0, 0, 34),
+            Position = UDim2.fromScale(0.30 + (i - 1) * 0.28, 0.09),
+            Size = UDim2.fromScale(0.265, 0.82),
             BackgroundColor3 = rgb("211939"),
             TextColor3 = rgb(white),
             Font = Enum.Font.GothamBlack,
-            TextSize = 12,
+            TextScaled = true,
             Text = rgTabIcons[i] .. T(key),
             BorderSizePixel = 0,
-            ZIndex = 46,
+            ZIndex = 47,
         })
-        round(tb, 9)
-        new("UIStroke", tb, { Color = rgb("574474"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-        local stripe = round(frame(tb, 0.21, 0.88, 0.58, 0.08, rgTabAccents[i]), 4)
+        round(tb, 10)
+        new("UIPadding", tb, {
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 4),
+            PaddingBottom = UDim.new(0, 8),
+        })
+        new("UIStroke", tb, { Color = rgb("574474"), Thickness = 1.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        local stripe = round(frame(tb, 0.18, 0.89, 0.64, 0.09, rgTabAccents[i]), 4)
         stripe.Name = "Line"
-        stripe.ZIndex = 47
+        stripe.ZIndex = 48
+        local dot = round(frame(tb, 0.96, 0.12, 0.08, 0.28, "ff3b5c"), 999)
+        dot.AnchorPoint = Vector2.new(0.5, 0.5)
+        dot.ZIndex = 49
+        dot.Visible = false
+        new("UIAspectRatioConstraint", dot, { AspectRatio = 1 })
+        new("UIStroke", dot, { Color = rgb(white), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        rgTabDots[i] = dot
         rgTabs[i] = tb
         tb.Activated:Connect(function()
             setRgTab(i)
@@ -2219,15 +2241,15 @@ function Interface.start(apis)
         end)
         local pgFrame = new("Frame", regalosModal, {
             Name = "PaginaRegalos" .. i,
-            Position = UDim2.new(0.035, 0, 0, 92),
-            Size = UDim2.new(0.93, 0, 1, -106),
+            Position = UDim2.fromScale(0.03, 0.145),
+            Size = UDim2.fromScale(0.94, 0.825),
             BackgroundTransparency = 1,
             Visible = i == 1,
             ZIndex = 46,
         })
         rgPages[i] = pgFrame
     end
-    -- Tab 1: Playtime Rewards (4 tiers, auto-cycling with escalating bonus)
+    -- Tab 1: Playtime Rewards (2x2 visual medallion cards + live progress bars)
     local PT_TIERS = {
         { secs = 180, label = "3m", monedas = 15, xp = 20, giros = 0 },
         { secs = 480, label = "8m", monedas = 25, xp = 35, giros = 0 },
@@ -2248,28 +2270,35 @@ function Interface.start(apis)
     local ptBanner = new("TextLabel", rgPages[1], {
         Name = "CicloBanner",
         Position = UDim2.fromScale(0, 0),
-        Size = UDim2.fromScale(1, 0.11),
+        Size = UDim2.fromScale(1, 0.105),
         BackgroundColor3 = rgb("211939"),
         TextColor3 = rgb(gold),
         Font = Enum.Font.GothamBlack,
-        TextSize = 11,
+        TextScaled = true,
         Text = T("CICLO %s • 4/4 = ¡RENUEVA + BONUS!", 1),
         BorderSizePixel = 0,
         ZIndex = 46,
     })
     round(ptBanner, 999)
-    new("UIStroke", ptBanner, { Color = rgb("ffbf43"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    new("UIPadding", ptBanner, {
+        PaddingLeft = UDim.new(0, 14),
+        PaddingRight = UDim.new(0, 14),
+        PaddingTop = UDim.new(0, 4),
+        PaddingBottom = UDim.new(0, 4),
+    })
+    new("UIStroke", ptBanner, { Color = rgb("ffbf43"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
     local ptGridFrame = new("Frame", rgPages[1], {
-        Position = UDim2.fromScale(0, 0.14),
-        Size = UDim2.fromScale(1, 0.86),
+        Position = UDim2.fromScale(0, 0.135),
+        Size = UDim2.fromScale(1, 0.865),
         BackgroundTransparency = 1,
         ZIndex = 45,
     })
     local ptCards = {}
     local ptAccents = { "ff714c", "8549f8", "278fd9", "0bbba8" }
+    local ptIcons = { "🎁", "⚡", "🎡", "👑" }
     new("UIGridLayout", ptGridFrame, {
-        CellSize = UDim2.fromScale(0.48, 0.46),
-        CellPadding = UDim2.fromScale(0.04, 0.08),
+        CellSize = UDim2.fromScale(0.485, 0.465),
+        CellPadding = UDim2.fromScale(0.03, 0.07),
         SortOrder = Enum.SortOrder.LayoutOrder,
     })
     for i, def in PT_TIERS do
@@ -2279,54 +2308,125 @@ function Interface.start(apis)
             BorderSizePixel = 0,
             ZIndex = 46,
         })
-        round(c, 12)
-        shadeCard(c, ptAccents[i], "251839", 75)
+        round(c, 14)
+        shadeCard(c, ptAccents[i], "211638", 68)
         local cStroke = new(
             "UIStroke",
             c,
-            { Color = rgb("b395e3"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+            { Color = rgb("b395e3"), Thickness = 2.0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
         )
-        local tLbl = label(c, "⏱ " .. def.label, 0.06, 0.09, 0.88, 0.28, white, Enum.Font.GothamBlack)
-        tLbl.ZIndex = 47
-        local rLbl = label(c, formatPlaytimeRew(def, 1), 0.06, 0.37, 0.88, 0.22, gold, Enum.Font.GothamBlack)
-        rLbl.ZIndex = 47
-        local btn = new("TextButton", c, {
-            Position = UDim2.fromScale(0.08, 0.65),
-            Size = UDim2.fromScale(0.84, 0.25),
-            BackgroundColor3 = rgb(ink),
-            BackgroundTransparency = 0.13,
-            TextColor3 = rgb(white),
-            Font = Enum.Font.GothamBlack,
-            TextSize = 12,
-            Text = def.label,
+        local med = new("Frame", c, {
+            Position = UDim2.fromScale(0.055, 0.09),
+            Size = UDim2.fromScale(0.21, 0.38),
+            BackgroundColor3 = rgb("161029"),
             BorderSizePixel = 0,
             ZIndex = 47,
         })
-        round(btn, 7)
+        new("UIAspectRatioConstraint", med, { AspectRatio = 1 })
+        round(med, 999)
+        new("UIStroke", med, {
+            Color = rgb(ptAccents[i]),
+            Thickness = 2.0,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        local ico = label(med, ptIcons[i], 0.1, 0.08, 0.8, 0.84, white, Enum.Font.GothamBlack)
+        ico.TextScaled = true
+        ico.ZIndex = 48
+        local timePill = new("TextLabel", c, {
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.fromScale(0.945, 0.11),
+            Size = UDim2.fromScale(0.32, 0.22),
+            BackgroundColor3 = rgb("141028"),
+            BackgroundTransparency = 0.12,
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextScaled = true,
+            Text = "⏱ " .. def.label,
+            BorderSizePixel = 0,
+            ZIndex = 47,
+        })
+        round(timePill, 999)
+        new("UIStroke", timePill, {
+            Color = rgb(ptAccents[i]),
+            Thickness = 1.3,
+            Transparency = 0.25,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        local rLbl = left(label(c, formatPlaytimeRew(def, 1), 0.28, 0.28, 0.66, 0.24, gold, Enum.Font.GothamBlack))
+        rLbl.TextScaled = true
+        rLbl.ZIndex = 47
+        local ptBarBg = round(frame(c, 0.06, 0.56, 0.88, 0.085, ink, 0.12), 999)
+        ptBarBg.ZIndex = 47
+        local ptBarFill = round(frame(ptBarBg, 0, 0, 0, 1, ptAccents[i]), 999)
+        ptBarFill.ZIndex = 48
+        local btn = new("TextButton", c, {
+            Position = UDim2.fromScale(0.06, 0.685),
+            Size = UDim2.fromScale(0.88, 0.235),
+            BackgroundColor3 = rgb(ink),
+            BackgroundTransparency = 0.08,
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextScaled = true,
+            Text = def.label,
+            Selectable = true,
+            BorderSizePixel = 0,
+            ZIndex = 47,
+        })
+        round(btn, 999)
+        new("UIPadding", btn, {
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 3),
+            PaddingBottom = UDim.new(0, 3),
+        })
         btn.Activated:Connect(function()
             if retencion then
                 retencion:FireServer("playtime", i)
                 playUiSound(1.45)
             end
         end)
-        ptCards[i] = { stroke = cStroke, btn = btn, rLbl = rLbl, def = def }
+        ptCards[i] = { stroke = cStroke, btn = btn, rLbl = rLbl, fill = ptBarFill, def = def }
     end
-    -- Tab 2: Daily Streak + 3 Quests
+    -- Tab 2: Hero Daily Streak + 3 Visual Quest Cards
     local dailyCard = new("Frame", rgPages[2], {
         Position = UDim2.fromScale(0, 0),
-        Size = UDim2.fromScale(1, 0.26),
+        Size = UDim2.fromScale(1, 0.27),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BorderSizePixel = 0,
         ZIndex = 46,
     })
-    round(dailyCard, 12)
-    shadeCard(dailyCard, "7b3fe4", "251839", 75)
-    new("UIStroke", dailyCard, { Color = rgb("ffcd4d"), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local dailyTitle = left(label(dailyCard, T("RACHA DIARIA"), 0.04, 0.14, 0.30, 0.34, gold, Enum.Font.GothamBlack))
+    round(dailyCard, 14)
+    shadeCard(dailyCard, "7b3fe4", "211638", 68)
+    new(
+        "UIStroke",
+        dailyCard,
+        { Color = rgb("ffcd4d"), Thickness = 2.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
+    local dailyMed = new("Frame", dailyCard, {
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.fromScale(0.025, 0.5),
+        Size = UDim2.fromScale(0.11, 0.68),
+        BackgroundColor3 = rgb("161029"),
+        BorderSizePixel = 0,
+        ZIndex = 47,
+    })
+    new("UIAspectRatioConstraint", dailyMed, { AspectRatio = 1 })
+    round(dailyMed, 999)
+    new("UIStroke", dailyMed, {
+        Color = rgb(gold),
+        Thickness = 2.2,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+    local dailyIco = label(dailyMed, "🔥", 0.1, 0.08, 0.8, 0.84, white, Enum.Font.GothamBlack)
+    dailyIco.TextScaled = true
+    dailyIco.ZIndex = 48
+    local dailyTitle = left(label(dailyCard, T("RACHA DIARIA"), 0.14, 0.14, 0.29, 0.34, gold, Enum.Font.GothamBlack))
+    dailyTitle.TextScaled = true
     dailyTitle.ZIndex = 47
-    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.04, 0.52, 0.58, 0.32, white, Enum.Font.GothamBold))
+    local dailySub = left(label(dailyCard, T("DÍA %s", 1), 0.14, 0.53, 0.52, 0.30, white, Enum.Font.GothamBold))
+    dailySub.TextScaled = true
     dailySub.ZIndex = 47
-    local streakMissionsPill = round(frame(dailyCard, 0.35, 0.12, 0.27, 0.36, "ff6a2b", 0.08), 999)
+    local streakMissionsPill = round(frame(dailyCard, 0.44, 0.13, 0.24, 0.34, "ff6a2b", 0.08), 999)
     streakMissionsPill.Name = "RachaMisiones"
     streakMissionsPill.Visible = false
     streakMissionsPill.ZIndex = 47
@@ -2341,17 +2441,24 @@ function Interface.start(apis)
     local dailyBtn = new("TextButton", dailyCard, {
         Name = "ReclamarDiario",
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.fromScale(0.96, 0.5),
-        Size = UDim2.fromScale(0.32, 0.62),
+        Position = UDim2.fromScale(0.97, 0.5),
+        Size = UDim2.fromScale(0.26, 0.56),
         BackgroundColor3 = rgb(mint),
         TextColor3 = rgb(ink),
         Font = Enum.Font.GothamBlack,
-        TextSize = 13,
+        TextScaled = true,
         Text = T("RECLAMAR"),
+        Selectable = true,
         BorderSizePixel = 0,
         ZIndex = 47,
     })
-    round(dailyBtn, 8)
+    round(dailyBtn, 999)
+    new("UIPadding", dailyBtn, {
+        PaddingLeft = UDim.new(0, 8),
+        PaddingRight = UDim.new(0, 8),
+        PaddingTop = UDim.new(0, 4),
+        PaddingBottom = UDim.new(0, 4),
+    })
     dailyBtn.Activated:Connect(function()
         if retencion then
             retencion:FireServer("daily")
@@ -2377,123 +2484,83 @@ function Interface.start(apis)
     }
     local qCards = {}
     local qAccents = { "278fd9", "b12a99", "0bbba8" }
+    local qIcons = { "🏃", "⚡", "◆" }
     for i, qd in QUEST_TIER_UI[1] do
         local qc = new("Frame", rgPages[2], {
-            Position = UDim2.fromScale(0, 0.30 + (i - 1) * 0.235),
-            Size = UDim2.fromScale(1, 0.205),
+            Position = UDim2.fromScale(0, 0.305 + (i - 1) * 0.235),
+            Size = UDim2.fromScale(1, 0.21),
             BackgroundColor3 = Color3.new(1, 1, 1),
             BorderSizePixel = 0,
             ZIndex = 46,
         })
-        round(qc, 12)
-        shadeCard(qc, qAccents[i], "251839", 75)
+        round(qc, 14)
+        shadeCard(qc, qAccents[i], "211638", 68)
         local qStroke = new(
             "UIStroke",
             qc,
-            { Color = rgb("b395e3"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+            { Color = rgb("b395e3"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
         )
-        local qLbl = left(label(qc, T(qd.key, qd.goal), 0.03, 0.12, 0.60, 0.36, white, Enum.Font.GothamBlack))
-        qLbl.ZIndex = 47
-        local barBg = round(frame(qc, 0.03, 0.58, 0.58, 0.22, ink, 0.15), 999)
-        barBg.ZIndex = 47
-        local barFill = round(frame(barBg, 0, 0, 0, 1, "63ffec"), 999)
-        barFill.ZIndex = 48
-        local qBtn = new("TextButton", qc, {
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.fromScale(0.97, 0.5),
-            Size = UDim2.fromScale(0.32, 0.66),
-            BackgroundColor3 = rgb(ink),
-            BackgroundTransparency = 0.13,
-            TextColor3 = rgb(white),
-            Font = Enum.Font.GothamBlack,
-            TextSize = 11,
-            Text = "0/" .. qd.goal,
+        local qMed = new("Frame", qc, {
+            AnchorPoint = Vector2.new(0, 0.5),
+            Position = UDim2.fromScale(0.025, 0.5),
+            Size = UDim2.fromScale(0.09, 0.68),
+            BackgroundColor3 = rgb("161029"),
             BorderSizePixel = 0,
             ZIndex = 47,
         })
-        round(qBtn, 7)
+        new("UIAspectRatioConstraint", qMed, { AspectRatio = 1 })
+        round(qMed, 999)
+        new("UIStroke", qMed, {
+            Color = rgb(qAccents[i]),
+            Thickness = 1.9,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        })
+        local qIco = label(qMed, qIcons[i], 0.1, 0.08, 0.8, 0.84, white, Enum.Font.GothamBlack)
+        qIco.TextScaled = true
+        qIco.ZIndex = 48
+        local qLbl = left(label(qc, T(qd.key, qd.goal), 0.125, 0.14, 0.56, 0.34, white, Enum.Font.GothamBlack))
+        qLbl.TextScaled = true
+        qLbl.ZIndex = 47
+        local barBg = round(frame(qc, 0.125, 0.58, 0.55, 0.24, ink, 0.14), 999)
+        barBg.ZIndex = 47
+        local barFill = round(frame(barBg, 0, 0, 0, 1, "63ffec"), 999)
+        barFill.ZIndex = 48
+        local qRewLbl = label(qc, qd.rew, 0.71, 0.09, 0.26, 0.30, gold, Enum.Font.GothamBlack)
+        qRewLbl.TextScaled = true
+        qRewLbl.ZIndex = 47
+        local qBtn = new("TextButton", qc, {
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.fromScale(0.97, 0.43),
+            Size = UDim2.fromScale(0.26, 0.44),
+            BackgroundColor3 = rgb(ink),
+            BackgroundTransparency = 0.08,
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextScaled = true,
+            Text = "0/" .. qd.goal,
+            Selectable = true,
+            BorderSizePixel = 0,
+            ZIndex = 47,
+        })
+        round(qBtn, 999)
+        new("UIPadding", qBtn, {
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 3),
+            PaddingBottom = UDim.new(0, 3),
+        })
         qBtn.Activated:Connect(function()
             if retencion then
                 retencion:FireServer("quest", i)
                 playUiSound(1.45)
             end
         end)
-        qCards[i] = { lbl = qLbl, fill = barFill, btn = qBtn, stroke = qStroke, def = qd }
+        qCards[i] = { lbl = qLbl, fill = barFill, btn = qBtn, rewLbl = qRewLbl, stroke = qStroke, def = qd }
     end
-    -- Tab 3: Codes
-    local codeBadge = new("TextLabel", rgPages[3], {
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.fromScale(0.5, 0.02),
-        Size = UDim2.fromOffset(64, 52),
-        BackgroundColor3 = rgb("332057"),
-        TextColor3 = rgb(gold),
-        Font = Enum.Font.GothamBlack,
-        TextSize = 32,
-        Text = "🎟️",
-        BorderSizePixel = 0,
-        ZIndex = 47,
-    })
-    round(codeBadge, 14)
-    new("UIStroke", codeBadge, { Color = rgb("ff678b"), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local codeBox = new("TextBox", rgPages[3], {
-        Name = "CajaCodigo",
-        Position = UDim2.fromScale(0.08, 0.27),
-        Size = UDim2.fromScale(0.84, 0.20),
-        BackgroundColor3 = rgb("211939"),
-        TextColor3 = rgb(white),
-        PlaceholderText = T("Ingresá tu código"),
-        PlaceholderColor3 = rgb("a69ec9"),
-        Font = Enum.Font.GothamBlack,
-        TextSize = 18,
-        ClearTextOnFocus = false,
-        Text = "",
-        BorderSizePixel = 0,
-        ZIndex = 47,
-    })
-    round(codeBox, 12)
-    new("UIStroke", codeBox, { Color = rgb("58e4ff"), Thickness = 2.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local codeBtn = new("TextButton", rgPages[3], {
-        Name = "CanjearCodigo",
-        Position = UDim2.fromScale(0.22, 0.53),
-        Size = UDim2.fromScale(0.56, 0.20),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        TextColor3 = rgb(ink),
-        Font = Enum.Font.GothamBlack,
-        TextSize = 16,
-        Text = T("CANJEAR"),
-        BorderSizePixel = 0,
-        ZIndex = 47,
-    })
-    round(codeBtn, 12)
-    shadeCard(codeBtn, "ffbf43", "e08b1b", 85)
-    new("UIStroke", codeBtn, { Color = rgb(white), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    codeBtn.Activated:Connect(function()
-        if retencion and #codeBox.Text > 0 then
-            retencion:FireServer("code", codeBox.Text)
-            codeBox.Text = ""
-            playUiSound(1.45)
-        end
-    end)
-    local codeHintPill = new("Frame", rgPages[3], {
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.fromScale(0.5, 0.79),
-        Size = UDim2.fromScale(0.78, 0.14),
-        BackgroundColor3 = rgb("211939"),
-        BorderSizePixel = 0,
-        ZIndex = 47,
-    })
-    round(codeHintPill, 999)
-    new(
-        "UIStroke",
-        codeHintPill,
-        { Color = rgb("b395e3"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
-    )
-    local codeHint =
-        label(codeHintPill, "AURA67  •  SIXSEVEN  •  CIUDAD67", 0.04, 0.08, 0.92, 0.84, mint, Enum.Font.GothamBlack)
-    codeHint.ZIndex = 48
 
     local function refreshRetentionUi()
-        local hasReady = false
+        local ptReady = false
+        local msReady = false
         local nowSrv = workspace:GetServerTimeNow()
         local joined = p:GetAttribute("SesionInicio") or nowSrv
         local mask = p:GetAttribute("PlaytimeMask") or 0
@@ -2505,13 +2572,14 @@ function Interface.start(apis)
             pc.rLbl.Text = formatPlaytimeRew(pc.def, cycleMult)
             local claimed = bit32.band(mask, bit32.lshift(1, i - 1)) ~= 0
             local rem = math.max(0, math.ceil(pc.def.secs - elapsed))
+            pc.fill.Size = UDim2.fromScale(if claimed then 1 else math.clamp(elapsed / pc.def.secs, 0, 1), 1)
             if claimed then
-                pc.btn.Text = T("RECLAMADO")
+                pc.btn.Text = "✓ " .. T("RECLAMADO")
                 pc.btn.BackgroundColor3 = rgb("26243d")
                 pc.btn.TextColor3 = rgb("9e9ab8")
                 pc.stroke.Color = rgb("39365a")
             elseif rem == 0 then
-                hasReady = true
+                ptReady = true
                 pc.btn.Text = T("RECLAMAR")
                 pc.btn.BackgroundColor3 = rgb(mint)
                 pc.btn.TextColor3 = rgb(ink)
@@ -2538,12 +2606,12 @@ function Interface.start(apis)
             .. T("NIVEL %s/3", qLvl)
             .. string.format("  •  ⏱ %02d:%02d", math.floor(remDay / 3600), math.floor((remDay % 3600) / 60))
         if dailyReady then
-            hasReady = true
+            msReady = true
             dailyBtn.Text = T("RECLAMAR")
             dailyBtn.BackgroundColor3 = rgb(mint)
             dailyBtn.TextColor3 = rgb(ink)
         else
-            dailyBtn.Text = T("RECLAMADO")
+            dailyBtn.Text = "✓ " .. T("RECLAMADO")
             dailyBtn.BackgroundColor3 = rgb("26243d")
             dailyBtn.TextColor3 = rgb("9e9ab8")
         end
@@ -2554,32 +2622,33 @@ function Interface.start(apis)
             local claimed = p:GetAttribute("Mision" .. i .. "Reclamada") == true
             local pct = math.clamp(cur / qDef.goal, 0, 1)
             qc.lbl.Text = if qDef.goal == 1 then T(qDef.key) else T(qDef.key, qDef.goal)
+            qc.rewLbl.Text = qDef.rew
             qc.fill.Size = UDim2.fromScale(pct, 1)
             if claimed then
-                qc.btn.Text = T("RECLAMADO")
+                qc.btn.Text = "✓ " .. T("RECLAMADO")
                 qc.btn.BackgroundColor3 = rgb("26243d")
                 qc.btn.TextColor3 = rgb("9e9ab8")
                 qc.stroke.Color = rgb("39365a")
             elseif cur >= qDef.goal then
-                hasReady = true
+                msReady = true
                 qc.btn.Text = T("RECLAMAR")
                 qc.btn.BackgroundColor3 = rgb(mint)
                 qc.btn.TextColor3 = rgb(ink)
                 qc.stroke.Color = rgb(mint)
             else
-                qc.btn.Text = cur .. "/" .. qDef.goal .. " • " .. qDef.rew
+                qc.btn.Text = cur .. "/" .. qDef.goal
                 qc.btn.BackgroundColor3 = rgb("343154")
                 qc.btn.TextColor3 = rgb(white)
                 qc.stroke.Color = rgb("433f73")
             end
         end
         rgTitle.Text = "🎁 " .. T("REGALOS")
-        codeBox.PlaceholderText = T("Ingresá tu código")
-        codeBtn.Text = T("CANJEAR")
         for i, key in rgTabNames do
             rgTabs[i].Text = rgTabIcons[i] .. T(key)
         end
-        regalosDot.Visible = hasReady
+        rgTabDots[1].Visible = ptReady
+        rgTabDots[2].Visible = msReady
+        regalosDot.Visible = ptReady or msReady
         local sr = p:GetAttribute("RachaEscapes") or 0
         streakMissionsPill.Visible = sr >= 2
         if sr >= 2 then
