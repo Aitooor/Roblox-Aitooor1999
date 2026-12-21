@@ -59,6 +59,10 @@ function PlotBuilder.build(): (Vector3, { Plot })
 
     Players.PlayerRemoving:Connect(function(plr: Player)
         if playerPlot[plr] then
+            local pets = playerPlot[plr].folder:FindFirstChild("Pets")
+            if pets then
+                pets:Destroy()
+            end
             playerPlot[plr].owner = nil
             playerPlot[plr] = nil
         end
@@ -77,7 +81,7 @@ function PlotBuilder.assign(player: Player): Plot?
             return p
         end
     end
-    return plots[1]
+    return nil
 end
 
 return PlotBuilder

@@ -3,6 +3,8 @@ local PlayerTypes = require(script.Parent.PlayerTypes)
 return function(): PlayerTypes.Profile
     local now = os.time()
     return {
+        ledger = { receipts = {}, usosPendientes = {} },
+        megaUntil = 0,
         coins = 75,
         essences = {},
         ownedTools = { wooden_bat = true },
@@ -18,7 +20,7 @@ return function(): PlayerTypes.Profile
         equippedAvatar = 1,
         ownedPasses = {},
         claimedPlaytime = {},
-        lastSpin = 0,
+        lastSpin = now,
         freeSpins = 1,
         passXp = 0,
         passPremium = false,

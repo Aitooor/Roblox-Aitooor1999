@@ -10,6 +10,7 @@ local ModalStore = require(script.Parent.ModalStore)
 local UiTheme = require(script.Parent.UiTheme)
 
 local ModalRender = {}
+local eggControls = require(script.Parent.EggControls)
 
 function ModalRender.tab(
     tab: string,
@@ -30,6 +31,7 @@ function ModalRender.tab(
             end)
         end
     elseif tab == "eggs" then
+        eggControls.render(state, remotes, t, addCard)
         for _, egg in ipairs(Eggs.list()) do
             local qty = (state.eggs and state.eggs[egg.id]) or 0
             addCard(t(egg.nameKey) .. "\n" .. t("buy") .. " " .. tostring(egg.cost), UiTheme.BG_TOP, function()
@@ -37,7 +39,7 @@ function ModalRender.tab(
             end)
             if qty > 0 then
                 addCard(t(egg.nameKey) .. " x" .. tostring(qty) .. "\n" .. t("hatch"), UiTheme.GREEN, function()
-                    remotes.HatchEgg:FireServer(egg.id)
+                    eggControls.hatch(remotes, egg.id)
                 end)
             end
         end

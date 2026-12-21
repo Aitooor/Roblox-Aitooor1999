@@ -3,17 +3,13 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
-local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local Pricing = require(ReplicatedStorage.Framework.Capability.RobuxFallback.Pricing)
-local CreatureSpawn = require(script.Parent.CreatureSpawn)
 local PlayerState = require(script.Parent.PlayerState)
 
 local ShopIncubator = {}
-local rng = Random.new()
 
 function ShopIncubator.start(remotes: { [string]: RemoteEvent })
     local function promptRobux(player: Player, itemId: string, label: string, cost: number)
@@ -59,24 +55,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
         PlayerState.sync(player)
     end)
 
-    remotes.HatchEgg.OnServerEvent:Connect(function(player: Player, eggId: any)
-        local egg = if type(eggId) == "string" then Eggs.byId(eggId) else nil
-        local p = PlayerState.get(player)
-        if not egg or (p.eggs[egg.id] or 0) <= 0 then
-            return
-        end
-        p.eggs[egg.id] -= 1
-        local roll = MeteorMath.hatchRoll(egg, Brainrots.list(), Mutations.list(), function()
-            return rng:NextNumber()
-        end, 1, nil)
-        local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
-        local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
-        table.insert(p.creatures, { creatureId = b.id, mutationId = m.id, baseCps = b.baseCps * m.mult })
-        p.collection[b.id] = true
-        CreatureSpawn.place(player, b, m, #p.creatures)
-        PlayerState.sync(player)
-    end)
-
+    require(script.Parent.Hatching)(remotes)
     remotes.DoRebirth.OnServerEvent:Connect(function(player: Player)
         local p = PlayerState.get(player)
         local cost = MeteorMath.rebirthCost(p.rebirths)
@@ -85,6 +64,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
             return
         end
         p.coins, p.rebirths, p.creatures = 75, p.rebirths + 1, {}
+        require(script.Parent.CreatureSpawn).refresh(player, p.creatures)
         p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
         PlayerState.sync(player)
     end)

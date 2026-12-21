@@ -9,10 +9,16 @@ local PlayerTypes = require(script.Parent.PlayerTypes)
 
 export type Profile = PlayerTypes.Profile
 
+local Storage = require(script.Parent.ProfileStorage)
 local newProfile = require(script.Parent.NewProfile)
 local PlayerState = {}
 local profiles: { [Player]: Profile } = {}
 local remotesRef: { [string]: RemoteEvent }? = nil
+
+function PlayerState.luck(p: Profile): number
+    local base = if p.ownedPasses.x4_luck then 4 elseif p.ownedPasses.x2_luck then 2 else 1
+    return base * (if os.time() < p.luckBoostUntil then 10 else 1)
+end
 
 function PlayerState.cpsOf(p: Profile): number
     local total = 0
@@ -23,19 +29,25 @@ function PlayerState.cpsOf(p: Profile): number
     if p.ownedPasses.vip then
         mult *= 1.5
     end
-    if os.time() < p.coinBoostUntil then
+    if os.time() < p.megaUntil then
+        mult *= 10
+    elseif os.time() < p.coinBoostUntil then
         mult *= 5
     end
     return math.floor(total * mult)
 end
 
 function PlayerState.get(player: Player): Profile
-    local p = profiles[player]
-    if not p then
-        p = newProfile()
-        profiles[player] = p
+    local deadline = os.clock() + 25
+    while not profiles[player] and player.Parent == Players and os.clock() < deadline do
+        task.wait()
     end
-    return p
+    assert(profiles[player], "Profile unavailable")
+    return profiles[player]
+end
+
+function PlayerState.save(player: Player): boolean
+    return profiles[player] ~= nil and Storage.save(player, profiles[player])
 end
 
 function PlayerState.addCoins(player: Player, amount: number)
@@ -75,25 +87,6 @@ end
 
 function PlayerState.start(remotes: { [string]: RemoteEvent })
     remotesRef = remotes
-    Players.PlayerAdded:Connect(function(player: Player)
-        local p = PlayerState.get(player)
-        local offline = math.floor(PlayerState.cpsOf(p) * math.clamp(os.time() - p.lastSeen, 0, 28800) * 0.5)
-        PlayerState.addCoins(player, offline)
-        p.lastSeen = os.time()
-        PlayerState.sync(player)
-    end)
-    Players.PlayerRemoving:Connect(function(player: Player)
-        profiles[player] = nil
-    end)
-    task.spawn(function()
-        while true do
-            task.wait(1)
-            for _, player in ipairs(Players:GetPlayers()) do
-                PlayerState.addCoins(player, PlayerState.cpsOf(PlayerState.get(player)))
-                PlayerState.sync(player)
-            end
-        end
-    end)
+    require(script.Parent.ProfileLifecycle)(profiles, PlayerState, newProfile, Storage)
 end
-
 return PlayerState

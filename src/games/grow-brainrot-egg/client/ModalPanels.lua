@@ -1,6 +1,4 @@
 --!strict
--- Arcade Purple modal shell (0 unnecessary scroll, gamepad + mobile friendly).
-
 local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +29,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local grid: Frame
 
     local function close()
+        require(script.Parent.EggControls).stop()
         currentTab = nil
         shell.Visible = false
         GuiService.SelectedObject = nil
@@ -56,6 +55,8 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
 
     local function render(tab: string)
         clearGrid(grid)
+        local dense = tab == "store" or tab == "book"
+        layout.CellSize = if dense then UDim2.fromOffset(138, 55) else UDim2.fromOffset(188, 62)
         ModalRender.tab(tab, lastState, remotes, t, addCard)
     end
 
@@ -71,6 +72,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
 
     return {
         open = function(tab: string)
+            require(script.Parent.EggControls).stop()
             currentTab = tab
             shell.Visible = true
             render(tab)

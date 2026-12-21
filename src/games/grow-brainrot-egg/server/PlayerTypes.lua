@@ -8,6 +8,8 @@ export type CreatureEntry = {
 }
 
 export type Profile = {
+    ledger: any,
+    megaUntil: number,
     coins: number,
     essences: { [string]: number },
     ownedTools: { [string]: boolean },

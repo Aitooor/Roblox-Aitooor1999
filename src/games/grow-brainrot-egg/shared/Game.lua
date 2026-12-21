@@ -7,6 +7,7 @@ return {
         "Economy",
         "Progress",
         "Persistence",
+        "ReceiptLedger",
         "OfflineEarnings",
         "Rebirth",
         "Plots",
