@@ -24,6 +24,8 @@ local fields = {
     "Traje2",
     "Traje3",
     "Traje4",
+    "Traje6",
+    "Traje7",
     "Pet",
     "Vuelo",
     "Espalda",

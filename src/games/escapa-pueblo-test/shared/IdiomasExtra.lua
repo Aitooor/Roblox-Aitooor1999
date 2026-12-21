@@ -47,6 +47,8 @@ DEPÓSITO|DÉBARRAS|LAGERRAUM|GUDANG|倉庫|창고
 PRÓXIMAMENTE|BIENTÔT|DEMNÄCHST|SEGERA HADIR|近日公開|출시 예정
 El Conde Carmesí|Le Comte Cramoisi|Der Karmesin-Graf|Bangsawan Merah Tua|深紅の伯爵|진홍 백작
 Bruja del Eclipse|Sorcière de l'Éclipse|Eklipsen-Hexe|Penyihir Gerhana|日食の魔女|일식의 마녀
+Sombra Neón|Ombre Néon|Neon-Schatten|Bayangan Neon|ネオンシャドウ|네온 섀도우
+Señor del Vacío|Seigneur du Vide|Herr der Leere|Penguasa Hampa|虚無の王|공허의 군주
 Rey de la Niebla|Roi de la Brume|Nebelkönig|Raja Kabut|霧の王|안개 왕
 Guardián del Maíz|Gardien du Maïs|Maiswächter|Penjaga Jagung|トウモロコシの守護者|옥수수 수호자
 Revisar|Fouiller|Durchsuchen|Periksa|調べる|수색하기

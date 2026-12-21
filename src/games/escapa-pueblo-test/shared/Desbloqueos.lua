@@ -121,4 +121,22 @@ return {
         icon = "🎭",
         nombre = "Guardián del Maíz",
     },
+    Traje6 = {
+        id = 0,
+        precio = 599,
+        kind = "traje",
+        suit = 6,
+        coins = 4800,
+        icon = "⚡",
+        nombre = "Sombra Neón",
+    },
+    Traje7 = {
+        id = 0,
+        precio = 799,
+        kind = "traje",
+        suit = 7,
+        coins = 6500,
+        icon = "👑",
+        nombre = "Señor del Vacío",
+    },
 }

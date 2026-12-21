@@ -67,7 +67,7 @@ return {
     ventas = propio and not studio and valid and entorno == "Produccion",
     pasePrueba = 399,
     paseId = pass,
-    trajes = { 900, 1500, 2400, 3600 },
+    trajes = { [1] = 900, [2] = 1500, [3] = 2400, [4] = 3600, [6] = 4800, [7] = 6500 },
     giro = 50,
     abono = 60,
     items = {

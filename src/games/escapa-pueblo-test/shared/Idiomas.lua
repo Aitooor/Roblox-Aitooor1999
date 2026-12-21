@@ -48,6 +48,8 @@ DEPÓSITO|STORAGE|DEPÓSITO
 PRÓXIMAMENTE|COMING SOON|EM BREVE
 El Conde Carmesí|Crimson Count|Conde Carmesim
 Bruja del Eclipse|Eclipse Witch|Bruxa do Eclipse
+Sombra Neón|Neon Shadow|Sombra Neon
+Señor del Vacío|Void Lord|Senhor do Vazio
 Rey de la Niebla|King of the Mist|Rei da Névoa
 Guardián del Maíz|Corn Guardian|Guardião do Milho
 Revisar|Search|Procurar

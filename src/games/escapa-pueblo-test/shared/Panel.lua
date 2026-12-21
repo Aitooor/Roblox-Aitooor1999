@@ -137,7 +137,15 @@ return function(ui, screen, hud, p, state, I)
     local RobuxOffer = require(
         game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").RobuxOffer
     )
-    local names = { "El Conde Carmesí", "Bruja del Eclipse", "Rey de la Niebla", "Guardián del Maíz" }
+    local names = {
+        [1] = "El Conde Carmesí",
+        [2] = "Bruja del Eclipse",
+        [3] = "Rey de la Niebla",
+        [4] = "Guardián del Maíz",
+        [6] = "Sombra Neón",
+        [7] = "Señor del Vacío",
+    }
+    local shopSuits = { 1, 2, 3, 4, 6, 7 }
     local display = game.ReplicatedStorage:WaitForChild("Maniquies")
     local function portrait(parent, j, x, y, w, h)
         local vp = new("ViewportFrame", parent, {
@@ -155,7 +163,22 @@ return function(ui, screen, hud, p, state, I)
         camera.CFrame = CFrame.lookAt(Vector3.new(1.27, 1.77, -6.7), Vector3.new(0, 1.1, 0))
         return doll
     end
-    local colors = { "d01c54", "8636ce", "007d99", "d45312" }
+    local colors = {
+        [1] = "d01c54",
+        [2] = "8636ce",
+        [3] = "007d99",
+        [4] = "d45312",
+        [6] = "145c8c",
+        [7] = "521c8a",
+    }
+    local shades = {
+        [1] = "ec3257",
+        [2] = "a763fc",
+        [3] = "15bbc0",
+        [4] = "ff961f",
+        [6] = "22c1ff",
+        [7] = "a244ff",
+    }
     local holder = frame(tabs[1], 0.01, 0.025, 0.51, 0.96, ink, 1)
     local wheel = round(frame(holder, 0.5, 0.5, 1, 1, "342059"), 1000)
     edge(wheel, "ffd85a", 5)
@@ -164,7 +187,7 @@ return function(ui, screen, hud, p, state, I)
     local costumes = {}
     local previewDolls = {}
     local previewItems = {}
-    for j, name in names do
+    for j = 1, 4 do
         local a = (j - 1) * math.pi / 2
         local bubble =
             round(frame(wheel, 0.5 + 0.265 * math.sin(a), 0.5 - 0.265 * math.cos(a), 0.369, 0.369, colors[j]), 1000)
@@ -173,23 +196,28 @@ return function(ui, screen, hud, p, state, I)
         bubble.Rotation = 90 * (j - 1)
         portrait(bubble, j, 0.09, 0, 0.82, 0.66)
         label(bubble, "25%", 0.15, 0.67, 0.7, 0.18, gold)
+    end
+    for idx, j in shopSuits do
+        local name = names[j]
+        local col = (idx - 1) % 3
+        local row = math.floor((idx - 1) / 3)
         local b = button(
             tabs[2],
             name,
-            0.055 + ((j - 1) % 2) * 0.459,
-            0.17 + math.floor((j - 1) / 2) * 0.277,
-            0.43,
-            0.235,
+            0.025 + col * 0.322,
+            0.115 + row * 0.328,
+            0.305,
+            0.305,
             colors[j],
             white
         )
         b.Name = "Traje" .. j
         edge(b, "d6baff", 2)
-        shade(b, ({ "ec3257", "a763fc", "15bbc0", "ff961f" })[j], colors[j])
-        b.TextLabel.Position = UDim2.fromScale(0.36, 0.095)
-        b.TextLabel.Size = UDim2.fromScale(0.602, 0.81)
+        shade(b, shades[j], colors[j])
+        b.TextLabel.Position = UDim2.fromScale(0.43, 0.08)
+        b.TextLabel.Size = UDim2.fromScale(0.54, 0.84)
         b.TextLabel.TextWrapped = true
-        local doll = portrait(b, j, 0.016, 0.028, 0.34, 0.951)
+        local doll = portrait(b, j, 0.02, 0.04, 0.40, 0.92)
         table.insert(previewDolls, { model = doll, index = j })
         b.Activated:Connect(function()
             local cost = math.max(1, catalog.trajes[j] - (p:GetAttribute("Vale" .. j) or 0))
@@ -229,7 +257,7 @@ return function(ui, screen, hud, p, state, I)
     edge(hub, "fff7cc", 2)
     label(hub, "★", 0.03, 0.04, 0.94, 0.9, "7e3045")
     local suitTitle = label(tabs[2], "Disfraces por monedas", 0.05, 0, 0.9, 0.101, mint)
-    local off = button(tabs[2], "Quitar disfraz", 0.16, 0.774, 0.68, 0.165, "45435c", white)
+    local off = button(tabs[2], "Quitar disfraz", 0.16, 0.80, 0.68, 0.145, "45435c", white)
     off.Activated:Connect(function()
         remote:FireServer("Vestir", 0)
         panel.Visible = false

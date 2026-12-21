@@ -585,8 +585,11 @@ return function(state, handlers)
                 p:SetAttribute("Monedas", p:GetAttribute("Monedas") + refund)
             end
             remote:FireClient(p, id, refund)
-        elseif action == "Vestir" and type(key) == "number" and key >= 0 and key <= 5 and key % 1 == 0 then
+        elseif action == "Vestir" and type(key) == "number" and key >= 0 and key <= 7 and key % 1 == 0 then
             if key == 5 and not (p:GetAttribute("Pase") and p:GetAttribute("Traje5")) then
+                return
+            end
+            if key > 0 and key ~= 5 and not catalog.trajes[key] then
                 return
             end
             if key > 0 and not p:GetAttribute("Traje" .. key) then
