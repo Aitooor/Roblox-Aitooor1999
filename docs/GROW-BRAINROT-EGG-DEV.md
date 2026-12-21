@@ -17,7 +17,11 @@ default localized name. The universe display name is the player-facing title.
 - ReceiptLedger marks the purchase in the profile. Retried receipts must
   save successfully before acknowledgement. Exercise failure, redelivery
   and reconnect in DEV before setting any sale IDs.
-- The current allowlist covers spins, secret eggs, rebirth and both boosts.
+- The current allowlist covers spins, secret eggs, rebirth, both boosts,
+  premium season access and tier skips. The first track uses 10 XP per
+  tier. Claims are separate for each track. Before a season reset, migrate
+  the claim keys and XP together. A redundant receipt already in flight
+  grants one secret egg. Verify this compensation before activating sales.
   Other products need implementation and delivery tests. Use distinct catalogs
   per universe. Never copy a DEV purchase ID into production.
 

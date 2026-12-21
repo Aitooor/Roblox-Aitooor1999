@@ -27,6 +27,8 @@ export type Profile = {
     claimedPlaytime: { [number]: boolean },
     lastSpin: number,
     freeSpins: number,
+    seasonClaims: { [string]: boolean },
+    vipDay: number,
     passXp: number,
     passPremium: boolean,
     joinTime: number,

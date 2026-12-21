@@ -62,6 +62,7 @@ function ModalStore.render(
                 remotes.ClaimPlaytime:FireServer(i)
             end)
         end
+        require(script.Parent.SeasonCards).render(state, remotes, t, addCard)
         return true
     end
     return false

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Grow a Brainrot Egg adds 20 free and premium season tiers, scrolling rewards, four stall prompts, a rotating avatar showcase and daily VIP spins with a gold badge, chat prefix and aura.
+
 - Grow a Brainrot Egg now builds Star Explorer and Crystal Miner from R15 model files. The plaza lies flat and its spawn pad is ready before framework startup.
 
 - Ciudad now uses shorter streets, tracks survivors around corners and shows a single next objective. Guards can restore power if every citizen is down. The light pistol is hidden outside active Casa and Noche play without consuming inventory.

@@ -7,8 +7,15 @@ local Ids = require(RS.Games.GrowBrainrotEgg.MonetizationIds)
 local State = require(script.Parent.PlayerState)
 local Payments = {}
 -- Only persistable rewards can be sold. Unimplemented offers stay off sale.
-Payments.enabled =
-    { boost_x5_15m = true, boost_x10_30m = true, skip_rebirth = true, secret_egg_pack = true, spins_x5 = true }
+Payments.enabled = {
+    boost_x5_15m = true,
+    boost_x10_30m = true,
+    skip_rebirth = true,
+    secret_egg_pack = true,
+    spins_x5 = true,
+    season_pass_premium = true,
+    skip_pass_tier = true,
+}
 
 local function refresh(player: Player, onlyId: number?)
     local p = State.get(player)
@@ -20,18 +27,13 @@ local function refresh(player: Player, onlyId: number?)
             end
         end
     end
-    local function speed(character: Model)
-        local humanoid = character:FindFirstChildOfClass("Humanoid")
-        if humanoid and p.ownedPasses.super_speed then
-            humanoid.WalkSpeed = 26
-        end
-    end
+    local apply = require(script.Parent.PassPerks)
     if not onlyId then
-        player.CharacterAdded:Connect(speed)
+        player.CharacterAdded:Connect(function(character)
+            apply(player, p, character)
+        end)
     end
-    if player.Character then
-        speed(player.Character)
-    end
+    apply(player, p, player.Character)
     State.sync(player)
 end
 

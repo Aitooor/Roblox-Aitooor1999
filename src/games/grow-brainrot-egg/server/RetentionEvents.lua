@@ -27,6 +27,13 @@ function RetentionEvents.start(remotes: { [string]: RemoteEvent })
         end
     end)
 
+    local season = require(ReplicatedStorage.Games.GrowBrainrotEgg.Season)
+    remotes.ClaimSeason.OnServerEvent:Connect(function(player: Player, tier: any, paid: any)
+        if season.claim(PlayerState.get(player), tier, paid) then
+            PlayerState.sync(player)
+        end
+    end)
+
     remotes.SpinWheel.OnServerEvent:Connect(function(player: Player)
         local p = PlayerState.get(player)
         local now = os.time()

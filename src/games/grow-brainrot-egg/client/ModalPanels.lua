@@ -14,19 +14,11 @@ local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
 end
 
-local function clearGrid(grid: Frame)
-    for _, ch in ipairs(grid:GetChildren()) do
-        if ch:IsA("GuiObject") then
-            ch:Destroy()
-        end
-    end
-end
-
+local clearGrid = require(script.Parent.ClearGrid)
 function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): any
     local currentTab: string? = nil
     local lastState: any = { coins = 0, ownedTools = {}, eggs = {}, collection = {}, rebirths = 0, rebirthCost = 5000 }
     local shell: Frame
-    local grid: Frame
 
     local function close()
         require(script.Parent.EggControls).stop()
@@ -36,18 +28,10 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     end
 
     shell = UiTheme.modalShell(gui, t("title"), close)
-    grid = Instance.new("Frame")
-    grid.Position = UDim2.fromOffset(18, 60)
-    grid.Size = UDim2.new(1, -36, 1, -76)
-    grid.BackgroundTransparency = 1
-    grid.Parent = shell
-    local layout = Instance.new("UIGridLayout")
-    layout.CellSize = UDim2.fromOffset(188, 62)
-    layout.CellPadding = UDim2.fromOffset(8, 8)
-    layout.Parent = grid
-
+    local grid, layout = require(script.Parent.PanelGrid)(shell)
     local function addCard(label: string, color: Color3, onClick: (() -> ())?)
         local btn = UiTheme.pillButton(grid, label, color, UDim2.new(), UDim2.fromOffset(188, 62))
+        btn.LayoutOrder = #grid:GetChildren()
         if onClick then
             btn.Activated:Connect(onClick)
         end
@@ -73,17 +57,23 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     return {
         open = function(tab: string)
             require(script.Parent.EggControls).stop()
+            grid.CanvasPosition = Vector2.zero
             currentTab = tab
             shell.Visible = true
             render(tab)
         end,
         updateState = function(s: any)
+            if currentTab == "rewards" and require(script.Parent.SeasonCards).unchanged(lastState, s) then
+                lastState = s
+                return
+            end
             lastState = s
             if currentTab and currentTab ~= "robux" then
                 render(currentTab)
             end
         end,
         showRobux = function(offer: any)
+            grid.CanvasPosition = Vector2.zero
             currentTab = "robux"
             shell.Visible = true
             clearGrid(grid)

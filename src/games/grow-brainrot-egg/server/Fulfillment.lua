@@ -24,6 +24,7 @@ return function(remotes: any, spawnBossFn: any, announceFn: any)
         end
         if prod.kind == "pass" then
             p.ownedPasses[key] = true
+            require(script.Parent.PassPerks)(player, p, player.Character)
         elseif key == "server_meteor_shower" then
             PlayerState.addCoins(player, 2500)
             p.eggs.neon_egg = (p.eggs.neon_egg or 0) + 1
@@ -47,9 +48,8 @@ return function(remotes: any, spawnBossFn: any, announceFn: any)
             p.eggs.secret_glitch_egg = (p.eggs.secret_glitch_egg or 0) + 3
         elseif key == "spins_x5" then
             p.freeSpins += 5
-        elseif key == "season_pass_premium" then
-            p.passPremium = true
-            p.ownedAvatars[7] = true
+        elseif key == "season_pass_premium" or key == "skip_pass_tier" then
+            require(ReplicatedStorage.Games.GrowBrainrotEgg.Season).upgrade(p, key)
         else
             return
         end

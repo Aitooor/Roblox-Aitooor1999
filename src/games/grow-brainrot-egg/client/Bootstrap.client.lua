@@ -25,6 +25,7 @@ for _, name in ipairs({
     "BuyAvatar",
     "SpinWheel",
     "ClaimPlaytime",
+    "ClaimSeason",
     "BuyRobuxItem",
     "StateSync",
     "BossSync",
@@ -43,6 +44,7 @@ local hud = HudController.build(function(tab: string)
     end
 end)
 modals = ModalPanels.build(hud.gui, remotes)
+task.spawn(require(script.Parent.PlazaShowcase), modals.open)
 
 local function notify(text: string)
     if feedback and type(feedback.notify) == "function" then

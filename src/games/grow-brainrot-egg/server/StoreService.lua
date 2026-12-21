@@ -22,6 +22,16 @@ function StoreService.start(
             return
         end
         local prod = MonetizationIds.byKey(itemKey)
+        if itemKey == "season_pass_premium" or itemKey == "skip_pass_tier" then
+            local p = require(script.Parent.PlayerState).get(player)
+            local season = require(ReplicatedStorage.Games.GrowBrainrotEgg.Season)
+            if
+                (itemKey == "season_pass_premium" and p.passPremium)
+                or (itemKey == "skip_pass_tier" and p.passXp >= season.tiers * season.step)
+            then
+                return
+            end
+        end
         if prod and prod.id > 0 then
             if prod.kind == "pass" then
                 MarketplaceService:PromptGamePassPurchase(player, prod.id)

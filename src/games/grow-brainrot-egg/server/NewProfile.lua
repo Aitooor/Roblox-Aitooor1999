@@ -22,6 +22,8 @@ return function(): PlayerTypes.Profile
         claimedPlaytime = {},
         lastSpin = now,
         freeSpins = 1,
+        vipDay = -1,
+        seasonClaims = {},
         passXp = 0,
         passPremium = false,
         joinTime = now,
