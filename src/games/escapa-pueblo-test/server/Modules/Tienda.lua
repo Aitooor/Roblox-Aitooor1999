@@ -374,6 +374,7 @@ return function(state, handlers)
             a.Parent = r
             d.anchor = a
             d.lift = lift
+            d.takeoffUntil = os.clock() + 0.45
             p:SetAttribute("Volando", true)
         end
         local dir = os.clock() - (d.lastInput or -1) < 0.65 and d.direction or 0
@@ -385,7 +386,10 @@ return function(state, handlers)
             d.anchor:SetAttribute("DestinoY", d.y)
         end
         -- También se puede aterrizar sobre un techo o una plataforma.
-        if FlightMath.shouldLand(d.y, r.Position.Y, dir, feet, h.FloorMaterial ~= Enum.Material.Air) then
+        if
+            (os.clock() >= (d.takeoffUntil or 0) or dir < 0)
+            and FlightMath.shouldLand(d.y, r.Position.Y, dir, feet, h.FloorMaterial ~= Enum.Material.Air)
+        then
             d.landed = true
             stop(p, d)
         end
@@ -401,6 +405,16 @@ return function(state, handlers)
         end
         local d = { last = -1, suit = 0 }
         cache[p] = d
+        p.CharacterAdded:Connect(function()
+            d.landed = false
+            stop(p, d)
+        end)
+        p:GetAttributeChangedSignal("Vuelo"):Connect(function()
+            d.landed = false
+            if p:GetAttribute("Vuelo") ~= "Alfombra" then
+                stop(p, d)
+            end
+        end)
         local function syncSuit()
             d.suit = p:GetAttribute("TrajeActivo") or 0
             costume(p, d.suit)

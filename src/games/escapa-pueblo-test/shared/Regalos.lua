@@ -53,16 +53,59 @@ local function controls(state, ui, hud, screen, I)
                     or key.UserInputType == Enum.UserInputType.MouseButton1
                 )
             then
-                held[key] = i == 1 and 1 or -1
+                local dir = i == 1 and 1 or -1
+                if dir == 1 and not p:GetAttribute("Volando") then
+                    for k, v in held do
+                        if v < 0 then
+                            held[k] = nil
+                        end
+                    end
+                    last = 0
+                end
+                held[key] = dir
+                local conn
+                conn = key.Changed:Connect(function()
+                    if
+                        key.UserInputState == Enum.UserInputState.End
+                        or key.UserInputState == Enum.UserInputState.Cancel
+                    then
+                        if conn then
+                            conn:Disconnect()
+                            conn = nil
+                        end
+                        if held[key] then
+                            held[key] = nil
+                            send()
+                        end
+                    end
+                end)
                 send()
             end
         end)
     end
     local keys =
         { [Enum.KeyCode.Space] = 1, [Enum.KeyCode.Q] = -1, [Enum.KeyCode.ButtonR2] = 1, [Enum.KeyCode.ButtonL2] = -1 }
+    local allowProcessed = {
+        [Enum.KeyCode.Space] = true,
+        [Enum.KeyCode.ButtonR2] = true,
+        [Enum.KeyCode.ButtonL2] = true,
+    }
     input.InputBegan:Connect(function(key, processed)
         local dir = keys[key.KeyCode]
-        if up.Visible and dir and not processed and not input:GetFocusedTextBox() then
+        if
+            up.Visible
+            and dir
+            and (not processed or allowProcessed[key.KeyCode])
+            and not input:GetFocusedTextBox()
+        then
+            if dir == 1 and not p:GetAttribute("Volando") then
+                for k, v in held do
+                    if v < 0 then
+                        held[k] = nil
+                    end
+                end
+                last = 0
+            end
             held[key] = dir
             send()
         end
@@ -77,6 +120,7 @@ local function controls(state, ui, hud, screen, I)
     input.TextBoxFocused:Connect(release)
     local drive, rig, jump, pose
     local velocity, steer, alt, speedY
+    local wasFlying = false
     local jumping = Enum.HumanoidStateType.Jumping
     local function reset()
         if pose then
@@ -112,6 +156,17 @@ local function controls(state, ui, hud, screen, I)
             and r
             and not r.Anchored
         local flying = ready and p:GetAttribute("Volando")
+        if wasFlying and not flying then
+            for k, v in held do
+                if v < 0 then
+                    held[k] = nil
+                end
+            end
+            if not next(held) then
+                last = 0
+            end
+        end
+        wasFlying = flying == true
         local show = ready and not screen.Panel.Visible and not hud.Sonidos.Visible
         up.Visible = show == true
         down.Visible = up.Visible and flying == true
