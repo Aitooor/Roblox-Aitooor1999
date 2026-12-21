@@ -91,7 +91,14 @@ function UiTheme.modalShell(parent: ScreenGui, title: string, onClose: () -> ())
     lbl.Font, lbl.TextSize, lbl.ZIndex = Enum.Font.GothamBlack, 24, 3
     lbl.TextStrokeTransparency, lbl.TextXAlignment = 0.3, Enum.TextXAlignment.Left
     lbl.Parent = frame
-    local close = UiTheme.pillButton(frame, "X", UiTheme.CLOSE_RED, UDim2.new(1, -46, 0, 6), UDim2.fromOffset(36, 34))
+    local close = Instance.new("TextButton")
+    close.Name, close.Text = "CloseModal", "×"
+    close.Position, close.Size = UDim2.new(1, -48, 0, 6), UDim2.fromOffset(38, 34)
+    close.BackgroundColor3, close.TextColor3 = Color3.fromRGB(154, 38, 64), Color3.new(1, 1, 1)
+    close.Font, close.TextSize, close.BorderSizePixel = Enum.Font.GothamBold, 26, 0
+    close.Parent = frame
+    UiTheme.corner(close, 9)
+    UiTheme.stroke(close, UiTheme.CLOSE_RED, 2)
     close.ZIndex = 4
     close.Activated:Connect(onClose)
     return frame

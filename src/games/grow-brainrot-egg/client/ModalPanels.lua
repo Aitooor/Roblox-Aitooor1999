@@ -50,7 +50,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             if currentTab then
                 render(currentTab)
             end
-        end)
+        end, open)
         focus.restore(grid, order)
     end
     open = function(tab: string)
