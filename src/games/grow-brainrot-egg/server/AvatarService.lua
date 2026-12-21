@@ -12,6 +12,9 @@ local AvatarService = {}
 local attachAura = require(script.Parent.AvatarAura)
 
 function AvatarService.start(remotes: { [string]: RemoteEvent }, morphApi: any)
+    local function available(id: number): boolean
+        return morphApi ~= nil and morphApi.hasSkin(id)
+    end
     local function applyAvatar(player: Player, id: number)
         local spec = Avatars.byId(id) or Avatars.byId(1)
         if not spec then
@@ -44,7 +47,7 @@ function AvatarService.start(remotes: { [string]: RemoteEvent }, morphApi: any)
     remotes.EquipAvatar.OnServerEvent:Connect(function(player: Player, avatarId: any)
         local id = if type(avatarId) == "number" then math.floor(avatarId) else 0
         local p = PlayerState.get(player)
-        if not p.ownedAvatars[id] then
+        if not p.ownedAvatars[id] or not available(id) then
             return
         end
         p.equippedAvatar = id
@@ -55,7 +58,7 @@ function AvatarService.start(remotes: { [string]: RemoteEvent }, morphApi: any)
     remotes.BuyAvatar.OnServerEvent:Connect(function(player: Player, avatarId: any)
         local id = if type(avatarId) == "number" then math.floor(avatarId) else 0
         local spec = Avatars.byId(id)
-        if not spec then
+        if not spec or not available(id) then
             return
         end
         local p = PlayerState.get(player)

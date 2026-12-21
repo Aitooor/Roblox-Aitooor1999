@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Egg reveals now show the hatch result, rarity and localized mutation. Missing avatar models cannot be purchased with coins or equipped. Sparse ownership and playtime flags use string keys for client updates.
+
 - Grow a Brainrot Egg adds 20 free and premium season tiers, scrolling rewards, four stall prompts, a rotating avatar showcase and daily VIP spins with a gold badge, chat prefix and aura.
 
 - Grow a Brainrot Egg now builds Star Explorer and Crystal Miner from R15 model files. The plaza lies flat and its spawn pad is ready before framework startup.

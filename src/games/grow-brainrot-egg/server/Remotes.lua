@@ -10,6 +10,7 @@ local NAMES = {
     "BuyTool",
     "BuyEgg",
     "HatchEgg",
+    "Hatched",
     "DoRebirth",
     "EquipAvatar",
     "BuyAvatar",

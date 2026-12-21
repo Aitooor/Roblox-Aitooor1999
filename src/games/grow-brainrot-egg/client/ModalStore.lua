@@ -19,7 +19,12 @@ function ModalStore.render(
 ): boolean
     if tab == "avatars" then
         for _, a in ipairs(Avatars.list()) do
-            local owned = state.ownedAvatars and state.ownedAvatars[a.id]
+            local skins = ReplicatedStorage:FindFirstChild("SkinsR15")
+            if not skins or not skins:FindFirstChild(tostring(a.id)) then
+                addCard(a.name .. "\n—", UiTheme.BG_DARK, nil)
+                continue
+            end
+            local owned = state.ownedAvatars and state.ownedAvatars[tostring(a.id)]
             local equipped = state.equippedAvatar == a.id
             local status = if equipped
                 then t("owned")
@@ -56,7 +61,7 @@ function ModalStore.render(
             remotes.SpinWheel:FireServer()
         end)
         for i, label in ipairs(MILESTONES) do
-            local claimed = state.claimedPlaytime and state.claimedPlaytime[i]
+            local claimed = state.claimedPlaytime and state.claimedPlaytime[tostring(i)]
             local txt = label .. "\n" .. (if claimed then t("owned") else t("claim"))
             addCard(txt, if claimed then UiTheme.GREEN else UiTheme.BG_TOP, function()
                 remotes.ClaimPlaytime:FireServer(i)

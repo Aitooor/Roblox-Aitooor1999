@@ -11,6 +11,7 @@ export type Profile = PlayerTypes.Profile
 
 local Storage = require(script.Parent.ProfileStorage)
 local newProfile = require(script.Parent.NewProfile)
+local flags = require(script.Parent.ProfileFlags)
 local PlayerState = {}
 local profiles: { [Player]: Profile } = {}
 local remotesRef: { [string]: RemoteEvent }? = nil
@@ -74,10 +75,10 @@ function PlayerState.sync(player: Player)
         collection = p.collection,
         rebirths = p.rebirths,
         rebirthCost = MeteorMath.rebirthCost(p.rebirths),
-        ownedAvatars = p.ownedAvatars,
+        ownedAvatars = flags(p.ownedAvatars),
         equippedAvatar = p.equippedAvatar,
         ownedPasses = p.ownedPasses,
-        claimedPlaytime = p.claimedPlaytime,
+        claimedPlaytime = flags(p.claimedPlaytime),
         freeSpins = p.freeSpins,
         spinCooldown = math.max(0, 900 - (os.time() - p.lastSpin)),
         playSec = math.max(0, os.time() - p.joinTime),

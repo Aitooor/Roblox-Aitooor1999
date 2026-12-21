@@ -20,6 +20,7 @@ for _, name in ipairs({
     "BuyTool",
     "BuyEgg",
     "HatchEgg",
+    "Hatched",
     "DoRebirth",
     "EquipAvatar",
     "BuyAvatar",
@@ -73,5 +74,6 @@ remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
     end
 end)
 
+require(script.Parent.HatchReveal)(hud.gui, remotes.Hatched)
 HitFeedback.start(remotes)
 TutorialFlow.start(hud.gui)

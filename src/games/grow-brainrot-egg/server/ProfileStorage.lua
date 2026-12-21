@@ -66,11 +66,7 @@ function Storage.save(player: Player, profile: any, release: boolean?): boolean
     local data = table.clone(profile)
     data.lastSeen = os.time()
     for _, key in { "ownedAvatars", "claimedPlaytime" } do
-        local flags = {}
-        for id, flag in pairs(profile[key]) do
-            flags[tostring(id)] = flag
-        end
-        data[key] = flags
+        data[key] = require(script.Parent.ProfileFlags)(profile[key])
     end
     local snapshot = Http:JSONDecode(Http:JSONEncode(data))
     local result = update(player, function(old: any)

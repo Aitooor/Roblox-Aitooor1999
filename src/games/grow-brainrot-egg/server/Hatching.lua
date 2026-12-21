@@ -26,6 +26,7 @@ return function(remotes: { [string]: RemoteEvent })
         end
         local count = if p.ownedPasses.triple_hatch then math.min(3, p.eggs[egg.id]) else 1
         p.eggs[egg.id] -= count
+        local results = {}
         for i = 1, count do
             local roll = MeteorMath.hatchRoll(egg, Brainrots.list(), Mutations.list(), function()
                 return rng:NextNumber()
@@ -33,12 +34,14 @@ return function(remotes: { [string]: RemoteEvent })
             local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
             local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
             table.insert(p.creatures, { creatureId = b.id, mutationId = m.id, baseCps = b.baseCps * m.mult })
+            table.insert(results, { id = b.id, mutation = m.id })
             p.collection[b.id] = true
             if #p.creatures <= 12 then
                 CreatureSpawn.place(player, b, m, #p.creatures)
             end
             p.passXp += 1
         end
+        remotes.Hatched:FireClient(player, results)
         PlayerState.sync(player)
     end)
 end

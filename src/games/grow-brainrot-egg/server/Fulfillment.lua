@@ -12,8 +12,11 @@ return function(remotes: any, spawnBossFn: any, announceFn: any)
         local p = PlayerState.get(player)
         local avatarId = tonumber(string.match(key, "^avatar_(%d+)$") or "")
         if avatarId and Avatars.byId(avatarId) then
+            local skins = ReplicatedStorage:FindFirstChild("SkinsR15")
+            if not skins or not skins:FindFirstChild(tostring(avatarId)) then
+                return
+            end
             p.ownedAvatars[avatarId] = true
-            p.equippedAvatar = avatarId
             remotes.ToastMsg:FireClient(player, "Avatar unlocked!")
             PlayerState.sync(player)
             return
