@@ -16,9 +16,9 @@ local RetentionEvents = require(script.Parent.RetentionEvents)
 local ShopIncubator = require(script.Parent.ShopIncubator)
 local StoreService = require(script.Parent.StoreService)
 
+local bossCenter = PlotBuilder.build()
 local booted = Runner.startServer(Game)
 local remotes = Remotes.get()
-local bossCenter = PlotBuilder.build()
 
 local announceFn: ((string, string, string) -> ())? = nil
 local ga = booted.apis and booted.apis.GlobalAnnounce

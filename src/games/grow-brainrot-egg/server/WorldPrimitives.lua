@@ -59,7 +59,7 @@ function WorldPrimitives.buildPlaza(root: Folder)
     local plaza = WorldPrimitives.part(
         root,
         "CosmicPlaza",
-        Vector3.new(86, 0.8, 86),
+        Vector3.new(0.8, 86, 86),
         Vector3.new(0, 0.4, 0),
         Color3.fromRGB(48, 30, 96)
     )

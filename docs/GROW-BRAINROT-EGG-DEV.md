@@ -21,10 +21,24 @@ default localized name. The universe display name is the player-facing title.
   Other products need implementation and delivery tests. Use distinct catalogs
   per universe. Never copy a DEV purchase ID into production.
 
+## Studio results on private DEV
+
+- EggStudio_v1 saved a Pizza Dino at 95 CPS after one minute. Exit saved
+  4,490 coins and released the lease. Rejoining restored the creature, one
+  meteor egg, Star Explorer and offline income.
+- A locked equip request for 7 left 1 equipped. Buying Crystal Miner cost
+  1,500 coins. It walked upright, had an aura and survived respawn as skin 2.
+- A regular meteor gave one essence. A boss hit reduced HP from 850 to 845.
+  The first build had the plaza cylinder standing on edge. With the cylinder
+  fixed and the plaza built before startup, the character spawned on the pad.
+- Studio logged asset representation warnings. Check the rendered rigs on
+  devices before release.
+
 ## Release checks
 
-- Preserve generated R15 models outside the built place before rebuilding
-  with Rojo. Verify SkinsR15 children 1 through 7, upright movement, respawn,
+- Export each generated rig as assets/skins/<id>.rbxm before rebuilding.
+  Rojo maps that directory to ReplicatedStorage.SkinsR15.
+  Verify SkinsR15 children 1 through 7, upright movement, respawn,
   aura attachment and locked skin rejection.
 - Repeat the 667 x 375 landscape test, gamepad navigation and two-player
   plot isolation, boss payout and trading tests. Check server and client logs.
