@@ -7,6 +7,8 @@ local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local CreatureSpawn = require(script.Parent.CreatureSpawn)
+local FriendBoostService = require(script.Parent.FriendBoostService)
+local FunnelTracker = require(script.Parent.FunnelTracker)
 local PlayerState = require(script.Parent.PlayerState)
 local QuestService = require(script.Parent.QuestService)
 
@@ -44,10 +46,11 @@ return function(remotes: { [string]: RemoteEvent })
         local count = if p.ownedPasses.triple_hatch then math.min(3, p.eggs[egg.id]) else 1
         p.eggs[egg.id] -= count
         local results = {}
+        local luck = PlayerState.luck(p, FriendBoostService.count(player))
         for i = 1, count do
             local roll = MeteorMath.hatchRoll(egg, Brainrots.list(), Mutations.list(), function()
                 return rng:NextNumber()
-            end, PlayerState.luck(p), if i == 1 then essenceId else nil)
+            end, luck, if i == 1 then essenceId else nil)
             local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
             local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
             local sold = inventory(p, b, m)
@@ -61,6 +64,7 @@ return function(remotes: { [string]: RemoteEvent })
             p.passXp += 1
         end
         QuestService.record(player, "hatch_5", count)
+        FunnelTracker.step(player, 3, "FirstEggHatched")
         remotes.Hatched:FireClient(player, results)
         PlayerState.sync(player)
     end)

@@ -8,6 +8,7 @@ local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local PlayerState = require(script.Parent.PlayerState)
+local FunnelTracker = require(script.Parent.FunnelTracker)
 local QuestService = require(script.Parent.QuestService)
 
 local MeteorDamage = {}
@@ -36,6 +37,7 @@ function MeteorDamage.apply(
         p.passXp += 1
         p.essences[mut.id] = (p.essences[mut.id] or 0) + 1
         QuestService.record(player, "smash_20", 1)
+        FunnelTracker.step(player, 2, "FirstMeteorSmashed")
         clearAndRespawn(target, info.plot)
         PlayerState.sync(player)
     end

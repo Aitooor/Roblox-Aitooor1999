@@ -75,6 +75,11 @@ default localized name. The universe display name is the player-facing title.
   added 3D chest countdown labels (`ChestTimers`), added onboarding analytics
   funnel (`FunnelTracker`), and passed the full RC1 catalog/i18n audit
   (`EggReleaseCheck.spec.luau`, `EggEconomyBoosts.spec.luau`).
+- `v1.0.0-rc2` completed all 5 onboarding funnel steps (`Joined`,
+  `FirstMeteorSmashed`, `FirstEggHatched`, `FirstToolUpgraded`, `FirstRebirth`),
+  wired live Friend Boost into `Hatching.lua` luck, and added
+  `docs/LAUNCH-CHECKLIST-V1.md` (storefront art prompts ready; generation
+  pending image server capacity).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

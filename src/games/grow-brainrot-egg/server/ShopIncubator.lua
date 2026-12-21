@@ -8,6 +8,7 @@ local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local Pricing = require(ReplicatedStorage.Framework.Capability.RobuxFallback.Pricing)
+local FunnelTracker = require(script.Parent.FunnelTracker)
 local PlayerState = require(script.Parent.PlayerState)
 
 local ShopIncubator = {}
@@ -37,6 +38,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
             p.coins -= tool.cost
             p.ownedTools[tool.id] = true
             p.equippedTool = tool.id
+            FunnelTracker.step(player, 4, "FirstToolUpgraded")
         end
         PlayerState.sync(player)
     end)
@@ -73,6 +75,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
         p.coins, p.rebirths, p.creatures = 75, p.rebirths + 1, {}
         require(script.Parent.CreatureSpawn).refresh(player, p.creatures)
         p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
+        FunnelTracker.step(player, 5, "FirstRebirth")
         PlayerState.sync(player)
     end)
 end
