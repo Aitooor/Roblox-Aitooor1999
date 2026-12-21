@@ -1,10 +1,10 @@
 --!strict
--- Server-validated teleport between Central Plaza and a player's private plot.
+-- Server-validated teleport between Central Plaza and a player's private plot (R15-morph safe).
 
 local PlotBuilder = require(script.Parent.PlotBuilder)
 
 local PlotTeleport = {}
-local PLAZA_CF = CFrame.new(0, 5, 18)
+local PLAZA_CF = CFrame.new(0, 5.5, 22)
 
 function PlotTeleport.start(remotes: { [string]: RemoteEvent })
     local cooldown: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
@@ -17,17 +17,18 @@ function PlotTeleport.start(remotes: { [string]: RemoteEvent })
             return
         end
         local char = player.Character
-        if not char or not char.PrimaryPart then
+        local root = if char then char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart else nil
+        if not (char and root and root:IsA("BasePart")) then
             return
         end
-        cooldown[player] = now + 0.5
+        cooldown[player] = now + 0.45
         if dest == "plaza" then
-            char:PivotTo(PLAZA_CF)
+            root.CFrame = PLAZA_CF
             return
         end
         local plot = PlotBuilder.assign(player)
         if plot then
-            char:PivotTo(CFrame.new(plot.origin + Vector3.new(0, 4, -12)))
+            root.CFrame = CFrame.new(plot.origin + Vector3.new(0, 4.5, 0))
         end
     end)
 end

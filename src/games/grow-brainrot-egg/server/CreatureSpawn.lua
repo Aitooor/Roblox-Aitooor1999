@@ -36,7 +36,8 @@ local function addTag(anchor: BasePart, b: Brainrots.Brainrot, mut: Mutations.Mu
     bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(140, 42), Vector3.new(0, 3.0, 0), 42, anchor
     local t1 = Instance.new("TextLabel")
     t1.Size, t1.BackgroundTransparency, t1.TextStrokeTransparency = UDim2.fromScale(1, 0.56), 1, 0.25
-    t1.TextColor3, t1.Font, t1.TextScaled, t1.Text = Color3.fromRGB(mut.color[1], mut.color[2], mut.color[3]), Enum.Font.GothamBlack, true, b.name
+    t1.TextColor3, t1.Font, t1.TextScaled, t1.Text =
+        Color3.fromRGB(mut.color[1], mut.color[2], mut.color[3]), Enum.Font.GothamBlack, true, b.name
     t1.Parent = bb
     local t2 = Instance.new("TextLabel")
     t2.Position, t2.Size, t2.BackgroundTransparency = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.46), 1
@@ -70,7 +71,8 @@ function CreatureSpawn.place(player: Player, b: Brainrots.Brainrot, mut: Mutatio
         model:PivotTo(CFrame.new(pos))
     else
         local p = Instance.new("Part")
-        p.Shape, p.Size, p.Position, p.Color, p.Anchored, p.CanCollide, p.Parent = Enum.PartType.Ball, Vector3.new(2.4, 2.4, 2.4), pos, col, true, false, model
+        p.Shape, p.Size, p.Position, p.Color, p.Anchored, p.CanCollide, p.Parent =
+            Enum.PartType.Ball, Vector3.new(2.4, 2.4, 2.4), pos, col, true, false, model
         body, model.PrimaryPart = p, p
         CreatureDetails(p, b, mut)
     end

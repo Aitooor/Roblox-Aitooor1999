@@ -44,9 +44,11 @@ function CardBuilder.make(
     titleLbl.TextColor3, titleLbl.TextStrokeTransparency = UiTheme.TEXT, 0.22
     titleLbl.TextStrokeColor3, titleLbl.ZIndex = Color3.fromRGB(16, 10, 34), 7
     titleLbl.Text = title
-    titleLbl.Size = if sub then UDim2.new(1, -(leftPad + 8), 0.50, -2) else UDim2.new(1, -(leftPad + 8), 1, -10)
+    titleLbl.Size = if sub then UDim2.new(1, -(leftPad + 10), 0.48, -2) else UDim2.new(1, -(leftPad + 10), 1, -10)
     titleLbl.Position = UDim2.fromOffset(leftPad, 5)
     titleLbl.Parent = btn
+    local tLimit = Instance.new("UITextSizeConstraint")
+    tLimit.MaxTextSize, tLimit.Parent = 14, titleLbl
 
     if sub then
         local pill = Instance.new("Frame")
@@ -61,6 +63,8 @@ function CardBuilder.make(
         subLbl.BackgroundTransparency, subLbl.Font, subLbl.TextScaled = 1, Enum.Font.GothamBlack, true
         subLbl.TextColor3, subLbl.TextStrokeTransparency = UiTheme.GOLD, 0.3
         subLbl.Text, subLbl.ZIndex, subLbl.Parent = sub, 8, pill
+        local sLimit = Instance.new("UITextSizeConstraint")
+        sLimit.MaxTextSize, sLimit.Parent = 12, subLbl
     end
 
     if onClick then

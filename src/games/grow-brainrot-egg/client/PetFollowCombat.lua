@@ -1,5 +1,5 @@
 --!strict
--- Spawns up to 12 expressive Brainrot pets floating behind the player that dart at hit meteors.
+-- Spawns up to 12 forward-facing Brainrot pets floating behind the player that dart at hit meteors.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -80,11 +80,13 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
         for _, p in ipairs(pets) do
             local targetCf: CFrame
             if p.attackPos and now < p.attackUntil then
-                targetCf = CFrame.lookAt(p.attackPos, root.Position)
+                targetCf = CFrame.lookAt(p.attackPos, root.Position) * CFrame.Angles(0, math.pi, 0)
             else
                 local row, col = math.floor((p.slot - 1) / 4), (p.slot - 1) % 4
-                local bob = math.sin(now * 3.8 + p.slot) * 0.48
-                targetCf = root.CFrame * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
+                local bob = math.sin(now * 3.8 + p.slot) * 0.42
+                targetCf = root.CFrame
+                    * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
+                    * CFrame.Angles(0, math.pi, 0)
             end
             p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.18))
         end
