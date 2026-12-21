@@ -15,7 +15,7 @@ export type VersionInfo = {
 
 local Version: VersionInfo = {
     Major = 0,
-    Minor = 9,
+    Minor = 10,
     Patch = 0,
     Prerelease = "dev",
 } :: any

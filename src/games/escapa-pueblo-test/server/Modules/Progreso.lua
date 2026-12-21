@@ -26,6 +26,8 @@ local fields = {
     "Traje4",
     "Traje6",
     "Traje7",
+    "Traje8",
+    "Traje9",
     "Pet",
     "Vuelo",
     "Espalda",
@@ -276,7 +278,8 @@ function P.award(p, mode, reason)
                 local bonusPct = math.min(streak - 1, 5) * 10
                 coins += math.floor(coins * bonusPct / 100)
                 local partida = game:GetService("ReplicatedStorage"):FindFirstChild("Partida")
-                local av = (roundState and roundState:FindFirstChild("Aviso")) or (partida and partida:FindFirstChild("Aviso"))
+                local av = (roundState and roundState:FindFirstChild("Aviso"))
+                    or (partida and partida:FindFirstChild("Aviso"))
                 if av then
                     av:FireClient(p, string.format("🔥 ¡RACHA DE %d ESCAPES! +%d%% ◆", streak, bonusPct))
                 end
@@ -581,7 +584,13 @@ function P.start(state)
                 local cycle = math.max(1, s.playtimeCycle or 1)
                 local mult = math.min(2.0, 1 + (cycle - 1) * 0.25)
                 s.playtimeMask = bit32.bor(s.playtimeMask or 0, bit)
-                grantDirect(p, math.floor(def.monedas * mult), math.floor(def.xp * mult), def.giros, "playtime_" .. tier)
+                grantDirect(
+                    p,
+                    math.floor(def.monedas * mult),
+                    math.floor(def.xp * mult),
+                    def.giros,
+                    "playtime_" .. tier
+                )
                 if s.playtimeMask == 15 then
                     grantDirect(p, 35, 45, 1, "playtime_cycle_" .. cycle)
                     s.playtimeCycle = cycle + 1
@@ -688,7 +697,11 @@ function P.start(state)
             elseif action == "tag_equip" then
                 if arg1 == "" or arg1 == nil or arg1 == p:GetAttribute("TagActivo") then
                     p:SetAttribute("TagActivo", "")
-                elseif type(arg1) == "string" and TagsCatalog.getTag(arg1) and TagsCatalog.hasOwned(p:GetAttribute("TagsOwned"), arg1) then
+                elseif
+                    type(arg1) == "string"
+                    and TagsCatalog.getTag(arg1)
+                    and TagsCatalog.hasOwned(p:GetAttribute("TagsOwned"), arg1)
+                then
                     p:SetAttribute("TagActivo", arg1)
                 end
             elseif action == "status_buy" then
@@ -714,7 +727,11 @@ function P.start(state)
             elseif action == "status_equip" then
                 if arg1 == "" or arg1 == nil or arg1 == p:GetAttribute("EstadoActivo") then
                     p:SetAttribute("EstadoActivo", "")
-                elseif type(arg1) == "string" and TagsCatalog.getStatus(arg1) and TagsCatalog.hasOwned(p:GetAttribute("EstadosOwned"), arg1) then
+                elseif
+                    type(arg1) == "string"
+                    and TagsCatalog.getStatus(arg1)
+                    and TagsCatalog.hasOwned(p:GetAttribute("EstadosOwned"), arg1)
+                then
                     p:SetAttribute("EstadoActivo", arg1)
                 end
             end

@@ -4,11 +4,11 @@
 local Assert = require("../../src/test/testkit/Assert")
 local Version = require("../../src/games/escapa-pueblo-test/shared/Version")
 
-Assert.equal(Version.base(), "0.9.0", "base version should be 0.9.0")
-Assert.equal(Version.label(), "0.9.0-dev", "label should include dev prerelease")
-Assert.equal(Version.full(nil), "0.9.0-dev", "full with nil placeVersion omits metadata")
-Assert.equal(Version.full(0), "0.9.0-dev", "full with 0 placeVersion omits metadata")
-Assert.equal(Version.full(120), "0.9.0-dev+p120", "full appends +p<PlaceVersion>")
+Assert.equal(Version.base(), "0.10.0", "base version should be 0.10.0")
+Assert.equal(Version.label(), "0.10.0-dev", "label should include dev prerelease")
+Assert.equal(Version.full(nil), "0.10.0-dev", "full with nil placeVersion omits metadata")
+Assert.equal(Version.full(0), "0.10.0-dev", "full with 0 placeVersion omits metadata")
+Assert.equal(Version.full(120), "0.10.0-dev+p120", "full appends +p<PlaceVersion>")
 
 Assert.isTrue(Version.isValid(Version.base()), "base is valid SemVer")
 Assert.isTrue(Version.isValid(Version.label()), "label is valid SemVer")

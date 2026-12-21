@@ -50,6 +50,8 @@ El Conde Carmesí|Crimson Count|Conde Carmesim
 Bruja del Eclipse|Eclipse Witch|Bruxa do Eclipse
 Sombra Neón|Neon Shadow|Sombra Neon
 Señor del Vacío|Void Lord|Senhor do Vazio
+Oni Samurái Neón|Neon Oni Samurai|Oni Samurai Neon
+Rey Sigma Dorado|Golden Sigma King|Rei Sigma Dourado
 Rey de la Niebla|King of the Mist|Rei da Névoa
 Guardián del Maíz|Corn Guardian|Guardião do Milho
 Revisar|Search|Procurar

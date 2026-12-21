@@ -160,8 +160,10 @@ return function(ui, screen, hud, p, state, I)
         [4] = "Guardián del Maíz",
         [6] = "Sombra Neón",
         [7] = "Señor del Vacío",
+        [8] = "Oni Samurái Neón",
+        [9] = "Rey Sigma Dorado",
     }
-    local shopSuits = { 1, 2, 3, 4, 6, 7 }
+    local shopSuits = { 1, 2, 3, 4, 6, 7, 8, 9 }
     local display = game.ReplicatedStorage:WaitForChild("Maniquies")
     local function portrait(parent, j, x, y, w, h)
         local vp = new("ViewportFrame", parent, {
@@ -186,6 +188,8 @@ return function(ui, screen, hud, p, state, I)
         [4] = "d45312",
         [6] = "145c8c",
         [7] = "521c8a",
+        [8] = "7a1424",
+        [9] = "7a5812",
     }
     local shades = {
         [1] = "ec3257",
@@ -194,6 +198,8 @@ return function(ui, screen, hud, p, state, I)
         [4] = "ff961f",
         [6] = "22c1ff",
         [7] = "a244ff",
+        [8] = "ff2e4c",
+        [9] = "ffd24d",
     }
     local holder = frame(tabs[1], 0.01, 0.025, 0.51, 0.96, ink, 1)
     local wheel = round(frame(holder, 0.5, 0.5, 1, 1, "342059"), 1000)
@@ -215,16 +221,16 @@ return function(ui, screen, hud, p, state, I)
     end
     for idx, j in shopSuits do
         local name = names[j]
-        local col = (idx - 1) % 3
-        local row = math.floor((idx - 1) / 3)
-        local b = button(tabs[2], name, 0.025 + col * 0.322, 0.115 + row * 0.328, 0.305, 0.305, colors[j], white)
+        local col = (idx - 1) % 4
+        local row = math.floor((idx - 1) / 4)
+        local b = button(tabs[2], name, 0.015 + col * 0.246, 0.105 + row * 0.355, 0.232, 0.335, colors[j], white)
         b.Name = "Traje" .. j
         edge(b, "d6baff", 2)
         shade(b, shades[j], colors[j])
-        b.TextLabel.Position = UDim2.fromScale(0.43, 0.08)
-        b.TextLabel.Size = UDim2.fromScale(0.54, 0.84)
+        b.TextLabel.Position = UDim2.fromScale(0.06, 0.62)
+        b.TextLabel.Size = UDim2.fromScale(0.88, 0.34)
         b.TextLabel.TextWrapped = true
-        local doll = portrait(b, j, 0.02, 0.04, 0.40, 0.92)
+        local doll = portrait(b, j, 0.06, 0.03, 0.88, 0.58)
         table.insert(previewDolls, { model = doll, index = j })
         b.Activated:Connect(function()
             local cost = math.max(1, catalog.trajes[j] - (p:GetAttribute("Vale" .. j) or 0))
@@ -264,7 +270,7 @@ return function(ui, screen, hud, p, state, I)
     edge(hub, "fff7cc", 2)
     label(hub, "★", 0.03, 0.04, 0.94, 0.9, "7e3045")
     local suitTitle = label(tabs[2], "Disfraces por monedas", 0.05, 0, 0.9, 0.101, mint)
-    local off = button(tabs[2], "Quitar disfraz", 0.16, 0.80, 0.68, 0.145, "45435c", white)
+    local off = button(tabs[2], "Quitar disfraz", 0.20, 0.825, 0.60, 0.125, "45435c", white)
     off.Activated:Connect(function()
         remote:FireServer("Vestir", 0)
         panel.Visible = false

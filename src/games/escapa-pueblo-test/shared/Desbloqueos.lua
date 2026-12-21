@@ -1,4 +1,4 @@
--- Catálogo de 13 desbloqueos directos con Robux (precios +25% exclusivos).
+-- Catálogo de 17 desbloqueos directos con Robux (precios +25% exclusivos).
 -- Crea 1 Developer Product por entrada en Roblox Creator Dashboard y pega su ID en `id`.
 -- Mientras `id == 0`, en Studio y Pueblo DEV funciona en modo prueba gratis automáticamente.
 return {
@@ -138,5 +138,23 @@ return {
         coins = 6500,
         icon = "👑",
         nombre = "Señor del Vacío",
+    },
+    Traje8 = {
+        id = 0,
+        precio = 899,
+        kind = "traje",
+        suit = 8,
+        coins = 7500,
+        icon = "⚔",
+        nombre = "Oni Samurái Neón",
+    },
+    Traje9 = {
+        id = 0,
+        precio = 1199,
+        kind = "traje",
+        suit = 9,
+        coins = 9500,
+        icon = "👑",
+        nombre = "Rey Sigma Dorado",
     },
 }
