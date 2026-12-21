@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
+local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local EggControls = require(script.Parent.EggControls)
 local FusePanel = require(script.Parent.FusePanel)
@@ -52,6 +53,11 @@ function ModalRender.tab(
         return
     end
     if tab == "tools" then
+        local ench = EnchantRules.byId(state.toolEnchant)
+        local rollCost = NumberFormat.compact(EnchantRules.rollCost(state.rebirths or 0))
+        add(`{t("enchant_roll")} ({if ench then ench.label else "—"})\n{rollCost}`, UiTheme.GOLD, function()
+            remotes.RollEnchant:FireServer()
+        end)
         for _, item in ipairs(Tools.list()) do
             local owned = state.ownedTools and state.ownedTools[item.id]
             local cost = if owned then t("owned") else NumberFormat.compact(item.cost)

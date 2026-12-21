@@ -44,6 +44,8 @@ export type Profile = {
     questProgress: { [string]: number },
     claimedQuests: { [string]: boolean },
     claimedMastery: { [string]: boolean },
+    chestClaims: { [string]: number },
+    toolEnchant: string,
 }
 
 return {}

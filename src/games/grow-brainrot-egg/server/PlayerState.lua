@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CollectionRewards = require(ReplicatedStorage.Games.GrowBrainrotEgg.CollectionRewards)
+local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local PlayerTypes = require(script.Parent.PlayerTypes)
 
@@ -20,7 +21,7 @@ local remotesRef: { [string]: RemoteEvent }? = nil
 function PlayerState.luck(p: Profile): number
     local base = if p.ownedPasses.x4_luck then 4 elseif p.ownedPasses.x2_luck then 2 else 1
     local boost = if os.time() < p.luckBoostUntil then 10 else 1
-    return base * boost * CollectionRewards.luckMultiplier(p.claimedMilestones)
+    return base * boost * CollectionRewards.luckMultiplier(p.claimedMilestones) * EnchantRules.luckMult(p.toolEnchant)
 end
 
 function PlayerState.cpsOf(p: Profile): number
@@ -37,7 +38,7 @@ function PlayerState.cpsOf(p: Profile): number
     elseif os.time() < p.coinBoostUntil then
         mult *= 5
     end
-    return math.floor(total * mult)
+    return math.floor(total * mult * EnchantRules.coinMult(p.toolEnchant))
 end
 
 function PlayerState.peek(player: Player): Profile?

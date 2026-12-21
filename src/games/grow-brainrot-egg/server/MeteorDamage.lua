@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
@@ -14,7 +15,7 @@ local MeteorDamage = {}
 function MeteorDamage.toolAndDmg(p: PlayerState.Profile): (Tools.Tool, number)
     local tool = Tools.byId(p.equippedTool) or Tools.list()[1]
     local dmg = MeteorMath.hitDamage(tool.damage, p.rebirths, if p.ownedPasses.x2_damage then 2 else 1)
-    return tool, dmg
+    return tool, math.floor(dmg * EnchantRules.dmgMult(p.toolEnchant))
 end
 
 function MeteorDamage.apply(

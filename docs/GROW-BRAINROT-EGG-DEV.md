@@ -67,6 +67,10 @@ default localized name. The universe display name is the player-facing title.
   `MasteryService`, `MasteryCards`), Pet Manager (`PetSort`, `PetManager`,
   `PetActions` keeping all mutated pets), ambient shooting stars (`SkyMeteors`),
   Boss victory confetti (`BossVictoryVfx`), and 12-language i18n (`LocaleMastery`).
+- `v0.9.0-beta` added Friend Boost (`FriendBoost`, `FriendBoostService`),
+  3D Plaza reward chests (`ChestRules`, `ChestService`: Free 1h + VIP 30m),
+  Pickaxe Enchants (`EnchantRules`, `EnchantService` wired into damage/coins/luck),
+  and 12-language i18n (`LocaleV9`).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

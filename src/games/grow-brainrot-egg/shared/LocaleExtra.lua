@@ -3,6 +3,7 @@
 
 local LocaleEvents = require("./LocaleEvents")
 local LocaleMastery = require("./LocaleMastery")
+local LocaleV9 = require("./LocaleV9")
 
 return [[
 fuse|FUSE|FUSIÓN|FUNDIR|FUSION|FUSION|FUSIONE|СЛИЯНИЕ|合成|합성|融合|GABUNG|BİRLEŞTİR
@@ -11,4 +12,4 @@ quests|DAILY QUESTS|MISIONES DIARIAS|MISSÕES DIÁRIAS|QUÊTES DU JOUR|TAGESQUES
 quest_smash_20|Smash 20 Meteors|Rompe 20 Meteoritos|Quebre 20 Meteoros|Brise 20 Météores|Zerschlage 20 Meteore|Distruggi 20 Meteore|Разбей 20 метеоров|隕石を20個壊そう|운석 20개 부수기|击碎20颗陨石|Hancurkan 20 Meteor|20 Meteor Parçala
 quest_hatch_5|Hatch 5 Eggs|Abre 5 Huevos|Choque 5 Ovos|Éclos 5 Œufs|Brüte 5 Eier aus|Schiudi 5 Uova|Выведи 5 яиц|タマゴを5個ふ化|알 5개 부화|孵化5颗蛋|Tetaskan 5 Telur|5 Yumurta Çatlat
 quest_boss_10|Hit Boss 10x|Golpea al Jefe 10x|Acerte o Chefe 10x|Frappe le Boss 10x|Triff den Boss 10x|Colpisci il Boss 10x|Ударь Босса 10 раз|ボスを10回攻撃|보스 10회 타격|攻击首领10次|Pukul Bos 10x|Bossa 10x Vur
-quest_fuse_1|Fuse 1 Brainrot|Fusiona 1 Brainrot|Funda 1 Brainrot|Fusionne 1 Brainrot|Fusioniere 1 Brainrot|Fondi 1 Brainrot|Слей 1 Brainrot|Brainrotを1回合成|Brainrot 1회 합성|融合1只Brainrot|Gabungkan 1 Brainrot|1 Brainrot Birleştir]] .. "\n" .. LocaleEvents .. "\n" .. LocaleMastery
+quest_fuse_1|Fuse 1 Brainrot|Fusiona 1 Brainrot|Funda 1 Brainrot|Fusionne 1 Brainrot|Fusioniere 1 Brainrot|Fondi 1 Brainrot|Слей 1 Brainrot|Brainrotを1回合成|Brainrot 1회 합성|融合1只Brainrot|Gabungkan 1 Brainrot|1 Brainrot Birleştir]] .. "\n" .. LocaleEvents .. "\n" .. LocaleMastery .. "\n" .. LocaleV9

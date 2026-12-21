@@ -23,7 +23,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
     "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions DoRebirth EquipAvatar BuyAvatar SpinWheel "
         .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
-        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets",
+        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets RollEnchant",
     " "
 )
 for _, name in ipairs(REMOTE_NAMES) do

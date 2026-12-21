@@ -39,5 +39,7 @@ return function(): PlayerTypes.Profile
         questProgress = {},
         claimedQuests = {},
         claimedMastery = {},
+        chestClaims = {},
+        toolEnchant = "",
     }
 end

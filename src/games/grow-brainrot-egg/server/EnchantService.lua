@@ -1,0 +1,38 @@
+--!strict
+-- Server-authoritative pickaxe enchanting roll handler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
+local PlayerState = require(script.Parent.PlayerState)
+
+local EnchantService = {}
+
+function EnchantService.start(remotes: { [string]: RemoteEvent }, announceFn: ((string, string, string) -> ())?)
+    remotes.RollEnchant.OnServerEvent:Connect(function(player: Player)
+        local p: any = PlayerState.get(player)
+        if not p then
+            return
+        end
+        local cost = EnchantRules.rollCost(p.rebirths or 0)
+        if (p.coins or 0) < cost then
+            remotes.ToastMsg:FireClient(player, `Need {cost} coins to enchant!`)
+            return
+        end
+        p.coins -= cost
+        local rolled = EnchantRules.roll(math.random)
+        p.toolEnchant = rolled.id
+        remotes.ToastMsg:FireClient(player, `✨ Enchanted: {rolled.label}!`)
+        if rolled.id == "cosmic" then
+            local msg = `{player.DisplayName} rolled COSMIC enchant!`
+            if announceFn then
+                announceFn("mythic", "COSMIC ENCHANT!", msg)
+            elseif remotes.GlobalAnnounce then
+                remotes.GlobalAnnounce:FireAllClients("mythic", "COSMIC ENCHANT!", msg)
+            end
+        end
+        PlayerState.sync(player)
+    end)
+end
+
+return EnchantService
