@@ -41,6 +41,18 @@ return {
     Config = {
         FlashSale = { Deals = {} },
         CustomHud = true,
+        Audio = {
+            Ambient = { SoundId = "rbxassetid://85922328966318", Volume = 0.12 },
+            Sfx = {
+                Hit = { SoundId = "rbxassetid://114303603199822", Volume = 0.25 },
+                Break = { SoundId = "rbxassetid://112627943804905", Volume = 0.25 },
+                Pulse = { SoundId = "rbxassetid://139459003161851", Volume = 0.35 },
+                Win = { SoundId = "rbxassetid://3454671965", Volume = 0.32 },
+                Coin = { SoundId = "rbxassetid://93529351909119", Volume = 0.2 },
+                Click = { SoundId = "rbxassetid://139719503904449", Volume = 0.17 },
+                Alarm = { SoundId = "rbxassetid://104467068733170", Volume = 0.3 },
+            },
+        },
         Ui = {
             Title = "Grow a Brainrot Egg!",
             Background = { 17, 19, 49 },

@@ -48,6 +48,9 @@ local hud = HudController.build(function(tab: string)
     end
 end)
 modals = ModalPanels.build(hud.gui, remotes)
+if booted.apis and booted.apis.Audio then
+    require(script.Parent.EggAudio)(hud.gui, remotes, booted.apis.Audio)
+end
 task.spawn(require(script.Parent.PlazaShowcase), modals.open)
 
 local function notify(text: string)

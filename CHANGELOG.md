@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added Neon Cyber Cat, ambient music with a pause button, rising combo pitch, break and coin sounds, button clicks, boss alerts and rare hatch cues.
+
 - Nearby visible creatures hop locally as a unit. Falling meteors leave a short trail in their mutation color.
 
 - Gamepad Y toggles the tools menu. LB and RB cycle through the seven tabs, B closes the panel, and focus stays inside the panel even on read-only tabs.

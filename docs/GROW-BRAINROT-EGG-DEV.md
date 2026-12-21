@@ -38,6 +38,23 @@ default localized name. The universe display name is the player-facing title.
 - Studio logged asset representation warnings. Check the rendered rigs on
   devices before release.
 
+## Studio checks and audio credits
+
+- Neon Cyber Cat (3) equipped and walked upright. The test restored skin 1.
+- Simulated shoulder inputs cycled through all seven tabs. Focus survived
+  state refreshes on every tab. Physical controller testing is pending.
+- Free Creator Store audio loaded in DEV. Music paused and resumed with
+  the HUD button. Hit pitch rose from 1 to 1.11 over three simulated hits.
+
+- [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
+- [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG
+- [heartbeat](https://create.roblox.com/store/asset/139459003161851) by vinndication
+- [Badge Fanfare (victory.wav) - ROBLOX](https://create.roblox.com/store/asset/3454671965) by blepod
+- [retro coin pickup sound effect powerup](https://create.roblox.com/store/asset/93529351909119) by Greengem353
+- [UI_3_Clicks_02_Hover](https://create.roblox.com/store/asset/139719503904449) by CoreCraft Studio
+- [robot warning alarm](https://create.roblox.com/store/asset/104467068733170) by Real_TankTonk
+- [Galactic Market](https://create.roblox.com/store/asset/85922328966318) by DistrokidOfficial
+
 ## Release checks
 
 - Export each generated rig as assets/skins/<id>.rbxm before rebuilding.
