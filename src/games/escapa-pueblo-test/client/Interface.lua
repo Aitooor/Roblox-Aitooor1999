@@ -523,6 +523,7 @@ function Interface.start(apis)
             BorderSizePixel = 0,
             ZIndex = 15,
         })
+        new("UIAspectRatioConstraint", rulesClose, { AspectRatio = 1 })
         styleTiendaClose(rulesClose)
         local headerBar = frame(rules, 0.04, 0.028, 0.92, 0.088, ink, 1)
         local headerBadge = round(frame(headerBar, 0, 0.06, 0.088, 0.88, gold), 999)
@@ -676,194 +677,183 @@ function Interface.start(apis)
                 },
             },
         }
+        local RULE_ICONS = {
+            doors3 = { emoji = "🚪", badge = "02 • 03 • 07" },
+            group = { emoji = "👥" },
+            nightgate = { emoji = "🌙" },
+            rewards = { emoji = "🏆" },
+            door02 = { emoji = "🃏", badge = "02" },
+            star_timer = { emoji = "⭐" },
+            dodge = { emoji = "⚡" },
+            crown_coins = { emoji = "🎁" },
+            door03 = { emoji = "🔴", badge = "03" },
+            keys3 = { emoji = "🔑", badge = "×3" },
+            hide = { emoji = "👀" },
+            lever = { emoji = "🏃" },
+            door07 = { emoji = "🔵", badge = "07" },
+            lights_seals = { emoji = "💡", badge = "×4 • ×3" },
+            keys_qf = { emoji = "⚡", badge = "Q • F" },
+            blue_escape = { emoji = "🚪" },
+        }
         local function drawIllustration(canvas, iconId, col)
             for _, child in canvas:GetChildren() do
                 child:Destroy()
             end
-            local function box(x, y, w, h, color, r, rot, strokeCol)
-                local f = frame(canvas, x, y, w, h, color)
-                f.AnchorPoint = Vector2.new(0.5, 0.5)
-                f.Rotation = rot or 0
-                round(f, r or 6)
-                if strokeCol then
-                    new("UIStroke", f, { Color = rgb(strokeCol), Thickness = 1.6 })
-                end
-                return f
-            end
-            local function txt(parent, str, x, y, w, h, color)
-                local t = new("TextLabel", parent, {
-                    Text = str,
-                    Position = u(x, y),
-                    Size = u(w, h),
-                    BackgroundTransparency = 1,
-                    TextColor3 = rgb(color),
-                    Font = Enum.Font.GothamBlack,
-                    TextScaled = true,
+            local spec = RULE_ICONS[iconId] or { emoji = "?" }
+            local hasBadge = spec.badge ~= nil
+            local med = new("Frame", canvas, {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = u(hasBadge and 0.30 or 0.50, 0.50),
+                Size = u(hasBadge and 0.44 or 0.52, 0.88),
+                BackgroundColor3 = rgb("161029"),
+                BorderSizePixel = 0,
+                ZIndex = 3,
+            })
+            new("UIAspectRatioConstraint", med, { AspectRatio = 1 })
+            round(med, 999)
+            new("UIStroke", med, {
+                Color = rgb(col),
+                Thickness = 2.4,
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            })
+            local emo = new("TextLabel", med, {
+                Text = spec.emoji,
+                Position = u(0.08, 0.08),
+                Size = u(0.84, 0.84),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBlack,
+                TextColor3 = rgb(white),
+                TextScaled = true,
+                ZIndex = 4,
+            })
+            emo:SetAttribute("NoAutoI18n", true)
+            if hasBadge then
+                local pill = new("Frame", canvas, {
+                    AnchorPoint = Vector2.new(0, 0.5),
+                    Position = u(0.49, 0.50),
+                    Size = u(0.48, 0.44),
+                    BackgroundColor3 = rgb("141028"),
+                    BackgroundTransparency = 0.08,
+                    BorderSizePixel = 0,
+                    ZIndex = 3,
                 })
-                return t
-            end
-            local function badgePill(str, x, y, w, h, bg, fg)
-                local pill = box(x, y, w, h, bg, 999, 0, "12112a")
-                txt(pill, str, 0.08, 0.08, 0.84, 0.84, fg)
-                return pill
-            end
-            local function miniDoor(x, y, w, h, color, numStr)
-                local d = box(x, y, w, h, color, 6, 0, "0d0b1a")
-                local inner = box(x, y + 0.01, w * 0.72, h * 0.76, "121024", 4, 0)
-                inner.ZIndex = 2
-                local knob = box(x + w * 0.22, y + h * 0.05, w * 0.16, w * 0.16, gold, 999)
-                knob.ZIndex = 4
-                local num = txt(inner, numStr, 0.06, 0.18, 0.88, 0.64, white)
-                num.ZIndex = 3
-                return d
-            end
-            if iconId == "doors3" then
-                miniDoor(0.24, 0.54, 0.24, 0.68, "e63946", "03")
-                miniDoor(0.50, 0.48, 0.26, 0.76, "8c4dff", "02")
-                miniDoor(0.76, 0.54, 0.24, 0.68, "1ea8e8", "07")
-            elseif iconId == "group" then
-                box(0.36, 0.72, 0.26, 0.36, "4be8ff", 10, 0, "0d0b1a")
-                box(0.36, 0.38, 0.24, 0.36, "ffe1b8", 999, 0, "0d0b1a")
-                box(0.32, 0.36, 0.05, 0.09, ink, 999)
-                box(0.40, 0.36, 0.05, 0.09, ink, 999)
-                box(0.64, 0.72, 0.26, 0.36, "ff5c6c", 10, 0, "0d0b1a")
-                box(0.64, 0.38, 0.24, 0.36, "ffd29d", 999, 0, "0d0b1a")
-                box(0.60, 0.36, 0.05, 0.09, ink, 999)
-                box(0.68, 0.36, 0.05, 0.09, ink, 999)
-                badgePill("▶", 0.50, 0.80, 0.24, 0.30, mint, ink)
-            elseif iconId == "nightgate" then
-                box(0.26, 0.28, 0.26, 0.40, gold, 999)
-                box(0.32, 0.24, 0.22, 0.36, "1b1936", 999)
-                box(0.56, 0.56, 0.56, 0.62, "2a3552", 6, 0, "4be8ff")
-                for i = -1, 1 do
-                    box(0.56 + i * 0.14, 0.56, 0.05, 0.56, "4be8ff", 4)
-                end
-                badgePill("▶", 0.76, 0.72, 0.28, 0.30, mint, ink)
-            elseif iconId == "rewards" then
-                local c = box(0.34, 0.52, 0.36, 0.56, gold, 999, 0, "915600")
-                txt(c, "$", 0.16, 0.10, 0.68, 0.80, "6e3d00")
-                box(0.68, 0.62, 0.34, 0.46, "ff4d8d", 6, 0, "0d0b1a")
-                box(0.68, 0.40, 0.40, 0.16, "ff80b0", 5, 0, "0d0b1a")
-                box(0.68, 0.58, 0.08, 0.50, gold, 2)
-                box(0.68, 0.28, 0.18, 0.14, gold, 999, -20)
-            elseif iconId == "door03" then
-                miniDoor(0.42, 0.50, 0.38, 0.78, "ff4558", "03")
-                badgePill("▶", 0.76, 0.62, 0.28, 0.32, "ff5c6c", white)
-            elseif iconId == "keys3" then
-                local k = frame(canvas, 0.44, 0.52, 0.66, 0.66, ink, 1)
-                k.AnchorPoint = Vector2.new(0.5, 0.5)
-                k.Rotation = -28
-                local head = frame(k, 0.24, 0.50, 0.42, 0.42, gold)
-                head.AnchorPoint = Vector2.new(0.5, 0.5)
-                round(head, 999)
-                new("UIStroke", head, { Color = rgb("8c5200"), Thickness = 2 })
-                local hole = frame(head, 0.50, 0.50, 0.42, 0.42, "1b1936")
-                hole.AnchorPoint = Vector2.new(0.5, 0.5)
-                round(hole, 999)
-                local stem = frame(k, 0.64, 0.50, 0.50, 0.16, gold)
-                stem.AnchorPoint = Vector2.new(0.5, 0.5)
-                round(stem, 4)
-                local t1 = frame(k, 0.78, 0.64, 0.12, 0.22, gold)
-                t1.AnchorPoint = Vector2.new(0.5, 0.5)
-                round(t1, 3)
-                local t2 = frame(k, 0.64, 0.62, 0.10, 0.16, gold)
-                t2.AnchorPoint = Vector2.new(0.5, 0.5)
-                round(t2, 3)
-                badgePill("×3", 0.76, 0.30, 0.28, 0.30, gold, ink)
-            elseif iconId == "hide" then
-                box(0.46, 0.54, 0.54, 0.78, "6e478a", 6, 0, "0d0b1a")
-                box(0.32, 0.54, 0.22, 0.66, "55346d", 4)
-                box(0.60, 0.54, 0.22, 0.66, "55346d", 4)
-                box(0.39, 0.56, 0.06, 0.14, gold, 999)
-                box(0.53, 0.56, 0.06, 0.14, gold, 999)
-                box(0.40, 0.42, 0.07, 0.11, "ff3820", 999)
-                box(0.52, 0.42, 0.07, 0.11, "ff3820", 999)
-                badgePill("!", 0.78, 0.30, 0.22, 0.32, "ff4558", white)
-            elseif iconId == "lever" then
-                box(0.26, 0.72, 0.24, 0.24, "42425e", 5, 0, "0d0b1a")
-                box(0.30, 0.48, 0.08, 0.42, "cfd6e6", 4, 24)
-                box(0.36, 0.30, 0.16, 0.24, "ff3b5c", 999, 0, "0d0b1a")
-                box(0.66, 0.56, 0.34, 0.60, "17535a", 6, 0, mint)
-                badgePill("▶", 0.72, 0.60, 0.26, 0.30, mint, ink)
-            elseif iconId == "door02" then
-                miniDoor(0.44, 0.52, 0.38, 0.78, "8c4dff", "02")
-                badgePill("♠", 0.75, 0.34, 0.26, 0.34, "d1b0ff", ink)
-            elseif iconId == "star_timer" then
-                local st = badgePill("★", 0.40, 0.50, 0.42, 0.66, gold, "6e3d00")
-                st.Rotation = -8
-                badgePill("!", 0.74, 0.64, 0.28, 0.38, "ff5c6c", white)
-            elseif iconId == "dodge" then
-                box(0.24, 0.70, 0.22, 0.14, "4be8ff", 999, -24)
-                box(0.38, 0.52, 0.22, 0.14, "4be8ff", 999, 24)
-                box(0.52, 0.36, 0.22, 0.14, "4be8ff", 999, -24)
-                box(0.76, 0.54, 0.28, 0.42, "5a228c", 999, 0, "ff5c6c")
-                box(0.71, 0.50, 0.06, 0.10, "ffef96", 999)
-                box(0.81, 0.50, 0.06, 0.10, "ffef96", 999)
-            elseif iconId == "crown_coins" then
-                box(0.50, 0.36, 0.46, 0.32, gold, 6, 0, "915600")
-                badgePill("★", 0.50, 0.34, 0.40, 0.44, gold, "6e3d00")
-                box(0.34, 0.72, 0.22, 0.30, "ffbe2e", 999, 0, "915600")
-                box(0.50, 0.76, 0.22, 0.30, gold, 999, 0, "915600")
-                box(0.66, 0.72, 0.22, 0.30, "ffbe2e", 999, 0, "915600")
-            elseif iconId == "door07" then
-                miniDoor(0.42, 0.52, 0.38, 0.78, "1ea8e8", "07")
-                box(0.74, 0.32, 0.14, 0.22, "ff9f1c", 999, 0, "0d0b1a")
-                box(0.74, 0.54, 0.14, 0.22, "4be8ff", 999, 0, "0d0b1a")
-                box(0.74, 0.76, 0.14, 0.22, "ff69b4", 999, 0, "0d0b1a")
-            elseif iconId == "lights_seals" then
-                local gen = box(0.34, 0.50, 0.34, 0.58, "165c7d", 8, 0, "4be8ff")
-                txt(gen, "★", 0.12, 0.12, 0.76, 0.76, "72fff0")
-                badgePill("×4", 0.46, 0.26, 0.24, 0.28, "4be8ff", ink)
-                local ring = box(0.70, 0.60, 0.32, 0.48, "1b1936", 999, 0, "ff66c4")
-                new("UIStroke", ring, { Color = rgb("ff66c4"), Thickness = 4 })
-                badgePill("×3", 0.76, 0.30, 0.24, 0.28, "ff66c4", ink)
-            elseif iconId == "keys_qf" then
-                badgePill("Q", 0.30, 0.56, 0.30, 0.52, "4be8ff", ink)
-                badgePill("F", 0.64, 0.56, 0.30, 0.52, gold, ink)
-                badgePill("×7", 0.80, 0.26, 0.24, 0.28, "ff9f1c", ink)
-            elseif iconId == "blue_escape" then
-                box(0.36, 0.54, 0.38, 0.68, "104b69", 6, 0, "4be8ff")
-                box(0.36, 0.54, 0.22, 0.46, "0c2a3d", 4)
-                box(0.54, 0.34, 0.20, 0.28, "ff385c", 999, 0, "0d0b1a")
-                box(0.54, 0.34, 0.08, 0.12, "ffef96", 999)
-                badgePill("▶", 0.72, 0.66, 0.30, 0.34, mint, ink)
-            else
-                badgePill("?", 0.50, 0.50, 0.42, 0.64, col, ink)
+                round(pill, 999)
+                new("UIStroke", pill, {
+                    Color = rgb(col),
+                    Thickness = 1.8,
+                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+                })
+                local bTxt = new("TextLabel", pill, {
+                    Text = spec.badge,
+                    Position = u(0.06, 0.08),
+                    Size = u(0.88, 0.84),
+                    BackgroundTransparency = 1,
+                    Font = Enum.Font.GothamBlack,
+                    TextColor3 = rgb(white),
+                    TextScaled = true,
+                    ZIndex = 4,
+                })
+                bTxt:SetAttribute("NoAutoI18n", true)
+                new("UITextSizeConstraint", bTxt, { MaxTextSize = 16, MinTextSize = 9 })
             end
         end
         local tabButtons, ruleCards = {}, {}
-        local tabBar = frame(rules, 0.04, 0.128, 0.92, 0.072, ink, 1)
+        local tabBar = frame(rules, 0.04, 0.128, 0.92, 0.078, ink, 1)
         tabBar.Name = "PestanasReglas"
-        local cardGrid = frame(rules, 0.04, 0.22, 0.92, 0.525, ink, 1)
+        local manyTabs = #RULE_TABS > 4
+        local tabPrev = new("TextButton", tabBar, {
+            Name = "TabPrev",
+            Position = u(0, 0.06),
+            Size = u(0.055, 0.88),
+            BackgroundColor3 = rgb("211939"),
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextScaled = true,
+            Text = "◀",
+            Visible = manyTabs,
+            BorderSizePixel = 0,
+            ZIndex = 12,
+        })
+        round(tabPrev, 9)
+        new(
+            "UIStroke",
+            tabPrev,
+            { Color = rgb("7a66a8"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+        )
+        local tabNext = new("TextButton", tabBar, {
+            Name = "TabNext",
+            AnchorPoint = Vector2.new(1, 0),
+            Position = u(1, 0.06),
+            Size = u(0.055, 0.88),
+            BackgroundColor3 = rgb("211939"),
+            TextColor3 = rgb(white),
+            Font = Enum.Font.GothamBlack,
+            TextScaled = true,
+            Text = "▶",
+            Visible = manyTabs,
+            BorderSizePixel = 0,
+            ZIndex = 12,
+        })
+        round(tabNext, 9)
+        new(
+            "UIStroke",
+            tabNext,
+            { Color = rgb("7a66a8"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+        )
+        local tabScroll = new("ScrollingFrame", tabBar, {
+            Name = "ScrollPestanas",
+            Position = u(manyTabs and 0.065 or 0, 0),
+            Size = u(manyTabs and 0.87 or 1, 1),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            ScrollingDirection = Enum.ScrollingDirection.X,
+            AutomaticCanvasSize = Enum.AutomaticSize.X,
+            CanvasSize = UDim2.new(0, 0, 0, 0),
+            ScrollBarThickness = 0,
+            ClipsDescendants = true,
+        })
+        new("UIListLayout", tabScroll, {
+            FillDirection = Enum.FillDirection.Horizontal,
+            Padding = UDim.new(0, 8),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        tabPrev.Activated:Connect(function()
+            tabScroll.CanvasPosition = Vector2.new(math.max(0, tabScroll.CanvasPosition.X - 160), 0)
+        end)
+        tabNext.Activated:Connect(function()
+            tabScroll.CanvasPosition = Vector2.new(tabScroll.CanvasPosition.X + 160, 0)
+        end)
+        local cardGrid = frame(rules, 0.04, 0.222, 0.92, 0.523, ink, 1)
         cardGrid.Name = "CuadriculaReglas"
         local cardPositions = {
             { 0, 0 },
-            { 0.52, 0 },
-            { 0, 0.525 },
-            { 0.52, 0.525 },
+            { 0.515, 0 },
+            { 0, 0.522 },
+            { 0.515, 0.522 },
         }
         for k = 1, 4 do
             local pos = cardPositions[k]
-            local card = round(frame(cardGrid, pos[1], pos[2], 0.48, 0.475, "3a2566"), 12)
+            local card = round(frame(cardGrid, pos[1], pos[2], 0.485, 0.478, "3a2566"), 14)
             card.Name = "Paso" .. k
-            local grad = shadeCard(card, "3a2566", "1a1333", 75)
+            local grad = shadeCard(card, "3a2566", "1a1333", 68)
             local stroke = new(
                 "UIStroke",
                 card,
                 { Color = rgb(gold), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
             )
-            local topBar = round(frame(card, 0.08, 0, 0.84, 0.032, gold), 999)
-            local numBadge = round(frame(card, 0.035, 0.06, 0.11, 0.20, gold), 999)
+            local topBar = round(frame(card, 0.08, 0, 0.84, 0.028, gold), 999)
+            local numBadge = round(frame(card, 0.038, 0.065, 0.11, 0.20, gold), 999)
             new("UIAspectRatioConstraint", numBadge, { AspectRatio = 1 })
             local numText = label(numBadge, tostring(k), 0.1, 0.08, 0.8, 0.84, ink, Enum.Font.GothamBlack)
             numText.TextScaled = true
-            local canvas = frame(card, 0.5, 0.33, 0.76, 0.56, ink, 1)
+            local canvas = frame(card, 0.5, 0.34, 0.78, 0.50, ink, 1)
             canvas.AnchorPoint = Vector2.new(0.5, 0.5)
             canvas.Name = "Ilustracion"
-            new("UIAspectRatioConstraint", canvas, { AspectRatio = 1.55 })
-            local heading = label(card, "", 0.05, 0.62, 0.90, 0.17, gold, Enum.Font.GothamBlack)
+            new("UIAspectRatioConstraint", canvas, { AspectRatio = 2.1 })
+            local heading = label(card, "", 0.05, 0.61, 0.90, 0.18, gold, Enum.Font.GothamBlack)
             heading.TextScaled = true
-            local body = label(card, "", 0.06, 0.79, 0.88, 0.17, "f4f0ff", Enum.Font.GothamBold)
+            local body = label(card, "", 0.06, 0.79, 0.88, 0.16, "f4f0ff", Enum.Font.GothamBold)
             body.TextScaled = true
             body.TextWrapped = true
             ruleCards[k] = {
@@ -907,7 +897,10 @@ function Interface.start(apis)
                 lblTxt.TextScaled = true
             end
         end
+        local currentRuleTab = 1
         selectRuleTab = function(idx)
+            idx = math.clamp(idx, 1, #RULE_TABS)
+            currentRuleTab = idx
             local tab = RULE_TABS[idx] or RULE_TABS[1]
             for i, btn in tabButtons do
                 local active = i == idx
@@ -917,22 +910,33 @@ function Interface.start(apis)
                 local st = btn:FindFirstChildOfClass("UIStroke")
                 if st then
                     st.Color = rgb(active and acc or "574474")
-                    st.Thickness = active and 3 or 1.2
+                    st.Thickness = active and 2.8 or 1.3
                 end
                 local line = btn:FindFirstChild("Line")
                 if line then
                     line.Visible = active
                 end
             end
+            if manyTabs and tabButtons[idx] then
+                local b = tabButtons[idx]
+                local leftX = b.AbsolutePosition.X - tabScroll.AbsolutePosition.X + tabScroll.CanvasPosition.X
+                local rightX = leftX + b.AbsoluteSize.X
+                local viewW = tabScroll.AbsoluteSize.X
+                if leftX < tabScroll.CanvasPosition.X then
+                    tabScroll.CanvasPosition = Vector2.new(math.max(0, leftX - 8), 0)
+                elseif rightX > tabScroll.CanvasPosition.X + viewW then
+                    tabScroll.CanvasPosition = Vector2.new(math.max(0, rightX - viewW + 8), 0)
+                end
+            end
             for k, step in tab.steps do
                 local card = ruleCards[k]
                 if card.grad then
-                    card.grad.Color = ColorSequence.new(rgb(step[1]):Lerp(rgb("251839"), 0.50), rgb("1b1433"))
+                    card.grad.Color = ColorSequence.new(rgb(step[1]):Lerp(rgb("281845"), 0.22), rgb("1a1333"))
                 end
                 card.stroke.Color = rgb(step[1])
                 card.topBar.BackgroundColor3 = rgb(step[1])
                 card.numBadge.BackgroundColor3 = rgb(step[1])
-                card.heading.TextColor3 = rgb(step[1])
+                card.heading.TextColor3 = rgb(step[1]):Lerp(rgb(white), 0.20)
                 I.bind(card.heading, step[2])
                 I.bind(card.body, step[3])
                 drawIllustration(card.canvas, step[4], step[1])
@@ -941,26 +945,37 @@ function Interface.start(apis)
                 renderControls(tab.controls)
             end
         end
-        local tabW = 0.238
-        local tabGap = (1 - tabW * #RULE_TABS) / (#RULE_TABS - 1)
         for i, tab in RULE_TABS do
-            local b = button(tabBar, tab.label, (i - 1) * (tabW + tabGap), 0, tabW, 1, "211939", white)
+            local b = button(tabScroll, tab.label, 0, 0, 0.24, 0.92, "211939", white)
             b.Name = "TabReglas" .. i
+            b.LayoutOrder = i
+            b.Selectable = true
+            b.Size = if manyTabs then UDim2.new(0, 146, 0.92, 0) else UDim2.new(1 / #RULE_TABS, -6, 0.92, 0)
             round(b, 10)
             new(
                 "UIStroke",
                 b,
-                { Color = rgb("574474"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+                { Color = rgb("574474"), Thickness = 1.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
             )
-            b.TextLabel.Size = u(0.92, 0.62)
-            b.TextLabel.Position = u(0.04, 0.14)
-            local stripe = round(frame(b, 0.20, 0.88, 0.60, 0.08, tab.accent), 4)
+            b.TextLabel.Size = u(0.92, 0.68)
+            b.TextLabel.Position = u(0.04, 0.08)
+            local stripe = round(frame(b, 0.18, 0.89, 0.64, 0.09, tab.accent), 4)
             stripe.Name = "Line"
             tabButtons[i] = b
             b.Activated:Connect(function()
                 selectRuleTab(i)
             end)
         end
+        game:GetService("UserInputService").InputBegan:Connect(function(k, used)
+            if used or not rules.Visible then
+                return
+            end
+            if k.KeyCode == Enum.KeyCode.ButtonL1 or k.KeyCode == Enum.KeyCode.ButtonR1 then
+                local step = k.KeyCode == Enum.KeyCode.ButtonR1 and 1 or -1
+                local nextIdx = ((currentRuleTab - 1 + step) % #RULE_TABS) + 1
+                selectRuleTab(nextIdx)
+            end
+        end)
         selectRuleTab(1)
         local back = button(rules, "¡ENTENDIDO!", 0.04, 0.872, 0.92, 0.098, gold, ink)
         back.Name = "VolverReglas"
