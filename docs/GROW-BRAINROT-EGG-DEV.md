@@ -55,6 +55,31 @@ default localized name. The universe display name is the player-facing title.
 - [robot warning alarm](https://create.roblox.com/store/asset/104467068733170) by Real_TankTonk
 - [Galactic Market](https://create.roblox.com/store/asset/85922328966318) by DistrokidOfficial
 
+## Store description drafts
+
+**ES**
+
+☄️ Rompe meteoritos, abre huevos y descubre criaturas Brainrot que ganan monedas incluso cuando te desconectas. Mejora tu pico y reúne a tus 12 favoritas en la parcela.
+
+🌌 Los viernes y sábados hay más clima mutante. Únete al combate contra el Megameteorito y busca el Glitch Cat secreto.
+
+🎁 En Premios, canjea METEOR por 2 giros y RELEASE por 3.
+
+**EN**
+
+☄️ Smash meteors, hatch eggs and discover Brainrot creatures that earn coins while you're away. Upgrade your pickaxe and show off your top 12 creatures.
+
+🌌 Fridays and Saturdays bring extra mutant weather. Team up against the Mega Meteor and hunt for the secret Glitch Cat.
+
+🎁 Open Rewards and redeem METEOR for 2 spins and RELEASE for 3.
+
+## Event schedule
+
+From Friday 00:00 through Sunday 00:00 UTC, the clear slot features
+Gold Rain, Neon Storm, Galaxy Eclipse or Glitch Surge in weekly rotation.
+The first Friday of the Unix epoch starts the Gold Rain cycle.
+The star marks the extra slot. Public title changes are separate.
+
 ## Release checks
 
 - Export each generated rig as assets/skins/<id>.rbxm before rebuilding.

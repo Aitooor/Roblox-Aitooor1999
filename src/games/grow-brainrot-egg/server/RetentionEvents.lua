@@ -9,21 +9,26 @@ local PlayerState = require(script.Parent.PlayerState)
 
 local RetentionEvents = {}
 local rng = Random.new()
-local climateIdx = 1
+local current = Climates.at(os.time())
 local PLAYTIME_MILESTONES = { 120, 300, 600, 900, 1500, 2700 }
 
 function RetentionEvents.currentBonus(): number
-    return Climates.byIndex(climateIdx).mutBonus
+    return current.mutBonus
 end
 
 function RetentionEvents.start(remotes: { [string]: RemoteEvent })
     task.spawn(function()
         while true do
-            local c = Climates.byIndex(climateIdx)
+            local c, remaining, featured = Climates.at(workspace:GetServerTimeNow())
+            current = c
             Lighting.Ambient = Color3.fromRGB(c.color[1] * 0.45, c.color[2] * 0.45, c.color[3] * 0.45)
-            remotes.ClimateSync:FireAllClients({ id = c.id, nameKey = c.nameKey, mult = c.mutBonus })
-            task.wait(c.durationSec)
-            climateIdx += 1
+            remotes.ClimateSync:FireAllClients({
+                id = c.id,
+                nameKey = c.nameKey,
+                mult = c.mutBonus,
+                featured = featured,
+            })
+            task.wait(remaining)
         end
     end)
 

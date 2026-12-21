@@ -28,4 +28,30 @@ function Climates.byIndex(idx: number): Climate
     return LIST[i]
 end
 
+-- Unix day 0 was Thursday. On Friday and Saturday replace clear skies
+-- with the featured weather without changing the length of the cycle.
+function Climates.at(now: number): (Climate, number, boolean)
+    local day = math.floor(now / 86400)
+    local weekday = day % 7
+    local weekend = weekday == 1 or weekday == 2
+    local cycle = 0
+    for _, c in LIST do
+        cycle += c.durationSec
+    end
+    local offset = now % 86400 % cycle
+    local midnight = 86400 - now % 86400
+    for i, c in LIST do
+        if offset < c.durationSec then
+            local remaining = math.min(midnight, c.durationSec - offset)
+            if weekend and i == 1 then
+                local week = math.floor((day - 1) / 7)
+                return LIST[2 + week % (#LIST - 1)], remaining, true
+            end
+            return c, remaining, false
+        end
+        offset -= c.durationSec
+    end
+    return LIST[1], 1, false
+end
+
 return Climates

@@ -65,7 +65,9 @@ skip|Skip tier|Saltar nivel|Pular nível|Passer un niveau|Stufe überspringen|Sa
 tier|Tier|Nivel|Nível|Niveau|Stufe|Livello|Уровень|レベル|단계|等级|Tingkat|Seviye
 free|Free|Gratis|Grátis|Gratuit|Gratis|Gratis|Бесплатно|無料|무료|免费|Gratis|Ücretsiz
 claimed|Claimed|Reclamado|Resgatado|Récupéré|Abgeholt|Riscattato|Получено|受取済み|수령 완료|已领取|Diklaim|Alındı
-purchased|Owned|En propiedad|Adquirido|Acquis|Im Besitz|Acquistato|Куплено|購入済み|보유 중|已拥有|Dimiliki|Satın alındı]]
+purchased|Owned|En propiedad|Adquirido|Acquis|Im Besitz|Acquistato|Куплено|購入済み|보유 중|已拥有|Dimiliki|Satın alındı
+redeemed|Code redeemed|Código canjeado|Código resgatado|Code validé|Code eingelöst|Codice riscattato|Код активирован|交換完了|코드 사용 완료|兑换成功|Kode ditukar|Kod kullanıldı
+invalid_code|Invalid or used code|Código inválido o usado|Código inválido ou usado|Code invalide ou utilisé|Code ungültig oder verbraucht|Codice non valido o usato|Код неверный или уже использован|無効または使用済みのコード|잘못되었거나 사용한 코드|兑换码无效或已使用|Kode salah atau sudah dipakai|Kod geçersiz veya kullanılmış]]
 for _, line in string.split(data, "\n") do
     local translations = string.split(line, "|")
     local key = table.remove(translations, 1)

@@ -76,7 +76,9 @@ remotes.ToastMsg.OnClientEvent:Connect(function(msg: any)
 end)
 remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
     if type(climate) == "table" and climate.id ~= "clear" then
-        notify("Climate: " .. tostring(climate.id) .. " x" .. tostring(climate.mult))
+        local pack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+        local locale = game:GetService("LocalizationService").RobloxLocaleId
+        notify((if climate.featured then "★ " else "") .. pack.t(locale, climate.nameKey) .. " ×" .. climate.mult)
     end
 end)
 

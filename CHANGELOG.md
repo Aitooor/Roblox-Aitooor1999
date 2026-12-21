@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Synchronized weather across servers. Friday and Saturday replace clear skies with a weekly featured climate. RELEASE grants three spins once per profile.
+
 - Banana Astronaut is now available as an R15 skin.
 
 - One egg costs 20% fewer coins every half hour. The server rejects stale displayed prices after rotation.
