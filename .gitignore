@@ -12,7 +12,7 @@ globalTypes.d.luau
 
 *.rbxl
 *.rbxlx
+!projects/*.rbxl
+!projects/*.rbxlx
 
 .local/
-hub/target/
-hub/deploy/.env

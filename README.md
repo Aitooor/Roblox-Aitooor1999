@@ -2,14 +2,14 @@
 
 Personal modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
-- **84 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including the Dopamine & Robux Microtransactions suite: `Combo`, `FloatingText`, `TreasureChest`, `RobuxStore`, `StatusEffects`, `ScreenJuice`, `Auras`, `FlashSale`, `LuckMeter`, `Party`, `SkillTree`, `GroupRewards`, `CollectionBook`, `OfflineEarnings`, `GlobalAnnounce`, `Bounties`, `Fishing`, `GiftShop`, `Enchants`, `DungeonRuns`, `Mastery`, `AutoSell`)
+- **98 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including `MorphR15`, `SemVer`, `PlayerTags`, `RobuxFallback`, plus the Dopamine & Robux Microtransactions suite)
 - **Roblox Account:** **`Aitooor1999`** (personal — new experiences created under this account)
-- **12 genre presets** · **4 UI themes** · **7 camera modes** · **5 world biomes**
-- **13 playable games** under [`src/games/`](src/games) (12 framework games + `escapa-pueblo-test`)
+- **12 genre presets** · **4 UI themes** (plus `ThemeDefaults.ARCADE_PURPLE`) · **7 camera modes** · **5 world biomes**
+- **0 prebuilt games (clean slate ready for `Aitooor1999`)** — Studio `.rbxl` / `.rbxlx` files saved in [`projects/`](projects) are tracked in Git
 - **SOLID & strict Luau** (`--!strict`, `<= 100` lines/file enforced by Guard 7)
 - **Zero-dependency MCP server** ([`mcp/`](mcp))
 
-> **Quick links:** [`AGENTS.md`](AGENTS.md) · [`MODULES.md`](MODULES.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) · [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md)
+> **Quick links:** [`docs/ARCHITECTURE-STANDARD.md`](docs/ARCHITECTURE-STANDARD.md) · [`AGENTS.md`](AGENTS.md) · [`MODULES.md`](MODULES.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) · [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md)
 
 ---
 
@@ -87,17 +87,9 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 
 ---
 
-## Included Games (13)
+## Included Games (Clean Slate)
 
-| Game | Project | Game | Project |
-| :--- | :--- | :--- | :--- |
-| `archer-arena` | [`projects/archer-arena.project.json`](projects/archer-arena.project.json) | `neon-obby` | [`projects/neon-obby.project.json`](projects/neon-obby.project.json) |
-| `blade-clash` | [`projects/blade-clash.project.json`](projects/blade-clash.project.json) | `nightfall-survival` | [`projects/nightfall-survival.project.json`](projects/nightfall-survival.project.json) |
-| `coin-rush` | [`projects/coin-rush.project.json`](projects/coin-rush.project.json) | `orb-rush` | [`projects/orb-rush.project.json`](projects/orb-rush.project.json) |
-| `collect-an-orb` | [`projects/collect-an-orb.project.json`](projects/collect-an-orb.project.json) | `party-royale` | [`projects/party-royale.project.json`](projects/party-royale.project.json) |
-| `cyber-defense` | [`projects/cyber-defense.project.json`](projects/cyber-defense.project.json) | `sky-tycoon` | [`projects/sky-tycoon.project.json`](projects/sky-tycoon.project.json) |
-| `escapa-pueblo-test` | [`docs/escapa-pueblo/CIUDAD.md`](docs/escapa-pueblo/CIUDAD.md) | `sunset-haven` | [`projects/sunset-haven.project.json`](projects/sunset-haven.project.json) |
-| `lumen` | [`projects/lumen.project.json`](projects/lumen.project.json) | | |
+All old demo games have been removed so **`Aitooor1999`** starts fresh with the full **98-capability framework**. Save new Studio places (`.rbxl` / `.rbxlx`) directly inside [`projects/`](projects) (tracked in Git) or scaffold a new game with `./scripts/new-game.sh <slug> --preset <preset>`.
 
 ---
 
@@ -133,9 +125,9 @@ luau tests/capabilities/ActionCameraSpec.spec.luau                    # Run a si
 ## Documentation Index
 
 - [`AGENTS.md`](AGENTS.md) — Agent & contributor entry point and core rules
+- [`docs/ARCHITECTURE-STANDARD.md`](docs/ARCHITECTURE-STANDARD.md) — Permanent reuse, visual design (TIENDA/PREMIOS), SOLID, and multi-platform standard
 - [`MODULES.md`](MODULES.md) — Capability catalog and module reference
 - [`CHANGELOG.md`](CHANGELOG.md) — Release history (semantic versioning)
-- [`docs/escapa-pueblo/CIUDAD.md`](docs/escapa-pueblo/CIUDAD.md) — *En Este Pueblo* / Ciudad (Puerta Azul) architecture and roles
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — Coding style, `--!strict`, and commit conventions
 - [`docs/AI-PLAYBOOK.md`](docs/AI-PLAYBOOK.md) — Step-by-step recipe for AI-assisted game creation
 - [`docs/STUDIO-MCP.md`](docs/STUDIO-MCP.md) — Playtesting and visual verification with Roblox Studio MCP

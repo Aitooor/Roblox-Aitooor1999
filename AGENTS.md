@@ -102,8 +102,8 @@ docs/                       guides, conventions, plans, specs
 | Doc | What |
 |---|---|
 | `README.md` | what the project is and everyday commands |
+| `docs/ARCHITECTURE-STANDARD.md` | permanent reuse, visual design (TIENDA/PREMIOS), SOLID, and multi-platform standard |
 | `MODULES.md` | one line per module: provides, realm, depends |
-| `docs/escapa-pueblo/CIUDAD.md` | *En Este Pueblo* / Ciudad (Puerta Azul) mechanics and roles |
 | `docs/CONVENTIONS.md` | code, architecture and testing conventions |
 | `docs/AI-PLAYBOOK.md` | how an AI builds a game with the MCP server |
 | `docs/STUDIO-MCP.md` | connecting any AI client to Roblox Studio's MCP |

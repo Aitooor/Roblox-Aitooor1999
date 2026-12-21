@@ -48,6 +48,27 @@ ThemeDefaults.DEFAULTS = {
     StrokeThickness = 2,
 } :: Spec
 
+-- Official Aitooor1999 modal/menu palette (TIENDA / PREMIOS reference).
+ThemeDefaults.ARCADE_PURPLE = {
+    Title = "MENU",
+    Background = { 17, 19, 49 },
+    Surface = { 69, 39, 122 },
+    Accent = { 188, 136, 255 },
+    Text = { 255, 255, 255 },
+    Muted = { 185, 173, 212 },
+    Disabled = { 104, 96, 136 },
+    Spacing = 8,
+    Padding = 16,
+    Corner = 14,
+    RowHeight = 46,
+    TextSize = 16,
+    TitleSize = 20,
+    ButtonSize = 16,
+    Font = "GothamBold",
+    Style = "Chunky",
+    StrokeThickness = 2,
+} :: Spec
+
 local GROUPS = {
     "Background",
     "Surface",
