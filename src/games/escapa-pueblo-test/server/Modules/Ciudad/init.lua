@@ -263,6 +263,8 @@ return function(town, enter, leave, onEscape, registerReplay)
                 Progreso.award(p, "Ciudad", "RangoS")
             end
             p:SetAttribute("EnCiudad", nil)
+            p:SetAttribute("Guia", nil)
+            p:SetAttribute("GuiaTipo", nil)
             leave(p, m.data, toPueblo == true)
             net:FireClient(
                 p,
@@ -1732,6 +1734,56 @@ return function(town, enter, leave, onEscape, registerReplay)
                     bat.pos = spot
                     bat.part = makeBatteryPart(spot)
                     bat.respawnAt = 0
+                end
+            end
+            -- VIP Radar guide inside Ciudad
+            for p, m in members do
+                if not p:GetAttribute("Pase") or m.down or m.crossed then
+                    if p:GetAttribute("Guia") ~= nil then
+                        p:SetAttribute("Guia", nil)
+                    end
+                    if p:GetAttribute("GuiaTipo") ~= nil then
+                        p:SetAttribute("GuiaTipo", nil)
+                    end
+                else
+                    local gDest, gKind = nil, nil
+                    local pPos = flat(m.r)
+                    if currentPhase == 3 and escapeGate then
+                        gDest = escapeGate.Position
+                        gKind = "ESCAPE"
+                    elseif type(m.battery) == "number" and m.battery < 25 then
+                        local bestD = math.huge
+                        for _, bat in batteries do
+                            if bat.part then
+                                local d = (bat.pos - pPos).Magnitude
+                                if d < bestD then
+                                    bestD = d
+                                    gDest = bat.pos
+                                    gKind = "BATERÍA"
+                                end
+                            end
+                        end
+                    end
+                    if not gDest and powered < 4 then
+                        local bestD = math.huge
+                        for i = 1, 4 do
+                            local st = stations[i]
+                            if not st.on then
+                                local d = (st.pos - pPos).Magnitude
+                                if d < bestD then
+                                    bestD = d
+                                    gDest = st.pos
+                                    gKind = "GENERADOR"
+                                end
+                            end
+                        end
+                    end
+                    if not gDest then
+                        gDest = core.pos
+                        gKind = "ENERGÍA"
+                    end
+                    p:SetAttribute("Guia", gDest)
+                    p:SetAttribute("GuiaTipo", gKind)
                 end
             end
             for _, tr in traps do

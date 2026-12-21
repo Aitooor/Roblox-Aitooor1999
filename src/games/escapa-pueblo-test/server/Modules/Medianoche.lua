@@ -391,13 +391,13 @@ function M.tick(n, now, players, root, monsters, gate)
 end
 function M.guide(n, p, pos)
     if n.opens then
-        return V(0, 0, -104)
+        return V(0, 0, -104), "ESCAPE"
     end
     if n.switch then
-        return n.switch
+        return n.switch, "PALANCA"
     end
     if n.held[p] then
-        return power
+        return power, "ENERGÍA"
     end
     local best
     for v in n.boxes do
@@ -405,7 +405,10 @@ function M.guide(n, p, pos)
             best = v
         end
     end
-    return best or power
+    if best then
+        return best, "FUSIBLE"
+    end
+    return power, "ENERGÍA"
 end
 function M.plan(n, e, grid, edges, now, players, root, line)
     local target, best, visible, who = nil, math.huge, false, nil

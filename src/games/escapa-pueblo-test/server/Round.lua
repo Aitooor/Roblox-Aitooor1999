@@ -370,6 +370,7 @@ function Round.start(apis)
         p:SetAttribute("Peligro", false)
         p:SetAttribute("Escudo", d.safe)
         p:SetAttribute("Guia", nil)
+        p:SetAttribute("GuiaTipo", nil)
     end
     exitHide.OnServerEvent:Connect(function(p)
         local d = players[p]
@@ -548,6 +549,7 @@ function Round.start(apis)
                 players[p] = nil
                 p:SetAttribute("EnEspera", true)
                 p:SetAttribute("Guia", nil)
+                p:SetAttribute("GuiaTipo", nil)
                 p:SetAttribute("Escudo", 0)
             end
             d.queued = nil
@@ -752,13 +754,16 @@ function Round.start(apis)
         return false
     end
     local function guide(p, pos)
-        if not p:GetAttribute("Pase") then
+        if not p:GetAttribute("Pase") or phase == "Plaza" then
             if p:GetAttribute("Guia") then
                 p:SetAttribute("Guia", nil)
             end
+            if p:GetAttribute("GuiaTipo") then
+                p:SetAttribute("GuiaTipo", nil)
+            end
             return
         end
-        local dest
+        local dest, kind
         if phase == "Casa" then
             local id = Path.nearest(grid, pos)
             local targets = table.clone(goals)
@@ -773,12 +778,12 @@ function Round.start(apis)
             else
                 dest = grid[step]
             end
+            kind = keyCount < 3 and "LLAVE" or "SALIDA"
         elseif phase == "Noche" then
-            dest = Midnight.guide(chase, p, pos)
-        elseif phase == "Plaza" then
-            dest = flat(red.Position)
+            dest, kind = Midnight.guide(chase, p, pos)
         end
         p:SetAttribute("Guia", dest)
+        p:SetAttribute("GuiaTipo", kind)
     end
     local sounds =
         require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Ruidos)
@@ -952,6 +957,7 @@ function Round.start(apis)
                     d.out = true
                     p:SetAttribute("Fuera", true)
                     p:SetAttribute("Guia", nil)
+                    p:SetAttribute("GuiaTipo", nil)
                     d.lock = true
                     r.Anchored = true
                     r.CFrame = C(0, 51, 38)

@@ -1291,13 +1291,45 @@ function Interface.start(apis)
         Transparency = 1,
         Size = V(0.1, 0.1, 0.1),
     })
-    local tag = new("BillboardGui", marker, { Size = UDim2.fromOffset(98, 52), AlwaysOnTop = true, Enabled = false })
-    local tip = label(tag, "▼", 0, 0, 1, 1, mint)
+    local tag = new("BillboardGui", marker, { Size = UDim2.fromOffset(176, 64), AlwaysOnTop = true, Enabled = false })
+    local tipPill = round(frame(tag, 0.04, 0.04, 0.92, 0.50, "14122d", 0.10), 999)
+    tipPill.Name = "FondoPista"
+    new("UIStroke", tipPill, { Color = rgb(mint), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local tipObj = label(tipPill, "", 0.06, 0.10, 0.88, 0.80, gold, Enum.Font.GothamBlack)
+    tipObj.Name = "ObjetoPista"
+    tipObj:SetAttribute("NoAutoI18n", true)
+    local tip = label(tag, "▼", 0, 0.52, 1, 0.48, mint, Enum.Font.GothamBlack)
     new("UIStroke", tip, { Thickness = 2, Color = rgb(ink) })
+    local markerAtt = new("Attachment", marker, { Name = "RadarDestino" })
+    local guideBeam = new("Beam", marker, {
+        Name = "HazRadarVIP",
+        Attachment1 = markerAtt,
+        FaceCamera = true,
+        Width0 = 0.26,
+        Width1 = 0.50,
+        LightEmission = 1,
+        LightInfluence = 0,
+        Segments = 14,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, rgb("ffe874")),
+            ColorSequenceKeypoint.new(1, rgb(mint)),
+        }),
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.55),
+            NumberSequenceKeypoint.new(0.18, 0.12),
+            NumberSequenceKeypoint.new(0.85, 0.18),
+            NumberSequenceKeypoint.new(1, 0.65),
+        }),
+        Enabled = false,
+    })
     local guideUntil = 0
+    local guideCooldownUntil = 0
+    hintText:SetAttribute("NoAutoI18n", true)
     hint.Activated:Connect(function()
-        if p:GetAttribute("Pase") then
-            guideUntil = os.clock() + 8
+        local nowT = os.clock()
+        if p:GetAttribute("Pase") and nowT >= guideCooldownUntil then
+            guideUntil = nowT + 10
+            guideCooldownUntil = guideUntil + 4
         end
     end)
     local function menuControls()
@@ -1537,6 +1569,7 @@ function Interface.start(apis)
             atmosphere.Density = night and 0.48 or 0.28
         end
         guideUntil = 0
+        guideCooldownUntil = 0
         music()
         if p:GetAttribute("Activo") and not p:GetAttribute("Gano") then
             local shade = frame(screen, 0, 0, 1, 1, ink, 0.15)
@@ -3268,19 +3301,46 @@ function Interface.start(apis)
             ding(thump, 0.56)
         end
         local v = p:GetAttribute("Guia")
-        hint.Visible = phase ~= "Espera"
-            and p:GetAttribute("Pase") == true
-            and not p:GetAttribute("Dentro")
-            and phase ~= "Final"
-            and phase ~= "Grupo"
+        local inCity = p:GetAttribute("EnCiudad") == true
+        hint.Visible = p:GetAttribute("Pase") == true
             and not victory.Visible
-        tag.Enabled = p:GetAttribute("Pase") == true and hint.Visible and t < guideUntil and v ~= nil
-        hintText.Text = T(tag.Enabled and "SEGUÍ ▼" or "PISTA")
-        if tag.Enabled then
-            marker.Position = v + V(0, 4 + math.sin(t * 5) * 0.46, 0)
+            and not menu.Visible
+            and (inCity or ((phase == "Casa" or phase == "Noche") and not p:GetAttribute("Dentro")))
+        local radarOn = hint.Visible and t < guideUntil and v ~= nil
+        tag.Enabled = radarOn
+        if radarOn then
+            marker.Position = v + V(0, 4 + math.sin(t * 5) * 0.45, 0)
+            local chLocal = p.Character
+            local hrp = chLocal and chLocal:FindFirstChild("HumanoidRootPart")
+            local dist = 1
+            if hrp then
+                local orig = hrp:FindFirstChild("RadarOrigen")
+                if not orig then
+                    orig = new("Attachment", hrp, { Name = "RadarOrigen" })
+                end
+                guideBeam.Attachment0 = orig
+                guideBeam.Enabled = true
+                dist = math.max(1, math.floor((v - hrp.Position).Magnitude / 3.5 + 0.5))
+            else
+                guideBeam.Enabled = false
+            end
+            local kind = T(p:GetAttribute("GuiaTipo") or "PISTA")
+            tipObj.Text = kind .. " • " .. dist .. "m"
             local pv, onscreen = cam:WorldToViewportPoint(marker.Position)
-            if not onscreen then
-                hintText.Text = pv.X < cam.ViewportSize.X / 2 and "◀ ◀" or "▶ ▶"
+            hint.BackgroundTransparency = 0
+            if onscreen then
+                hintText.Text = "▼ " .. dist .. "m"
+            else
+                hintText.Text = pv.X < cam.ViewportSize.X / 2 and ("◀ " .. dist .. "m") or (dist .. "m ▶")
+            end
+        else
+            guideBeam.Enabled = false
+            if t < guideCooldownUntil then
+                hint.BackgroundTransparency = 0.25
+                hintText.Text = T("PISTA") .. " • " .. math.ceil(guideCooldownUntil - t) .. "s"
+            else
+                hint.BackgroundTransparency = 0
+                hintText.Text = T("PISTA")
             end
         end
         local inMini = theme.inMinigame(p)

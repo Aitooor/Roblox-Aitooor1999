@@ -17,6 +17,11 @@ FUSIBLE|FUSIBLE|SICHERUNG|SEKRING|ヒューズ|퓨즈
 ENTREGÁ ACÁ|DÉPOSE ICI|HIER ABGEBEN|TARUH DI SINI|ここに届ける|여기에 전달
 PALANCA|LEVIER|HEBEL|TUAS|レバー|레버
 GENERADOR|GÉNÉRATEUR|GENERATOR|GENERATOR|発電機|발전기
+LLAVE|CLÉ|SCHLÜSSEL|KUNCI|カギ|열쇠
+SALIDA|SORTIE|AUSGANG|KELUAR|出口|출구
+ENERGÍA|ÉNERGIE|ENERGIE|DAYA|電力|전력
+BATERÍA|BATTERIE|BATTERIE|BATERAI|バッテリー|배터리
+ESCAPE|ÉVASION|FLUCHT|KABUR|脱出|탈출
 Pase de prueba activo • Sin cobros|Passe d'essai actif • Sans frais|Testpass aktiv • Keine Kosten|Pass uji coba aktif • Gratis|お試しパス有効 • 課金なし|테스트 패스 활성화됨 • 요금 없음
 Prueba gratis • Pase permanente|Essai gratuit • Passe permanent|Kostenloser Test • Dauerhafter Pass|Uji coba gratis • Pass permanen|無料お試し • 永久パス|무료 체험 • 영구 패스
 Pase permanente • Pistas y premios|Passe permanent • Indices et récompenses|Dauerhafter Pass • Hinweise & Belohnungen|Pass permanen • Petunjuk dan hadiah|永久パス • ヒントと報酬|영구 패스 • 힌트 및 보상

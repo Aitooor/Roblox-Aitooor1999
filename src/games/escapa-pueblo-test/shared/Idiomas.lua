@@ -18,6 +18,11 @@ FUSIBLE|FUSE|FUSÍVEL
 ENTREGÁ ACÁ|DROP OFF HERE|ENTREGUE AQUI
 PALANCA|LEVER|ALAVANCA
 GENERADOR|GENERATOR|GERADOR
+LLAVE|KEY|CHAVE
+SALIDA|EXIT|SAÍDA
+ENERGÍA|POWER|ENERGIA
+BATERÍA|BATTERY|BATERIA
+ESCAPE|ESCAPE|FUGA
 Pase de prueba activo • Sin cobros|Test pass active • No charges|Passe de teste ativo • Sem cobrança
 Prueba gratis • Pase permanente|Free test • Permanent pass|Teste grátis • Passe permanente
 Pase permanente • Pistas y premios|Permanent pass • Hints and rewards|Passe permanente • Dicas e prêmios
