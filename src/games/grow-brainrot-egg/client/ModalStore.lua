@@ -1,5 +1,5 @@
 --!strict
--- Renders Avatars, Store, and Rewards tabs inside the Arcade Purple modal.
+-- Renders Avatars, Store, and Rewards tabs inside the Arcade Purple modal (vibrant colors + 3D previews).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,6 +13,8 @@ local UiTheme = require(script.Parent.UiTheme)
 
 local ModalStore = {}
 local MILESTONES = { "2m", "5m", "10m", "15m", "25m", "45m" }
+local PASS_COLOR = Color3.fromRGB(116, 66, 224)
+local PROD_COLOR = Color3.fromRGB(224, 118, 42)
 
 function ModalStore.render(
     tab: string,
@@ -25,7 +27,7 @@ function ModalStore.render(
         for _, a in ipairs(Avatars.list()) do
             local skins = ReplicatedStorage:FindFirstChild("SkinsR15")
             if not skins or not skins:FindFirstChild(tostring(a.id)) then
-                addCard(a.name .. "\n—", UiTheme.BG_DARK, nil)
+                addCard(a.name .. "\n-", UiTheme.BG_DARK, nil)
                 continue
             end
             local owned = state.ownedAvatars and state.ownedAvatars[tostring(a.id)]
@@ -36,9 +38,9 @@ function ModalStore.render(
                 elseif a.source == "coins" then NumberFormat.compact(a.cost) .. " / R$" .. tostring(a.robux)
                 else "R$ " .. tostring(a.robux)
             local color = if equipped
-                then UiTheme.GREEN
-                elseif owned then UiTheme.BG_TOP
-                else Color3.fromRGB(112, 48, 146)
+                then Color3.fromRGB(46, 196, 128)
+                elseif owned then Color3.fromRGB(82, 124, 244)
+                else Color3.fromRGB(168, 62, 196)
             addCard(a.name .. "\n" .. status, color, function()
                 if owned then
                     remotes.EquipAvatar:FireServer(a.id)
@@ -53,7 +55,11 @@ function ModalStore.render(
         for _, prod in ipairs(MonetizationIds.list()) do
             local owned = prod.kind == "pass" and state.ownedPasses and state.ownedPasses[prod.key]
             local label = prod.label .. "\n" .. (if owned then t("purchased") else "R$ " .. tostring(prod.robux))
-            addCard(label, if owned then UiTheme.GREEN else Color3.fromRGB(122, 72, 186), function()
+            local cardColor = if owned
+                then Color3.fromRGB(46, 196, 128)
+                elseif prod.kind == "pass" then PASS_COLOR
+                else PROD_COLOR
+            addCard(label, cardColor, function()
                 if not owned then
                     remotes.BuyRobuxItem:FireServer(prod.key)
                 end

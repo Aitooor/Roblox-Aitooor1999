@@ -87,8 +87,8 @@ function ChestService.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Instance.new("Folder")
     world.Name, world.Parent = "BrainrotWorld", Workspace
     local fx, fz, vx, vz = center.X - 24, center.Z + 18, center.X + 24, center.Z + 18
-    local freeP = buildChest(world, "FreeChest", v(fx, groundY(fx, fz, 5.8), fz), rgb(82, 224, 255), "FREE CHEST")
-    local vipP = buildChest(world, "VipChest", v(vx, groundY(vx, vz, 5.8), vz), rgb(255, 212, 68), "VIP CHEST")
+    local freeP = buildChest(world, "FreeChest", v(fx, groundY(fx, fz, 5.8), fz), rgb(82, 224, 255), "COFRE GRATIS")
+    local vipP = buildChest(world, "VipChest", v(vx, groundY(vx, vz, 5.8), vz), rgb(255, 212, 68), "COFRE VIP")
     freeP.Triggered:Connect(function(player: Player)
         handleClaim(player, "free_chest", remotes)
     end)

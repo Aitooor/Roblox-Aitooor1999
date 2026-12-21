@@ -34,6 +34,7 @@ return function(state: any, remotes: { [string]: RemoteEvent }, t: (string) -> s
         local col = Color3.fromRGB(b.color[1], b.color[2], b.color[3])
         local txt = (if ok then b.name else "???") .. "\n" .. b.rarity
         local preview = if ok then { kind = "pet", id = b.id, color = col } else nil
-        add(txt, if ok then UiTheme.BG_TOP else UiTheme.BG_DARK, nil, preview)
+        local bg = if ok then col:Lerp(Color3.fromRGB(48, 34, 96), 0.35) else Color3.fromRGB(36, 30, 68)
+        add(txt, bg, nil, preview)
     end
 end

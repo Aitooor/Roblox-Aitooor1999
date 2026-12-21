@@ -36,7 +36,7 @@ function GiftPanel.render(
             selectedIndex = (selectedIndex % #others) + 1
         end)
     else
-        addCard(t("gift_solo"), UiTheme.BG_DARK, nil)
+        addCard("\u{1F381} Regalar\nCon amigos", Color3.fromRGB(72, 58, 128), nil)
     end
     local coins = tonumber(state and state.coins) or 0
     for _, gift in ipairs(GiftCatalog.list()) do

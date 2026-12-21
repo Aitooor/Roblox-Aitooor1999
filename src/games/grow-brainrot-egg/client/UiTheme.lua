@@ -48,12 +48,12 @@ end
 
 function UiTheme.gloss(parent: GuiObject, baseColor: Color3)
     local grad = Instance.new("UIGradient")
-    grad.Color = ColorSequence.new(baseColor:Lerp(Color3.new(1, 1, 1), 0.22), baseColor:Lerp(Color3.new(), 0.22))
+    grad.Color = ColorSequence.new(baseColor:Lerp(Color3.new(1, 1, 1), 0.25), baseColor:Lerp(Color3.new(), 0.2))
     grad.Rotation, grad.Parent = 90, parent
     local sheen = Instance.new("Frame")
     sheen.Name, sheen.Size, sheen.Position = "GlossSheen", UDim2.new(1, -6, 0.36, 0), UDim2.fromOffset(3, 2)
-    sheen.BackgroundColor3, sheen.BackgroundTransparency = Color3.new(1, 1, 1), 0.82
-    sheen.BorderSizePixel, sheen.ZIndex, sheen.Parent = 0, 1, parent
+    sheen.BackgroundColor3, sheen.BackgroundTransparency = Color3.new(1, 1, 1), 0.78
+    sheen.BorderSizePixel, sheen.ZIndex, sheen.Parent = 0, math.max(parent.ZIndex, 1) + 1, parent
     UiTheme.corner(sheen, 8)
 end
 

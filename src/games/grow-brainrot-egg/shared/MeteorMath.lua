@@ -19,7 +19,9 @@ function MeteorMath.hitDamage(toolDamage: number, rebirthCount: number, comboMul
 end
 
 function MeteorMath.creatureCps(baseCps: number, mutationMult: number, rebirthCount: number): number
-    return math.max(1, math.floor(baseCps * mutationMult * MeteorMath.rebirthMultiplier(rebirthCount)))
+    local safeBase = if type(baseCps) == "number" then baseCps else 1
+    local safeMut = if type(mutationMult) == "number" then mutationMult else 1
+    return math.max(1, math.floor(safeBase * safeMut * MeteorMath.rebirthMultiplier(rebirthCount)))
 end
 
 function MeteorMath.bossRewards(damageMap: { [string]: number }, baseReward: number): { [string]: BossReward }

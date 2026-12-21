@@ -37,12 +37,16 @@ return function(gui: ScreenGui, remotes: any, audio: any)
         end
     end)
 
-    local button = Theme.pillButton(gui, "♫ ON", Theme.BG_TOP, UDim2.new(1, -82, 0, 80), UDim2.fromOffset(72, 38))
+    local onColor = Color3.fromRGB(64, 178, 255)
+    local offColor = Color3.fromRGB(168, 56, 92)
+    local button = Theme.pillButton(gui, "\u{266B} ON", onColor, UDim2.new(1, -92, 0, 14), UDim2.fromOffset(78, 38))
     button.Name = "MusicToggle"
+    button.ZIndex = 10
     local muted = false
     button.Activated:Connect(function()
         muted = not muted
-        button.Text = if muted then "♫ OFF" else "♫ ON"
+        button.Text = if muted then "\u{266B} OFF" else "\u{266B} ON"
+        button.BackgroundColor3 = if muted then offColor else onColor
         if muted then
             audio.ambient:Pause()
         else

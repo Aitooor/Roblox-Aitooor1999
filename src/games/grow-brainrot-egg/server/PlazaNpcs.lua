@@ -1,21 +1,25 @@
 --!strict
--- Animated R15 shopkeeper NPCs standing beside each Plaza station with greeting signs.
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-
+-- Animated R15 shopkeeper NPCs grounded on Terrain with crisp Spanish greeting signs.
+local RS, RunService, WS =
+    game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("Workspace")
 local PlazaNpcs = {}
 local v, rgb = Vector3.new, Color3.fromRGB
 local idleConn: RBXScriptConnection? = nil
-
 local SPOTS = {
-    { id = "1", name = "NpcTools", pos = v(-21, 4.9, 4), text = "UPGRADE!", color = rgb(82, 232, 255) },
-    { id = "2", name = "NpcEggs", pos = v(23, 4.9, -12), text = "HATCH!", color = rgb(82, 255, 168) },
-    { id = "3", name = "NpcWheel", pos = v(-21, 4.9, 16), text = "SPIN!", color = rgb(255, 206, 56) },
-    { id = "4", name = "NpcAvatars", pos = v(23, 4.9, 10), text = "SKINS!", color = rgb(255, 96, 198) },
-    { id = "5", name = "NpcRebirth", pos = v(6, 4.9, -24), text = "REBIRTH!", color = rgb(188, 112, 255) },
-    { id = "6", name = "NpcFuse", pos = v(-21, 4.9, -8), text = "FUSE x3!", color = rgb(255, 196, 64) },
+    { id = "1", name = "NpcTools", x = -22, z = 4, text = "\u{00A1}MEJORAR!", color = rgb(82, 232, 255) },
+    { id = "2", name = "NpcEggs", x = 26, z = -14, text = "\u{00A1}HUEVOS!", color = rgb(82, 255, 168) },
+    { id = "3", name = "NpcWheel", x = -21, z = 14, text = "\u{00A1}RULETA!", color = rgb(255, 206, 56) },
+    { id = "4", name = "NpcAvatars", x = 26, z = 12, text = "\u{00A1}SKINS!", color = rgb(255, 96, 198) },
+    { id = "5", name = "NpcRebirth", x = 6, z = -26, text = "\u{00A1}RENACER!", color = rgb(188, 112, 255) },
+    { id = "6", name = "NpcFuse", x = -22, z = -10, text = "\u{00A1}FUSI\u{00D3}N x3!", color = rgb(255, 196, 64) },
 }
+
+local function groundY(x: number, z: number, fallback: number): number
+    local rp = RaycastParams.new()
+    rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { WS.Terrain }
+    local hit = WS:Raycast(v(x, 60, z), v(0, -120, 0), rp)
+    return if hit then hit.Position.Y else fallback
+end
 
 local function addGreeting(npc: Model, text: string, color: Color3)
     local head = npc:FindFirstChild("Head") or npc:FindFirstChild("HumanoidRootPart")
@@ -23,14 +27,12 @@ local function addGreeting(npc: Model, text: string, color: Color3)
         return
     end
     local gui = Instance.new("BillboardGui")
-    gui.Size, gui.StudsOffset, gui.MaxDistance, gui.Parent = UDim2.fromScale(5.2, 1.2), v(0, 3.4, 0), 40, head
+    gui.Size, gui.StudsOffset, gui.MaxDistance, gui.Parent = UDim2.fromScale(5.4, 1.25), v(0, 3.3, 0), 42, head
     local lbl = Instance.new("TextLabel")
-    lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(18, 14, 48), 0.12
+    lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(18, 14, 48), 0.08
     lbl.TextColor3, lbl.Font, lbl.TextScaled, lbl.Text, lbl.Parent = color, Enum.Font.GothamBlack, true, text, gui
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius, corner.Parent = UDim.new(0, 8), lbl
-    local stroke = Instance.new("UIStroke")
-    stroke.Color, stroke.Thickness, stroke.Parent = color, 1.8, lbl
+    local uc, us = Instance.new("UICorner"), Instance.new("UIStroke")
+    uc.CornerRadius, uc.Parent, us.Color, us.Thickness, us.Parent = UDim.new(0, 10), lbl, color, 2.2, lbl
 end
 
 local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
@@ -49,11 +51,11 @@ local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
     end
     local root = npc:FindFirstChild("HumanoidRootPart") or npc.PrimaryPart
     if not (root and root:IsA("BasePart")) then
-        npc:Destroy()
-        return nil, nil
+        return npc:Destroy(), nil
     end
+    local y = groundY(spot.x, spot.z, 5.85) + 3.0
     npc.PrimaryPart, root.Anchored = root, true
-    local baseCf = CFrame.lookAt(spot.pos, v(0, spot.pos.Y, 0))
+    local baseCf = CFrame.lookAt(v(spot.x, y, spot.z), v(0, y, 0))
     npc:PivotTo(baseCf)
     addGreeting(npc, spot.text, spot.color)
     return npc, baseCf
@@ -64,7 +66,7 @@ function PlazaNpcs.build(root: Folder)
         idleConn:Disconnect()
         idleConn = nil
     end
-    local skins = ReplicatedStorage:FindFirstChild("SkinsR15")
+    local skins = RS:FindFirstChild("SkinsR15")
     if not skins then
         return
     end
@@ -85,11 +87,9 @@ function PlazaNpcs.build(root: Folder)
     local elapsed = 0
     idleConn = RunService.Heartbeat:Connect(function(dt: number)
         elapsed += dt
-        for _, item in ipairs(npcs) do
-            if item.model.Parent then
-                local bob = math.sin(elapsed * 2.2 + item.phase) * 0.14
-                local sway = math.sin(elapsed * 1.4 + item.phase) * 0.08
-                item.model:PivotTo(item.baseCf * CFrame.new(0, bob, 0) * CFrame.Angles(0, sway, 0))
+        for _, it in ipairs(npcs) do
+            if it.model.Parent then
+                it.model:PivotTo(it.baseCf * CFrame.new(0, math.sin(elapsed * 2.2 + it.phase) * 0.14, 0))
             end
         end
     end)

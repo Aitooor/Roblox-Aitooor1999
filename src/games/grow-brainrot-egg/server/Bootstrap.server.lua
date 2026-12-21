@@ -33,6 +33,10 @@ local StoreService = require(script.Parent.StoreService)
 local TradeService = require(script.Parent.TradeService)
 
 local bossCenter = PlotBuilder.build()
+local bw = workspace:FindFirstChild("BrainrotWorld")
+if bw and bw:IsA("Folder") then
+    require(script.Parent.PlazaDecor).build(bw)
+end
 local booted = Runner.startServer(Game)
 local remotes = Remotes.get()
 

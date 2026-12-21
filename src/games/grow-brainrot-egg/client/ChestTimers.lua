@@ -1,5 +1,5 @@
 --!strict
--- Live 3D BillboardGui countdown labels for plaza FreeChest and VipChest.
+-- Live 3D BillboardGui countdown labels for plaza FreeChest and VipChest (Spanish-first, 0 mojibake).
 
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,8 +12,8 @@ local NumberFormat = require(script.Parent.NumberFormat)
 local ChestTimers = {}
 
 local CHEST_PARTS = {
-    { part = "FreeChest", id = "free_chest", fallback = "FREE CHEST" },
-    { part = "VipChest", id = "vip_chest", fallback = "VIP CHEST" },
+    { part = "FreeChest", id = "free_chest", fallback = "COFRE GRATIS" },
+    { part = "VipChest", id = "vip_chest", fallback = "COFRE VIP" },
 }
 local COLOR_READY = Color3.fromRGB(82, 255, 168)
 local COLOR_WAIT = Color3.fromRGB(255, 212, 68)
@@ -39,12 +39,12 @@ local function refreshLabels()
             local rawTitle = LocalePack.t(locale, entry.id)
             local title = if rawTitle == entry.id then entry.fallback else rawTitle
             local rawReady = LocalePack.t(locale, "chest_ready")
-            local readyText = if rawReady == "chest_ready" then "READY!" else rawReady
+            local readyText = if rawReady == "chest_ready" then "\u{00A1}LISTO!" else rawReady
             if left <= 0 then
-                lbl.Text = `{title} • {readyText}`
+                lbl.Text = `{title} \u{2022} {readyText}`
                 lbl.TextColor3 = COLOR_READY
             else
-                lbl.Text = `{title} • {NumberFormat.timer(left)}`
+                lbl.Text = `{title} \u{2022} {NumberFormat.timer(left)}`
                 lbl.TextColor3 = COLOR_WAIT
             end
         end
