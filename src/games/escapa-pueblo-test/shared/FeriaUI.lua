@@ -2,6 +2,9 @@ return function(ui, _screen, hud, p, state, I, tabs, choose, panel, remote, edge
     local RS = game.ReplicatedStorage
     local catalog =
         require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Catalogo)
+    local RobuxOffer = require(
+        game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").RobuxOffer
+    )
     local T = I.t
     local new, btn, label, frame, round = ui.new, ui.button, ui.label, ui.frame, ui.round
     local gold, mint, ink, white = "ffcf53", "72ffde", "201830", "fff5e6"
@@ -95,6 +98,18 @@ return function(ui, _screen, hud, p, state, I, tabs, choose, panel, remote, edge
         end
     end)
     local function buy(id)
+        local it
+        for _, entry in catalog.items do
+            if entry.id == id then
+                it = entry
+                break
+            end
+        end
+        if not p:GetAttribute(id) and it and it.price and (p:GetAttribute("Monedas") or 0) < it.price then
+            local icon = if id == "Zorro" then "🦊" elseif id == "Buho" then "🦉" else "❄"
+            RobuxOffer.show(_screen, p, remote, I, "Premio" .. id, it.name, it.price, icon)
+            return
+        end
         if not p:GetAttribute(id) and armed ~= id then
             armed = id
             return

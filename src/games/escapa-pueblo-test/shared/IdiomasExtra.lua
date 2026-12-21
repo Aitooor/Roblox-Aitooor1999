@@ -871,4 +871,9 @@ RARO|RARE|SELTEN|LANGKA|レア|레어
 ÉPICO|ÉPIQUE|EPISCH|EPIK|エピック|에픽
 MÍTICO|MYTHIQUE|MYTHISCH|MITIS|ミシック|신화
 TOP|TOP|TOP|TOP|TOP|TOP
+Giro extra|Tour bonus|Extra-Dreh|Putaran ekstra|追加スピン|추가 스핀
+Te faltan %s ◆|Il manque %s ◆|Es fehlen %s ◆|Kurang %s ◆|あと %s ◆|%s ◆ 부족
+DESBLOQUEAR YA • %s R$|DÉBLOQUER • %s R$|JETZT FREISCHALTEN • %s R$|BUKA SEKARANG • %s R$|今すぐ解放 • %s R$|지금 해제 • %s R$
+SEGUIR JUGANDO|CONTINUER|WEITERSPIELEN|LANJUT MAIN|プレイを続ける|계속 플레이
+¡Desbloqueado!|Débloqué !|Freigeschaltet!|Terbuka!|解放した！|해제 완료!
 ]]

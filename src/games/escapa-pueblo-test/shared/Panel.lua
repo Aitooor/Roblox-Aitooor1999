@@ -134,6 +134,9 @@ return function(ui, screen, hud, p, state, I)
     local remote = state:WaitForChild("Tienda")
     local catalog =
         require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Catalogo)
+    local RobuxOffer = require(
+        game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").RobuxOffer
+    )
     local names = { "El Conde Carmesí", "Bruja del Eclipse", "Rey de la Niebla", "Guardián del Maíz" }
     local display = game.ReplicatedStorage:WaitForChild("Maniquies")
     local function portrait(parent, j, x, y, w, h)
@@ -189,16 +192,18 @@ return function(ui, screen, hud, p, state, I)
         local doll = portrait(b, j, 0.016, 0.028, 0.34, 0.951)
         table.insert(previewDolls, { model = doll, index = j })
         b.Activated:Connect(function()
+            local cost = math.max(1, catalog.trajes[j] - (p:GetAttribute("Vale" .. j) or 0))
+            if not p:GetAttribute("Traje" .. j) and (p:GetAttribute("Monedas") or 0) < cost then
+                RobuxOffer.show(screen, p, remote, I, "Traje" .. j, names[j], cost, "🎭")
+                return
+            end
             if not p:GetAttribute("Traje" .. j) and armed ~= j then
                 armed = j
                 return
             end
             armed = nil
             remote:FireServer("Vestir", j)
-            if
-                p:GetAttribute("Traje" .. j)
-                or (p:GetAttribute("Monedas") or 0) >= catalog.trajes[j] - (p:GetAttribute("Vale" .. j) or 0)
-            then
+            if p:GetAttribute("Traje" .. j) or (p:GetAttribute("Monedas") or 0) >= cost then
                 panel.Visible = false
             end
         end)
@@ -243,6 +248,10 @@ return function(ui, screen, hud, p, state, I)
             return
         end
         local used = (p:GetAttribute("Giros") or 0) == 0
+        if used and (p:GetAttribute("Monedas") or 0) < catalog.giro then
+            RobuxOffer.show(screen, p, remote, I, "GiroExtra", "Giro extra", catalog.giro, "🎡")
+            return
+        end
         if used and armed ~= "Extra" then
             armed = "Extra"
             return

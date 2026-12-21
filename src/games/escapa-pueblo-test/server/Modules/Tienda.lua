@@ -22,6 +22,12 @@ local config = require(
         :WaitForChild("EscapaPuebloTest")
         :WaitForChild("Productos")
 )
+local Desbloqueos = require(
+    game:GetService("ReplicatedStorage")
+        :WaitForChild("Games")
+        :WaitForChild("EscapaPuebloTest")
+        :WaitForChild("Desbloqueos")
+)
 local ms = game:GetService("MarketplaceService")
 local demo = catalog.simulacion
 local store = not demo and game:GetService("DataStoreService"):GetDataStore("EquipoPueblo_v1")
@@ -37,6 +43,12 @@ for key, item in config do
                 byId[packId] = { key = key, amount = qty }
             end
         end
+    end
+end
+local unlockById = {}
+for uKey, uDef in Desbloqueos do
+    if uDef.id and uDef.id > 0 then
+        unlockById[uDef.id] = uKey
     end
 end
 local P = require(
@@ -64,6 +76,43 @@ local function costume(p, id)
     end
 end
 local roundState
+local function grantUnlock(p, unlockKey)
+    local def = Desbloqueos[unlockKey]
+    if not def or not p:GetAttribute("Perfil") then
+        return false
+    end
+    if def.kind == "giro" then
+        p:SetAttribute("Giros", (p:GetAttribute("Giros") or 0) + 1)
+    elseif def.kind == "emote" then
+        if p:GetAttribute(def.attr) == true then
+            p:SetAttribute("Monedas", (p:GetAttribute("Monedas") or 0) + def.coins)
+        else
+            p:SetAttribute(def.attr, true)
+        end
+    elseif def.kind == "premio" then
+        if p:GetAttribute(def.itemId) == true then
+            p:SetAttribute("Monedas", (p:GetAttribute("Monedas") or 0) + def.coins)
+        else
+            p:SetAttribute(def.itemId, true)
+            p:SetAttribute(def.slot, def.itemId)
+        end
+    elseif def.kind == "traje" then
+        local flag = "Traje" .. def.suit
+        if p:GetAttribute(flag) == true then
+            p:SetAttribute("Monedas", (p:GetAttribute("Monedas") or 0) + def.coins)
+        else
+            p:SetAttribute(flag, true)
+            p:SetAttribute("Vale" .. def.suit, 0)
+            p:SetAttribute("TrajeActivo", def.suit)
+        end
+    else
+        return false
+    end
+    if roundState and roundState:FindFirstChild("Aviso") then
+        roundState.Aviso:FireClient(p, "¡Desbloqueado!")
+    end
+    return true
+end
 local function showBlaster(p)
     local ch = p.Character
     if not ch then
@@ -422,8 +471,9 @@ return function(state, handlers)
     ms.ProcessReceipt = function(receipt)
         local retry = Enum.ProductPurchaseDecision.NotProcessedYet
         local p = Players:GetPlayerByUserId(receipt.PlayerId)
+        local unlockKey = unlockById[receipt.ProductId]
         local entry = byId[receipt.ProductId]
-        if not p or demo or game.GameId ~= 10790258069 or not entry then
+        if not p or demo or game.GameId ~= 10790258069 or (not entry and not unlockKey) then
             return retry
         end
         if type(receipt.PurchaseId) ~= "string" or receipt.PurchaseId == "" then
@@ -435,6 +485,31 @@ return function(state, handlers)
                 break
             end
             task.wait(0.1)
+        end
+        if unlockKey then
+            local d = cache[p]
+            if not d or d.busy then
+                return retry
+            end
+            d.busy = true
+            local alreadyDone = false
+            local saved = saveInventory(p.UserId, d, function(tab)
+                tab = inventory(tab, os.time())
+                if tab.receipts[receipt.PurchaseId] then
+                    alreadyDone = true
+                    return tab
+                end
+                tab.receipts[receipt.PurchaseId] = "unlock:" .. unlockKey
+                return tab
+            end)
+            unlock(p, d)
+            if not saved then
+                return retry
+            end
+            if not alreadyDone then
+                grantUnlock(p, unlockKey)
+            end
+            return Enum.ProductPurchaseDecision.PurchaseGranted
         end
         if change(p, entry.key, receipt.PurchaseId, entry.amount) then
             if p.Parent == Players then
@@ -456,7 +531,9 @@ return function(state, handlers)
         if (action == "Girar" or action == "Vestir" or action == "Canje") and state:GetAttribute("Fase") ~= "Plaza" then
             return
         end
-        if action == "Canje" then
+        if action == "DesbloquearPrueba" and demo and type(key) == "string" and Desbloqueos[key] then
+            grantUnlock(p, key)
+        elseif action == "Canje" then
             P.exchange(p, key, state)
         elseif action == "Girar" then
             local free = p:GetAttribute("Giros") or 0

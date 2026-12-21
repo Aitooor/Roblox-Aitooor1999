@@ -872,6 +872,11 @@ RARO|RARE|RARO
 ÉPICO|EPIC|ÉPICO
 MÍTICO|MYTHIC|MÍTICO
 TOP|TOP|TOP
+Giro extra|Extra spin|Giro extra
+Te faltan %s ◆|You need %s more ◆|Faltam %s ◆
+DESBLOQUEAR YA • %s R$|UNLOCK NOW • %s R$|DESBLOQUEAR JÁ • %s R$
+SEGUIR JUGANDO|KEEP PLAYING|CONTINUAR JOGANDO
+¡Desbloqueado!|Unlocked!|Desbloqueado!
 ]]
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")

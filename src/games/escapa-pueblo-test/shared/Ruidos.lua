@@ -288,6 +288,13 @@ function M.ui(ui, screen, hud, p, state, I, audio, output)
                 remote:FireServer("Usar", i)
                 hide()
             elseif state:GetAttribute("Fase") == "Plaza" then
+                if (p:GetAttribute("Monedas") or 0) < item.cost and item.flag then
+                    local RobuxOffer = require(
+                        RS:WaitForChild("Games"):WaitForChild("EscapaPuebloTest"):WaitForChild("RobuxOffer")
+                    )
+                    RobuxOffer.show(screen, p, state:WaitForChild("Tienda"), I, item.flag, item.name, item.cost, "♪")
+                    return
+                end
                 if armed == i then
                     armed = nil
                     remote:FireServer("Comprar", i)
