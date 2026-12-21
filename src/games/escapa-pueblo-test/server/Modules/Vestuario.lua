@@ -23,13 +23,41 @@ local colors = {
     { "1a0e29", "ff9e2c", "b94dff" },
 }
 local pbrTable = {
-    { coat = "Fabric", coatVar = "TerciopeloCarmesi", trim = "Foil", belt = "Leather", sparkA = "ff3b5c", sparkB = "ffd369" },
+    {
+        coat = "Fabric",
+        coatVar = "TerciopeloCarmesi",
+        trim = "Foil",
+        belt = "Leather",
+        sparkA = "ff3b5c",
+        sparkB = "ffd369",
+    },
     { coat = "Fabric", coatVar = "TelaArcana", trim = "Foil", belt = "Leather", sparkA = "c06bff", sparkB = "8dfaff" },
     { coat = "Glacier", coatVar = "HieloReal", trim = "Foil", belt = "Ice", sparkA = "7ef4ff", sparkB = "ffffff" },
-    { coat = "WoodPlanks", coatVar = "CortezaCalabaza", trim = "Leather", belt = "Slate", sparkA = "ff8b2c", sparkB = "ffe066" },
+    {
+        coat = "WoodPlanks",
+        coatVar = "CortezaCalabaza",
+        trim = "Leather",
+        belt = "Slate",
+        sparkA = "ff8b2c",
+        sparkB = "ffe066",
+    },
     { coat = "Glacier", coatVar = "HieloReal", trim = "Foil", belt = "Ice", sparkA = "72fff0", sparkB = "ffd369" },
-    { coat = "DiamondPlate", coatVar = "FibraCiber", trim = "ForceField", belt = "DiamondPlate", sparkA = "24d8ff", sparkB = "ff38b8" },
-    { coat = "Basalt", coatVar = "ObsidianaVacio", trim = "CrackedLava", belt = "Basalt", sparkA = "b94dff", sparkB = "ffbf3f" },
+    {
+        coat = "DiamondPlate",
+        coatVar = "FibraCiber",
+        trim = "ForceField",
+        belt = "DiamondPlate",
+        sparkA = "24d8ff",
+        sparkB = "ff38b8",
+    },
+    {
+        coat = "Basalt",
+        coatVar = "ObsidianaVacio",
+        trim = "CrackedLava",
+        belt = "Basalt",
+        sparkA = "b94dff",
+        sparkB = "ffbf3f",
+    },
 }
 local function applyVariant(part, name)
     if name and MaterialService:FindFirstChild(name) then
@@ -43,11 +71,7 @@ end
 local function rankInfo(level, escapes)
     local effective = math.max(
         level,
-        if (escapes or 0) >= 7
-            then 15
-            elseif (escapes or 0) >= 3 then 10
-            elseif (escapes or 0) >= 1 then 3
-            else 1
+        if (escapes or 0) >= 7 then 15 elseif (escapes or 0) >= 3 then 10 elseif (escapes or 0) >= 1 then 3 else 1
     )
     if effective >= 15 then
         return "🔥", "LEYENDA 67", Color3.fromRGB(255, 110, 231)
@@ -73,6 +97,8 @@ local function computeTitleOffset(p, ch, head)
         [5] = 3.15,
         [6] = 2.35,
         [7] = 2.85,
+        [8] = 2.75,
+        [9] = 2.65,
     })[suit]
     if suitTop then
         topY = math.max(topY, suitTop * headScale)
@@ -442,7 +468,9 @@ local function watchPlayer(p)
     p.CharacterAdded:Connect(function(ch)
         task.spawn(bindCharacter, ch)
     end)
-    for _, attr in { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto", "TagActivo", "EstadoActivo", "Cabeza", "TrajeActivo" } do
+    for _, attr in
+        { "XP", "RachaEscapes", "EnCiudad", "EnCeredy", "Oculto", "TagActivo", "EstadoActivo", "Cabeza", "TrajeActivo" }
+    do
         p:GetAttributeChangedSignal(attr):Connect(function()
             updateTitle(p)
         end)
@@ -484,10 +512,43 @@ return function(ch, id, preview)
     if old then
         old:Destroy()
     end
+    for _, item in ch:GetChildren() do
+        if item:IsA("Accessory") and item:GetAttribute("Disfraz3D") == true then
+            item:Destroy()
+        end
+    end
+    local origShirt = ch:GetAttribute("OrigShirtTemplate")
+    local origPants = ch:GetAttribute("OrigPantsTemplate")
+    if origShirt ~= nil then
+        local s = ch:FindFirstChildOfClass("Shirt")
+        if origShirt == "" then
+            if s and s:GetAttribute("Disfraz3D") == true then
+                s:Destroy()
+            end
+        elseif s then
+            s.ShirtTemplate = origShirt
+        end
+        ch:SetAttribute("OrigShirtTemplate", nil)
+    end
+    if origPants ~= nil then
+        local pt = ch:FindFirstChildOfClass("Pants")
+        if origPants == "" then
+            if pt and pt:GetAttribute("Disfraz3D") == true then
+                pt:Destroy()
+            end
+        elseif pt then
+            pt.PantsTemplate = origPants
+        end
+        ch:SetAttribute("OrigPantsTemplate", nil)
+    end
     local head = ch:FindFirstChild("Head")
     local body = ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso")
     if not head or not body then
         return
+    end
+    local oldAuraAtt = body:FindFirstChild("AuraTrajeAtt")
+    if oldAuraAtt then
+        oldAuraAtt:Destroy()
     end
     for _, item in ch:GetChildren() do
         if item:IsA("Accessory") and item:FindFirstChild("Handle") then
@@ -504,6 +565,134 @@ return function(ch, id, preview)
     end
     if id == 0 or not head or not body then
         return
+    end
+    local headScale = math.clamp(math.max(head.Size.Y * 0.92, math.min(head.Size.X, head.Size.Z) * 0.86), 0.55, 1.75)
+    local refH = body.Name == "UpperTorso" and 1.65 or 2.0
+    local bodyScale = math.clamp(math.max(body.Size.X / 2.0, body.Size.Y / refH, body.Size.Z / 1.05), 0.55, 1.75)
+    local trajes3D = ReplicatedStorage:FindFirstChild("Trajes3D")
+    local suitFolder = trajes3D and trajes3D:FindFirstChild(tostring(id))
+    if suitFolder then
+        local hum = ch:FindFirstChildOfClass("Humanoid")
+        local ropa = suitFolder:FindFirstChild("Ropa")
+        if ropa then
+            for _, item in ropa:GetChildren() do
+                if item:IsA("Accessory") then
+                    local clone = item:Clone()
+                    clone:SetAttribute("Disfraz3D", true)
+                    if not preview and hum then
+                        hum:AddAccessory(clone)
+                    else
+                        clone.Parent = ch
+                    end
+                elseif item:IsA("Shirt") then
+                    local cur = ch:FindFirstChildOfClass("Shirt")
+                    if cur then
+                        ch:SetAttribute("OrigShirtTemplate", cur.ShirtTemplate)
+                        cur.ShirtTemplate = item.ShirtTemplate
+                    else
+                        ch:SetAttribute("OrigShirtTemplate", "")
+                        local clone = item:Clone()
+                        clone:SetAttribute("Disfraz3D", true)
+                        clone.Parent = ch
+                    end
+                elseif item:IsA("Pants") then
+                    local cur = ch:FindFirstChildOfClass("Pants")
+                    if cur then
+                        ch:SetAttribute("OrigPantsTemplate", cur.PantsTemplate)
+                        cur.PantsTemplate = item.PantsTemplate
+                    else
+                        ch:SetAttribute("OrigPantsTemplate", "")
+                        local clone = item:Clone()
+                        clone:SetAttribute("Disfraz3D", true)
+                        clone.Parent = ch
+                    end
+                end
+            end
+        end
+        local model3D = A.model(ch, "Disfraz")
+        local accesorios = suitFolder:FindFirstChild("Accesorios")
+        if accesorios then
+            for _, item in accesorios:GetChildren() do
+                local attachTo = item:GetAttribute("AttachTo")
+                if type(attachTo) ~= "string" or attachTo == "" then
+                    attachTo = "Head"
+                end
+                local base = if attachTo == "Head"
+                    then head
+                    elseif attachTo == "UpperTorso" or attachTo == "Torso" then body
+                    else ch:FindFirstChild(attachTo)
+                if base and base:IsA("BasePart") then
+                    local clone = item:Clone()
+                    local offset = item:GetAttribute("Offset")
+                    if typeof(offset) ~= "CFrame" then
+                        offset = CFrame.new()
+                    end
+                    local scale = if attachTo == "Head" then headScale else bodyScale
+                    local targetHeight = item:GetAttribute("TargetHeight")
+                    local scaleFactor = scale
+                    if clone:IsA("Model") then
+                        local _, boxSize = clone:GetBoundingBox()
+                        if type(targetHeight) == "number" and boxSize.Y > 0.01 then
+                            scaleFactor = (targetHeight / boxSize.Y) * scale
+                        end
+                        clone:ScaleTo(clone:GetScale() * scaleFactor)
+                        clone:PivotTo(base.CFrame * offset)
+                    elseif clone:IsA("BasePart") then
+                        if type(targetHeight) == "number" and clone.Size.Y > 0.01 then
+                            scaleFactor = (targetHeight / clone.Size.Y) * scale
+                        end
+                        clone.Size *= scaleFactor
+                        clone.CFrame = base.CFrame * offset
+                    end
+                    clone.Parent = model3D
+                    local parts = {}
+                    if clone:IsA("BasePart") then
+                        table.insert(parts, clone)
+                    else
+                        for _, desc in clone:GetDescendants() do
+                            if desc:IsA("BasePart") then
+                                table.insert(parts, desc)
+                            end
+                        end
+                    end
+                    for _, part in parts do
+                        part.CanCollide = false
+                        part.Massless = true
+                        part.Anchored = preview == true
+                        if not preview then
+                            local joint = Instance.new("WeldConstraint")
+                            joint.Part0 = base
+                            joint.Part1 = part
+                            joint.Parent = part
+                        end
+                    end
+                end
+            end
+        end
+        if not preview then
+            local aura = Instance.new("ParticleEmitter")
+            aura.Name = "AuraTraje"
+            aura.Rate = 4
+            aura.Lifetime = NumberRange.new(0.8, 1.4)
+            aura.Speed = NumberRange.new(0.4, 1.1)
+            aura.Size = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.22),
+                NumberSequenceKeypoint.new(0.5, 0.36),
+                NumberSequenceKeypoint.new(1, 0),
+            })
+            aura.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.35),
+                NumberSequenceKeypoint.new(1, 1),
+            })
+            aura.LightEmission = 0.85
+            aura.Color = ColorSequence.new(Color3.fromHex("ff385c"), Color3.fromHex("ffd369"))
+            local att = Instance.new("Attachment")
+            att.Name = "AuraTrajeAtt"
+            att.Parent = body
+            aura.Parent = att
+        end
+        model3D.WorldPivot = body.CFrame
+        return model3D
     end
     local model = A.model(ch, "Disfraz")
     local coat, trim, jewel = table.unpack(colors[id])
@@ -526,10 +715,7 @@ return function(ch, id, preview)
             return part
         end
     end
-    local headScale = math.clamp(math.max(head.Size.Y * 0.92, math.min(head.Size.X, head.Size.Z) * 0.86), 0.55, 1.75)
     local b = tailor(head, headScale)
-    local refH = body.Name == "UpperTorso" and 1.65 or 2.0
-    local bodyScale = math.clamp(math.max(body.Size.X / 2.0, body.Size.Y / refH, body.Size.Z / 1.05), 0.55, 1.75)
     local q = tailor(body, bodyScale)
     local function gem(base, x, y, z, size, color)
         return base("Gema", x, y, z, size, size, 0.12, color, "Neon", R(0, 0, pi / 4))
