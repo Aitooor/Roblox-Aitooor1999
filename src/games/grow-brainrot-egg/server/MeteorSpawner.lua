@@ -69,7 +69,7 @@ end
 
 function MeteorSpawner.start(remotes: { [string]: RemoteEvent }, onBossHit: (Player, number) -> ())
     bossCallback = onBossHit
-    for i = 1, 6 do
+    for i = 1, 12 do
         spawnMeadow(i)
     end
     local function assign(plr: Player)

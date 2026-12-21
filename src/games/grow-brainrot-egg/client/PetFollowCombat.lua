@@ -1,5 +1,5 @@
 --!strict
--- Spawns up to 12 Brainrot pets floating behind the player that dart toward hit meteors.
+-- Spawns up to 12 expressive Brainrot pets floating behind the player that dart at hit meteors.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +13,17 @@ local buildPetVisual = require(script.Parent.PetFollowMesh)
 local PetFollowCombat = {}
 local host: Folder? = nil
 local pets: { { model: Model, slot: number, attackPos: Vector3?, attackUntil: number } } = {}
+local lastSig = ""
 local started = false
+
+local function computeSignature(creatures: { any }): string
+    local parts: { string } = {}
+    for i = 1, math.min(12, #creatures) do
+        local c = creatures[i]
+        table.insert(parts, tostring(c.creatureId) .. ":" .. tostring(c.mutationId))
+    end
+    return table.concat(parts, "|")
+end
 
 local function rebuildPets(creatures: { any })
     if not host then
@@ -31,6 +41,17 @@ local function rebuildPets(creatures: { any })
     end
 end
 
+function PetFollowCombat.sync(state: any)
+    if type(state) ~= "table" or type(state.creatures) ~= "table" then
+        return
+    end
+    local sig = computeSignature(state.creatures)
+    if sig ~= lastSig then
+        lastSig = sig
+        rebuildPets(state.creatures)
+    end
+end
+
 function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
     if started then
         return
@@ -38,18 +59,14 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
     started = true
     local f = Instance.new("Folder")
     f.Name, f.Parent, host = "LocalFollowPets", Workspace, f
-    remotes.StateSync.OnClientEvent:Connect(function(state: any)
-        if type(state) == "table" and type(state.creatures) == "table" and #state.creatures ~= #pets then
-            rebuildPets(state.creatures)
-        end
-    end)
+    remotes.StateSync.OnClientEvent:Connect(PetFollowCombat.sync)
     remotes.HitVfx.OnClientEvent:Connect(function(pos: any)
         if typeof(pos) == "Vector3" and #pets > 0 then
             local now = os.clock()
             for i = 1, math.min(3, #pets) do
                 local idx = ((math.floor(now * 5) + i - 1) % #pets) + 1
-                pets[idx].attackPos = pos + Vector3.new((i - 2) * 1.4, 0.8, 0)
-                pets[idx].attackUntil = now + 0.38
+                pets[idx].attackPos = pos + Vector3.new((i - 2) * 1.4, 1.0, 0)
+                pets[idx].attackUntil = now + 0.4
             end
         end
     end)
@@ -66,10 +83,10 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
                 targetCf = CFrame.lookAt(p.attackPos, root.Position)
             else
                 local row, col = math.floor((p.slot - 1) / 4), (p.slot - 1) % 4
-                local bob = math.sin(now * 3.2 + p.slot) * 0.45
-                targetCf = root.CFrame * CFrame.new((col - 1.5) * 2.5, 1.4 + bob, 4.5 + row * 2.6)
+                local bob = math.sin(now * 3.8 + p.slot) * 0.48
+                targetCf = root.CFrame * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
             end
-            p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.16))
+            p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.18))
         end
     end)
 end

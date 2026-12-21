@@ -1,5 +1,5 @@
 --!strict
--- Live mutant weather pill, active boost timers, friend bonus, and 1-click PLOT/PLAZA teleport.
+-- Top-center live weather pill and active boost timers (never overlaps 3D archways).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +12,7 @@ local StatusBanner = {}
 
 local function makePill(parent: Instance, order: number, color: Color3, stroke: Color3): TextLabel
     local lbl = Instance.new("TextLabel")
-    lbl.Size, lbl.LayoutOrder = UDim2.fromOffset(196, 30), order
+    lbl.Size, lbl.LayoutOrder = UDim2.fromOffset(206, 30), order
     lbl.BackgroundColor3, lbl.TextColor3 = color, UiTheme.TEXT
     lbl.Font, lbl.TextSize, lbl.TextTruncate = Enum.Font.GothamBlack, 13, Enum.TextTruncate.AtEnd
     lbl.Parent = parent
@@ -21,10 +21,10 @@ local function makePill(parent: Instance, order: number, color: Color3, stroke: 
     return lbl
 end
 
-function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (string) -> ()): any
+function StatusBanner.build(gui: ScreenGui, t: (string) -> string, _onTeleport: (string) -> ()): any
     local row = Instance.new("Frame")
-    row.Name, row.BackgroundTransparency, row.Size = "StatusBanner", 1, UDim2.fromOffset(560, 32)
-    row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 128), gui
+    row.Name, row.BackgroundTransparency, row.Size = "StatusBanner", 1, UDim2.fromOffset(440, 32)
+    row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 12), gui
 
     local list = Instance.new("UIListLayout")
     list.FillDirection, list.Padding, list.Parent = Enum.FillDirection.Horizontal, UDim.new(0, 8), row
@@ -34,17 +34,6 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (
     weatherLbl.Text = "☀️ " .. t("climate_clear")
     local boostLbl = makePill(row, 2, Color3.fromRGB(48, 28, 92), UiTheme.GOLD)
     boostLbl.TextColor3, boostLbl.Visible = UiTheme.GOLD, false
-
-    local nextDest = "plot"
-    local purple, sz = Color3.fromRGB(84, 52, 168), UDim2.fromOffset(118, 30)
-    local tpBtn = UiTheme.pillButton(row, "🏠 " .. t("plot"), purple, UDim2.new(), sz)
-    tpBtn.Name, tpBtn.LayoutOrder, tpBtn.TextScaled, tpBtn.TextSize = "TeleportPlotBtn", 3, false, 14
-    tpBtn.Visible = false
-    tpBtn.Activated:Connect(function()
-        onTeleport(nextDest)
-        nextDest = if nextDest == "plot" then "plaza" else "plot"
-        tpBtn.Text = if nextDest == "plot" then "🏠 " .. t("plot") else "🌟 " .. t("plaza")
-    end)
 
     local coinEnd, luckEnd = 0, 0
     local function refreshBoost()

@@ -34,8 +34,13 @@ local TradeService = require(script.Parent.TradeService)
 
 local bossCenter = PlotBuilder.build()
 local bw = workspace:FindFirstChild("BrainrotWorld")
-if bw and bw:IsA("Folder") and not workspace:FindFirstChild("PhysicalMap") then
-    require(script.Parent.PlazaDecor).build(bw)
+if bw and bw:IsA("Folder") then
+    if not workspace:FindFirstChild("PhysicalMap") then
+        require(script.Parent.PlazaDecor).build(bw)
+    else
+        require(script.Parent.PlazaAvatarShowcase).build(bw)
+        require(script.Parent.PlazaNpcs).build(bw)
+    end
 end
 local booted = Runner.startServer(Game)
 local remotes = Remotes.get()
@@ -54,6 +59,7 @@ FriendBoostService.start()
 ChestService.start(bossCenter, remotes)
 FloorPads.start(bossCenter, remotes)
 require(script.Parent.ZoneGates).start(remotes)
+require(script.Parent.PlotCoinPiles).start(remotes)
 EnchantService.start(remotes, announceFn)
 ShopIncubator.start(remotes)
 MilestoneService.start(remotes)

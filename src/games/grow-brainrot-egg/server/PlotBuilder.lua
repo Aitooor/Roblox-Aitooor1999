@@ -1,9 +1,10 @@
 --!strict
--- Preserves physical Studio map when Workspace.PhysicalMap exists; otherwise builds Cosmic Plaza.
+-- Anchors the 6 personal plots to MapAnchors.PlotAnchor_1..6 and updates OwnerBoard signs.
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
+local AnchorUtil = require(script.Parent.AnchorUtil)
 local PlazaProps = require(script.Parent.PlazaProps)
 local PlotDecor = require(script.Parent.PlotDecor)
 local WP = require(script.Parent.WorldPrimitives)
@@ -21,22 +22,28 @@ local PlotBuilder = {}
 local plots: { Plot } = {}
 local playerPlot: { [Player]: Plot } = {}
 
+local function setOwnerBoard(index: number, text: string)
+    local phys = Workspace:FindFirstChild("PhysicalMap")
+    local pf = if phys then phys:FindFirstChild("PlotIsland_" .. tostring(index)) else nil
+    local board = if pf then pf:FindFirstChild("OwnerBoard_" .. tostring(index)) else nil
+    local lbl = if board and board:FindFirstChildOfClass("SurfaceGui")
+        then board:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("TextLabel")
+        else nil
+    if lbl then
+        lbl.Text = text
+    end
+end
+
 function PlotBuilder.build(): (Vector3, { Plot })
     local existing = Workspace:FindFirstChild("BrainrotWorld")
     if existing then
         existing:Destroy()
     end
     local root = Instance.new("Folder")
-    root.Name = "BrainrotWorld"
-    root.Parent = Workspace
+    root.Name, root.Parent = "BrainrotWorld", Workspace
 
     local hasPhysical = Workspace:FindFirstChild("PhysicalMap") ~= nil
-    local anchors = Workspace:FindFirstChild("MapAnchors")
-    local bossMarker = if anchors then anchors:FindFirstChild("BossCenter") else nil
-    local bossCenter = if bossMarker and bossMarker:IsA("BasePart")
-        then bossMarker.Position
-        else Vector3.new(0, 6.2, -148)
-
+    local bossCenter = AnchorUtil.pos("BossCenter", Vector3.new(0, 2.4, -320))
     if not hasPhysical then
         require(script.Parent.CosmicLighting)()
         WP.buildPlaza(root)
@@ -46,10 +53,10 @@ function PlotBuilder.build(): (Vector3, { Plot })
     table.clear(plots)
     for i = 1, 6 do
         local ang = ((i - 1) / 6) * math.pi * 2
-        local origin = Vector3.new(math.cos(ang) * 76, 0.8, math.sin(ang) * 76)
+        local fallback = Vector3.new(math.cos(ang) * 102, 2.6, math.sin(ang) * 102)
+        local origin = AnchorUtil.pos("PlotAnchor_" .. tostring(i), fallback)
         local folder = Instance.new("Folder")
-        folder.Name = "Plot" .. tostring(i)
-        folder.Parent = root
+        folder.Name, folder.Parent = "Plot" .. tostring(i), root
         if not hasPhysical then
             require(script.Parent.PlotIsland)(folder, origin)
             PlotDecor.decorate(folder, i, origin, ang)
@@ -58,21 +65,22 @@ function PlotBuilder.build(): (Vector3, { Plot })
         table.insert(plots, {
             index = i,
             origin = origin,
-            meteorZone = origin + Vector3.new(6, 3.2, 0),
-            laneStart = origin + Vector3.new(-10, 2.2, 6),
+            meteorZone = origin + Vector3.new(4, 2.4, 0),
+            laneStart = origin + Vector3.new(-6, 1.8, 4),
             folder = folder,
             owner = nil,
         })
     end
 
     Players.PlayerRemoving:Connect(function(plr: Player)
-        if playerPlot[plr] then
-            local pets = playerPlot[plr].folder:FindFirstChild("Pets")
+        local plot = playerPlot[plr]
+        if plot then
+            local pets = plot.folder:FindFirstChild("Pets")
             if pets then
                 pets:Destroy()
             end
-            playerPlot[plr].owner = nil
-            playerPlot[plr] = nil
+            setOwnerBoard(plot.index, "PARCELA " .. tostring(plot.index))
+            plot.owner, playerPlot[plr] = nil, nil
         end
     end)
     return bossCenter, plots
@@ -84,8 +92,8 @@ function PlotBuilder.assign(player: Player): Plot?
     end
     for _, p in ipairs(plots) do
         if not p.owner then
-            p.owner = player
-            playerPlot[player] = p
+            p.owner, playerPlot[player] = player, p
+            setOwnerBoard(p.index, "🏠 " .. string.upper(player.DisplayName))
             return p
         end
     end

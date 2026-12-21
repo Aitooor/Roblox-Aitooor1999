@@ -1,10 +1,10 @@
 --!strict
--- SemVer 2.0.0 version metadata for Grow a Brainrot Egg! [METEOR].
+-- Semantic version of the active game experience (SemVer 2.0.0).
 
-return {
-    MAJOR = 5,
-    MINOR = 0,
-    PATCH = 0,
-    PRERELEASE = "beta1",
-    LABEL = "5.0.0-beta1",
-}
+local Version = {}
+
+Version.GAME_SLUG = "grow-brainrot-egg"
+Version.SEMVER = "6.0.0-beta1"
+Version.RELEASE_TAG = "v6.0.0-beta1"
+
+return Version

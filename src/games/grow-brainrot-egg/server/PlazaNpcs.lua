@@ -1,78 +1,25 @@
 --!strict
 -- Animated R15 shopkeeper NPCs anchored at MapAnchors.Npc_* (nearby-only signs, MaxDistance=26).
-local RS, RunService, WS =
-    game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("Workspace")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local AnchorUtil = require(script.Parent.AnchorUtil)
 local PlazaNpcs = {}
 local v, rgb = Vector3.new, Color3.fromRGB
 local idleConn: RBXScriptConnection? = nil
-local SPOTS = {
-    {
-        id = "1",
-        name = "NpcTools",
-        anchor = "Npc_1",
-        x = -37,
-        z = -15,
-        text = "\u{00A1}MEJORAR!",
-        color = rgb(82, 232, 255),
-    },
-    {
-        id = "2",
-        name = "NpcEggs",
-        anchor = "Npc_2",
-        x = 34,
-        z = -8,
-        text = "\u{00A1}HUEVOS!",
-        color = rgb(82, 255, 168),
-    },
-    {
-        id = "3",
-        name = "NpcWheel",
-        anchor = "Npc_3",
-        x = -30,
-        z = 32,
-        text = "\u{00A1}RULETA!",
-        color = rgb(255, 206, 56),
-    },
-    {
-        id = "4",
-        name = "NpcAvatars",
-        anchor = "Npc_4",
-        x = -37,
-        z = -1,
-        text = "\u{00A1}SKINS!",
-        color = rgb(255, 96, 198),
-    },
-    {
-        id = "5",
-        name = "NpcRebirth",
-        anchor = "Npc_5",
-        x = -37,
-        z = 27,
-        text = "\u{00A1}RENACER!",
-        color = rgb(188, 112, 255),
-    },
-    {
-        id = "6",
-        name = "NpcFuse",
-        anchor = "Npc_6",
-        x = -37,
-        z = 13,
-        text = "\u{00A1}FUSI\u{00D3}N x3!",
-        color = rgb(255, 196, 64),
-    },
-}
-
-local function anchorPos(spot: any): Vector3
-    local anchors = WS:FindFirstChild("MapAnchors")
-    local mk = if anchors then anchors:FindFirstChild(spot.anchor) else nil
-    if mk and mk:IsA("BasePart") then
-        return mk.Position + v(0, 3.0, 0)
-    end
-    local rp = RaycastParams.new()
-    rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { WS.Terrain }
-    local hit = WS:Raycast(v(spot.x, 60, spot.z), v(0, -120, 0), rp)
-    return v(spot.x, (if hit then hit.Position.Y else 5.85) + 3.0, spot.z)
+local function makeSpot(id: string, name: string, anchor: string, pos: Vector3, text: string, color: Color3)
+    return { id = id, name = name, anchor = anchor, pos = pos, text = text, color = color }
 end
+
+local SPOTS = {
+    makeSpot("1", "NpcTools", "Npc_1", v(-19, 2.2, -30), "¡MEJORAR!", rgb(82, 232, 255)),
+    makeSpot("2", "NpcEggs", "Npc_2", v(30, 2.2, -4), "¡HUEVOS!", rgb(82, 255, 168)),
+    makeSpot("3", "NpcWheel", "Npc_3", v(-24, 2.2, 24), "¡RULETA!", rgb(255, 206, 56)),
+    makeSpot("4", "NpcAvatars", "Npc_4", v(-26, 2.2, -2), "¡SKINS!", rgb(255, 96, 198)),
+    makeSpot("5", "NpcRebirth", "Npc_5", v(-24, 2.2, -24), "¡PASE!", rgb(188, 112, 255)),
+    makeSpot("6", "NpcFuse", "Npc_6", v(-24, 2.2, 10), "¡FUSIÓN x3!", rgb(255, 196, 64)),
+}
 
 local function addGreeting(npc: Model, text: string, color: Color3)
     local head = npc:FindFirstChild("Head") or npc:FindFirstChild("HumanoidRootPart")
@@ -91,7 +38,7 @@ end
 local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
     local npc = src:Clone()
     npc.Name = spot.name
-    for _, d in npc:GetDescendants() do
+    for _, d in ipairs(npc:GetDescendants()) do
         if d:IsA("LuaSourceContainer") then
             d:Destroy()
         elseif d:IsA("BasePart") then
@@ -104,9 +51,10 @@ local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
     end
     local root = npc:FindFirstChild("HumanoidRootPart") or npc.PrimaryPart
     if not (root and root:IsA("BasePart")) then
-        return npc:Destroy(), nil
+        npc:Destroy()
+        return nil, nil
     end
-    local pos = anchorPos(spot)
+    local pos = AnchorUtil.pos(spot.anchor, spot.pos) + v(0, 3.0, 0)
     npc.PrimaryPart, root.Anchored = root, true
     local baseCf = CFrame.lookAt(pos, v(0, pos.Y, 0))
     npc:PivotTo(baseCf)
@@ -119,7 +67,7 @@ function PlazaNpcs.build(root: Folder)
         idleConn:Disconnect()
         idleConn = nil
     end
-    local skins = RS:FindFirstChild("SkinsR15")
+    local skins = ReplicatedStorage:FindFirstChild("SkinsR15")
     if not skins then
         return
     end
