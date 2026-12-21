@@ -44,12 +44,11 @@ function ModalRender.tab(
             end
         end
     elseif tab == "book" then
-        local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
-        addCard(if es then "Mostrar mejores 12" else "Display best 12", UiTheme.GOLD, function()
+        addCard(t("best"), UiTheme.GOLD, function()
             remotes.PetOptions:FireServer("best")
         end)
         if state.ownedPasses and state.ownedPasses.super_magnet then
-            local title = if es then "Vender comunes repetidos" else "Sell duplicate commons"
+            local title = t("sell")
             addCard(
                 title .. "\n" .. (if state.autoSell then "ON" else "OFF"),
                 if state.autoSell then UiTheme.GREEN else UiTheme.BG_TOP,

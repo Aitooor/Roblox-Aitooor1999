@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Grow a Brainrot Egg now has 12 locales for the core HUD, tutorial, egg controls, daily rewards and season cards. Claimed rewards are distinct from equipped items.
+
 - The plaza now has evening lighting, stars, soft bloom and mutation-colored meteor bursts. Modal updates restore the selected controller button.
 
 - Added the Oni Meteor Samurai R15 model, a seven-day UTC login streak and single-use event codes. The METEOR code grants two spins.

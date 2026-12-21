@@ -47,7 +47,7 @@ function ModalStore.render(
     elseif tab == "store" then
         for _, prod in ipairs(MonetizationIds.list()) do
             local owned = prod.kind == "pass" and state.ownedPasses and state.ownedPasses[prod.key]
-            local label = prod.label .. "\n" .. (if owned then t("owned") else "R$ " .. tostring(prod.robux))
+            local label = prod.label .. "\n" .. (if owned then t("purchased") else "R$ " .. tostring(prod.robux))
             addCard(label, if owned then UiTheme.GREEN else Color3.fromRGB(122, 72, 186), function()
                 if not owned then
                     remotes.BuyRobuxItem:FireServer(prod.key)
@@ -62,7 +62,7 @@ function ModalStore.render(
         end)
         for i, label in ipairs(MILESTONES) do
             local claimed = state.claimedPlaytime and state.claimedPlaytime[tostring(i)]
-            local txt = label .. "\n" .. (if claimed then t("owned") else t("claim"))
+            local txt = label .. "\n" .. (if claimed then t("claimed") else t("claim"))
             addCard(txt, if claimed then UiTheme.GREEN else UiTheme.BG_TOP, function()
                 remotes.ClaimPlaytime:FireServer(i)
             end)

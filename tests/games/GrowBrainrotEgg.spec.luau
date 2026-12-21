@@ -54,6 +54,12 @@ end, 1, "galaxy")
 assert(rolled.mutationId == "galaxy" and rolled.cps > 0, "hatch roll honors essence mutation")
 
 assert(LocalePack.t("es", "store") == "TIENDA", "es store localization")
-assert(LocalePack.t("fr", "tools") == "TOOLS", "fallback to en")
+assert(LocalePack.t("unknown", "tools") == "TOOLS", "fallback to en")
 
 print("GrowBrainrotEgg.spec.luau OK")
+for index, locale in string.split("en-US es-ES pt-BR fr-FR de-DE it-IT ru-RU ja-JP ko-KR zh-CN id-ID tr-TR", " ") do
+    local coins =
+        string.split("COINS MONEDAS MOEDAS PIÈCES MÜNZEN MONETE МОНЕТЫ コイン 코인 金币 KOIN ALTIN", " ")
+    assert(LocalePack.t(string.upper(locale), "coins") == coins[index], locale)
+end
+assert(LocalePack.t(nil, "missing") == "missing")

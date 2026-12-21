@@ -29,17 +29,7 @@ function Controls.hatch(remotes: any, id: string)
     end)
 end
 
-function Controls.render(state: any, _remotes: any, _t: any, add: any)
-    local spanish = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
-    local names = {
-        normal = "Normal",
-        gold = "Oro",
-        ice = "Hielo",
-        neon = "Neón",
-        rainbow = "Arcoíris",
-        galaxy = "Galaxia",
-        glitch = "Glitch",
-    }
+function Controls.render(state: any, _remotes: any, t: any, add: any)
     inventory = state
     local options = {}
     for _, m in Mutations.list() do
@@ -49,14 +39,12 @@ function Controls.render(state: any, _remotes: any, _t: any, add: any)
     end
     local index = table.find(options, selected) or 0
     selected = options[index]
-    local label = if selected
-        then (if spanish then names[selected] else selected) .. " x" .. state.essences[selected]
-        else "-"
-    add((if spanish then "Esencia" else "Essence") .. "\n" .. label, Theme.BG_TOP, function()
+    local label = if selected then t("mut_" .. selected) .. " x" .. state.essences[selected] else "-"
+    add((t("essence")) .. "\n" .. label, Theme.BG_TOP, function()
         selected = options[index + 1]
     end)
     add(
-        if running then (if spanish then "Detener" else "Stop") else "Auto: " .. (if auto then "ON" else "OFF"),
+        if running then (t("stop")) else "Auto: " .. (if auto then "ON" else "OFF"),
         if auto then Theme.GREEN else Theme.BG_TOP,
         function()
             auto = not auto
