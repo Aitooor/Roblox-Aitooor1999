@@ -9,7 +9,7 @@ return function(folder: Folder, origin: Vector3)
         "Pad",
         Vector3.new(36, 0.8, 36),
         origin,
-        Color3.fromRGB(204, 196, 224),
+        Color3.fromRGB(118, 108, 152),
         Enum.Material.Cobblestone
     )
     pad.TopSurface = Enum.SurfaceType.Smooth

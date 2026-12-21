@@ -26,7 +26,7 @@ end
 
 function WorldPrimitives.sign(parent: BasePart, text: string, color: Color3, offsetY: number?)
     local gui = Instance.new("BillboardGui")
-    gui.Size, gui.StudsOffset, gui.MaxDistance = UDim2.fromOffset(186, 44), v(0, offsetY or 4.5, 0), 120
+    gui.Size, gui.StudsOffset, gui.MaxDistance = UDim2.fromScale(7.5, 1.7), v(0, offsetY or 4.5, 0), 58
     gui.Parent = parent
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(16, 14, 44), 0.12
@@ -62,10 +62,10 @@ function WorldPrimitives.buildPlaza(root: Folder)
     cyl(root, "IslandCliffB", 7, 66, -9, rgb(118, 108, 148), slate)
     cyl(root, "IslandCliffC", 7, 42, -15.5, rgb(94, 84, 128), slate)
     cyl(root, "PlazaRim", 0.45, 93, 0.1, rgb(255, 208, 68), Enum.Material.Neon)
-    cyl(root, "PlazaGrassRim", 1.1, 92, 0.25, rgb(78, 198, 118), grass)
-    cyl(root, "CosmicPlaza", 0.9, 78, 0.45, rgb(206, 198, 228), stone)
-    cyl(root, "BossCrater", 1.2, 22, 0.9, rgb(255, 208, 68), Enum.Material.Neon)
-    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(118, 92, 168))
+    cyl(root, "PlazaGrassRim", 1.1, 92, 0.25, rgb(64, 168, 102), grass)
+    cyl(root, "CosmicPlaza", 0.9, 78, 0.45, rgb(126, 114, 158), stone)
+    cyl(root, "BossCrater", 1.2, 22, 0.9, rgb(232, 182, 48), Enum.Material.SmoothPlastic)
+    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(76, 56, 122))
     for i = 1, 6 do
         local ang = ((i - 1) / 6) * math.pi * 2
         local spoke = WorldPrimitives.part(
@@ -73,15 +73,15 @@ function WorldPrimitives.buildPlaza(root: Folder)
             "PlazaSpoke" .. tostring(i),
             v(1.6, 0.14, 24),
             v(0, 0.94, 0),
-            rgb(255, 212, 82),
-            Enum.Material.Neon
+            rgb(232, 186, 54),
+            Enum.Material.SmoothPlastic
         )
         spoke.CFrame = CFrame.new(math.cos(ang) * 25, 0.94, math.sin(ang) * 25)
             * CFrame.Angles(0, -ang + math.pi / 2, 0)
         spoke.CanCollide, spoke.CanTouch, spoke.CanQuery = false, false, false
     end
     local spawn = Instance.new("SpawnLocation")
-    spawn.Name, spawn.Size, spawn.Position = "PlazaSpawn", v(10, 1, 10), v(0, 1.1, 26)
+    spawn.Name, spawn.Size, spawn.Position = "PlazaSpawn", v(10, 1, 10), v(0, 1.1, 20)
     spawn.Anchored, spawn.Transparency, spawn.Color = true, 0.55, rgb(188, 136, 255)
     spawn.Parent = root
     require(script.Parent.PlazaProps).buildPlazaStations(root)

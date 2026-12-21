@@ -62,7 +62,7 @@ local function station(root: Folder, id: string, title: string, pos: Vector3, c:
     for _, sx in { -4.6, 4.6 } do
         deco(base, "Pillar", v(0.7, 6.4, 0.7), pos + v(sx, 3.6, -3), c, NEON)
     end
-    local roof = deco(base, id .. "Roof", v(11, 1.1, 8), pos + v(0, 6.8, 0), c, NEON)
+    local roof = deco(base, id .. "Roof", v(11, 1.1, 8), pos + v(0, 6.8, 0), c, Enum.Material.SmoothPlastic)
     addLight(roof, c, 20)
     WP.sign(roof, title, c, 3.4)
     local mount = Instance.new("Attachment")
