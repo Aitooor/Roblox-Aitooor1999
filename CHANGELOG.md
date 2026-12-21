@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- The collection can refresh the 12 highest earners on display. Super Magnet owners can opt in to sell new duplicate normal commons for 30 seconds of base income. First copies and mutations are kept.
+
 - Egg reveals now show the hatch result, rarity and localized mutation. Missing avatar models cannot be purchased with coins or equipped. Sparse ownership and playtime flags use string keys for client updates.
 
 - Grow a Brainrot Egg adds 20 free and premium season tiers, scrolling rewards, four stall prompts, a rotating avatar showcase and daily VIP spins with a gold badge, chat prefix and aura.

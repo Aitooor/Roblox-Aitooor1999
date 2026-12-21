@@ -21,6 +21,7 @@ for _, name in ipairs({
     "BuyEgg",
     "HatchEgg",
     "Hatched",
+    "PetOptions",
     "DoRebirth",
     "EquipAvatar",
     "BuyAvatar",

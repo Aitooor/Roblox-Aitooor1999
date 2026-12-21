@@ -9,9 +9,22 @@ local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local CreatureSpawn = require(script.Parent.CreatureSpawn)
 local PlayerState = require(script.Parent.PlayerState)
 
+local inventory = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetInventory)
 local rng = Random.new()
 
 return function(remotes: { [string]: RemoteEvent })
+    local cooldown = setmetatable({}, { __mode = "k" })
+    remotes.PetOptions.OnServerEvent:Connect(function(player: Player, value: any)
+        local p = PlayerState.get(player)
+        if value == "best" and (cooldown[player] or 0) <= os.clock() then
+            cooldown[player] = os.clock() + 3
+            CreatureSpawn.refresh(player, p.creatures)
+            remotes.ToastMsg:FireClient(player, "★ Top 12")
+        elseif type(value) == "boolean" and p.ownedPasses.super_magnet then
+            p.autoSell = value
+            PlayerState.sync(player)
+        end
+    end)
     remotes.HatchEgg.OnServerEvent:Connect(function(player: Player, eggId: any, essenceId: any)
         local egg = if type(eggId) == "string" then Eggs.byId(eggId) else nil
         local p = PlayerState.get(player)
@@ -33,10 +46,12 @@ return function(remotes: { [string]: RemoteEvent })
             end, PlayerState.luck(p), if i == 1 then essenceId else nil)
             local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
             local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
-            table.insert(p.creatures, { creatureId = b.id, mutationId = m.id, baseCps = b.baseCps * m.mult })
-            table.insert(results, { id = b.id, mutation = m.id })
+            local sold = inventory(p, b, m)
+            table.insert(results, { id = b.id, mutation = m.id, sold = sold })
             p.collection[b.id] = true
-            if #p.creatures <= 12 then
+            if sold > 0 then
+                PlayerState.addCoins(player, sold)
+            elseif #p.creatures <= 12 then
                 CreatureSpawn.place(player, b, m, #p.creatures)
             end
             p.passXp += 1

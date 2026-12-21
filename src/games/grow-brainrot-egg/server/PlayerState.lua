@@ -72,6 +72,7 @@ function PlayerState.sync(player: Player)
         equippedTool = p.equippedTool,
         eggs = p.eggs,
         creatureCount = #p.creatures,
+        autoSell = p.autoSell,
         collection = p.collection,
         rebirths = p.rebirths,
         rebirthCost = MeteorMath.rebirthCost(p.rebirths),

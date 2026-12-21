@@ -10,6 +10,7 @@ return function(): PlayerTypes.Profile
         ownedTools = { wooden_bat = true },
         equippedTool = "wooden_bat",
         eggs = { meteor_egg = 1 },
+        autoSell = false,
         creatures = {},
         collection = {},
         rebirths = 0,

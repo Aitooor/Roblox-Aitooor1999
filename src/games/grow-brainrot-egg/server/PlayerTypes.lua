@@ -28,6 +28,7 @@ export type Profile = {
     lastSpin: number,
     freeSpins: number,
     seasonClaims: { [string]: boolean },
+    autoSell: boolean,
     vipDay: number,
     passXp: number,
     passPremium: boolean,

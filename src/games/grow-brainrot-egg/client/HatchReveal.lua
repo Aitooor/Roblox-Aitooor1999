@@ -53,6 +53,9 @@ local function reveal(parent: Frame, item: any, x: number)
     label.BackgroundColor3, label.TextColor3 = Theme.BG_DARK, accent
     label.TextScaled, label.Font = true, Enum.Font.GothamBold
     label.Text = b.name .. "\n" .. b.rarity .. " · " .. Pack.t(Locale, m.nameKey)
+    if item.sold > 0 then
+        label.Text ..= "\n+" .. item.sold .. " " .. Pack.t(Locale, "coins")
+    end
     label.ZIndex, label.Parent = 85, parent
     Theme.corner(label, 12)
 end
