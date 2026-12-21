@@ -65,18 +65,11 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local eggOffsets = { v(14, 0, 12), v(18, 0, 6), v(20, 0, 0), v(18, 0, -6), v(14, 0, -12) }
     for i, egg in ipairs(Eggs.list()) do
         local off = eggOffsets[i] or v(18, 0, -16 + (i - 1) * 8)
-        local x, z = center.X + off.X, center.Z + off.Z
-        local pad = makePad(
-            root,
-            "Pad_Egg_" .. egg.id,
-            v(x, groundY(x, z, y), z),
-            rgb(76, 226, 138),
-            "EGG",
-            tostring(egg.cost),
-            "BrainrotEgg"
-        )
-        onTouch(pad, function(plr)
-            FloorPadActions.hatch(plr, egg, remotes)
+        local x, z, c = center.X + off.X, center.Z + off.Z, rgb(76, 226, 138)
+        local pos = v(x, groundY(x, z, y), z)
+        local pad = makePad(root, "Pad_Egg_" .. egg.id, pos, c, "EGG", tostring(egg.cost), "BrainrotEgg")
+        onTouch(pad, function(p)
+            FloorPadActions.hatch(p, egg, remotes)
         end)
     end
     local extras = {
