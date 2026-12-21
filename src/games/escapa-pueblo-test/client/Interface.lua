@@ -454,7 +454,9 @@ function Interface.start(apis)
             end
             if (k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
                 setDropdownOpen(false)
-            elseif k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch then
+            elseif
+                k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch
+            then
                 local pos = k.Position
                 local dp, ds = dropdown.AbsolutePosition, dropdown.AbsoluteSize
                 local cp, cs = chapter.AbsolutePosition, chapter.AbsoluteSize
@@ -528,7 +530,8 @@ function Interface.start(apis)
         new("UIStroke", headerBadge, { Color = rgb("8c5200"), Thickness = 2 })
         local headerQ = label(headerBadge, "?", 0.1, 0.06, 0.8, 0.88, ink, Enum.Font.GothamBlack)
         headerQ.TextScaled = true
-        local headerTitle = left(label(headerBar, "¿CÓMO SE JUEGA?", 0.085, 0.08, 0.9, 0.84, gold, Enum.Font.GothamBlack))
+        local headerTitle =
+            left(label(headerBar, "¿CÓMO SE JUEGA?", 0.085, 0.08, 0.9, 0.84, gold, Enum.Font.GothamBlack))
         headerTitle.TextScaled = true
         local RULE_TABS = {
             {
@@ -844,7 +847,11 @@ function Interface.start(apis)
             local card = round(frame(cardGrid, pos[1], pos[2], 0.48, 0.475, "3a2566"), 12)
             card.Name = "Paso" .. k
             local grad = shadeCard(card, "3a2566", "1a1333", 75)
-            local stroke = new("UIStroke", card, { Color = rgb(gold), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            local stroke = new(
+                "UIStroke",
+                card,
+                { Color = rgb(gold), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+            )
             local topBar = round(frame(card, 0.08, 0, 0.84, 0.032, gold), 999)
             local numBadge = round(frame(card, 0.035, 0.06, 0.11, 0.20, gold), 999)
             new("UIAspectRatioConstraint", numBadge, { AspectRatio = 1 })
@@ -871,7 +878,11 @@ function Interface.start(apis)
         end
         local controlsBar = round(frame(rules, 0.04, 0.765, 0.92, 0.086, "211939"), 12)
         controlsBar.Name = "ControlesReglas"
-        new("UIStroke", controlsBar, { Color = rgb("bc88ff"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        new(
+            "UIStroke",
+            controlsBar,
+            { Color = rgb("bc88ff"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+        )
         local function renderControls(items)
             for _, ch in controlsBar:GetChildren() do
                 if ch:IsA("GuiObject") then
@@ -936,7 +947,11 @@ function Interface.start(apis)
             local b = button(tabBar, tab.label, (i - 1) * (tabW + tabGap), 0, tabW, 1, "211939", white)
             b.Name = "TabReglas" .. i
             round(b, 10)
-            new("UIStroke", b, { Color = rgb("574474"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            new(
+                "UIStroke",
+                b,
+                { Color = rgb("574474"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+            )
             b.TextLabel.Size = u(0.92, 0.62)
             b.TextLabel.Position = u(0.04, 0.14)
             local stripe = round(frame(b, 0.20, 0.88, 0.60, 0.08, tab.accent), 4)
@@ -1005,7 +1020,8 @@ function Interface.start(apis)
     hud.Visible = false
     local top = round(frame(hud, 0.246, 0.079, 0.508, 0.111, ink, 0.07), 13)
     local status = label(top, "PLAZA", 0.04, 0.11, 0.92, 0.28, gold)
-    local taskLabel = label(top, "Elegí una puerta para jugar", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
+    local taskLabel =
+        label(top, "Elegí una puerta para jugar", 0.028, 0.465, 0.944, 0.401, white, Enum.Font.GothamBold)
     local hint, hintText = shortcut(hud, "PISTA", "Pista", 0.435)
     local helpHud = new("TextButton", hud, {
         Name = "AyudaPlaza",
@@ -1184,7 +1200,47 @@ function Interface.start(apis)
         ZIndex = 20,
     })
     styleTiendaShell(langModal)
-    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(540, 340), MinSize = Vector2.new(310, 260) })
+    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(540, 340), MinSize = Vector2.new(280, 220) })
+    local langModalScale = new("UIScale", langModal, { Scale = 1 })
+    local function auraPadActive()
+        local uis = game:GetService("UserInputService")
+        local gs = game:GetService("GuiService")
+        return gs:IsTenFootInterface()
+            or uis.PreferredInput == Enum.PreferredInput.Gamepad
+            or (uis.GamepadEnabled and not uis.TouchEnabled)
+    end
+    local function focusAuraModal(modal, firstBtn)
+        local gs = game:GetService("GuiService")
+        if modal.Visible then
+            if auraPadActive() then
+                local target = firstBtn
+                if not target then
+                    for _, desc in modal:GetDescendants() do
+                        if desc:IsA("GuiButton") and desc.Visible then
+                            target = desc
+                            break
+                        end
+                    end
+                end
+                if target then
+                    gs.SelectedObject = target
+                end
+            end
+        elseif gs.SelectedObject and gs.SelectedObject:IsDescendantOf(modal) then
+            gs.SelectedObject = nil
+        end
+    end
+    local function syncModalScales(list)
+        local viewportCam = workspace.CurrentCamera
+        if not viewportCam then
+            return
+        end
+        local vp = viewportCam.ViewportSize
+        local sc = if vp.X < 760 or vp.Y < 440 then math.clamp(math.min(vp.X / 760, vp.Y / 440), 0.72, 1) else 1
+        for _, mScale in list do
+            mScale.Scale = sc
+        end
+    end
     local langTitle = new("TextLabel", langModal, {
         Position = UDim2.fromOffset(18, 14),
         Size = UDim2.new(1, -68, 0, 28),
@@ -1471,6 +1527,7 @@ function Interface.start(apis)
         if langModal.Visible then
             refreshLangCards()
         end
+        focusAuraModal(langModal, langClose)
     end)
     game:GetService("UserInputService").InputBegan:Connect(function(k, used)
         if not langModal.Visible then
@@ -1928,16 +1985,11 @@ function Interface.start(apis)
                 key.UserInputType == Enum.UserInputType.MouseButton1
                 or key.UserInputType == Enum.UserInputType.Touch
             then
-                local modal = (rules.Visible and rules)
-                    or (panel.Visible and panel)
-                    or (voices.Visible and voices)
+                local modal = (rules.Visible and rules) or (panel.Visible and panel) or (voices.Visible and voices)
                 if modal then
                     local pos = key.Position
                     local ap, as = modal.AbsolutePosition, modal.AbsoluteSize
-                    local inside = pos.X >= ap.X
-                        and pos.X <= ap.X + as.X
-                        and pos.Y >= ap.Y
-                        and pos.Y <= ap.Y + as.Y
+                    local inside = pos.X >= ap.X and pos.X <= ap.X + as.X and pos.Y >= ap.Y and pos.Y <= ap.Y + as.Y
                     if not inside then
                         for _, hit in p.PlayerGui:GetGuiObjectsAtPosition(pos.X, pos.Y) do
                             if hit == modal or hit:IsDescendantOf(modal) or hit:IsA("GuiButton") then
@@ -1979,6 +2031,10 @@ function Interface.start(apis)
             local tags = hud:FindFirstChild("Tags")
             if tags then
                 tags.Position = u(0.904, 0.787 + gap)
+                prizes.NextSelectionDown = tags
+                tags.NextSelectionUp = prizes
+            else
+                prizes.NextSelectionDown = nil
             end
             prompt.Position = u(0.828, 0.746 + gap)
             shop.NextSelectionUp = hint.Visible and hint or nil
@@ -2021,7 +2077,11 @@ function Interface.start(apis)
     local PLAZA_DOORS = {
         { house = "Casa 3", title = "03 • LA PUERTA ROJA", tip = "Encontrá 3 llaves y escapá del Cosechador" },
         { house = "Casa 2", title = "02 • JUEGOS DE CEREDY", tip = "Superá los minijuegos en la arena violeta" },
-        { house = "Casa 7", title = "07 • CIUDAD • APAGÓN", tip = "Elegí rol, encendé 4 luces y escapá de El Vigía" },
+        {
+            house = "Casa 7",
+            title = "07 • CIUDAD • APAGÓN",
+            tip = "Elegí rol, encendé 4 luces y escapá de El Vigía",
+        },
     }
     local PLAZA_SHOPS = {
         {
@@ -2082,7 +2142,8 @@ function Interface.start(apis)
         ZIndex = 45,
     })
     styleTiendaShell(regalosModal)
-    new("UISizeConstraint", regalosModal, { MaxSize = Vector2.new(580, 420), MinSize = Vector2.new(330, 300) })
+    new("UISizeConstraint", regalosModal, { MaxSize = Vector2.new(580, 420), MinSize = Vector2.new(300, 240) })
+    local regalosModalScale = new("UIScale", regalosModal, { Scale = 1 })
     local rgTitle = new("TextLabel", regalosModal, {
         Position = UDim2.fromOffset(18, 12),
         Size = UDim2.new(1, -64, 0, 28),
@@ -2220,7 +2281,11 @@ function Interface.start(apis)
         })
         round(c, 12)
         shadeCard(c, ptAccents[i], "251839", 75)
-        local cStroke = new("UIStroke", c, { Color = rgb("b395e3"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        local cStroke = new(
+            "UIStroke",
+            c,
+            { Color = rgb("b395e3"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+        )
         local tLbl = label(c, "⏱ " .. def.label, 0.06, 0.09, 0.88, 0.28, white, Enum.Font.GothamBlack)
         tLbl.ZIndex = 47
         local rLbl = label(c, formatPlaytimeRew(def, 1), 0.06, 0.37, 0.88, 0.22, gold, Enum.Font.GothamBlack)
@@ -2265,7 +2330,11 @@ function Interface.start(apis)
     streakMissionsPill.Name = "RachaMisiones"
     streakMissionsPill.Visible = false
     streakMissionsPill.ZIndex = 47
-    new("UIStroke", streakMissionsPill, { Color = rgb("ffd86b"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    new(
+        "UIStroke",
+        streakMissionsPill,
+        { Color = rgb("ffd86b"), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
     local streakMissionsLbl = label(streakMissionsPill, "", 0.06, 0.08, 0.88, 0.84, white, Enum.Font.GothamBlack)
     streakMissionsLbl.TextScaled = true
     streakMissionsLbl.ZIndex = 48
@@ -2318,7 +2387,11 @@ function Interface.start(apis)
         })
         round(qc, 12)
         shadeCard(qc, qAccents[i], "251839", 75)
-        local qStroke = new("UIStroke", qc, { Color = rgb("b395e3"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+        local qStroke = new(
+            "UIStroke",
+            qc,
+            { Color = rgb("b395e3"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+        )
         local qLbl = left(label(qc, T(qd.key, qd.goal), 0.03, 0.12, 0.60, 0.36, white, Enum.Font.GothamBlack))
         qLbl.ZIndex = 47
         local barBg = round(frame(qc, 0.03, 0.58, 0.58, 0.22, ink, 0.15), 999)
@@ -2410,8 +2483,13 @@ function Interface.start(apis)
         ZIndex = 47,
     })
     round(codeHintPill, 999)
-    new("UIStroke", codeHintPill, { Color = rgb("b395e3"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-    local codeHint = label(codeHintPill, "AURA67  •  SIXSEVEN  •  CIUDAD67", 0.04, 0.08, 0.92, 0.84, mint, Enum.Font.GothamBlack)
+    new(
+        "UIStroke",
+        codeHintPill,
+        { Color = rgb("b395e3"), Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
+    local codeHint =
+        label(codeHintPill, "AURA67  •  SIXSEVEN  •  CIUDAD67", 0.04, 0.08, 0.92, 0.84, mint, Enum.Font.GothamBlack)
     codeHint.ZIndex = 48
 
     local function refreshRetentionUi()
@@ -2515,6 +2593,7 @@ function Interface.start(apis)
             refreshRetentionUi()
             playUiSound(1.22)
         end
+        focusAuraModal(regalosModal, rgTabs[rgActiveTab])
     end)
 
     -- Tags & Statuses button (right under PREMIOS) + shop/equip modal with live Minecraft-style 3-line preview.
@@ -2534,7 +2613,15 @@ function Interface.start(apis)
         ZIndex = 46,
     })
     styleTiendaShell(tagsModal)
-    new("UISizeConstraint", tagsModal, { MaxSize = Vector2.new(860, 580), MinSize = Vector2.new(460, 340) })
+    new("UISizeConstraint", tagsModal, { MaxSize = Vector2.new(860, 580), MinSize = Vector2.new(310, 240) })
+    local tagsModalScale = new("UIScale", tagsModal, { Scale = 1 })
+    local allModalScales = { langModalScale, regalosModalScale, tagsModalScale }
+    syncModalScales(allModalScales)
+    if workspace.CurrentCamera then
+        workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            syncModalScales(allModalScales)
+        end)
+    end
 
     -- Integrated header: Title | Tabs (TAGS / ESTADOS) | Test pill | Close
     local tgHeader = new("Frame", tagsModal, {
@@ -2581,8 +2668,17 @@ function Interface.start(apis)
         ZIndex = 48,
     })
     round(tgDemoPill, 999)
-    new("UIPadding", tgDemoPill, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) })
-    new("UIStroke", tgDemoPill, { Color = rgb("5bffb0"), Thickness = 1.4, Transparency = 0.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    new("UIPadding", tgDemoPill, {
+        PaddingLeft = UDim.new(0, 8),
+        PaddingRight = UDim.new(0, 8),
+        PaddingTop = UDim.new(0, 3),
+        PaddingBottom = UDim.new(0, 3),
+    })
+    new(
+        "UIStroke",
+        tgDemoPill,
+        { Color = rgb("5bffb0"), Thickness = 1.4, Transparency = 0.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
 
     local tgActiveTab = 1
     local tgTabBtns = {}
@@ -2598,7 +2694,11 @@ function Interface.start(apis)
     })
     round(tgPreview, 14)
     shadeCard(tgPreview, "2b1a52", "120f29", 75)
-    new("UIStroke", tgPreview, { Color = rgb("bc88ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    new(
+        "UIStroke",
+        tgPreview,
+        { Color = rgb("bc88ff"), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
     local tgPrevGlow = new("Frame", tgPreview, {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
@@ -2619,7 +2719,11 @@ function Interface.start(apis)
     })
     new("UIAspectRatioConstraint", tgAvatarRing, { AspectRatio = 1 })
     round(tgAvatarRing, 999)
-    local tgAvatarStroke = new("UIStroke", tgAvatarRing, { Color = rgb("5ceeff"), Thickness = 2.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    local tgAvatarStroke = new(
+        "UIStroke",
+        tgAvatarRing,
+        { Color = rgb("5ceeff"), Thickness = 2.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
     local tgAvatarImg = new("ImageLabel", tgAvatarRing, {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
@@ -2631,11 +2735,8 @@ function Interface.start(apis)
     round(tgAvatarImg, 999)
     task.spawn(function()
         local ok, url = pcall(function()
-            return game:GetService("Players"):GetUserThumbnailAsync(
-                p.UserId,
-                Enum.ThumbnailType.HeadShot,
-                Enum.ThumbnailSize.Size100x100
-            )
+            return game:GetService("Players")
+                :GetUserThumbnailAsync(p.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
         end)
         if ok and url and tgAvatarImg.Parent then
             tgAvatarImg.Image = url
@@ -2669,7 +2770,11 @@ function Interface.start(apis)
         ZIndex = 50,
     })
     round(tgUnequipBtn, 999)
-    new("UIStroke", tgUnequipBtn, { Color = rgb("ff5c7c"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+    new(
+        "UIStroke",
+        tgUnequipBtn,
+        { Color = rgb("ff5c7c"), Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+    )
 
     local tgPrevStack = new("Frame", tgPreview, {
         AnchorPoint = Vector2.new(0.5, 0.5),
@@ -2802,10 +2907,8 @@ function Interface.start(apis)
         local lvl = 1 + math.floor(math.sqrt(math.max(0, p:GetAttribute("XP") or 0) / 25))
         local stats = p:FindFirstChild("leaderstats")
         local escapes = stats and stats:FindFirstChild("Escapes") and stats.Escapes.Value or 0
-        local effective = math.max(
-            lvl,
-            if escapes >= 7 then 15 elseif escapes >= 3 then 10 elseif escapes >= 1 then 3 else 1
-        )
+        local effective =
+            math.max(lvl, if escapes >= 7 then 15 elseif escapes >= 3 then 10 elseif escapes >= 1 then 3 else 1)
         local rIcon, rName = "⭐", "NOVATO"
         if effective >= 15 then
             rIcon, rName = "🔥", "LEYENDA 67"
@@ -2896,14 +2999,11 @@ function Interface.start(apis)
                 ZIndex = 48,
             })
             round(card, 13)
-            shadeCardColor(
-                card,
-                rgb(item.color):Lerp(rgb("251839"), equipped and 0.28 or 0.52),
-                rgb("1b1332"),
-                75
-            )
+            shadeCardColor(card, rgb(item.color):Lerp(rgb("251839"), equipped and 0.28 or 0.52), rgb("1b1332"), 75)
             new("UIStroke", card, {
-                Color = rgb(equipped and item.color or (item.price >= 140 and tier.col or (owned and "5bffb0" or "b395e3"))),
+                Color = rgb(
+                    equipped and item.color or (item.price >= 140 and tier.col or (owned and "5bffb0" or "b395e3"))
+                ),
                 Thickness = equipped and 2.6 or (item.price >= 140 and 2.0 or (owned and 1.8 or 1.5)),
                 Transparency = 0.04,
                 ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -2925,7 +3025,12 @@ function Interface.start(apis)
                 ZIndex = 49,
             })
             round(rar, 999)
-            new("UIStroke", rar, { Color = rgb(tier.col), Thickness = 1.0, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            new("UIStroke", rar, {
+                Color = rgb(tier.col),
+                Thickness = 1.0,
+                Transparency = 0.35,
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            })
             -- Owned checkmark (top-right)
             if owned then
                 local chk = new("TextLabel", card, {
@@ -2954,7 +3059,12 @@ function Interface.start(apis)
             })
             new("UIAspectRatioConstraint", med, { AspectRatio = 1 })
             round(med, 999)
-            new("UIStroke", med, { Color = rgb(item.color), Thickness = 2.1, Transparency = 0.08, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+            new("UIStroke", med, {
+                Color = rgb(item.color),
+                Thickness = 2.1,
+                Transparency = 0.08,
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            })
             local ico = new("TextLabel", med, {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0.5, 0.5),
@@ -2994,9 +3104,18 @@ function Interface.start(apis)
                 ZIndex = 49,
             })
             round(cta, 999)
-            new("UIPadding", cta, { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 2) })
+            new("UIPadding", cta, {
+                PaddingLeft = UDim.new(0, 6),
+                PaddingRight = UDim.new(0, 6),
+                PaddingTop = UDim.new(0, 2),
+                PaddingBottom = UDim.new(0, 2),
+            })
             if equipped then
-                new("UIStroke", cta, { Color = rgb(mint), Thickness = 1.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+                new(
+                    "UIStroke",
+                    cta,
+                    { Color = rgb(mint), Thickness = 1.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+                )
             end
             -- Hover-to-preview + dopamine bounce
             card.MouseEnter:Connect(function()
@@ -3051,7 +3170,12 @@ function Interface.start(apis)
             ZIndex = 48,
         })
         round(tb, 9)
-        new("UIPadding", tb, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 9) })
+        new("UIPadding", tb, {
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 4),
+            PaddingBottom = UDim.new(0, 9),
+        })
         new("UIStroke", tb, {
             Color = rgb(i == 1 and tgAccentsInit[1] or "574474"),
             Thickness = i == 1 and 3 or 1.2,
@@ -3084,9 +3208,11 @@ function Interface.start(apis)
             renderTagsGrid()
             playUiSound(1.22)
         end
+        focusAuraModal(tagsModal, tgTabBtns[tgActiveTab])
     end)
     tgClose.Activated:Connect(function()
         tagsModal.Visible = false
+        focusAuraModal(tagsModal)
     end)
     for _, attr in { "TagsOwned", "EstadosOwned", "TagActivo", "EstadoActivo", "XP" } do
         p:GetAttributeChangedSignal(attr):Connect(function()
@@ -3102,14 +3228,36 @@ function Interface.start(apis)
     end)
     rgClose.Activated:Connect(function()
         regalosModal.Visible = false
+        focusAuraModal(regalosModal)
     end)
     game:GetService("UserInputService").InputBegan:Connect(function(k, used)
         if not regalosModal.Visible and not tagsModal.Visible then
             return
         end
-        if (k.KeyCode == Enum.KeyCode.Escape or k.KeyCode == Enum.KeyCode.Backspace or k.KeyCode == Enum.KeyCode.ButtonB) and not used then
+        if
+            (
+                k.KeyCode == Enum.KeyCode.Escape
+                or k.KeyCode == Enum.KeyCode.Backspace
+                or k.KeyCode == Enum.KeyCode.ButtonB
+            ) and not used
+        then
             regalosModal.Visible = false
             tagsModal.Visible = false
+            focusAuraModal(regalosModal)
+            focusAuraModal(tagsModal)
+        elseif k.KeyCode == Enum.KeyCode.ButtonL1 or k.KeyCode == Enum.KeyCode.ButtonR1 then
+            local step = k.KeyCode == Enum.KeyCode.ButtonR1 and 1 or -1
+            if regalosModal.Visible then
+                local nextTab = ((rgActiveTab - 1 + step) % #rgTabNames) + 1
+                setRgTab(nextTab)
+                focusAuraModal(regalosModal, rgTabs[nextTab])
+                playUiSound(1.25)
+            elseif tagsModal.Visible then
+                tgActiveTab = ((tgActiveTab - 1 + step) % 2) + 1
+                renderTagsGrid()
+                focusAuraModal(tagsModal, tgTabBtns[tgActiveTab])
+                playUiSound(1.12)
+            end
         elseif k.UserInputType == Enum.UserInputType.MouseButton1 or k.UserInputType == Enum.UserInputType.Touch then
             local pos = k.Position
             if regalosModal.Visible then
@@ -3157,7 +3305,8 @@ function Interface.start(apis)
             local desiredTarget = selEntry and baseTarget:Lerp(selEntry.Position + V(0, 6, 0), 0.25) or baseTarget
             menuTargetPos = menuTargetPos:Lerp(desiredTarget, 1 - math.exp(-dt * 3.5))
             cam.Focus = C(menuTargetPos)
-            cam.CFrame = CFrame.lookAt(V(14 + math.cos(t * 0.21) * 2, 14, 34 + pan * 1.35), menuTargetPos) * R(0, angle, 0)
+            cam.CFrame = CFrame.lookAt(V(14 + math.cos(t * 0.21) * 2, 14, 34 + pan * 1.35), menuTargetPos)
+                * R(0, angle, 0)
         end
         hand:PivotTo(start * C(0, 0.55 * math.sin(t * 2.4), 0) * R(0, math.sin(t * 1.9) * 0.53, math.sin(t * 3) * 0.19))
         if t - last < 0.055 then
@@ -3238,7 +3387,10 @@ function Interface.start(apis)
                 stage = T(nearShop.title)
                 obj = T(nearShop.tip)
                 showPlazaBanner = true
-            elseif (t - plazaEnteredAt) < 8 and (not plazaSpawnPos or not rr or (rr.Position - plazaSpawnPos).Magnitude < 18) then
+            elseif
+                (t - plazaEnteredAt) < 8
+                and (not plazaSpawnPos or not rr or (rr.Position - plazaSpawnPos).Magnitude < 18)
+            then
                 stage = T("PLAZA")
                 obj = T("Elegí una puerta para jugar")
                 showPlazaBanner = true

@@ -76,7 +76,7 @@ local function ensureUi(screen)
     grad.Parent = card
 
     local sz = Instance.new("UISizeConstraint")
-    sz.MinSize = Vector2.new(320, 250)
+    sz.MinSize = Vector2.new(280, 220)
     sz.MaxSize = Vector2.new(460, 315)
     sz.Parent = card
 
@@ -194,6 +194,7 @@ local function ensureUi(screen)
     buyBtn.TextScaled = true
     buyBtn.Text = ""
     buyBtn.BorderSizePixel = 0
+    buyBtn.Selectable = true
     buyBtn.ZIndex = 72
     buyBtn.Parent = card
     makeCorner(buyBtn, 11)
@@ -220,6 +221,7 @@ local function ensureUi(screen)
     laterBtn.TextScaled = true
     laterBtn.Text = ""
     laterBtn.BorderSizePixel = 0
+    laterBtn.Selectable = true
     laterBtn.ZIndex = 72
     laterBtn.Parent = card
     makeCorner(laterBtn, 999)
@@ -232,6 +234,10 @@ local function ensureUi(screen)
     laterPad.Parent = laterBtn
 
     local function hide()
+        local gs = game:GetService("GuiService")
+        if gs.SelectedObject and gs.SelectedObject:IsDescendantOf(overlay) then
+            gs.SelectedObject = nil
+        end
         overlay.Visible = false
     end
 
@@ -295,9 +301,10 @@ function M.show(screen, p, tiendaRemote, I, unlockKey, displayName, coinCost, ic
     if not def then
         return false
     end
-    local T = I and I.t or function(s, ...)
-        return if select("#", ...) > 0 then string.format(s, ...) else s
-    end
+    local T = I and I.t
+        or function(s, ...)
+            return if select("#", ...) > 0 then string.format(s, ...) else s
+        end
     currentKey = unlockKey
     currentRemote = tiendaRemote
     currentPlayer = p
@@ -318,6 +325,10 @@ function M.show(screen, p, tiendaRemote, I, unlockKey, displayName, coinCost, ic
     r.laterBtn.Text = T("SEGUIR JUGANDO")
 
     overlay.Visible = true
+    local gs = game:GetService("GuiService")
+    if gs:IsTenFootInterface() or UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+        gs.SelectedObject = r.buyBtn
+    end
     return true
 end
 

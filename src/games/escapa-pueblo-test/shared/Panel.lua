@@ -92,10 +92,12 @@ return function(ui, screen, hud, p, state, I)
             block(0.407, 0.56, 0.19, 0.19, white, 45)
         end
     end
+    local currentTab = 1
     local function selectTab(idx)
         if state:GetAttribute("Fase") ~= "Plaza" then
             idx = 3
         end
+        currentTab = idx
         armed = nil
         for i, f in tabs do
             local active = i == idx
@@ -108,6 +110,21 @@ return function(ui, screen, hud, p, state, I)
             b.Line.Visible = active
         end
     end
+    local uis = game:GetService("UserInputService")
+    local gs = game:GetService("GuiService")
+    uis.InputBegan:Connect(function(k, used)
+        if used or not panel.Visible or state:GetAttribute("Fase") ~= "Plaza" then
+            return
+        end
+        if k.KeyCode == Enum.KeyCode.ButtonL1 or k.KeyCode == Enum.KeyCode.ButtonR1 then
+            local step = k.KeyCode == Enum.KeyCode.ButtonR1 and 1 or -1
+            local nextIdx = ((currentTab - 1 + step) % #btns) + 1
+            selectTab(nextIdx)
+            if gs:IsTenFootInterface() or uis.PreferredInput == Enum.PreferredInput.Gamepad then
+                gs.SelectedObject = btns[nextIdx]
+            end
+        end
+    end)
     for j, name in { "RULETA", "DISFRACES", "EQUIPO", "PREMIOS", "PASE" } do
         local b = button(panel, name, 0.021 + (j - 1) * 0.175, 0.026, 0.16, 0.14, ink, white)
         btns[j] = b
@@ -134,9 +151,8 @@ return function(ui, screen, hud, p, state, I)
     local remote = state:WaitForChild("Tienda")
     local catalog =
         require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").Catalogo)
-    local RobuxOffer = require(
-        game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").RobuxOffer
-    )
+    local RobuxOffer =
+        require(game:GetService("ReplicatedStorage"):WaitForChild("Games"):WaitForChild("EscapaPuebloTest").RobuxOffer)
     local names = {
         [1] = "El Conde Carmesí",
         [2] = "Bruja del Eclipse",
@@ -201,16 +217,7 @@ return function(ui, screen, hud, p, state, I)
         local name = names[j]
         local col = (idx - 1) % 3
         local row = math.floor((idx - 1) / 3)
-        local b = button(
-            tabs[2],
-            name,
-            0.025 + col * 0.322,
-            0.115 + row * 0.328,
-            0.305,
-            0.305,
-            colors[j],
-            white
-        )
+        local b = button(tabs[2], name, 0.025 + col * 0.322, 0.115 + row * 0.328, 0.305, 0.305, colors[j], white)
         b.Name = "Traje" .. j
         edge(b, "d6baff", 2)
         shade(b, shades[j], colors[j])
@@ -519,7 +526,11 @@ return function(ui, screen, hud, p, state, I)
                 if count > (lastCounts[key] or 0) then
                     badge.scale.Scale = 1.28
                     game.TweenService
-                        :Create(badge.scale, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+                        :Create(
+                            badge.scale,
+                            TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                            { Scale = 1 }
+                        )
                         :Play()
                 end
                 lastCounts[key] = count
@@ -529,7 +540,9 @@ return function(ui, screen, hud, p, state, I)
             local totalLive = prices[key] and (prices[key] * qty)
             tx.Text = demo and (T("Probar") .. " ×" .. qty .. " • " .. totalDemo .. " Robux")
                 or (
-                    p:GetAttribute("EquipoListo") and totalLive and ("×" .. qty .. " • " .. totalLive .. " Robux")
+                    p:GetAttribute("EquipoListo")
+                        and totalLive
+                        and ("×" .. qty .. " • " .. totalLive .. " Robux")
                     or T("No disponible")
                 )
 

@@ -7,8 +7,11 @@ local function controls(state, ui, hud, screen, I)
     local p = game.Players.LocalPlayer
     local remote = state:WaitForChild("Altura")
     local input = game:GetService("UserInputService")
-    local up, upTxt = ui.button(hud, "", 0.258, 0.887, 0.150, 0.077, "15686d", "ffffff")
-    local down, downTxt = ui.button(hud, "", 0.592, 0.887, 0.150, 0.077, "372765", "ffffff")
+    local mobile = input.TouchEnabled and not input.KeyboardEnabled
+    local up, upTxt =
+        ui.button(hud, "", mobile and 0.275 or 0.258, 0.887, mobile and 0.135 or 0.150, 0.077, "15686d", "ffffff")
+    local down, downTxt =
+        ui.button(hud, "", mobile and 0.590 or 0.592, 0.887, mobile and 0.135 or 0.150, 0.077, "372765", "ffffff")
     up.Name = "Subir"
     down.Name = "Bajar"
     local keycaps = {}
@@ -92,12 +95,7 @@ local function controls(state, ui, hud, screen, I)
     }
     input.InputBegan:Connect(function(key, processed)
         local dir = keys[key.KeyCode]
-        if
-            up.Visible
-            and dir
-            and (not processed or allowProcessed[key.KeyCode])
-            and not input:GetFocusedTextBox()
-        then
+        if up.Visible and dir and (not processed or allowProcessed[key.KeyCode]) and not input:GetFocusedTextBox() then
             if dir == 1 and not p:GetAttribute("Volando") then
                 for k, v in held do
                     if v < 0 then
@@ -415,13 +413,18 @@ return function(state, ui, hud, screen, I)
                         local flap = 0.26 + math.sin(ws.phase) * ws.amp
                         local lift = math.cos(ws.phase) * ws.amp * 0.22
                         centro:PivotTo(baseCf)
-                        alaIzq:PivotTo(baseCf * C(-0.34 * scale, 0.14 * scale, 0.06 * scale) * R(lift, flap, -flap * 0.16))
-                        alaDer:PivotTo(baseCf * C(0.34 * scale, 0.14 * scale, 0.06 * scale) * R(lift, -flap, flap * 0.16))
+                        alaIzq:PivotTo(
+                            baseCf * C(-0.34 * scale, 0.14 * scale, 0.06 * scale) * R(lift, flap, -flap * 0.16)
+                        )
+                        alaDer:PivotTo(
+                            baseCf * C(0.34 * scale, 0.14 * scale, 0.06 * scale) * R(lift, -flap, flap * 0.16)
+                        )
                     else
                         o:PivotTo(baseCf)
                     end
                 else
-                    local headScale = math.clamp(math.max(head.Size.Y, math.min(head.Size.X, head.Size.Z)) / 1.15, 0.62, 1.50)
+                    local headScale =
+                        math.clamp(math.max(head.Size.Y, math.min(head.Size.X, head.Size.Z)) / 1.15, 0.62, 1.50)
                     local crownScale = headScale * 0.85
                     if o:GetAttribute("Tam") ~= crownScale then
                         o:ScaleTo(crownScale)
