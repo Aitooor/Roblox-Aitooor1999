@@ -1192,7 +1192,7 @@ function Interface.start(apis)
         Name = "LangModal",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(520, 324),
+        Size = UDim2.fromScale(0.54, 0.56),
         BackgroundColor3 = rgb(ink),
         BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
@@ -1200,7 +1200,7 @@ function Interface.start(apis)
         ZIndex = 20,
     })
     styleTiendaShell(langModal)
-    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(540, 340), MinSize = Vector2.new(280, 220) })
+    new("UISizeConstraint", langModal, { MaxSize = Vector2.new(600, 380), MinSize = Vector2.new(280, 220) })
     local langModalScale = new("UIScale", langModal, { Scale = 1 })
     local function auraPadActive()
         local uis = game:GetService("UserInputService")
@@ -1252,6 +1252,7 @@ function Interface.start(apis)
         Text = "🌐 " .. T("IDIOMA"),
         ZIndex = 21,
     })
+    langTitle:SetAttribute("NoAutoI18n", true)
     local langClose = new("TextButton", langModal, {
         Name = "Cerrar",
         AnchorPoint = Vector2.new(1, 0),
@@ -1280,14 +1281,14 @@ function Interface.start(apis)
     local function refreshLangCards()
         local currentOpt = I.options and I.options[I.id]
         langText.Text = (if currentOpt then currentOpt.flag else "🌐") .. " " .. I.names[I.id] .. " ▼"
-        langTitle.Text = "🌐 " .. T("IDIOMA") .. " / LANGUAGE"
+        langTitle.Text = "🌐 " .. T("IDIOMA")
         for i, card in langCards do
             local active = i == I.id
-            local opt = I.options[i]
-            card.btn.Text = (if active then "✓ " else "") .. opt.flag .. " " .. opt.name
+            card.nameLbl.TextColor3 = rgb(if active then "ffffff" else "f4eeff")
+            card.chkLbl.Visible = active
             card.grad.Color = ColorSequence.new(
                 rgb(if active then "0bbba8" else "382463"),
-                rgb(if active then "143d3d" else "1d1636")
+                rgb(if active then "0e4b49" else "1d1636")
             )
             card.stroke.Color = rgb(if active then mint else "7a66a8")
             card.stroke.Thickness = if active then 2.6 else 1.5
@@ -1298,11 +1299,9 @@ function Interface.start(apis)
             Name = "Opt_" .. opt.code,
             LayoutOrder = i,
             BackgroundColor3 = Color3.new(1, 1, 1),
-            TextColor3 = rgb(white),
-            Font = Enum.Font.GothamBlack,
-            TextSize = 14,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-            Text = opt.flag .. " " .. opt.name,
+            Text = "",
+            Selectable = true,
+            AutoButtonColor = false,
             BorderSizePixel = 0,
             ZIndex = 22,
         })
@@ -1313,10 +1312,47 @@ function Interface.start(apis)
             Thickness = 1.5,
             Color = rgb("7a66a8"),
         })
-        langCards[i] = { btn = cardBtn, stroke = stroke, grad = grad }
+        local flagLbl = new("TextLabel", cardBtn, {
+            Position = UDim2.fromScale(0.06, 0.14),
+            Size = UDim2.fromScale(0.22, 0.72),
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            Text = opt.flag,
+            ZIndex = 23,
+        })
+        flagLbl:SetAttribute("NoAutoI18n", true)
+        local nameLbl = new("TextLabel", cardBtn, {
+            Position = UDim2.fromScale(0.29, 0.14),
+            Size = UDim2.fromScale(0.66, 0.72),
+            BackgroundTransparency = 1,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Font = Enum.Font.GothamBlack,
+            TextScaled = true,
+            TextColor3 = rgb(white),
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            Text = opt.name,
+            ZIndex = 23,
+        })
+        nameLbl:SetAttribute("NoAutoI18n", true)
+        new("UITextSizeConstraint", nameLbl, { MaxTextSize = 15, MinTextSize = 9 })
+        local chkLbl = new("TextLabel", cardBtn, {
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.fromScale(0.95, 0.08),
+            Size = UDim2.fromOffset(18, 18),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBlack,
+            TextSize = 13,
+            TextColor3 = rgb(mint),
+            Text = "✓",
+            Visible = false,
+            ZIndex = 24,
+        })
+        chkLbl:SetAttribute("NoAutoI18n", true)
+        langCards[i] = { btn = cardBtn, stroke = stroke, grad = grad, nameLbl = nameLbl, chkLbl = chkLbl }
         cardBtn.Activated:Connect(function()
             I.setLanguage(opt.id, true)
             langModal.Visible = false
+            focusAuraModal(langModal)
             if playUiSound then
                 playUiSound(1.24)
             end
@@ -1327,6 +1363,7 @@ function Interface.start(apis)
     end
     langClose.Activated:Connect(function()
         langModal.Visible = false
+        focusAuraModal(langModal)
     end)
     local toast = round(frame(hud, 0.186, 0.766, 0.628, 0.088, ink, 0.06))
     toast.Visible = false
