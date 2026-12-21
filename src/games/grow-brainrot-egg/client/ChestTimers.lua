@@ -12,8 +12,8 @@ local NumberFormat = require(script.Parent.NumberFormat)
 local ChestTimers = {}
 
 local CHEST_PARTS = {
-    { part = "FreeChest", id = "free_chest" },
-    { part = "VipChest", id = "vip_chest" },
+    { part = "FreeChest", id = "free_chest", fallback = "FREE CHEST" },
+    { part = "VipChest", id = "vip_chest", fallback = "VIP CHEST" },
 }
 local COLOR_READY = Color3.fromRGB(82, 255, 168)
 local COLOR_WAIT = Color3.fromRGB(255, 212, 68)
@@ -36,9 +36,12 @@ local function refreshLabels()
         local spec = ChestRules.byId(entry.id)
         if lbl and spec then
             local left = ChestRules.timeLeft(chestClaims[entry.id], now, spec.cooldown)
-            local title = LocalePack.t(locale, entry.id)
+            local rawTitle = LocalePack.t(locale, entry.id)
+            local title = if rawTitle == entry.id then entry.fallback else rawTitle
+            local rawReady = LocalePack.t(locale, "chest_ready")
+            local readyText = if rawReady == "chest_ready" then "READY!" else rawReady
             if left <= 0 then
-                lbl.Text = `{title} • {LocalePack.t(locale, "chest_ready")}`
+                lbl.Text = `{title} • {readyText}`
                 lbl.TextColor3 = COLOR_READY
             else
                 lbl.Text = `{title} • {NumberFormat.timer(left)}`

@@ -3,8 +3,8 @@
 
 return {
     MAJOR = 3,
-    MINOR = 0,
+    MINOR = 1,
     PATCH = 0,
-    PRERELEASE = "alpha1",
-    LABEL = "3.0.0-alpha1",
+    PRERELEASE = "beta1",
+    LABEL = "3.1.0-beta1",
 }

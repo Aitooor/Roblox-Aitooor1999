@@ -44,9 +44,9 @@ function BossVisual.create(center: Vector3): BasePart
     part:SetAttribute("IsBoss", true)
     part.Parent = Workspace
 
-    local mesh = MeshHelper.clone("MeteorRock", part, part.CFrame, rgb(255, 76, 178), 2.2)
+    local mesh = MeshHelper.clone("MeteorRock", part, part.CFrame, nil, 2.4)
     if not mesh then
-        part.Transparency, part.Material, part.Color = 0, Enum.Material.Neon, rgb(255, 76, 178)
+        part.Transparency, part.Material, part.Color = 0, Enum.Material.Slate, rgb(76, 62, 92)
     end
     addPlasmaRing(part, "PlasmaRingA", 9.6, rgb(255, 86, 198), CFrame.Angles(0.32, 0, 0.25))
     addPlasmaRing(part, "PlasmaRingB", 11.2, rgb(82, 232, 255), CFrame.Angles(-0.38, 0.65, -0.2))

@@ -5,9 +5,12 @@ local RunService = game:GetService("RunService")
 local Avatars = require(RS.Games.GrowBrainrotEgg.Avatars)
 
 return function()
-    local world = workspace:WaitForChild("BrainrotWorld")
-    local templates = RS:WaitForChild("SkinsR15")
-    local base = world:WaitForChild("AVATARSStall") :: BasePart
+    local world = workspace:FindFirstChild("BrainrotWorld") or workspace:WaitForChild("BrainrotWorld", 5)
+    local templates = RS:FindFirstChild("SkinsR15")
+    local base = world and world:FindFirstChild("AVATARSStall") :: BasePart?
+    if not (base and templates) then
+        return
+    end
     local disc = Instance.new("Part")
     disc.Name = "Showcase"
     disc.Shape = Enum.PartType.Cylinder

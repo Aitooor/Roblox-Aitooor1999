@@ -24,7 +24,7 @@ end
 function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (string) -> ()): any
     local row = Instance.new("Frame")
     row.Name, row.BackgroundTransparency, row.Size = "StatusBanner", 1, UDim2.fromOffset(560, 32)
-    row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 114), gui
+    row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 128), gui
 
     local list = Instance.new("UIListLayout")
     list.FillDirection, list.Padding, list.Parent = Enum.FillDirection.Horizontal, UDim.new(0, 8), row

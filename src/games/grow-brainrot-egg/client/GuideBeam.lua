@@ -69,21 +69,23 @@ function GuideBeam.start()
 
     local beam = Instance.new("Beam")
     beam.Name, beam.Attachment0, beam.Attachment1 = "KidGuideBeam", a0, a1
-    beam.Width0, beam.Width1, beam.FaceCamera = 0.85, 1.35, true
+    beam.Width0, beam.Width1, beam.FaceCamera = 0.32, 0.55, true
     beam.Color = ColorSequence.new(Color3.fromRGB(255, 224, 68), Color3.fromRGB(82, 232, 255))
-    beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0.05) })
-    beam.LightEmission, beam.Parent = 0.85, anchor
-
+    beam.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.55),
+        NumberSequenceKeypoint.new(0.5, 0.35),
+        NumberSequenceKeypoint.new(1, 0.2),
+    })
+    beam.LightEmission, beam.Parent = 0.45, anchor
     RunService.Heartbeat:Connect(function()
-        local char = Players.LocalPlayer.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+        local hrp = Players.LocalPlayer.Character
+            and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
         if not hrp then
             beam.Enabled = false
             return
         end
         if a0.Parent ~= hrp then
-            a0.Parent = hrp
-            a0.Position = Vector3.new(0, -2.1, 0)
+            a0.Parent, a0.Position = hrp, Vector3.new(0, -2.5, 0)
         end
         local target = pickTarget(hrp.Position)
         if target then
