@@ -1,19 +1,15 @@
 --!strict
 -- Hybrid Mega-Meteor Boss in the central plaza: rewards all hitters + Top 3 bonus eggs.
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
-
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local PlayerState = require(script.Parent.PlayerState)
-
 local PlazaBoss = {}
 local activePart: BasePart? = nil
 local hp, maxHp, timeLeft = 0, 1200, 20
 local damageByKey: { [string]: number } = {}
 local playerByKey: { [string]: Player } = {}
-
 local function broadcast(remotes: { [string]: RemoteEvent })
     local rows: { { name: string, dmg: number } } = {}
     for k, d in pairs(damageByKey) do
@@ -30,12 +26,14 @@ local function broadcast(remotes: { [string]: RemoteEvent })
         timeLeft = math.max(0, timeLeft),
     })
 end
-
 function PlazaBoss.spawn(center: Vector3, remotes: { [string]: RemoteEvent }, reg: (BasePart, number) -> ())
     if activePart then
         return
     end
     maxHp, hp = math.max(800, 500 + #Players:GetPlayers() * 350), math.max(800, 500 + #Players:GetPlayers() * 350)
+    for _, player in Players:GetPlayers() do
+        player:SetAttribute("PlazaDamage", 0)
+    end
     table.clear(damageByKey)
     table.clear(playerByKey)
     local part = Instance.new("Part")
@@ -49,13 +47,13 @@ function PlazaBoss.spawn(center: Vector3, remotes: { [string]: RemoteEvent }, re
     reg(part, maxHp)
     broadcast(remotes)
 end
-
 function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEvent }, clr: (BasePart) -> (), ann: any)
     if not activePart then
         return
     end
     local key = tostring(plr.UserId)
     damageByKey[key] = (damageByKey[key] or 0) + dmg
+    plr:SetAttribute("PlazaDamage", damageByKey[key])
     playerByKey[key] = plr
     hp -= dmg
     if hp <= 0 then
@@ -81,7 +79,6 @@ function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEv
     end
     broadcast(remotes)
 end
-
 function PlazaBoss.startLoop(center: Vector3, remotes: { [string]: RemoteEvent }, reg: (BasePart, number) -> ())
     task.spawn(function()
         while true do
@@ -96,5 +93,4 @@ function PlazaBoss.startLoop(center: Vector3, remotes: { [string]: RemoteEvent }
         end
     end)
 end
-
 return PlazaBoss

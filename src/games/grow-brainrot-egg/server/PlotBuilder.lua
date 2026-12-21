@@ -28,6 +28,7 @@ function PlotBuilder.build(): (Vector3, { Plot })
     root.Name = "BrainrotWorld"
     root.Parent = Workspace
     WP.buildPlaza(root)
+    task.spawn(require(script.Parent.PlazaBoards), root)
 
     table.clear(plots)
     for i = 1, 6 do

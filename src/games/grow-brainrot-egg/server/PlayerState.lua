@@ -64,6 +64,8 @@ function PlayerState.sync(player: Player)
         return
     end
     local p = PlayerState.get(player)
+    player:SetAttribute("PlazaCoins", p.coins)
+    player:SetAttribute("PlazaRebirths", p.rebirths)
     remotesRef.StateSync:FireClient(player, {
         coins = p.coins,
         cps = PlayerState.cpsOf(p),
