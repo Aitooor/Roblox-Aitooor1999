@@ -4,43 +4,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MorphR15 = {}
 
-local function getTemplate(id, variant)
+local function getTemplate(id)
     if type(id) ~= "number" or id <= 0 then
         return nil
     end
     local folder = ReplicatedStorage:FindFirstChild("SkinsR15")
-    if not folder then
-        return nil
-    end
-    if type(variant) == "number" and variant > 1 then
-        local varTpl = folder:FindFirstChild(tostring(id) .. "_v" .. tostring(math.floor(variant)))
-        if varTpl and varTpl:IsA("Model") then
-            return varTpl
-        end
-    end
-    local tpl = folder:FindFirstChild(tostring(id))
+    local tpl = folder and folder:FindFirstChild(tostring(id))
     return (tpl and tpl:IsA("Model")) and tpl or nil
 end
 
 function MorphR15.hasSkin(id)
-    return getTemplate(id, 1) ~= nil
-end
-
-function MorphR15.variantCount(id)
-    if not getTemplate(id, 1) then
-        return 0
-    end
-    local folder = ReplicatedStorage:FindFirstChild("SkinsR15")
-    local count = 1
-    for i = 2, 5 do
-        local varTpl = folder and folder:FindFirstChild(tostring(id) .. "_v" .. tostring(i))
-        if varTpl and varTpl:IsA("Model") then
-            count = i
-        else
-            break
-        end
-    end
-    return count
+    return getTemplate(id) ~= nil
 end
 
 local function copyRuntimeScripts(src, dst)
@@ -87,7 +61,7 @@ local function restoreOriginal(player, oldChar)
     return ok
 end
 
-function MorphR15.apply(player, id, variant)
+function MorphR15.apply(player, id)
     if not player or player:GetAttribute("CambiandoSkin") then
         return false
     end
@@ -95,11 +69,10 @@ function MorphR15.apply(player, id, variant)
     if id == 0 then
         return restoreOriginal(player, oldChar)
     end
-    local v = (type(variant) == "number" and variant >= 1) and math.floor(variant) or 1
-    if oldChar and oldChar:GetAttribute("SkinR15Id") == id and (oldChar:GetAttribute("SkinR15Variant") or 1) == v then
+    if oldChar and oldChar:GetAttribute("SkinR15Id") == id then
         return true
     end
-    local template = getTemplate(id, v)
+    local template = getTemplate(id)
     if not template then
         return false
     end
@@ -126,7 +99,6 @@ function MorphR15.apply(player, id, variant)
         end
     end
     clone:SetAttribute("SkinR15Id", id)
-    clone:SetAttribute("SkinR15Variant", v)
     clone:SetAttribute("SkinR15Swap", true)
     clone:SetAttribute("Listo", true)
     clone:PivotTo(savedCF)

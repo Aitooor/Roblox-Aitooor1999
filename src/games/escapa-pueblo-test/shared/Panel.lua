@@ -207,22 +207,6 @@ return function(ui, screen, hud, p, state, I)
     wheel.AnchorPoint = Vector2.new(0.5, 0.5)
     new("UIAspectRatioConstraint", wheel, { AspectRatio = 1 })
     local costumes = {}
-    local variantBtns = {}
-    local function countVariants(id)
-        local folder = game:GetService("ReplicatedStorage"):FindFirstChild("SkinsR15")
-        if not folder or not folder:FindFirstChild(tostring(id)) then
-            return 0
-        end
-        local n = 1
-        for i = 2, 5 do
-            if folder:FindFirstChild(tostring(id) .. "_v" .. tostring(i)) then
-                n = i
-            else
-                break
-            end
-        end
-        return n
-    end
     local previewDolls = {}
     local previewItems = {}
     for j = 1, 4 do
@@ -248,17 +232,6 @@ return function(ui, screen, hud, p, state, I)
         b.TextLabel.TextWrapped = true
         local doll = portrait(b, j, 0.06, 0.03, 0.88, 0.58)
         table.insert(previewDolls, { model = doll, index = j })
-        local vb = button(b, "⚡ 1/2", 0.58, 0.04, 0.38, 0.19, "1a2540", white)
-        vb.Name = "Variante"
-        vb.ZIndex = 6
-        vb.Visible = false
-        vb.TextLabel.ZIndex = 7
-        vb.TextLabel:SetAttribute("NoAutoI18n", true)
-        edge(vb, "56f0ff", 1.8)
-        vb.Activated:Connect(function()
-            remote:FireServer("Variante", j)
-        end)
-        variantBtns[j] = vb
         b.Activated:Connect(function()
             local cost = math.max(1, catalog.trajes[j] - (p:GetAttribute("Vale" .. j) or 0))
             if not p:GetAttribute("Traje" .. j) and (p:GetAttribute("Monedas") or 0) < cost then
@@ -546,21 +519,6 @@ return function(ui, screen, hud, p, state, I)
             end
             b.TextLabel.Text = text
             b.BackgroundTransparency = 0.02
-            local vb = variantBtns[id]
-            if vb then
-                local vCount = countVariants(id)
-                vb.Visible = vCount >= 2 and owned == true
-                if vb.Visible then
-                    local cur = math.clamp(p:GetAttribute("TrajeVariante") or 1, 1, vCount)
-                    vb.TextLabel.Text = "⚡ " .. cur .. "/" .. vCount
-                    local accent = cur == 1 and "56f0ff" or "ffd15c"
-                    local stroke = vb:FindFirstChildOfClass("UIStroke")
-                    if stroke then
-                        stroke.Color = Color3.fromHex(accent)
-                    end
-                    vb.TextLabel.TextColor3 = Color3.fromHex(accent)
-                end
-            end
         end
         for key, tx in purchase do
             local item = config[key]
@@ -609,7 +567,6 @@ return function(ui, screen, hud, p, state, I)
     p:GetAttributeChangedSignal("Gano"):Connect(function()
         panel.Visible = false
     end)
-    p:GetAttributeChangedSignal("TrajeVariante"):Connect(refresh)
     task.spawn(function()
         while screen.Parent do
             refresh()

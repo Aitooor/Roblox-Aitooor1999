@@ -33,7 +33,6 @@ local fields = {
     "Espalda",
     "Cabeza",
     "TrajeActivo",
-    "TrajeVariante",
     "Giros",
     "Vale1",
     "Vale2",

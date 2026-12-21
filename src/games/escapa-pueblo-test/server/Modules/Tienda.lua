@@ -82,7 +82,7 @@ local function costume(p, id)
         return nil
     end
     if MorphR15.hasSkin(id) or (id == 0 and ch:GetAttribute("SkinR15Id")) then
-        return MorphR15.apply(p, id, p:GetAttribute("TrajeVariante") or 1)
+        return MorphR15.apply(p, id)
     end
     return dress(ch, id)
 end
@@ -431,7 +431,6 @@ return function(state, handlers)
             costume(p, d.suit)
         end
         p:GetAttributeChangedSignal("TrajeActivo"):Connect(syncSuit)
-        p:GetAttributeChangedSignal("TrajeVariante"):Connect(syncSuit)
         if p:GetAttribute("TrajeActivo") then
             syncSuit()
         end
@@ -627,27 +626,6 @@ return function(state, handlers)
                 p:SetAttribute("Traje" .. key, true)
             end
             p:SetAttribute("TrajeActivo", key)
-        elseif action == "Variante" and type(key) == "number" and key >= 1 and key <= 9 and key % 1 == 0 then
-            local inPlaza = roundState
-                and roundState:GetAttribute("Fase") == "Plaza"
-                and not p:GetAttribute("EnCiudad")
-                and not p:GetAttribute("EnCeredy")
-            if not inPlaza then
-                if roundState and roundState:FindFirstChild("Aviso") then
-                    roundState.Aviso:FireClient(p, "Solo en la Plaza")
-                end
-                return
-            end
-            local count = MorphR15.variantCount(key)
-            if count < 2 or not p:GetAttribute("Traje" .. key) then
-                return
-            end
-            local cur = p:GetAttribute("TrajeVariante") or 1
-            local nxt = (cur % count) + 1
-            p:SetAttribute("TrajeVariante", nxt)
-            if p:GetAttribute("TrajeActivo") ~= key then
-                p:SetAttribute("TrajeActivo", key)
-            end
         elseif
             config[key]
             and (catalog.permite(state, key, true) or (key == "Continuacion" and offer and p:GetAttribute("EnCiudad")))
