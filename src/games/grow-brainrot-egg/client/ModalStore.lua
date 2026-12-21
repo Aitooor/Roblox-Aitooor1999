@@ -1,0 +1,70 @@
+--!strict
+-- Renders Avatars, Store, and Rewards tabs inside the Arcade Purple modal.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Avatars = require(ReplicatedStorage.Games.GrowBrainrotEgg.Avatars)
+local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
+local UiTheme = require(script.Parent.UiTheme)
+
+local ModalStore = {}
+local MILESTONES = { "2m", "5m", "10m", "15m", "25m", "45m" }
+
+function ModalStore.render(
+    tab: string,
+    state: any,
+    remotes: { [string]: RemoteEvent },
+    t: (string) -> string,
+    addCard: (string, Color3, (() -> ())?) -> ()
+): boolean
+    if tab == "avatars" then
+        for _, a in ipairs(Avatars.list()) do
+            local owned = state.ownedAvatars and state.ownedAvatars[a.id]
+            local equipped = state.equippedAvatar == a.id
+            local status = if equipped
+                then t("owned")
+                elseif owned then t("equip")
+                elseif a.source == "coins" then tostring(a.cost) .. " / R$" .. tostring(a.robux)
+                else "R$ " .. tostring(a.robux)
+            local color = if equipped
+                then UiTheme.GREEN
+                elseif owned then UiTheme.BG_TOP
+                else Color3.fromRGB(112, 48, 146)
+            addCard(a.name .. "\n" .. status, color, function()
+                if owned then
+                    remotes.EquipAvatar:FireServer(a.id)
+                else
+                    remotes.BuyAvatar:FireServer(a.id)
+                end
+            end)
+        end
+        return true
+    elseif tab == "store" then
+        for _, prod in ipairs(MonetizationIds.list()) do
+            local owned = prod.kind == "pass" and state.ownedPasses and state.ownedPasses[prod.key]
+            local label = prod.label .. "\n" .. (if owned then t("owned") else "R$ " .. tostring(prod.robux))
+            addCard(label, if owned then UiTheme.GREEN else Color3.fromRGB(122, 72, 186), function()
+                if not owned then
+                    remotes.BuyRobuxItem:FireServer(prod.key)
+                end
+            end)
+        end
+        return true
+    elseif tab == "rewards" then
+        local spins = state.freeSpins or 0
+        addCard(t("spin_now") .. "\nx" .. tostring(spins), UiTheme.GOLD, function()
+            remotes.SpinWheel:FireServer()
+        end)
+        for i, label in ipairs(MILESTONES) do
+            local claimed = state.claimedPlaytime and state.claimedPlaytime[i]
+            local txt = label .. "\n" .. (if claimed then t("owned") else t("claim"))
+            addCard(txt, if claimed then UiTheme.GREEN else UiTheme.BG_TOP, function()
+                remotes.ClaimPlaytime:FireServer(i)
+            end)
+        end
+        return true
+    end
+    return false
+end
+
+return ModalStore

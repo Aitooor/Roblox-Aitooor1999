@@ -10,7 +10,8 @@ local HudController = require(script.Parent.HudController)
 local ModalPanels = require(script.Parent.ModalPanels)
 local TutorialFlow = require(script.Parent.TutorialFlow)
 
-Runner.startClient(Game)
+local booted = Runner.startClient(Game)
+local feedback = booted.apis and booted.apis.Feedback
 
 local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
@@ -20,10 +21,17 @@ for _, name in ipairs({
     "BuyEgg",
     "HatchEgg",
     "DoRebirth",
+    "EquipAvatar",
+    "BuyAvatar",
+    "SpinWheel",
+    "ClaimPlaytime",
+    "BuyRobuxItem",
     "StateSync",
     "BossSync",
+    "ClimateSync",
     "HitVfx",
     "RobuxPrompt",
+    "ToastMsg",
 }) do
     remotes[name] = folder:WaitForChild(name) :: RemoteEvent
 end
@@ -36,6 +44,12 @@ local hud = HudController.build(function(tab: string)
 end)
 modals = ModalPanels.build(hud.gui, remotes)
 
+local function notify(text: string)
+    if feedback and type(feedback.notify) == "function" then
+        feedback.notify(text, "info")
+    end
+end
+
 remotes.StateSync.OnClientEvent:Connect(function(state: any)
     hud.setState(state)
     modals.updateState(state)
@@ -45,6 +59,16 @@ remotes.BossSync.OnClientEvent:Connect(function(boss: any)
 end)
 remotes.RobuxPrompt.OnClientEvent:Connect(function(offer: any)
     modals.showRobux(offer)
+end)
+remotes.ToastMsg.OnClientEvent:Connect(function(msg: any)
+    if type(msg) == "string" then
+        notify(msg)
+    end
+end)
+remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
+    if type(climate) == "table" and climate.id ~= "clear" then
+        notify("Climate: " .. tostring(climate.id) .. " x" .. tostring(climate.mult))
+    end
 end)
 
 HitFeedback.start(remotes)

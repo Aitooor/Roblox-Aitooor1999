@@ -1,0 +1,81 @@
+--!strict
+-- Mutant climate rotation, free Spin Wheel, and Playtime Reward milestones.
+
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Climates = require(ReplicatedStorage.Games.GrowBrainrotEgg.Climates)
+local PlayerState = require(script.Parent.PlayerState)
+
+local RetentionEvents = {}
+local rng = Random.new()
+local climateIdx = 1
+local PLAYTIME_MILESTONES = { 120, 300, 600, 900, 1500, 2700 }
+
+function RetentionEvents.currentBonus(): number
+    return Climates.byIndex(climateIdx).mutBonus
+end
+
+function RetentionEvents.start(remotes: { [string]: RemoteEvent })
+    task.spawn(function()
+        while true do
+            local c = Climates.byIndex(climateIdx)
+            Lighting.Ambient = Color3.fromRGB(c.color[1] * 0.45, c.color[2] * 0.45, c.color[3] * 0.45)
+            remotes.ClimateSync:FireAllClients({ id = c.id, nameKey = c.nameKey, mult = c.mutBonus })
+            task.wait(c.durationSec)
+            climateIdx += 1
+        end
+    end)
+
+    remotes.SpinWheel.OnServerEvent:Connect(function(player: Player)
+        local p = PlayerState.get(player)
+        local now = os.time()
+        if p.freeSpins > 0 then
+            p.freeSpins -= 1
+        elseif now - p.lastSpin >= 900 then
+            p.lastSpin = now
+        else
+            remotes.RobuxPrompt:FireClient(player, {
+                itemId = "spins_x5",
+                label = "spin_now",
+                coinCost = 0,
+                robuxPrice = 79,
+            })
+            return
+        end
+        local roll = rng:NextNumber()
+        if roll < 0.08 then
+            p.ownedAvatars[4] = true
+            remotes.ToastMsg:FireClient(player, "WON: Banana Astronaut!")
+        elseif roll < 0.30 then
+            p.eggs.neon_egg = (p.eggs.neon_egg or 0) + 1
+            remotes.ToastMsg:FireClient(player, "WON: +1 Neon Egg!")
+        elseif roll < 0.60 then
+            p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
+            remotes.ToastMsg:FireClient(player, "WON: +1 Crystal Egg!")
+        else
+            PlayerState.addCoins(player, 500)
+            remotes.ToastMsg:FireClient(player, "WON: +500 Coins!")
+        end
+        PlayerState.sync(player)
+    end)
+
+    remotes.ClaimPlaytime.OnServerEvent:Connect(function(player: Player, idx: any)
+        local slot = if type(idx) == "number" then math.floor(idx) else 0
+        local req = PLAYTIME_MILESTONES[slot]
+        local p = PlayerState.get(player)
+        if not req or p.claimedPlaytime[slot] or (os.time() - p.joinTime) < req then
+            return
+        end
+        p.claimedPlaytime[slot] = true
+        PlayerState.addCoins(player, 250 * slot)
+        p.freeSpins += 1
+        if slot >= 4 then
+            p.eggs.neon_egg = (p.eggs.neon_egg or 0) + 1
+        end
+        remotes.ToastMsg:FireClient(player, "Claimed Reward #" .. tostring(slot) .. "!")
+        PlayerState.sync(player)
+    end)
+end
+
+return RetentionEvents

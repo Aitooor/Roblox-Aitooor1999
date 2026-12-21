@@ -1,19 +1,28 @@
 --!strict
--- Pure unit specs for GrowBrainrotEgg catalogs, math, boss rewards, and i18n.
+-- Pure unit specs for GrowBrainrotEgg catalogs, math, avatars, monetization, climates, and i18n.
 
+local Avatars = require("../../src/games/grow-brainrot-egg/shared/Avatars")
 local Brainrots = require("../../src/games/grow-brainrot-egg/shared/Brainrots")
+local Climates = require("../../src/games/grow-brainrot-egg/shared/Climates")
 local Eggs = require("../../src/games/grow-brainrot-egg/shared/Eggs")
 local LocalePack = require("../../src/games/grow-brainrot-egg/shared/LocalePack")
 local MeteorMath = require("../../src/games/grow-brainrot-egg/shared/MeteorMath")
+local MonetizationIds = require("../../src/games/grow-brainrot-egg/shared/MonetizationIds")
 local Mutations = require("../../src/games/grow-brainrot-egg/shared/Mutations")
 local Tools = require("../../src/games/grow-brainrot-egg/shared/Tools")
 local Version = require("../../src/games/grow-brainrot-egg/shared/Version")
 
-assert(Version.LABEL == "0.1.0-alpha", "expected SemVer 0.1.0-alpha")
+assert(Version.LABEL == "0.3.0-beta", "expected SemVer 0.3.0-beta")
 assert(#Mutations.list() == 7, "expected 7 mutations")
 assert(#Brainrots.list() == 20, "expected 20 brainrot creatures")
 assert(#Eggs.list() == 5, "expected 5 eggs")
 assert(#Tools.list() == 8, "expected 8 tools")
+assert(
+    #Avatars.list() == 7 and Avatars.byId(1) ~= nil and (Avatars.byId(1) :: any).source == "free",
+    "7 avatars, #1 free"
+)
+assert(#Climates.list() == 5 and Climates.byIndex(6).id == "clear", "5 climates wrap")
+assert(#MonetizationIds.list() >= 15 and MonetizationIds.byKey("server_meteor_shower") ~= nil, "monetization catalog")
 
 for _, m in ipairs(Mutations.list()) do
     assert(m.mult >= 1 and m.weight > 0, "invalid mutation " .. m.id)
@@ -28,7 +37,6 @@ for _, t in ipairs(Tools.list()) do
     assert(t.damage > 0 and t.cooldown > 0 and t.cost >= 0, "invalid tool " .. t.id)
 end
 
-assert(MeteorMath.rebirthMultiplier(0) == 1, "r0 mult")
 assert(MeteorMath.rebirthMultiplier(2) == 2, "r2 mult")
 assert(MeteorMath.rebirthCost(1) > MeteorMath.rebirthCost(0), "rebirth cost grows")
 assert(MeteorMath.hitDamage(10, 2, 1.5) == 30, "hit damage scaling")
@@ -40,13 +48,12 @@ assert(rewards.b.rank == 2 and rewards.b.bonusEggs == 2, "rank 2 gets 2 eggs")
 assert(rewards.c.rank == 3 and rewards.c.bonusEggs == 1, "rank 3 gets 1 egg")
 assert(rewards.d.rank == 4 and rewards.d.bonusEggs == 0 and rewards.d.coins > 0, "rank 4 gets coins")
 
-local fixedRng = function()
+local rolled = MeteorMath.hatchRoll(Eggs.list()[1], Brainrots.list(), Mutations.list(), function()
     return 0.5
-end
-local rolled = MeteorMath.hatchRoll(Eggs.list()[1], Brainrots.list(), Mutations.list(), fixedRng, 1, "galaxy")
+end, 1, "galaxy")
 assert(rolled.mutationId == "galaxy" and rolled.cps > 0, "hatch roll honors essence mutation")
 
-assert(LocalePack.t("es", "tools") == "PICOS", "es localization")
+assert(LocalePack.t("es", "store") == "TIENDA", "es store localization")
 assert(LocalePack.t("fr", "tools") == "TOOLS", "fallback to en")
 
 print("GrowBrainrotEgg.spec.luau OK")

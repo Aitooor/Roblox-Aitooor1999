@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
+local ModalStore = require(script.Parent.ModalStore)
 local UiTheme = require(script.Parent.UiTheme)
 
 local ModalRender = {}
@@ -17,6 +18,9 @@ function ModalRender.tab(
     t: (string) -> string,
     addCard: (string, Color3, (() -> ())?) -> ()
 )
+    if ModalStore.render(tab, state, remotes, t, addCard) then
+        return
+    end
     if tab == "tools" then
         for _, item in ipairs(Tools.list()) do
             local owned = state.ownedTools and state.ownedTools[item.id]
@@ -48,8 +52,6 @@ function ModalRender.tab(
         addCard(txt, UiTheme.GOLD, function()
             remotes.DoRebirth:FireServer()
         end)
-    elseif tab == "avatars" then
-        addCard(t("avatars_soon"), UiTheme.BG_TOP, nil)
     end
 end
 

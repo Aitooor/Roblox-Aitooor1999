@@ -11,10 +11,17 @@ local NAMES = {
     "BuyEgg",
     "HatchEgg",
     "DoRebirth",
+    "EquipAvatar",
+    "BuyAvatar",
+    "SpinWheel",
+    "ClaimPlaytime",
+    "BuyRobuxItem",
     "StateSync",
     "BossSync",
+    "ClimateSync",
     "HitVfx",
     "RobuxPrompt",
+    "ToastMsg",
 }
 
 function Remotes.get(): { [string]: RemoteEvent }

@@ -43,17 +43,14 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     grid.BackgroundTransparency = 1
     grid.Parent = shell
     local layout = Instance.new("UIGridLayout")
-    layout.CellSize = UDim2.fromOffset(188, 70)
-    layout.CellPadding = UDim2.fromOffset(10, 10)
+    layout.CellSize = UDim2.fromOffset(188, 62)
+    layout.CellPadding = UDim2.fromOffset(8, 8)
     layout.Parent = grid
 
     local function addCard(label: string, color: Color3, onClick: (() -> ())?)
-        local btn = UiTheme.pillButton(grid, label, color, UDim2.new(), UDim2.fromOffset(188, 70))
+        local btn = UiTheme.pillButton(grid, label, color, UDim2.new(), UDim2.fromOffset(188, 62))
         if onClick then
             btn.Activated:Connect(onClick)
-        end
-        if not GuiService.SelectedObject then
-            GuiService.SelectedObject = btn
         end
     end
 
@@ -80,7 +77,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         end,
         updateState = function(s: any)
             lastState = s
-            if currentTab then
+            if currentTab and currentTab ~= "robux" then
                 render(currentTab)
             end
         end,
@@ -89,7 +86,10 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             shell.Visible = true
             clearGrid(grid)
             addCard(t("need_coins") .. "\n" .. t(offer.label or "buy"), UiTheme.BG_TOP, nil)
-            addCard(t("robux_fast") .. "\nR$ " .. tostring(offer.robuxPrice or 19), UiTheme.GREEN, close)
+            addCard(t("robux_fast") .. "\nR$ " .. tostring(offer.robuxPrice or 19), UiTheme.GREEN, function()
+                remotes.BuyRobuxItem:FireServer(offer.itemId)
+                close()
+            end)
         end,
     }
 end

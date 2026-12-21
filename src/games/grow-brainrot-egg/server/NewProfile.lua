@@ -1,0 +1,29 @@
+--!strict
+local PlayerTypes = require(script.Parent.PlayerTypes)
+return function(): PlayerTypes.Profile
+    local now = os.time()
+    return {
+        coins = 75,
+        essences = {},
+        ownedTools = { wooden_bat = true },
+        equippedTool = "wooden_bat",
+        eggs = { meteor_egg = 1 },
+        creatures = {},
+        collection = {},
+        rebirths = 0,
+        totalEarned = 0,
+        lastSeen = now,
+        lastHit = 0,
+        ownedAvatars = { [1] = true },
+        equippedAvatar = 1,
+        ownedPasses = {},
+        claimedPlaytime = {},
+        lastSpin = 0,
+        freeSpins = 1,
+        passXp = 0,
+        passPremium = false,
+        joinTime = now,
+        luckBoostUntil = 0,
+        coinBoostUntil = 0,
+    }
+end

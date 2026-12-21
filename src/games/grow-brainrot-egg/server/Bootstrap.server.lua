@@ -1,17 +1,20 @@
 --!strict
--- GrowBrainrotEgg server host: boots the framework and wires game systems.
+-- GrowBrainrotEgg server host: boots the framework and wires all game systems.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Game = require(ReplicatedStorage.Games.GrowBrainrotEgg.Game)
 local Runner = require(ServerScriptService.Framework.Platform.Runner)
+local AvatarService = require(script.Parent.AvatarService)
 local MeteorSpawner = require(script.Parent.MeteorSpawner)
 local PlayerState = require(script.Parent.PlayerState)
 local PlazaBoss = require(script.Parent.PlazaBoss)
 local PlotBuilder = require(script.Parent.PlotBuilder)
 local Remotes = require(script.Parent.Remotes)
+local RetentionEvents = require(script.Parent.RetentionEvents)
 local ShopIncubator = require(script.Parent.ShopIncubator)
+local StoreService = require(script.Parent.StoreService)
 
 local booted = Runner.startServer(Game)
 local remotes = Remotes.get()
@@ -27,6 +30,11 @@ end
 
 PlayerState.start(remotes)
 ShopIncubator.start(remotes)
+AvatarService.start(remotes, booted.apis and booted.apis.MorphR15)
+StoreService.start(remotes, function()
+    PlazaBoss.spawn(bossCenter, remotes, MeteorSpawner.registerBoss)
+end, announceFn)
+RetentionEvents.start(remotes)
 MeteorSpawner.start(remotes, function(player: Player, dmg: number)
     PlazaBoss.onHit(player, dmg, remotes, MeteorSpawner.clearBoss, announceFn)
 end)

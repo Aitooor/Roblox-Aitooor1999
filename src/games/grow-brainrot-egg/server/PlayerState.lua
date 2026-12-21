@@ -9,6 +9,7 @@ local PlayerTypes = require(script.Parent.PlayerTypes)
 
 export type Profile = PlayerTypes.Profile
 
+local newProfile = require(script.Parent.NewProfile)
 local PlayerState = {}
 local profiles: { [Player]: Profile } = {}
 local remotesRef: { [string]: RemoteEvent }? = nil
@@ -18,25 +19,20 @@ function PlayerState.cpsOf(p: Profile): number
     for _, c in ipairs(p.creatures) do
         total += MeteorMath.creatureCps(c.baseCps, 1, p.rebirths)
     end
-    return total
+    local mult = if p.ownedPasses.x2_coins then 2 else 1
+    if p.ownedPasses.vip then
+        mult *= 1.5
+    end
+    if os.time() < p.coinBoostUntil then
+        mult *= 5
+    end
+    return math.floor(total * mult)
 end
 
 function PlayerState.get(player: Player): Profile
     local p = profiles[player]
     if not p then
-        p = {
-            coins = 75,
-            essences = {},
-            ownedTools = { wooden_bat = true },
-            equippedTool = "wooden_bat",
-            eggs = { meteor_egg = 1 },
-            creatures = {},
-            collection = {},
-            rebirths = 0,
-            totalEarned = 0,
-            lastSeen = os.time(),
-            lastHit = 0,
-        }
+        p = newProfile()
         profiles[player] = p
     end
     return p
@@ -66,6 +62,14 @@ function PlayerState.sync(player: Player)
         collection = p.collection,
         rebirths = p.rebirths,
         rebirthCost = MeteorMath.rebirthCost(p.rebirths),
+        ownedAvatars = p.ownedAvatars,
+        equippedAvatar = p.equippedAvatar,
+        ownedPasses = p.ownedPasses,
+        claimedPlaytime = p.claimedPlaytime,
+        freeSpins = p.freeSpins,
+        spinCooldown = math.max(0, 900 - (os.time() - p.lastSpin)),
+        playSec = math.max(0, os.time() - p.joinTime),
+        passPremium = p.passPremium,
     })
 end
 

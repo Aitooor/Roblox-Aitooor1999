@@ -19,6 +19,17 @@ export type Profile = {
     totalEarned: number,
     lastSeen: number,
     lastHit: number,
+    ownedAvatars: { [number]: boolean },
+    equippedAvatar: number,
+    ownedPasses: { [string]: boolean },
+    claimedPlaytime: { [number]: boolean },
+    lastSpin: number,
+    freeSpins: number,
+    passXp: number,
+    passPremium: boolean,
+    joinTime: number,
+    luckBoostUntil: number,
+    coinBoostUntil: number,
 }
 
 return {}
