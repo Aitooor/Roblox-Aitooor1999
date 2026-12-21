@@ -7,8 +7,8 @@ local function controls(state, ui, hud, screen, I)
     local p = game.Players.LocalPlayer
     local remote = state:WaitForChild("Altura")
     local input = game:GetService("UserInputService")
-    local up, upTxt = ui.button(hud, "", 0.019, 0.333, 0.155, 0.077, "15686d", "ffffff")
-    local down, downTxt = ui.button(hud, "", 0.019, 0.433, 0.155, 0.077, "372765", "ffffff")
+    local up, upTxt = ui.button(hud, "", 0.258, 0.887, 0.150, 0.077, "15686d", "ffffff")
+    local down, downTxt = ui.button(hud, "", 0.592, 0.887, 0.150, 0.077, "372765", "ffffff")
     up.Name = "Subir"
     down.Name = "Bajar"
     local keycaps = {}
