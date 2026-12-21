@@ -51,6 +51,19 @@ return function(remotes: any, spawnBossFn: any, announceFn: any)
             p.eggs.secret_glitch_egg = (p.eggs.secret_glitch_egg or 0) + 3
         elseif key == "spins_x5" then
             p.freeSpins += 5
+        elseif key == "instant_hatch" then
+            p.eggs.meteor_egg = (p.eggs.meteor_egg or 0) + 1
+            p.luckBoostUntil = math.max(p.luckBoostUntil, os.time()) + 300
+        elseif key == "flash_sale" then
+            p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 2
+            p.coinBoostUntil = math.max(p.coinBoostUntil, os.time()) + 600
+        elseif key == "gift_vip" then
+            if p.ownedPasses.vip then
+                p.eggs.secret_glitch_egg = (p.eggs.secret_glitch_egg or 0) + 2
+            else
+                p.ownedPasses.vip = true
+                require(script.Parent.PassPerks)(player, p, player.Character)
+            end
         elseif key == "season_pass_premium" or key == "skip_pass_tier" then
             require(ReplicatedStorage.Games.GrowBrainrotEgg.Season).upgrade(p, key)
         else

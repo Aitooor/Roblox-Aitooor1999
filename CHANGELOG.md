@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Enabled fulfillment for the full developer product catalog (`instant_hatch`, `server_meteor_shower`, `server_glitch_boss`, `flash_sale`, and `gift_vip` with VIP duplicate compensation).
+
 - Synchronized weather across servers. Friday and Saturday replace clear skies with a weekly featured climate. RELEASE grants three spins once per profile.
 
 - Banana Astronaut is now available as an R15 skin.

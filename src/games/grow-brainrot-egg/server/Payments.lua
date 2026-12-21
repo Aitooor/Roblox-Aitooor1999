@@ -6,8 +6,11 @@ local Ledger = require(RS.Framework.Capability.ReceiptLedger.Reservation)
 local Ids = require(RS.Games.GrowBrainrotEgg.MonetizationIds)
 local State = require(script.Parent.PlayerState)
 local Payments = {}
--- Only persistable rewards can be sold. Unimplemented offers stay off sale.
+-- Only persistable rewards can be sold.
 Payments.enabled = {
+    instant_hatch = true,
+    server_meteor_shower = true,
+    server_glitch_boss = true,
     boost_x5_15m = true,
     boost_x10_30m = true,
     skip_rebirth = true,
@@ -15,6 +18,8 @@ Payments.enabled = {
     spins_x5 = true,
     season_pass_premium = true,
     skip_pass_tier = true,
+    flash_sale = true,
+    gift_vip = true,
 }
 
 local function refresh(player: Player, onlyId: number?)

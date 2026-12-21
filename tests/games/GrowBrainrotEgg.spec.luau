@@ -23,6 +23,20 @@ assert(
 )
 assert(#Climates.list() == 5 and Climates.byIndex(6).id == "clear", "5 climates wrap")
 assert(#MonetizationIds.list() >= 15 and MonetizationIds.byKey("server_meteor_shower") ~= nil, "monetization catalog")
+local productCount = 0
+local passCount = 0
+for _, item in ipairs(MonetizationIds.list()) do
+    assert(item.robux > 0 and item.label ~= "", "invalid monetization item " .. item.key)
+    assert(MonetizationIds.byKey(item.key) == item, "byKey mismatch " .. item.key)
+    if item.kind == "product" then
+        productCount += 1
+    elseif item.kind == "pass" then
+        passCount += 1
+    else
+        error("unexpected monetization kind " .. item.kind)
+    end
+end
+assert(productCount == 12 and passCount == 8, "expected 12 products and 8 passes")
 
 for _, m in ipairs(Mutations.list()) do
     assert(m.mult >= 1 and m.weight > 0, "invalid mutation " .. m.id)
