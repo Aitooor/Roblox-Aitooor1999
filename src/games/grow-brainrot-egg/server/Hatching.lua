@@ -14,7 +14,7 @@ local rng = Random.new()
 
 return function(remotes: { [string]: RemoteEvent })
     local cooldown = setmetatable({}, { __mode = "k" })
-    remotes.PetOptions.OnServerEvent:Connect(function(player: Player, value: any)
+    remotes.PetOptions.OnServerEvent:Connect(function(player: Player, value: any, flag: any)
         local p = PlayerState.get(player)
         if value == "best" and (cooldown[player] or 0) <= os.clock() then
             cooldown[player] = os.clock() + 3
@@ -22,6 +22,9 @@ return function(remotes: { [string]: RemoteEvent })
             remotes.ToastMsg:FireClient(player, "★ Top 12")
         elseif type(value) == "boolean" and p.ownedPasses.super_magnet then
             p.autoSell = value
+            PlayerState.sync(player)
+        elseif value == "autoSmash" and p.ownedPasses.super_magnet then
+            p.autoSmash = if type(flag) == "boolean" then flag else not p.autoSmash
             PlayerState.sync(player)
         end
     end)

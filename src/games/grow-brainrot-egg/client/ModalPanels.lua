@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local ModalRender = require(script.Parent.ModalRender)
 local UiTheme = require(script.Parent.UiTheme)
+local clearGrid = require(script.Parent.ClearGrid)
+local focus = require(script.Parent.PanelFocus)
 
 local ModalPanels = {}
 
@@ -13,8 +15,6 @@ local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
 end
 
-local clearGrid = require(script.Parent.ClearGrid)
-local focus = require(script.Parent.PanelFocus)
 function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): any
     local currentTab: string? = nil
     local lastState: any = { coins = 0, ownedTools = {}, eggs = {}, collection = {}, rebirths = 0, rebirthCost = 5000 }
@@ -31,8 +31,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local grid, layout = require(script.Parent.PanelGrid)(shell)
     local function addCard(label: string, color: Color3, onClick: (() -> ())?)
         local btn = UiTheme.pillButton(grid, label, color, UDim2.new(), UDim2.fromOffset(188, 62))
-        btn.LayoutOrder = #grid:GetChildren()
-        btn.Selectable = onClick ~= nil
+        btn.LayoutOrder, btn.Selectable = #grid:GetChildren(), onClick ~= nil
         if onClick then
             btn.Activated:Connect(onClick)
         end
@@ -46,38 +45,41 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         if tab == "rewards" then
             require(script.Parent.DailyCards)(grid, lastState, remotes, t, addCard)
         end
-        ModalRender.tab(tab, lastState, remotes, t, addCard)
+        ModalRender.tab(tab, lastState, remotes, t, addCard, function()
+            if currentTab then
+                render(currentTab)
+            end
+        end)
         focus.restore(grid, order)
     end
 
     local function open(tab: string)
         require(script.Parent.EggControls).stop()
-        grid.CanvasPosition = Vector2.zero
-        currentTab = tab
-        GuiService.SelectedObject = nil
-        shell.Visible = true
+        grid.CanvasPosition, currentTab, GuiService.SelectedObject, shell.Visible = Vector2.zero, tab, nil, true
         render(tab)
+    end
+    local function refresh()
+        if currentTab and currentTab ~= "robux" then
+            render(currentTab)
+        end
     end
     require(script.Parent.PanelInput).bind(shell, function()
         return currentTab
     end, open, close)
     return {
         open = open,
+        refresh = refresh,
         updateState = function(s: any)
             if currentTab == "rewards" and require(script.Parent.SeasonCards).unchanged(lastState, s) then
                 lastState = s
                 return
             end
             lastState = s
-            if currentTab and currentTab ~= "robux" then
-                render(currentTab)
-            end
+            refresh()
         end,
         showRobux = function(offer: any)
-            grid.CanvasPosition = Vector2.zero
-            currentTab = "robux"
+            grid.CanvasPosition, currentTab, shell.Visible = Vector2.zero, "robux", true
             local order = focus.before(grid)
-            shell.Visible = true
             clearGrid(grid)
             addCard(t("need_coins") .. "\n" .. t(offer.label or "buy"), UiTheme.BG_TOP, nil)
             addCard(t("robux_fast") .. "\nR$ " .. tostring(offer.robuxPrice or 19), UiTheme.GREEN, function()

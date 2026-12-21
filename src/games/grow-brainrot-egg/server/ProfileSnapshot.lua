@@ -1,0 +1,50 @@
+--!strict
+-- Builds the client StateSync snapshot from a server PlayerTypes.Profile.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Daily = require(ReplicatedStorage.Games.GrowBrainrotEgg.Daily)
+local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
+local PlayerTypes = require(script.Parent.PlayerTypes)
+local flags = require(script.Parent.ProfileFlags)
+
+local function sliceCreatures(list: { PlayerTypes.CreatureEntry }): { PlayerTypes.CreatureEntry }
+    local out: { PlayerTypes.CreatureEntry } = {}
+    for i = 1, math.min(12, #list) do
+        table.insert(out, list[i])
+    end
+    return out
+end
+
+return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
+    local now = os.time()
+    return {
+        coins = p.coins,
+        cps = cps,
+        essences = p.essences,
+        ownedTools = p.ownedTools,
+        equippedTool = p.equippedTool,
+        eggs = p.eggs,
+        creatureCount = #p.creatures,
+        creatures = sliceCreatures(p.creatures),
+        autoSell = p.autoSell,
+        autoSmash = p.autoSmash,
+        collection = p.collection,
+        claimedMilestones = p.claimedMilestones,
+        rebirths = p.rebirths,
+        rebirthCost = MeteorMath.rebirthCost(p.rebirths),
+        ownedAvatars = flags(p.ownedAvatars),
+        equippedAvatar = p.equippedAvatar,
+        ownedPasses = p.ownedPasses,
+        claimedPlaytime = flags(p.claimedPlaytime),
+        freeSpins = p.freeSpins,
+        spinCooldown = math.max(0, 900 - (now - p.lastSpin)),
+        playSec = math.max(0, now - p.joinTime),
+        daily = Daily.status(p, now),
+        passXp = p.passXp,
+        seasonClaims = p.seasonClaims,
+        passPremium = p.passPremium,
+        luckBoostLeft = math.max(0, p.luckBoostUntil - now),
+        coinBoostLeft = math.max(0, math.max(p.megaUntil, p.coinBoostUntil) - now),
+    }
+end

@@ -4,26 +4,23 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
-local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
+local MeteorDamage = require(script.Parent.MeteorDamage)
 local PlayerState = require(script.Parent.PlayerState)
 local PlotBuilder = require(script.Parent.PlotBuilder)
-
 local Events = require(script.Parent.RetentionEvents)
+
 local MeteorSpawner = {}
-local meteors: { [BasePart]: { hp: number, maxHp: number, mutId: string, plot: PlotBuilder.Plot, isBoss: boolean } } =
-    {}
+type MeteorInfo = { hp: number, maxHp: number, mutId: string, plot: PlotBuilder.Plot, isBoss: boolean }
+local meteors: { [BasePart]: MeteorInfo } = {}
 local rng = Random.new()
 
 function MeteorSpawner.registerBoss(part: BasePart, hp: number)
     meteors[part] = { hp = hp, maxHp = hp, mutId = "galaxy", plot = nil :: any, isBoss = true }
 end
-
 function MeteorSpawner.clearBoss(part: BasePart)
     meteors[part] = nil
 end
-
 function MeteorSpawner.spawnOnPlot(plot: PlotBuilder.Plot)
     local luck = if plot.owner then PlayerState.luck(PlayerState.get(plot.owner)) else 1
     for i = 1, 3 do
@@ -39,56 +36,62 @@ function MeteorSpawner.spawnOnPlot(plot: PlotBuilder.Plot)
     end
 end
 
-local function assignPlot(player: Player)
-    local plot = PlotBuilder.assign(player)
-    if plot then
-        MeteorSpawner.spawnOnPlot(plot)
+function MeteorSpawner.findPlotMeteor(plot: PlotBuilder.Plot): BasePart?
+    for part, info in pairs(meteors) do
+        if not info.isBoss and info.plot == plot and part.Parent then
+            return part
+        end
     end
+    return nil
 end
 
+function MeteorSpawner.damagePlot(
+    player: Player,
+    p: PlayerState.Profile,
+    target: BasePart,
+    dmg: number,
+    remotes: { [string]: RemoteEvent }
+)
+    local info = meteors[target]
+    if info and not info.isBoss and target.Parent then
+        MeteorDamage.apply(player, p, target, info, dmg, remotes, function(part: BasePart, plot: PlotBuilder.Plot)
+            meteors[part] = nil
+            part:Destroy()
+            MeteorSpawner.spawnOnPlot(plot)
+        end)
+    end
+end
 function MeteorSpawner.start(remotes: { [string]: RemoteEvent }, onBossHit: (Player, number) -> ())
-    Players.PlayerAdded:Connect(assignPlot)
-    for _, player in ipairs(Players:GetPlayers()) do
-        assignPlot(player)
+    local function assign(plr: Player)
+        local plot = PlotBuilder.assign(plr)
+        if plot then
+            MeteorSpawner.spawnOnPlot(plot)
+        end
+    end
+    Players.PlayerAdded:Connect(assign)
+    for _, plr in ipairs(Players:GetPlayers()) do
+        assign(plr)
     end
     remotes.HitMeteor.OnServerEvent:Connect(function(player: Player, target: any)
-        if typeof(target) ~= "Instance" or not target:IsA("BasePart") then
-            return
-        end
-        local info = meteors[target]
-        if info and not info.isBoss and info.plot.owner ~= player then
-            return
-        end
-        local char = player.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+        local info = if typeof(target) == "Instance" and target:IsA("BasePart") then meteors[target] else nil
+        local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
         if not info or not target.Parent or not hrp or (hrp.Position - target.Position).Magnitude > 36 then
             return
         end
+        if not info.isBoss and info.plot.owner ~= player then
+            return
+        end
         local p = PlayerState.get(player)
-        local tool = Tools.byId(p.equippedTool) or Tools.list()[1]
-        local now = os.clock()
-        if now - p.lastHit < tool.cooldown * 0.8 then
+        local tool, dmg = MeteorDamage.toolAndDmg(p)
+        if os.clock() - p.lastHit < tool.cooldown * 0.8 then
             return
         end
-        p.lastHit = now
-        local dmg = MeteorMath.hitDamage(tool.damage, p.rebirths, if p.ownedPasses.x2_damage then 2 else 1)
-        local broken = not info.isBoss and info.hp <= dmg
-        remotes.HitVfx:FireClient(player, target.Position, dmg, info.mutId, broken)
+        p.lastHit = os.clock()
         if info.isBoss then
+            remotes.HitVfx:FireClient(player, target.Position, dmg, info.mutId, false)
             onBossHit(player, dmg)
-            return
-        end
-        info.hp -= dmg
-        target.Size = Vector3.one * (3.45 + 0.75 * math.max(0, info.hp / info.maxHp))
-        if info.hp <= 0 then
-            local mut = Mutations.byId(info.mutId) or Mutations.list()[1]
-            PlayerState.addCoins(player, 18 * mut.mult)
-            p.passXp += 1
-            p.essences[mut.id] = (p.essences[mut.id] or 0) + 1
-            meteors[target] = nil
-            target:Destroy()
-            MeteorSpawner.spawnOnPlot(info.plot)
-            PlayerState.sync(player)
+        else
+            MeteorSpawner.damagePlot(player, p, target, dmg, remotes)
         end
     end)
 end

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0-beta]
+
+### Added — Grow a Brainrot Egg! [METEOR]
+- **Gameplay & Progression:** Bulk egg buying (`x1`/`x5`/`x10` with server-validated `EggBulk`), Collection Book milestones (`5`/`10`/`15`/`20` discovered creatures granting coins, eggs, and permanent stacking luck via `CollectionRewards` + `ClaimMilestone`), `super_magnet` Auto-Smash toggle (`PetOptions("autoSmash")` + 0.9s plot loop), `TeleportPlot` (`"plaza"`/`"plot"`), and server-authoritative 1-for-1 creature trading (`TradeService` + `TradeAction`), plus unit specs (`EggMilestones.spec.luau`, `EggBulk.spec.luau`).
+- **3D Cosmic World & Visuals:** Neon-trimmed Plaza-to-Plot bridges, archways, and corner pillars (`PlotDecor`), interactive Plaza booths and glass-domed Plot Incubator with `OpenTab` `ProximityPrompt`s (`PlazaProps`), faceted crystal meteor clusters with mutation billboards (`MeteorPart`), expressive Brainrot creatures with rarity halos and CPS overhead tags (`CreatureSpawn`/`CreatureDetails`), and Mega-Meteor Boss arena floor ring, pulsing light, and orbiting shards (`BossArenaVfx`/`PlazaBoss`).
+- **Client UI & Dopamine UX:** Compact K/M/B/T number formatting (`NumberFormat`), live weather & active boost timer pills plus mobile-safe 1-click PLOT/PLAZA teleport (`StatusBanner`/`HudController`), bulk egg controls, Collection Milestone claim cards, Auto-Smash toggle, Trade tab (`TradePanel`), 3D station prompt opener (`PromptOpener`), live hit combo counter (`ComboMeter`), Legendary/Mythic/Secret hatch flash banners (`HatchReveal`), and 10 new i18n keys across all 12 locales (`LocalePack`).
+
 - Enabled fulfillment for the full developer product catalog (`instant_hatch`, `server_meteor_shower`, `server_glitch_boss`, `flash_sale`, and `gift_vip` with VIP duplicate compensation).
 
 - Synchronized weather across servers. Friday and Saturday replace clear skies with a weekly featured climate. RELEASE grants three spins once per profile.

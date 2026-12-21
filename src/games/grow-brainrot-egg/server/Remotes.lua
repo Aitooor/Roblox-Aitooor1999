@@ -27,6 +27,9 @@ local NAMES = {
     "HitVfx",
     "RobuxPrompt",
     "ToastMsg",
+    "ClaimMilestone",
+    "TeleportPlot",
+    "TradeAction",
 }
 
 function Remotes.get(): { [string]: RemoteEvent }

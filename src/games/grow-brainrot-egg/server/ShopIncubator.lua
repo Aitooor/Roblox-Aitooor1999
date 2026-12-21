@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local EggBulk = require(ReplicatedStorage.Games.GrowBrainrotEgg.EggBulk)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
@@ -40,9 +41,10 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
         PlayerState.sync(player)
     end)
 
-    remotes.BuyEgg.OnServerEvent:Connect(function(player: Player, eggId: any, quoted: any)
+    remotes.BuyEgg.OnServerEvent:Connect(function(player: Player, eggId: any, quoted: any, qty: any)
         local egg = if type(eggId) == "string" then Eggs.byId(eggId) else nil
-        if not egg then
+        local count = EggBulk.normalizeQty(qty)
+        if not egg or not count then
             return
         end
         local p = PlayerState.get(player)
@@ -50,12 +52,13 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
         if quoted ~= nil and price ~= quoted then
             return
         end
-        if p.coins < price then
-            promptRobux(player, egg.id, egg.nameKey, price)
+        local total = EggBulk.totalCost(price, count)
+        if p.coins < total then
+            promptRobux(player, egg.id, egg.nameKey, total)
             return
         end
-        p.coins -= price
-        p.eggs[egg.id] = (p.eggs[egg.id] or 0) + 1
+        p.coins -= total
+        p.eggs[egg.id] = (p.eggs[egg.id] or 0) + count
         PlayerState.sync(player)
     end)
 

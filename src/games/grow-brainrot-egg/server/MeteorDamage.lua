@@ -1,0 +1,41 @@
+--!strict
+-- Computes tool damage and applies hit VFX, rewards, and respawn for plot meteors.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
+local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
+local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
+local PlayerState = require(script.Parent.PlayerState)
+
+local MeteorDamage = {}
+
+function MeteorDamage.toolAndDmg(p: PlayerState.Profile): (Tools.Tool, number)
+    local tool = Tools.byId(p.equippedTool) or Tools.list()[1]
+    local dmg = MeteorMath.hitDamage(tool.damage, p.rebirths, if p.ownedPasses.x2_damage then 2 else 1)
+    return tool, dmg
+end
+
+function MeteorDamage.apply(
+    player: Player,
+    p: PlayerState.Profile,
+    target: BasePart,
+    info: any,
+    dmg: number,
+    remotes: { [string]: RemoteEvent },
+    clearAndRespawn: (BasePart, any) -> ()
+)
+    remotes.HitVfx:FireClient(player, target.Position, dmg, info.mutId, info.hp <= dmg)
+    info.hp -= dmg
+    target.Size = Vector3.one * (3.45 + 0.75 * math.max(0, info.hp / info.maxHp))
+    if info.hp <= 0 then
+        local mut = Mutations.byId(info.mutId) or Mutations.list()[1]
+        PlayerState.addCoins(player, 18 * mut.mult)
+        p.passXp += 1
+        p.essences[mut.id] = (p.essences[mut.id] or 0) + 1
+        clearAndRespawn(target, info.plot)
+        PlayerState.sync(player)
+    end
+end
+
+return MeteorDamage

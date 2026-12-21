@@ -1,27 +1,11 @@
 --!strict
+-- Rotating 3D Avatar showcase pedestal in the Central Cosmic Plaza.
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Avatars = require(RS.Games.GrowBrainrotEgg.Avatars)
-local tabs = { TOOLS = "tools", EGGS = "eggs", WHEEL = "rewards", AVATARS = "avatars" }
 
-return function(open: (string) -> ())
+return function()
     local world = workspace:WaitForChild("BrainrotWorld")
-    for stall, tab in tabs do
-        task.spawn(function()
-            local base = world:WaitForChild(stall .. "Stall")
-            local mount = Instance.new("Attachment")
-            mount.Position = Vector3.new(0, 2.5, 0)
-            mount.Parent = base
-            local prompt = Instance.new("ProximityPrompt")
-            prompt.ActionText = stall
-            prompt.RequiresLineOfSight = false
-            prompt.MaxActivationDistance = 11
-            prompt.Parent = mount
-            prompt.Triggered:Connect(function()
-                open(tab)
-            end)
-        end)
-    end
     local templates = RS:WaitForChild("SkinsR15")
     local base = world:WaitForChild("AVATARSStall") :: BasePart
     local disc = Instance.new("Part")

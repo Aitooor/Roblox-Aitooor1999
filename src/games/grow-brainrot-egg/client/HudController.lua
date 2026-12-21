@@ -1,5 +1,5 @@
 --!strict
--- Responsive HUD bar (Coins, CPS, Rebirths, Boss HP, quick-action buttons).
+-- Responsive HUD bar (Coins, CPS, Rebirths, Boss HP, Weather/Boosts/TP, quick-action buttons).
 
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local HudBar = require(script.Parent.HudBar)
+local NumberFormat = require(script.Parent.NumberFormat)
+local StatusBanner = require(script.Parent.StatusBanner)
 local UiTheme = require(script.Parent.UiTheme)
 
 local HudController = {}
@@ -23,31 +25,21 @@ local function makeLabel(
     align: Enum.TextXAlignment
 ): TextLabel
     local lbl = Instance.new("TextLabel")
-    lbl.Size = size
-    lbl.Position = pos
-    lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = color
-    lbl.Font = Enum.Font.GothamBlack
-    lbl.TextSize = 18
-    lbl.TextXAlignment = align
-    lbl.Parent = parent
+    lbl.Size, lbl.Position, lbl.BackgroundTransparency = size, pos, 1
+    lbl.TextColor3, lbl.Font, lbl.TextSize = color, Enum.Font.GothamBlack, 18
+    lbl.TextXAlignment, lbl.Parent = align, parent
     return lbl
 end
 
-function HudController.build(onOpen: (string) -> ()): any
+function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ())?): any
     local gui = Instance.new("ScreenGui")
-    gui.Name = "GrowBrainrotHud"
-    gui.ResetOnSpawn = false
-    gui.IgnoreGuiInset = true
+    gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset = "GrowBrainrotHud", false, true
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
     UiTheme.responsiveScale(gui)
 
     local top = Instance.new("Frame")
-    top.Size = UDim2.fromOffset(420, 52)
-    top.AnchorPoint = Vector2.new(0.5, 0)
-    top.Position = UDim2.new(0.5, 0, 0, 14)
-    top.BackgroundColor3 = UiTheme.BG_DARK
-    top.Parent = gui
+    top.Size, top.AnchorPoint = UDim2.fromOffset(420, 52), Vector2.new(0.5, 0)
+    top.Position, top.BackgroundColor3, top.Parent = UDim2.new(0.5, 0, 0, 14), UiTheme.BG_DARK, gui
     UiTheme.corner(top, 14)
     UiTheme.stroke(top, UiTheme.BORDER, 2)
     UiTheme.gradient(top)
@@ -60,36 +52,34 @@ function HudController.build(onOpen: (string) -> ()): any
     cpsLbl.Text = "+0" .. t("cps") .. " | R0"
 
     local bossFrame = Instance.new("Frame")
-    bossFrame.Size = UDim2.fromOffset(380, 34)
-    bossFrame.AnchorPoint = Vector2.new(0.5, 0)
-    bossFrame.Position = UDim2.new(0.5, 0, 0, 74)
-    bossFrame.BackgroundColor3 = UiTheme.BG_DARK
-    bossFrame.Parent = gui
+    bossFrame.Size, bossFrame.AnchorPoint = UDim2.fromOffset(380, 34), Vector2.new(0.5, 0)
+    bossFrame.Position, bossFrame.BackgroundColor3, bossFrame.Parent = UDim2.new(0.5, 0, 0, 74), UiTheme.BG_DARK, gui
     UiTheme.corner(bossFrame, 10)
     UiTheme.stroke(bossFrame, Color3.fromRGB(255, 76, 178), 2)
 
     local bossFill = Instance.new("Frame")
     bossFill.Size = UDim2.fromScale(0, 1)
-    bossFill.BackgroundColor3 = Color3.fromRGB(255, 76, 178)
-    bossFill.Parent = bossFrame
+    bossFill.BackgroundColor3, bossFill.Parent = Color3.fromRGB(255, 76, 178), bossFrame
     UiTheme.corner(bossFill, 10)
 
     local bossTxt = makeLabel(bossFrame, UDim2.fromScale(1, 1), UDim2.new(), UiTheme.TEXT, Enum.TextXAlignment.Center)
-    bossTxt.TextSize = 14
-    bossTxt.Text = t("boss_soon") .. " 20s"
+    bossTxt.TextSize, bossTxt.Text = 14, t("boss_soon") .. " 20s"
 
+    local banner = StatusBanner.build(gui, t, onTeleport or function() end)
     HudBar.build(gui, t, onOpen)
     return {
         gui = gui,
+        setClimate = banner.setClimate,
         setState = function(s: any)
-            coinsLbl.Text = tostring(s.coins or 0) .. " " .. t("coins")
-            cpsLbl.Text = "+" .. tostring(s.cps or 0) .. t("cps") .. " | R" .. tostring(s.rebirths or 0)
+            coinsLbl.Text = NumberFormat.compact(s.coins) .. " " .. t("coins")
+            cpsLbl.Text = "+" .. NumberFormat.compact(s.cps) .. t("cps") .. " | R" .. tostring(s.rebirths or 0)
+            banner.setState(s)
         end,
         setBoss = function(b: any)
             local active = b.active and b.maxHp > 0
             bossFill.Size = UDim2.fromScale(if active then math.clamp(b.hp / b.maxHp, 0, 1) else 0, 1)
             bossTxt.Text = if active
-                then t("boss_title") .. " " .. tostring(b.hp) .. "/" .. tostring(b.maxHp)
+                then t("boss_title") .. " " .. NumberFormat.compact(b.hp) .. "/" .. NumberFormat.compact(b.maxHp)
                 else t("boss_soon") .. " " .. tostring(b.timeLeft or 0) .. "s"
         end,
     }

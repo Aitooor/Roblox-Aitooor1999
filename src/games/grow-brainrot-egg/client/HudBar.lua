@@ -8,7 +8,7 @@ local HudBar = {}
 function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) -> ())
     local bar = Instance.new("Frame")
     bar.Name = "EggTabs"
-    bar.Size = UDim2.fromOffset(98, 316)
+    bar.Size = UDim2.fromOffset(98, 326)
     bar.AnchorPoint = Vector2.new(0, 0.5)
     bar.Position = UDim2.new(0, 14, 0.5, 0)
     bar.BackgroundTransparency = 1
@@ -22,10 +22,11 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
         { id = "avatars", label = t("avatars"), color = Color3.fromRGB(224, 72, 168) },
         { id = "store", label = t("store"), color = Color3.fromRGB(238, 182, 42) },
         { id = "rewards", label = t("rewards"), color = Color3.fromRGB(72, 206, 224) },
+        { id = "trade", label = t("trade"), color = Color3.fromRGB(98, 198, 92) },
     }
     for i, item in ipairs(tabs) do
-        local pos = UDim2.fromOffset(0, (i - 1) * 44)
-        local btn = UiTheme.pillButton(bar, item.label, item.color, pos, UDim2.fromOffset(98, 38))
+        local pos = UDim2.fromOffset(0, (i - 1) * 41)
+        local btn = UiTheme.pillButton(bar, item.label, item.color, pos, UDim2.fromOffset(98, 35))
         btn.Name = item.id
         btn.LayoutOrder = i
         btn.Activated:Connect(function()

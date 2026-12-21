@@ -67,7 +67,17 @@ free|Free|Gratis|Grátis|Gratuit|Gratis|Gratis|Бесплатно|無料|무료|
 claimed|Claimed|Reclamado|Resgatado|Récupéré|Abgeholt|Riscattato|Получено|受取済み|수령 완료|已领取|Diklaim|Alındı
 purchased|Owned|En propiedad|Adquirido|Acquis|Im Besitz|Acquistato|Куплено|購入済み|보유 중|已拥有|Dimiliki|Satın alındı
 redeemed|Code redeemed|Código canjeado|Código resgatado|Code validé|Code eingelöst|Codice riscattato|Код активирован|交換完了|코드 사용 완료|兑换成功|Kode ditukar|Kod kullanıldı
-invalid_code|Invalid or used code|Código inválido o usado|Código inválido ou usado|Code invalide ou utilisé|Code ungültig oder verbraucht|Codice non valido o usato|Код неверный или уже использован|無効または使用済みのコード|잘못되었거나 사용한 코드|兑换码无效或已使用|Kode salah atau sudah dipakai|Kod geçersiz veya kullanılmış]]
+invalid_code|Invalid or used code|Código inválido o usado|Código inválido ou usado|Code invalide ou utilisé|Code ungültig oder verbraucht|Codice non valido o usato|Код неверный или уже использован|無効または使用済みのコード|잘못되었거나 사용한 코드|兑换码无效或已使用|Kode salah atau sudah dipakai|Kod geçersiz veya kullanılmış
+plot|PLOT|PARCELA|TERRENO|PARCELLE|GRUND|LOTTO|УЧАСТОК|拠点|내 땅|基地|LAHAN|ARSA
+plaza|PLAZA|PLAZA|PRAÇA|PLACE|PLATZ|PIAZZA|ПЛОЩАДЬ|広場|광장|广场|PLAZA|MEYDAN
+trade|TRADE|INTERCAMBIO|TROCA|ÉCHANGE|HANDEL|SCAMBIO|ОБМЕН|トレード|거래|交易|TUKAR|TAKAS
+auto_smash|Auto-Smash|Auto-Golpe|Auto-Quebrar|Auto-Frappe|Auto-Schlag|Auto-Colpo|Авто-удар|オート連打|자동 타격|自动敲击|Auto-Pukul|Oto-Vuruş
+buy_qty|Buy Qty|Cantidad|Quantidade|Quantité|Menge|Quantità|Кол-во|購入数|구매 수량|购买数量|Jumlah|Adet
+have|Owned|Tienes|Possui|Possédé|Besitz|Posseduti|Есть|所持|보유|拥有|Punya|Mevcut
+accept|Accept|Aceptar|Aceitar|Accepter|Annehmen|Accetta|Принять|承諾|수락|接受|Terima|Kabul
+decline|Decline|Rechazar|Recusar|Refuser|Ablehnen|Rifiuta|Отклонить|拒否|거절|拒绝|Tolak|Reddet
+cancel|Cancel|Cancelar|Cancelar|Annuler|Abbrechen|Annulla|Отмена|キャンセル|취소|取消|Batal|İptal
+solo_trade|Invite friends to trade!|Invita amigos para intercambiar!|Convide amigos para trocar!|Invite des amis pour échanger !|Lade Freunde zum Handeln ein!|Invita amici per scambiare!|Пригласи друзей для обмена!|友達を誘ってトレードしよう！|친구를 초대해 거래하세요!|邀请好友一起交易！|Ajak teman untuk bertukar!|Takas için arkadaş davet et!]]
 for _, line in string.split(data, "\n") do
     local translations = string.split(line, "|")
     local key = table.remove(translations, 1)

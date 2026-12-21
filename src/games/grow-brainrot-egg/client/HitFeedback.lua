@@ -1,10 +1,13 @@
 --!strict
--- Handles click/tap/gamepad meteor hits, floating damage text, and micro-shake.
+-- Handles click/tap/gamepad meteor hits, floating damage text, combo counter, and micro-shake.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+
+local ComboMeter = require(script.Parent.ComboMeter)
+local NumberFormat = require(script.Parent.NumberFormat)
 
 local HitFeedback = {}
 local shakePower = 0
@@ -13,21 +16,15 @@ local function showPopup(pos: Vector3, dmg: number)
     local p = Instance.new("Part")
     p.Size = Vector3.new(0.2, 0.2, 0.2)
     p.Position = pos + Vector3.new(0, 2.5, 0)
-    p.Anchored = true
-    p.CanCollide = false
-    p.Transparency = 1
+    p.Anchored, p.CanCollide, p.Transparency = true, false, 1
     p.Parent = Workspace
     local bb = Instance.new("BillboardGui")
-    bb.Size = UDim2.fromOffset(90, 30)
-    bb.AlwaysOnTop = true
-    bb.Parent = p
+    bb.Size, bb.AlwaysOnTop, bb.Parent = UDim2.fromOffset(96, 32), true, p
     local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.fromScale(1, 1)
-    lbl.BackgroundTransparency = 1
+    lbl.Size, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), 1
     lbl.TextColor3 = Color3.fromRGB(255, 224, 72)
-    lbl.Font = Enum.Font.GothamBlack
-    lbl.TextScaled = true
-    lbl.Text = "-" .. tostring(dmg)
+    lbl.Font, lbl.TextScaled = Enum.Font.GothamBlack, true
+    lbl.Text = "-" .. NumberFormat.compact(dmg)
     lbl.Parent = bb
     task.spawn(function()
         for _ = 1, 12 do
@@ -38,9 +35,10 @@ local function showPopup(pos: Vector3, dmg: number)
     end)
 end
 
-function HitFeedback.start(remotes: { [string]: RemoteEvent })
+function HitFeedback.start(remotes: { [string]: RemoteEvent }, gui: ScreenGui?)
     local player = Players.LocalPlayer
     local mouse = player:GetMouse()
+    local bumpCombo = if gui then ComboMeter.build(gui) else nil
 
     local function tryHit()
         local target = mouse.Target
@@ -61,6 +59,9 @@ function HitFeedback.start(remotes: { [string]: RemoteEvent })
         burst(pos, id, broken)
         shakePower = math.min(0.45, shakePower + 0.2)
         showPopup(pos, dmg)
+        if bumpCombo then
+            bumpCombo()
+        end
     end)
 
     RunService.RenderStepped:Connect(function(dt: number)

@@ -8,6 +8,8 @@ local Runner = require(script.Parent.Parent.Parent.Framework.Platform.Runner)
 local HitFeedback = require(script.Parent.HitFeedback)
 local HudController = require(script.Parent.HudController)
 local ModalPanels = require(script.Parent.ModalPanels)
+local PromptOpener = require(script.Parent.PromptOpener)
+local TradePanel = require(script.Parent.TradePanel)
 local TutorialFlow = require(script.Parent.TutorialFlow)
 
 local booted = Runner.startClient(Game)
@@ -15,7 +17,7 @@ local feedback = booted.apis and booted.apis.Feedback
 
 local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
-for _, name in ipairs({
+local REMOTE_NAMES = {
     "HitMeteor",
     "BuyTool",
     "BuyEgg",
@@ -37,7 +39,11 @@ for _, name in ipairs({
     "HitVfx",
     "RobuxPrompt",
     "ToastMsg",
-}) do
+    "ClaimMilestone",
+    "TeleportPlot",
+    "TradeAction",
+}
+for _, name in ipairs(REMOTE_NAMES) do
     remotes[name] = folder:WaitForChild(name) :: RemoteEvent
 end
 
@@ -46,12 +52,15 @@ local hud = HudController.build(function(tab: string)
     if modals then
         modals.open(tab)
     end
+end, function(dest: string)
+    remotes.TeleportPlot:FireServer(dest)
 end)
 modals = ModalPanels.build(hud.gui, remotes)
 if booted.apis and booted.apis.Audio then
     require(script.Parent.EggAudio)(hud.gui, remotes, booted.apis.Audio)
 end
-task.spawn(require(script.Parent.PlazaShowcase), modals.open)
+task.spawn(require(script.Parent.PlazaShowcase))
+PromptOpener.start(modals.open)
 
 local function notify(text: string)
     if feedback and type(feedback.notify) == "function" then
@@ -59,6 +68,7 @@ local function notify(text: string)
     end
 end
 
+TradePanel.bind(remotes.TradeAction, modals.refresh, notify)
 remotes.StateSync.OnClientEvent:Connect(function(state: any)
     hud.setState(state)
     modals.updateState(state)
@@ -75,6 +85,7 @@ remotes.ToastMsg.OnClientEvent:Connect(function(msg: any)
     end
 end)
 remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
+    hud.setClimate(climate)
     if type(climate) == "table" and climate.id ~= "clear" then
         local pack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
         local locale = game:GetService("LocalizationService").RobloxLocaleId
@@ -84,5 +95,5 @@ end)
 
 require(script.Parent.HatchReveal)(hud.gui, remotes.Hatched)
 require(script.Parent.PetMotion)()
-HitFeedback.start(remotes)
+HitFeedback.start(remotes, hud.gui)
 TutorialFlow.start(hud.gui)

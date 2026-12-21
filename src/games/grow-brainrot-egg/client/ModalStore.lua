@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Avatars = require(ReplicatedStorage.Games.GrowBrainrotEgg.Avatars)
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
+local NumberFormat = require(script.Parent.NumberFormat)
 local UiTheme = require(script.Parent.UiTheme)
 
 local ModalStore = {}
@@ -29,7 +30,7 @@ function ModalStore.render(
             local status = if equipped
                 then t("owned")
                 elseif owned then t("equip")
-                elseif a.source == "coins" then tostring(a.cost) .. " / R$" .. tostring(a.robux)
+                elseif a.source == "coins" then NumberFormat.compact(a.cost) .. " / R$" .. tostring(a.robux)
                 else "R$ " .. tostring(a.robux)
             local color = if equipped
                 then UiTheme.GREEN

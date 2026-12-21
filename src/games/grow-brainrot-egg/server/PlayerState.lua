@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CollectionRewards = require(ReplicatedStorage.Games.GrowBrainrotEgg.CollectionRewards)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local PlayerTypes = require(script.Parent.PlayerTypes)
 
@@ -11,14 +12,15 @@ export type Profile = PlayerTypes.Profile
 
 local Storage = require(script.Parent.ProfileStorage)
 local newProfile = require(script.Parent.NewProfile)
-local flags = require(script.Parent.ProfileFlags)
+local snapshot = require(script.Parent.ProfileSnapshot)
 local PlayerState = {}
 local profiles: { [Player]: Profile } = {}
 local remotesRef: { [string]: RemoteEvent }? = nil
 
 function PlayerState.luck(p: Profile): number
     local base = if p.ownedPasses.x4_luck then 4 elseif p.ownedPasses.x2_luck then 2 else 1
-    return base * (if os.time() < p.luckBoostUntil then 10 else 1)
+    local boost = if os.time() < p.luckBoostUntil then 10 else 1
+    return base * boost * CollectionRewards.luckMultiplier(p.claimedMilestones)
 end
 
 function PlayerState.cpsOf(p: Profile): number
@@ -36,6 +38,10 @@ function PlayerState.cpsOf(p: Profile): number
         mult *= 5
     end
     return math.floor(total * mult)
+end
+
+function PlayerState.peek(player: Player): Profile?
+    return profiles[player]
 end
 
 function PlayerState.get(player: Player): Profile
@@ -66,34 +72,12 @@ function PlayerState.sync(player: Player)
     local p = PlayerState.get(player)
     player:SetAttribute("PlazaCoins", p.coins)
     player:SetAttribute("PlazaRebirths", p.rebirths)
-    remotesRef.StateSync:FireClient(player, {
-        coins = p.coins,
-        cps = PlayerState.cpsOf(p),
-        essences = p.essences,
-        ownedTools = p.ownedTools,
-        equippedTool = p.equippedTool,
-        eggs = p.eggs,
-        creatureCount = #p.creatures,
-        autoSell = p.autoSell,
-        collection = p.collection,
-        rebirths = p.rebirths,
-        rebirthCost = MeteorMath.rebirthCost(p.rebirths),
-        ownedAvatars = flags(p.ownedAvatars),
-        equippedAvatar = p.equippedAvatar,
-        ownedPasses = p.ownedPasses,
-        claimedPlaytime = flags(p.claimedPlaytime),
-        freeSpins = p.freeSpins,
-        spinCooldown = math.max(0, 900 - (os.time() - p.lastSpin)),
-        playSec = math.max(0, os.time() - p.joinTime),
-        daily = require(ReplicatedStorage.Games.GrowBrainrotEgg.Daily).status(p, os.time()),
-        passXp = p.passXp,
-        seasonClaims = p.seasonClaims,
-        passPremium = p.passPremium,
-    })
+    remotesRef.StateSync:FireClient(player, snapshot(p, PlayerState.cpsOf(p)))
 end
 
 function PlayerState.start(remotes: { [string]: RemoteEvent })
     remotesRef = remotes
     require(script.Parent.ProfileLifecycle)(profiles, PlayerState, newProfile, Storage)
 end
+
 return PlayerState

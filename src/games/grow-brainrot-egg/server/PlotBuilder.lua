@@ -4,6 +4,8 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
+local PlazaProps = require(script.Parent.PlazaProps)
+local PlotDecor = require(script.Parent.PlotDecor)
 local WP = require(script.Parent.WorldPrimitives)
 
 export type Plot = {
@@ -38,17 +40,9 @@ function PlotBuilder.build(): (Vector3, { Plot })
         local folder = Instance.new("Folder")
         folder.Name = "Plot" .. tostring(i)
         folder.Parent = root
-        local pad = WP.part(folder, "Pad", Vector3.new(36, 0.8, 36), origin, Color3.fromRGB(36, 28, 78))
-        local inc = WP.part(
-            folder,
-            "Incubator",
-            Vector3.new(7, 1.4, 7),
-            origin + Vector3.new(-9, 1, -8),
-            Color3.fromRGB(188, 136, 255),
-            Enum.Material.Neon
-        )
-        WP.sign(inc, "INCUBATOR", Color3.fromRGB(255, 255, 255))
-        WP.sign(pad, "PLOT " .. tostring(i), Color3.fromRGB(188, 136, 255))
+        WP.part(folder, "Pad", Vector3.new(36, 0.8, 36), origin, Color3.fromRGB(36, 28, 78))
+        PlotDecor.decorate(folder, i, origin, ang)
+        PlazaProps.buildIncubator(folder, origin + Vector3.new(-9, 1, -8))
         table.insert(plots, {
             index = i,
             origin = origin,

@@ -1,7 +1,8 @@
 --!strict
--- Reusable 3D part/sign/stall builders for the Cosmic Plaza and plots.
+-- Reusable 3D part/sign/prompt primitives and plaza foundation builder.
 
 local WorldPrimitives = {}
+local v, rgb = Vector3.new, Color3.fromRGB
 
 function WorldPrimitives.part(
     parent: Instance,
@@ -12,75 +13,60 @@ function WorldPrimitives.part(
     mat: Enum.Material?
 ): Part
     local p = Instance.new("Part")
-    p.Name = name
-    p.Size = size
-    p.Position = pos
-    p.Anchored = true
-    p.Color = color
-    p.Material = mat or Enum.Material.SmoothPlastic
+    p.Name, p.Size, p.Position, p.Anchored = name, size, pos, true
+    p.Color, p.Material = color, mat or Enum.Material.SmoothPlastic
     p.Parent = parent
     return p
 end
 
-function WorldPrimitives.sign(parent: BasePart, text: string, color: Color3)
+local function cyl(root: Folder, name: string, h: number, d: number, y: number, c: Color3, m: Enum.Material?)
+    local p = WorldPrimitives.part(root, name, v(h, d, d), v(0, y, 0), c, m)
+    p.Shape, p.Orientation = Enum.PartType.Cylinder, v(0, 0, 90)
+end
+
+function WorldPrimitives.sign(parent: BasePart, text: string, color: Color3, offsetY: number?)
     local gui = Instance.new("BillboardGui")
-    gui.Size = UDim2.fromOffset(180, 44)
-    gui.StudsOffset = Vector3.new(0, 4.5, 0)
+    gui.Size, gui.StudsOffset, gui.MaxDistance = UDim2.fromOffset(186, 44), v(0, offsetY or 4.5, 0), 120
     gui.Parent = parent
     local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.fromScale(1, 1)
-    lbl.BackgroundColor3 = Color3.fromRGB(17, 19, 49)
-    lbl.BackgroundTransparency = 0.15
-    lbl.TextColor3 = color
-    lbl.Font = Enum.Font.GothamBlack
-    lbl.TextScaled = true
-    lbl.Text = text
+    lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(16, 14, 44), 0.12
+    lbl.TextColor3, lbl.Font, lbl.TextScaled, lbl.Text = color, Enum.Font.GothamBlack, true, text
     lbl.Parent = gui
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 10)
     corner.Parent = lbl
+    local stroke = Instance.new("UIStroke")
+    stroke.Color, stroke.Thickness = color, 2
+    stroke.Parent = lbl
+end
+
+function WorldPrimitives.prompt(parent: Instance, action: string, obj: string, tab: string): ProximityPrompt
+    local pp = Instance.new("ProximityPrompt")
+    pp.ActionText, pp.ObjectText, pp.RequiresLineOfSight = action, obj, false
+    pp.MaxActivationDistance, pp.HoldDuration = 13, 0
+    pp:SetAttribute("OpenTab", tab)
+    pp.Parent = parent
+    return pp
 end
 
 function WorldPrimitives.stall(root: Folder, name: string, pos: Vector3, color: Color3)
-    WorldPrimitives.part(root, name .. "Stall", Vector3.new(10, 1.2, 7), pos, Color3.fromRGB(36, 26, 72))
-    local roof = WorldPrimitives.part(
-        root,
-        name .. "Roof",
-        Vector3.new(11, 1.4, 8),
-        pos + Vector3.new(0, 6.5, 0),
-        color,
-        Enum.Material.Neon
-    )
+    WorldPrimitives.part(root, name .. "Stall", v(10, 1.2, 7), pos, rgb(36, 26, 72))
+    local roof =
+        WorldPrimitives.part(root, name .. "Roof", v(11, 1.4, 8), pos + v(0, 6.5, 0), color, Enum.Material.Neon)
     WorldPrimitives.sign(roof, name, color)
 end
 
 function WorldPrimitives.buildPlaza(root: Folder)
-    WorldPrimitives.part(root, "Ground", Vector3.new(260, 4, 260), Vector3.new(0, -2, 0), Color3.fromRGB(24, 20, 56))
-    local plaza = WorldPrimitives.part(
-        root,
-        "CosmicPlaza",
-        Vector3.new(0.8, 86, 86),
-        Vector3.new(0, 0.4, 0),
-        Color3.fromRGB(48, 30, 96)
-    )
-    plaza.Shape, plaza.Orientation = Enum.PartType.Cylinder, Vector3.new(0, 0, 90)
-    local crater = WorldPrimitives.part(
-        root,
-        "BossCrater",
-        Vector3.new(1.2, 22, 22),
-        Vector3.new(0, 0.9, 0),
-        Color3.fromRGB(188, 136, 255),
-        Enum.Material.Neon
-    )
-    crater.Shape, crater.Orientation = Enum.PartType.Cylinder, Vector3.new(0, 0, 90)
+    WorldPrimitives.part(root, "Ground", v(280, 4, 280), v(0, -2, 0), rgb(20, 16, 48))
+    cyl(root, "PlazaRim", 0.6, 88.5, 0.3, rgb(142, 92, 255), Enum.Material.Neon)
+    cyl(root, "CosmicPlaza", 0.8, 86, 0.4, rgb(42, 26, 88))
+    cyl(root, "BossCrater", 1.2, 22, 0.9, rgb(188, 136, 255), Enum.Material.Neon)
+    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(28, 18, 62))
     local spawn = Instance.new("SpawnLocation")
-    spawn.Name, spawn.Size, spawn.Position = "PlazaSpawn", Vector3.new(10, 1, 10), Vector3.new(0, 0.9, 26)
-    spawn.Anchored, spawn.Transparency, spawn.Color = true, 0.6, Color3.fromRGB(188, 136, 255)
+    spawn.Name, spawn.Size, spawn.Position = "PlazaSpawn", v(10, 1, 10), v(0, 0.9, 26)
+    spawn.Anchored, spawn.Transparency, spawn.Color = true, 0.6, rgb(188, 136, 255)
     spawn.Parent = root
-    WorldPrimitives.stall(root, "TOOLS", Vector3.new(-28, 0.8, -22), Color3.fromRGB(82, 232, 255))
-    WorldPrimitives.stall(root, "EGGS", Vector3.new(28, 0.8, -22), Color3.fromRGB(82, 255, 168))
-    WorldPrimitives.stall(root, "WHEEL", Vector3.new(-28, 0.8, 22), Color3.fromRGB(255, 206, 56))
-    WorldPrimitives.stall(root, "AVATARS", Vector3.new(28, 0.8, 22), Color3.fromRGB(255, 96, 198))
+    require(script.Parent.PlazaProps).buildPlazaStations(root)
 end
 
 return WorldPrimitives

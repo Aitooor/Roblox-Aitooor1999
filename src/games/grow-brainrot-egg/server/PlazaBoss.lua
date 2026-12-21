@@ -4,12 +4,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
+local BossArenaVfx = require(script.Parent.BossArenaVfx)
 local PlayerState = require(script.Parent.PlayerState)
 local PlazaBoss = {}
-local activePart: BasePart? = nil
+local activePart: BasePart?, cleanupVfx: (() -> ())? = nil, nil
 local hp, maxHp, timeLeft = 0, 1200, 20
-local damageByKey: { [string]: number } = {}
-local playerByKey: { [string]: Player } = {}
+local damageByKey: { [string]: number }, playerByKey: { [string]: Player } = {}, {}
 local function broadcast(remotes: { [string]: RemoteEvent })
     local rows: { { name: string, dmg: number } } = {}
     for k, d in pairs(damageByKey) do
@@ -30,7 +30,8 @@ function PlazaBoss.spawn(center: Vector3, remotes: { [string]: RemoteEvent }, re
     if activePart then
         return
     end
-    maxHp, hp = math.max(800, 500 + #Players:GetPlayers() * 350), math.max(800, 500 + #Players:GetPlayers() * 350)
+    maxHp = math.max(800, 500 + #Players:GetPlayers() * 350)
+    hp = maxHp
     for _, player in Players:GetPlayers() do
         player:SetAttribute("PlazaDamage", 0)
     end
@@ -42,8 +43,8 @@ function PlazaBoss.spawn(center: Vector3, remotes: { [string]: RemoteEvent }, re
     part.Color = Color3.fromRGB(255, 76, 178)
     part:SetAttribute("IsMeteor", true)
     part:SetAttribute("IsBoss", true)
-    part.Parent = Workspace
-    activePart = part
+    part.Parent, activePart = Workspace, part
+    cleanupVfx = BossArenaVfx.attach(part, center)
     reg(part, maxHp)
     broadcast(remotes)
 end
@@ -57,8 +58,11 @@ function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEv
     playerByKey[key] = plr
     hp -= dmg
     if hp <= 0 then
-        local dead = activePart
-        activePart = nil
+        local dead, stopVfx = activePart, cleanupVfx
+        activePart, cleanupVfx = nil, nil
+        if stopVfx then
+            stopVfx()
+        end
         clr(dead)
         dead:Destroy()
         for k, r in pairs(MeteorMath.bossRewards(damageByKey, 1200)) do
@@ -66,9 +70,7 @@ function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEv
             if target and target.Parent then
                 PlayerState.addCoins(target, r.coins)
                 local p = PlayerState.get(target)
-                if r.bonusEggs > 0 then
-                    p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + r.bonusEggs
-                end
+                p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + r.bonusEggs
                 PlayerState.sync(target)
                 if r.rank == 1 and ann then
                     ann("mythic", "BOSS TOP #1!", target.DisplayName .. " won +3 Crystal Eggs!")
