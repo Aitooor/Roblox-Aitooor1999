@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0-beta]
+
+### Added — Grow a Brainrot Egg! [METEOR]
+- **Brainrot Fusion Machine & 3D FUSE Pedestal:** Atomic 3-to-1 mutation fusion (`normal -> gold -> ice -> neon -> rainbow -> galaxy -> glitch`) via `FusionRules` + `FusionService` + `FuseCreature` remote, recalculating `baseCps` from `Mutations.lua` multipliers, refreshing plot displays, and broadcasting global announcements on `galaxy`/`glitch` fusions; added glowing 3D `FUSE` station (`PlazaProps`, `OpenTab = "fuse"`) and chain-fusable `FusePanel` UI tab (`HudBar`, `ModalRender`, `ModalStore`) with `EggFusion.spec.luau`.
+- **Daily Quests & 12-Language i18n:** 4 UTC-resetting daily quests (`smash_20`, `hatch_5`, `boss_10`, `fuse_1`) via `Quests` + `QuestService` + `ClaimQuest` remote, auto-tracked across `MeteorDamage`, `Hatching`, `PlazaBoss`, and `FusionService`, rendered as live progress + 1-click claim `QuestCards` inside the Rewards tab, with 7 new keys localized across all 12 languages (`LocalePack` + `LocaleExtra`) and `EggQuests.spec.luau`.
+
 ## [0.5.0-beta]
 
 ### Added — Grow a Brainrot Egg! [METEOR]

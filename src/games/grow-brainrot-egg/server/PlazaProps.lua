@@ -36,6 +36,10 @@ local function addProp(base: Part, pos: Vector3, c: Color3, kind: string)
     elseif kind == "rebirth" then
         deco(base, "RebirthOrb", v(2.6, 2.6, 2.6), pos + v(0, 2.5, 0), c, NEON).Shape = Enum.PartType.Ball
         ring(base, "Ring", 0.3, 4.2, pos + v(0, 2.5, 0), rgb(82, 232, 255))
+    elseif kind == "fuse" then
+        deco(base, "FuseCore", v(2.5, 2.5, 2.5), pos + v(0, 2.6, 0), c, NEON).Shape = Enum.PartType.Ball
+        ring(base, "FuseRingA", 0.28, 4.4, pos + v(0, 2.1, 0), rgb(188, 112, 255))
+        ring(base, "FuseRingB", 0.28, 3.6, pos + v(0, 3.2, 0), rgb(255, 214, 72))
     end
 end
 
@@ -61,6 +65,7 @@ function PlazaProps.buildPlazaStations(root: Folder)
     station(root, "WHEEL", "SPIN WHEEL", v(-28, 0.8, 22), rgb(255, 206, 56), "rewards", "wheel")
     station(root, "AVATARS", "AVATARS", v(28, 0.8, 22), rgb(255, 96, 198), "avatars", "none")
     station(root, "REBIRTH", "REBIRTH", v(0, 0.8, 36.5), rgb(188, 112, 255), "rebirth", "rebirth")
+    station(root, "FUSE", "FUSE", v(0, 0.8, -36.5), rgb(255, 196, 64), "fuse", "fuse")
 end
 
 function PlazaProps.buildIncubator(folder: Folder, pos: Vector3): Part

@@ -2,6 +2,7 @@
 local shared = game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg
 local Season = require(shared.Season)
 local Eggs = require(shared.Eggs)
+local QuestCards = require(script.Parent.QuestCards)
 local theme = require(script.Parent.UiTheme)
 
 local Cards = {}
@@ -20,6 +21,7 @@ function Cards.unchanged(a: any, b: any): boolean
         and same(b.daily, a.daily)
         and same(b.seasonClaims, a.seasonClaims)
         and same(b.claimedPlaytime, a.claimedPlaytime)
+        and QuestCards.unchanged(a, b)
 end
 function Cards.render(s: any, r: any, t: any, card: any)
     local xp = s.passXp or 0

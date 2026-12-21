@@ -6,6 +6,7 @@ local Workspace = game:GetService("Workspace")
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local BossArenaVfx = require(script.Parent.BossArenaVfx)
 local PlayerState = require(script.Parent.PlayerState)
+local QuestService = require(script.Parent.QuestService)
 local PlazaBoss = {}
 local activePart: BasePart?, cleanupVfx: (() -> ())? = nil, nil
 local hp, maxHp, timeLeft = 0, 1200, 20
@@ -56,6 +57,7 @@ function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEv
     damageByKey[key] = (damageByKey[key] or 0) + dmg
     plr:SetAttribute("PlazaDamage", damageByKey[key])
     playerByKey[key] = plr
+    QuestService.record(plr, "boss_10", 1)
     hp -= dmg
     if hp <= 0 then
         local dead, stopVfx = activePart, cleanupVfx

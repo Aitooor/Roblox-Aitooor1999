@@ -35,5 +35,8 @@ return function(): PlayerTypes.Profile
         joinTime = now,
         luckBoostUntil = 0,
         coinBoostUntil = 0,
+        questDay = -1,
+        questProgress = {},
+        claimedQuests = {},
     }
 end

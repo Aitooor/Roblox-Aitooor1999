@@ -17,32 +17,12 @@ local feedback = booted.apis and booted.apis.Feedback
 
 local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
-local REMOTE_NAMES = {
-    "HitMeteor",
-    "BuyTool",
-    "BuyEgg",
-    "HatchEgg",
-    "Hatched",
-    "PetOptions",
-    "DoRebirth",
-    "EquipAvatar",
-    "BuyAvatar",
-    "SpinWheel",
-    "ClaimPlaytime",
-    "ClaimSeason",
-    "DailyReward",
-    "RedeemCode",
-    "BuyRobuxItem",
-    "StateSync",
-    "BossSync",
-    "ClimateSync",
-    "HitVfx",
-    "RobuxPrompt",
-    "ToastMsg",
-    "ClaimMilestone",
-    "TeleportPlot",
-    "TradeAction",
-}
+local REMOTE_NAMES = string.split(
+    "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions DoRebirth EquipAvatar BuyAvatar SpinWheel "
+        .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
+        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest",
+    " "
+)
 for _, name in ipairs(REMOTE_NAMES) do
     remotes[name] = folder:WaitForChild(name) :: RemoteEvent
 end

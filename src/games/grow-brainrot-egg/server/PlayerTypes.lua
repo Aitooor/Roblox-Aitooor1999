@@ -40,6 +40,9 @@ export type Profile = {
     joinTime: number,
     luckBoostUntil: number,
     coinBoostUntil: number,
+    questDay: number,
+    questProgress: { [string]: number },
+    claimedQuests: { [string]: boolean },
 }
 
 return {}

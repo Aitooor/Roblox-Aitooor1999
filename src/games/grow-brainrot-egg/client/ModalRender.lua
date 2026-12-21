@@ -7,6 +7,7 @@ local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local EggControls = require(script.Parent.EggControls)
+local FusePanel = require(script.Parent.FusePanel)
 local MilestoneCards = require(script.Parent.MilestoneCards)
 local ModalStore = require(script.Parent.ModalStore)
 local NumberFormat = require(script.Parent.NumberFormat)
@@ -74,6 +75,8 @@ function ModalRender.tab(
                 end)
             end
         end
+    elseif tab == "fuse" then
+        FusePanel.render(state, remotes, t, add)
     elseif tab == "book" then
         renderBook(state, remotes, t, add)
     elseif tab == "rebirth" then

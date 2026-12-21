@@ -8,6 +8,7 @@ local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local CreatureSpawn = require(script.Parent.CreatureSpawn)
 local PlayerState = require(script.Parent.PlayerState)
+local QuestService = require(script.Parent.QuestService)
 
 local inventory = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetInventory)
 local rng = Random.new()
@@ -59,6 +60,7 @@ return function(remotes: { [string]: RemoteEvent })
             end
             p.passXp += 1
         end
+        QuestService.record(player, "hatch_5", count)
         remotes.Hatched:FireClient(player, results)
         PlayerState.sync(player)
     end)
