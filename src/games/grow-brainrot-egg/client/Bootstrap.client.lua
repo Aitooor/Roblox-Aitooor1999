@@ -1,29 +1,19 @@
 --!strict
--- GrowBrainrotEgg client host: boots the framework and initializes Arcade Purple UI.
+-- GrowBrainrotEgg client host: boots the framework and Arcade Purple UI.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Game = require(ReplicatedStorage.Games.GrowBrainrotEgg.Game)
 local Runner = require(script.Parent.Parent.Parent.Framework.Platform.Runner)
-local BossVictoryVfx = require(script.Parent.BossVictoryVfx)
-local ChestTimers = require(script.Parent.ChestTimers)
-local CoinOrbs = require(script.Parent.CoinOrbs)
+local ClientSubsystems = require(script.Parent.ClientSubsystems)
 local GuideBeam = require(script.Parent.GuideBeam)
-local HitFeedback = require(script.Parent.HitFeedback)
 local HudController = require(script.Parent.HudController)
 local ModalPanels = require(script.Parent.ModalPanels)
-local PetFollowCombat = require(script.Parent.PetFollowCombat)
-local PlazaLocalizer = require(script.Parent.PlazaLocalizer)
 local PromptOpener = require(script.Parent.PromptOpener)
-local SkyMeteors = require(script.Parent.SkyMeteors)
-local ToolVisual = require(script.Parent.ToolVisual)
 local TradePanel = require(script.Parent.TradePanel)
-local TutorialFlow = require(script.Parent.TutorialFlow)
-local WheelSpinVfx = require(script.Parent.WheelSpinVfx)
 
 local booted = Runner.startClient(Game)
 local feedback = booted.apis and booted.apis.Feedback
-
 local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
@@ -45,10 +35,10 @@ end, function(dest: string)
     remotes.TeleportPlot:FireServer(dest)
 end)
 modals = ModalPanels.build(hud.gui, remotes)
+
 if booted.apis and booted.apis.Audio then
     require(script.Parent.EggAudio)(hud.gui, remotes, booted.apis.Audio)
 end
-task.spawn(require(script.Parent.PlazaShowcase))
 PromptOpener.start(modals.open)
 
 local function notify(text: string)
@@ -58,6 +48,9 @@ local function notify(text: string)
 end
 
 TradePanel.bind(remotes.TradeAction, modals.refresh, notify)
+-- Start pets, tool visuals, and listeners before initial StateSync arrives.
+ClientSubsystems(hud.gui, remotes)
+
 remotes.StateSync.OnClientEvent:Connect(function(state: any)
     hud.setState(state)
     modals.updateState(state)
@@ -79,20 +72,11 @@ remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
     if type(climate) == "table" and climate.id ~= "clear" then
         local pack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
         local locale = game:GetService("LocalizationService").RobloxLocaleId
-        notify((if climate.featured then "★ " else "") .. pack.t(locale, climate.nameKey) .. " ×" .. climate.mult)
+        notify(
+            (if climate.featured then "\u{2605} " else "")
+                .. pack.t(locale, climate.nameKey)
+                .. " \u{00D7}"
+                .. climate.mult
+        )
     end
 end)
-
-require(script.Parent.HatchReveal)(hud.gui, remotes.Hatched)
-require(script.Parent.PetMotion)()
-HitFeedback.start(remotes, hud.gui)
-WheelSpinVfx.start(remotes)
-SkyMeteors.start()
-BossVictoryVfx.start(remotes)
-ChestTimers.start(remotes)
-CoinOrbs.start(remotes)
-ToolVisual.start(remotes)
-PetFollowCombat.start(remotes)
-PlazaLocalizer.start()
-GuideBeam.start()
-TutorialFlow.start(hud.gui)

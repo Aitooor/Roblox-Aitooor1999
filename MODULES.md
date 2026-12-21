@@ -113,6 +113,14 @@ depends on and whether it is part of the seed or backlog.
 | `capabilities/Weather` | Rotating server-authoritative weather modes with client particle emitters | shared, server, client | — | seed |
 | `capabilities/Worldgen` | Procedural world: deterministic chunks (infinite) or a bounded area | shared, server | `core/Util` | seed |
 | `capabilities/Zones` | Unlockable progression zones with coin gates and world barriers | shared, server, client | `Persistence`, `Economy` | seed |
+| `core/Cleanup` | Lifecycle cleanup wrapper (`Janitor` via Wally + pure headless fallback) | shared | — | v3.2 |
+| `capabilities/DevConsole` | Creator/Studio-gated `Cmdr` dev console adapter with base commands | shared, server, client | `Economy`, `Progress` | v3.2 |
+| `capabilities/Topbar` | Declarative `TopbarPlus` button adapter with ScreenGui pill fallback | shared, client | — | v3.2 |
+| `capabilities/AssetKit` | Curated asset catalog (`Catalog.lua`) + terrain raycast grounding (`GroundPlacement.lua`) | shared, server | — | v3.2 |
+| `capabilities/MapKit` | Reusable stylized stalls (`StallBuilder`) and grounded plaza layouts (`PlazaLayout`) | shared, server | `AssetKit` | v3.2 |
+| `capabilities/Ui` | Themed tabbed menu shell + `KitTheme`, `ModalKit`, `ModalChrome`, `ModalTabs`, `CardGrid`, `CardItemView`, `Viewport3D`, `ToastQueue` | shared, client | — | v3.2 |
+| `capabilities/Audio` | Audio mixer + curated `DefaultCatalog` SFX pack | shared, server, client | — | v3.2 |
+| `capabilities/Vfx` | Server-triggered 3D VFX + `UiBurst` 2D ScreenGui particle bursts | shared, server, client | — | v3.2 |
 | `games/orb-rush` | The first game: a manifest and two hosts, no reusable logic | all | the capabilities it declares | seed |
 | `games/coin-rush` | The second game: a timed round (its own rule is `server/Round.lua`) | all | the capabilities it declares | seed |
 | `games/collect-an-orb` | The third game: a **simulator with rebirth**, and **no code of its own** | all | the capabilities it declares | seed |
