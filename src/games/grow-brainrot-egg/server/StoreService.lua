@@ -12,9 +12,10 @@ local StoreService = {}
 function StoreService.start(
     remotes: { [string]: RemoteEvent },
     spawnBossFn: () -> (),
-    announceFn: ((string, string, string) -> ())?
+    announceFn: ((string, string, string) -> ())?,
+    triggerShowerFn: ((Player?) -> ())?
 )
-    local fulfill = require(script.Parent.Fulfillment)(remotes, spawnBossFn, announceFn)
+    local fulfill = require(script.Parent.Fulfillment)(remotes, spawnBossFn, announceFn, triggerShowerFn)
     local payments = require(script.Parent.Payments)
     payments.start(fulfill)
     remotes.BuyRobuxItem.OnServerEvent:Connect(function(player: Player, itemKey: any)

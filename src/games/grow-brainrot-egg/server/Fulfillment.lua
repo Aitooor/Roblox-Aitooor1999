@@ -7,7 +7,7 @@ local Avatars = require(ReplicatedStorage.Games.GrowBrainrotEgg.Avatars)
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
 local PlayerState = require(script.Parent.PlayerState)
 
-return function(remotes: any, spawnBossFn: any, announceFn: any)
+return function(remotes: any, spawnBossFn: any, announceFn: any, triggerShowerFn: ((Player?) -> ())?)
     return function(player: Player, key: string)
         local p = PlayerState.get(player)
         local avatarId = tonumber(string.match(key, "^avatar_(%d+)$") or "")
@@ -31,7 +31,9 @@ return function(remotes: any, spawnBossFn: any, announceFn: any)
         elseif key == "server_meteor_shower" then
             PlayerState.addCoins(player, 2500)
             p.eggs.neon_egg = (p.eggs.neon_egg or 0) + 1
-            if announceFn then
+            if triggerShowerFn then
+                triggerShowerFn(player)
+            elseif announceFn then
                 announceFn("legendary", "METEOR SHOWER!", player.DisplayName .. " summoned Mythic Meteors!")
             end
         elseif key == "server_glitch_boss" then

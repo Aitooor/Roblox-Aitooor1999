@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Avatars = require(ReplicatedStorage.Games.GrowBrainrotEgg.Avatars)
+local GiftPanel = require(script.Parent.GiftPanel)
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
 local NumberFormat = require(script.Parent.NumberFormat)
 local QuestCards = require(script.Parent.QuestCards)
@@ -45,6 +46,7 @@ function ModalStore.render(
                 end
             end)
         end
+        GiftPanel.render(state, remotes, t, addCard)
         return true
     elseif tab == "store" then
         for _, prod in ipairs(MonetizationIds.list()) do
@@ -56,6 +58,7 @@ function ModalStore.render(
                 end
             end)
         end
+        GiftPanel.render(state, remotes, t, addCard)
         return true
     elseif tab == "rewards" then
         local spins = state.freeSpins or 0

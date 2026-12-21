@@ -11,6 +11,7 @@ local ModalPanels = require(script.Parent.ModalPanels)
 local PromptOpener = require(script.Parent.PromptOpener)
 local TradePanel = require(script.Parent.TradePanel)
 local TutorialFlow = require(script.Parent.TutorialFlow)
+local WheelSpinVfx = require(script.Parent.WheelSpinVfx)
 
 local booted = Runner.startClient(Game)
 local feedback = booted.apis and booted.apis.Feedback
@@ -20,7 +21,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
     "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions DoRebirth EquipAvatar BuyAvatar SpinWheel "
         .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
-        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest",
+        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift",
     " "
 )
 for _, name in ipairs(REMOTE_NAMES) do
@@ -76,4 +77,5 @@ end)
 require(script.Parent.HatchReveal)(hud.gui, remotes.Hatched)
 require(script.Parent.PetMotion)()
 HitFeedback.start(remotes, hud.gui)
+WheelSpinVfx.start(remotes)
 TutorialFlow.start(hud.gui)

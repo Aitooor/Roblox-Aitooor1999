@@ -58,6 +58,11 @@ default localized name. The universe display name is the player-facing title.
 - Fixed `ProfileStorage.lua` to wrap `DataStoreService:GetDataStore` in
   `pcall`, enabling unpublished local `.rbxl` files to run in memory-only
   mode instead of crashing bootstrap.
+- `v0.7.0-beta` added physical Server Meteor Shower (`ShowerRules`,
+  `MeteorShower`, 60s event + auto-trigger every 10m + Store trigger),
+  player-to-player Social Gifting (`GiftCatalog`, `GiftService`, `GiftPanel`,
+  `SendGift`), 3D animated Spin Wheel VFX (`WheelSpinVfx`), 12-language
+  event/gift i18n (`LocaleEvents`), and `667x375` mobile sidebar scaling.
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

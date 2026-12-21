@@ -32,6 +32,7 @@ local NAMES = {
     "TradeAction",
     "FuseCreature",
     "ClaimQuest",
+    "SendGift",
 }
 
 function Remotes.get(): { [string]: RemoteEvent }
