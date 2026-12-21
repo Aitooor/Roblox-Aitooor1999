@@ -27,6 +27,7 @@ function PlotBuilder.build(): (Vector3, { Plot })
     local root = Instance.new("Folder")
     root.Name = "BrainrotWorld"
     root.Parent = Workspace
+    require(script.Parent.CosmicLighting)()
     WP.buildPlaza(root)
     task.spawn(require(script.Parent.PlazaBoards), root)
 

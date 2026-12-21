@@ -15,6 +15,7 @@ local function t(key: string): string
 end
 
 local clearGrid = require(script.Parent.ClearGrid)
+local focus = require(script.Parent.PanelFocus)
 function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): any
     local currentTab: string? = nil
     local lastState: any = { coins = 0, ownedTools = {}, eggs = {}, collection = {}, rebirths = 0, rebirthCost = 5000 }
@@ -32,12 +33,14 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local function addCard(label: string, color: Color3, onClick: (() -> ())?)
         local btn = UiTheme.pillButton(grid, label, color, UDim2.new(), UDim2.fromOffset(188, 62))
         btn.LayoutOrder = #grid:GetChildren()
+        btn.Selectable = onClick ~= nil
         if onClick then
             btn.Activated:Connect(onClick)
         end
     end
 
     local function render(tab: string)
+        local order = focus.before(grid)
         clearGrid(grid)
         local dense = tab == "store" or tab == "book"
         layout.CellSize = if dense then UDim2.fromOffset(138, 55) else UDim2.fromOffset(188, 62)
@@ -45,6 +48,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             require(script.Parent.DailyCards)(grid, lastState, remotes, t, addCard)
         end
         ModalRender.tab(tab, lastState, remotes, t, addCard)
+        focus.restore(grid, order)
     end
 
     UserInputService.InputBegan:Connect(function(input: InputObject, gpe: boolean)
@@ -62,6 +66,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             require(script.Parent.EggControls).stop()
             grid.CanvasPosition = Vector2.zero
             currentTab = tab
+            GuiService.SelectedObject = nil
             shell.Visible = true
             render(tab)
         end,
@@ -78,6 +83,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         showRobux = function(offer: any)
             grid.CanvasPosition = Vector2.zero
             currentTab = "robux"
+            local order = focus.before(grid)
             shell.Visible = true
             clearGrid(grid)
             addCard(t("need_coins") .. "\n" .. t(offer.label or "buy"), UiTheme.BG_TOP, nil)
@@ -85,6 +91,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
                 remotes.BuyRobuxItem:FireServer(offer.itemId)
                 close()
             end)
+            focus.restore(grid, order)
         end,
     }
 end

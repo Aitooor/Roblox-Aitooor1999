@@ -56,7 +56,9 @@ function HitFeedback.start(remotes: { [string]: RemoteEvent })
         end
     end)
 
-    remotes.HitVfx.OnClientEvent:Connect(function(pos: Vector3, dmg: number)
+    local burst = require(script.Parent.MeteorBurst)
+    remotes.HitVfx.OnClientEvent:Connect(function(pos: Vector3, dmg: number, id: string, broken: boolean)
+        burst(pos, id, broken)
         shakePower = math.min(0.45, shakePower + 0.2)
         showPopup(pos, dmg)
     end)

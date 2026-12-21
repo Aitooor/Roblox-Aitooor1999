@@ -72,7 +72,8 @@ function MeteorSpawner.start(remotes: { [string]: RemoteEvent }, onBossHit: (Pla
         end
         p.lastHit = now
         local dmg = MeteorMath.hitDamage(tool.damage, p.rebirths, if p.ownedPasses.x2_damage then 2 else 1)
-        remotes.HitVfx:FireClient(player, target.Position, dmg, info.mutId)
+        local broken = not info.isBoss and info.hp <= dmg
+        remotes.HitVfx:FireClient(player, target.Position, dmg, info.mutId, broken)
         if info.isBoss then
             onBossHit(player, dmg)
             return

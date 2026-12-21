@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- The plaza now has evening lighting, stars, soft bloom and mutation-colored meteor bursts. Modal updates restore the selected controller button.
+
 - Added the Oni Meteor Samurai R15 model, a seven-day UTC login streak and single-use event codes. The METEOR code grants two spins.
 
 - Three in-world scoreboards refresh every three seconds with current server leaders for coins, rebirths and boss damage.
