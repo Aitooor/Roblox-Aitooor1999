@@ -6,6 +6,7 @@ local Workspace = game:GetService("Workspace")
 
 local ChestRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.ChestRules)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+local MeshHelper = require(script.Parent.MeshHelper)
 local PlayerState = require(script.Parent.PlayerState)
 local WP = require(script.Parent.WorldPrimitives)
 
@@ -22,9 +23,13 @@ local function buildChest(root: Instance, name: string, pos: Vector3, bodyC: Col
     WP.part(root, name .. "Pedestal", v(5.4, 1.2, 4.4), pos + v(0, 0.6, 0), rgb(32, 22, 68))
     WP.part(root, name .. "Trim", v(5.7, 0.24, 4.7), pos + v(0, 1.26, 0), glowC, NEON)
     local body = WP.part(root, name, v(4.2, 2.0, 3.0), pos + v(0, 2.3, 0), bodyC)
-    WP.part(root, name .. "Lid", v(4.4, 0.9, 3.2), pos + v(0, 3.65, 0), glowC, NEON)
-    local clasp = WP.part(root, name .. "Clasp", v(0.7, 0.9, 0.4), pos + v(0, 3.1, 1.6), rgb(255, 255, 255), NEON)
-    clasp.CanCollide, clasp.CanTouch, clasp.CanQuery = false, false, false
+    if MeshHelper.clone("RewardChest", body, CFrame.new(pos + v(0, 2.75, 0)), glowC, 0.95) then
+        body.Transparency = 1
+    else
+        WP.part(root, name .. "Lid", v(4.4, 0.9, 3.2), pos + v(0, 3.65, 0), glowC, NEON)
+        local clasp = WP.part(root, name .. "Clasp", v(0.7, 0.9, 0.4), pos + v(0, 3.1, 1.6), rgb(255, 255, 255), NEON)
+        clasp.CanCollide, clasp.CanTouch, clasp.CanQuery = false, false, false
+    end
     local light = Instance.new("PointLight")
     light.Color, light.Brightness, light.Range, light.Parent = glowC, 2.2, 16, body
     WP.sign(body, title, glowC, 3.2)

@@ -42,6 +42,17 @@ return function(plot: any, name: string, i: number, mut: any): Part
     part.Color = color
     part:SetAttribute("MutationId", mut.id)
     part:SetAttribute("IsMeteor", true)
+    local meshes = game:GetService("ReplicatedStorage"):FindFirstChild("GameMeshes")
+    local rockTpl = if meshes then meshes:FindFirstChild("MeteorRock") else nil
+    if rockTpl then
+        local vis = rockTpl:Clone()
+        if vis:IsA("Model") then
+            vis:PivotTo(part.CFrame)
+        elseif vis:IsA("BasePart") then
+            vis.CFrame = part.CFrame
+        end
+        vis.Parent, part.Transparency = part, 0.85
+    end
 
     local light = Instance.new("PointLight")
     light.Color, light.Brightness, light.Range = color, 2.2, 16

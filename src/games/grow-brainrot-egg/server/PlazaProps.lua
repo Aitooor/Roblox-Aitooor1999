@@ -1,6 +1,7 @@
 --!strict
 -- Interactive 3D Plaza booths/pedestals and plot Incubator with ProximityPrompts.
 
+local MeshHelper = require(script.Parent.MeshHelper)
 local WP = require(script.Parent.WorldPrimitives)
 
 local PlazaProps = {}
@@ -26,10 +27,22 @@ end
 
 local function addProp(base: Part, pos: Vector3, c: Color3, kind: string)
     if kind == "egg" then
-        deco(base, "EggProp", v(2.4, 3.2, 2.4), pos + v(0, 2.3, 0), c, NEON).Shape = Enum.PartType.Ball
+        if not MeshHelper.clone("BrainrotEgg", base, CFrame.new(pos + v(0, 2.6, 0)), c, 0.85) then
+            deco(base, "EggProp", v(2.4, 3.2, 2.4), pos + v(0, 2.3, 0), c, NEON).Shape = Enum.PartType.Ball
+        end
     elseif kind == "tool" then
-        deco(base, "ToolProp", v(3.2, 0.7, 0.7), pos + v(0, 2.6, 0), c, NEON).Orientation = v(0, 0, 28)
-        deco(base, "Handle", v(0.5, 2.6, 0.5), pos + v(0, 1.9, 0), rgb(245, 236, 255))
+        if
+            not MeshHelper.clone(
+                "CosmicPickaxe",
+                base,
+                CFrame.new(pos + v(0, 2.6, 0)) * CFrame.Angles(0, 0, 0.45),
+                c,
+                1.1
+            )
+        then
+            deco(base, "ToolProp", v(3.2, 0.7, 0.7), pos + v(0, 2.6, 0), c, NEON).Orientation = v(0, 0, 28)
+            deco(base, "Handle", v(0.5, 2.6, 0.5), pos + v(0, 1.9, 0), rgb(245, 236, 255))
+        end
     elseif kind == "wheel" then
         local d = deco(base, "WheelProp", v(0.5, 3.8, 3.8), pos + v(0, 3, -1.8), c, NEON)
         d.Shape, d.Orientation = Enum.PartType.Cylinder, v(0, 90, 0)
@@ -74,9 +87,11 @@ function PlazaProps.buildIncubator(folder: Folder, pos: Vector3): Part
     ring(base, "TopRing", 0.25, 5.4, pos + v(0, 4.5, 0), rgb(82, 232, 255))
     local dome = deco(base, "GlassDome", v(6.2, 6.2, 6.2), pos + v(0, 3.1, 0), rgb(170, 220, 255), Enum.Material.Glass)
     dome.Shape, dome.Transparency = Enum.PartType.Ball, 0.65
-    local core = deco(base, "EggCore", v(2.2, 2.9, 2.2), pos + v(0, 2.8, 0), rgb(82, 255, 168), NEON)
-    core.Shape = Enum.PartType.Ball
-    addLight(core, rgb(188, 136, 255), 18)
+    if not MeshHelper.clone("BrainrotEgg", base, CFrame.new(pos + v(0, 2.8, 0)), rgb(82, 255, 168), 0.75) then
+        local core = deco(base, "EggCore", v(2.2, 2.9, 2.2), pos + v(0, 2.8, 0), rgb(82, 255, 168), NEON)
+        core.Shape = Enum.PartType.Ball
+    end
+    addLight(base, rgb(188, 136, 255), 18)
     WP.sign(base, "INCUBATOR", rgb(255, 255, 255), 6.2)
     WP.prompt(base, "Hatch Eggs", "Incubator", "eggs")
     return base

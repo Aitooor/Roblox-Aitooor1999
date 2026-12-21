@@ -19,7 +19,7 @@ function ModalStore.render(
     state: any,
     remotes: { [string]: RemoteEvent },
     t: (string) -> string,
-    addCard: (string, Color3, (() -> ())?) -> ()
+    addCard: (string, Color3, (() -> ())?, any?) -> ()
 ): boolean
     if tab == "avatars" then
         for _, a in ipairs(Avatars.list()) do
@@ -45,7 +45,7 @@ function ModalStore.render(
                 else
                     remotes.BuyAvatar:FireServer(a.id)
                 end
-            end)
+            end, { kind = "avatar", id = a.id })
         end
         GiftPanel.render(state, remotes, t, addCard)
         return true

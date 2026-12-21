@@ -12,19 +12,20 @@ local NumberFormat = require(script.Parent.NumberFormat)
 local HitFeedback = {}
 local shakePower = 0
 
-local function showPopup(pos: Vector3, dmg: number)
+local function showPopup(pos: Vector3, dmg: number, isCrit: boolean?)
     local p = Instance.new("Part")
     p.Size = Vector3.new(0.2, 0.2, 0.2)
     p.Position = pos + Vector3.new(0, 2.5, 0)
     p.Anchored, p.CanCollide, p.Transparency = true, false, 1
     p.Parent = Workspace
     local bb = Instance.new("BillboardGui")
-    bb.Size, bb.AlwaysOnTop, bb.Parent = UDim2.fromOffset(96, 32), true, p
+    bb.Size, bb.AlwaysOnTop, bb.Parent =
+        UDim2.fromOffset(if isCrit then 148 else 96, if isCrit then 44 else 32), true, p
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-    lbl.TextColor3 = Color3.fromRGB(255, 224, 72)
-    lbl.Font, lbl.TextScaled = Enum.Font.GothamBlack, true
-    lbl.Text = "-" .. NumberFormat.compact(dmg)
+    lbl.TextColor3 = if isCrit then Color3.fromRGB(255, 118, 224) else Color3.fromRGB(255, 224, 72)
+    lbl.Font, lbl.TextScaled, lbl.TextStrokeTransparency = Enum.Font.GothamBlack, true, 0.2
+    lbl.Text = (if isCrit then "CRIT x3! -" else "-") .. NumberFormat.compact(dmg)
     lbl.Parent = bb
     task.spawn(function()
         for _ = 1, 12 do
@@ -55,14 +56,16 @@ function HitFeedback.start(remotes: { [string]: RemoteEvent }, gui: ScreenGui?)
     end)
 
     local burst = require(script.Parent.MeteorBurst)
-    remotes.HitVfx.OnClientEvent:Connect(function(pos: Vector3, dmg: number, id: string, broken: boolean)
-        burst(pos, id, broken)
-        shakePower = math.min(0.45, shakePower + 0.2)
-        showPopup(pos, dmg)
-        if bumpCombo then
-            bumpCombo()
+    remotes.HitVfx.OnClientEvent:Connect(
+        function(pos: Vector3, dmg: number, id: string, broken: boolean, isCrit: boolean?)
+            burst(pos, id, broken)
+            shakePower = math.min(0.65, shakePower + (if isCrit then 0.35 else 0.2))
+            showPopup(pos, dmg, isCrit)
+            if bumpCombo then
+                bumpCombo()
+            end
         end
-    end)
+    )
 
     RunService.RenderStepped:Connect(function(dt: number)
         if shakePower > 0.01 then

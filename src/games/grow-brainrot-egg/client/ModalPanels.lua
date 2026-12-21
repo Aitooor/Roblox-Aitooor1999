@@ -33,8 +33,8 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         open(id)
     end, close)
     local grid, layout = require(script.Parent.PanelGrid)(shell)
-    local function addCard(label: string, color: Color3, onClick: (() -> ())?)
-        local btn = CardBuilder.make(grid, label, color, UDim2.fromOffset(188, 62), onClick)
+    local function addCard(label: string, color: Color3, onClick: (() -> ())?, preview: any?)
+        local btn = CardBuilder.make(grid, label, color, UDim2.fromOffset(188, 62), onClick, preview)
         btn.LayoutOrder, btn.Selectable = #grid:GetChildren(), onClick ~= nil
     end
 

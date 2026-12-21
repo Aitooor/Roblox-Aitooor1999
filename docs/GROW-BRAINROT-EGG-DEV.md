@@ -93,6 +93,14 @@ default localized name. The universe display name is the player-facing title.
   `UiTheme.gloss`), 2-column arcade icon sidebar (`HudBar`), glossy stat pills
   and Boss HP bar (`HudController`), 3D welded pickaxe with swing tween and
   enchant sparkles (`ToolVisual`), and magnetic gold coin orbs (`CoinOrbs`).
+- `v2.0.0-beta1` upgraded to bright daylight Cosmic Island (`CosmicLighting`
+  with volumetric `Clouds` & `SunRays`), 3 Rebirth-gated progression islands
+  (`RebirthZones`, `RebirthZoneBuilder`), PBR mesh loader (`MeshHelper` mapped
+  to `ReplicatedStorage.GameMeshes`), live 3D `ViewportFrame` card previews
+  (`ViewportPreview`), zero-emoji vector badges (`UiIcons`), 12 following &
+  auto-attacking Brainrot pets (`PetFollowCombat`, `PetDamageService`), 3D
+  cinematic egg hatch (`HatchCinematic3D`), and `CRIT x3!` hits
+  (`MeteorDamage`, `HitFeedback`).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

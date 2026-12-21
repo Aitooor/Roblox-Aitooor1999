@@ -5,6 +5,6 @@ return {
     MAJOR = 2,
     MINOR = 0,
     PATCH = 0,
-    PRERELEASE = "alpha1",
-    LABEL = "2.0.0-alpha1",
+    PRERELEASE = "beta1",
+    LABEL = "2.0.0-beta1",
 }

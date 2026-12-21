@@ -58,22 +58,22 @@ end
 
 function WorldPrimitives.buildPlaza(root: Folder)
     local slate, grass, stone = Enum.Material.Slate, Enum.Material.Grass, Enum.Material.Cobblestone
-    cyl(root, "IslandCliffA", 6, 86, -3.2, rgb(46, 36, 78), slate)
-    cyl(root, "IslandCliffB", 7, 66, -9, rgb(38, 28, 66), slate)
-    cyl(root, "IslandCliffC", 7, 42, -15.5, rgb(30, 22, 54), slate)
-    cyl(root, "PlazaRim", 0.45, 93, 0.1, rgb(142, 92, 255), Enum.Material.Neon)
-    cyl(root, "PlazaGrassRim", 1.1, 92, 0.25, rgb(68, 178, 146), grass)
-    cyl(root, "CosmicPlaza", 0.9, 78, 0.45, rgb(72, 56, 130), stone)
-    cyl(root, "BossCrater", 1.2, 22, 0.9, rgb(188, 136, 255), Enum.Material.Neon)
-    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(38, 24, 78))
+    cyl(root, "IslandCliffA", 6, 86, -3.2, rgb(138, 128, 168), slate)
+    cyl(root, "IslandCliffB", 7, 66, -9, rgb(118, 108, 148), slate)
+    cyl(root, "IslandCliffC", 7, 42, -15.5, rgb(94, 84, 128), slate)
+    cyl(root, "PlazaRim", 0.45, 93, 0.1, rgb(255, 208, 68), Enum.Material.Neon)
+    cyl(root, "PlazaGrassRim", 1.1, 92, 0.25, rgb(78, 198, 118), grass)
+    cyl(root, "CosmicPlaza", 0.9, 78, 0.45, rgb(206, 198, 228), stone)
+    cyl(root, "BossCrater", 1.2, 22, 0.9, rgb(255, 208, 68), Enum.Material.Neon)
+    cyl(root, "CraterCore", 1.25, 19.2, 0.92, rgb(118, 92, 168))
     for i = 1, 6 do
         local ang = ((i - 1) / 6) * math.pi * 2
         local spoke = WorldPrimitives.part(
             root,
             "PlazaSpoke" .. tostring(i),
-            v(1.4, 0.14, 24),
+            v(1.6, 0.14, 24),
             v(0, 0.94, 0),
-            rgb(142, 92, 255),
+            rgb(255, 212, 82),
             Enum.Material.Neon
         )
         spoke.CFrame = CFrame.new(math.cos(ang) * 25, 0.94, math.sin(ang) * 25)
@@ -88,6 +88,7 @@ function WorldPrimitives.buildPlaza(root: Folder)
     local scenery = require(script.Parent.WorldScenery)
     scenery.buildPlazaScenery(root)
     scenery.buildSkyIslands(root)
+    require(script.Parent.RebirthZoneBuilder).build(root)
 end
 
 return WorldPrimitives

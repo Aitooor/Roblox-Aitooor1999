@@ -28,8 +28,10 @@ function MeteorDamage.apply(
     remotes: { [string]: RemoteEvent },
     clearAndRespawn: (BasePart, any) -> ()
 )
-    remotes.HitVfx:FireClient(player, target.Position, dmg, info.mutId, info.hp <= dmg)
-    info.hp -= dmg
+    local isCrit = math.random() < 0.15
+    local finalDmg = if isCrit then dmg * 3 else dmg
+    remotes.HitVfx:FireClient(player, target.Position, finalDmg, info.mutId, info.hp <= finalDmg, isCrit)
+    info.hp -= finalDmg
     target.Size = Vector3.one * (3.45 + 0.75 * math.max(0, info.hp / info.maxHp))
     if info.hp <= 0 then
         local mut = Mutations.byId(info.mutId) or Mutations.list()[1]

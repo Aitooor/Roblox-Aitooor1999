@@ -13,6 +13,7 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "SkinsR15": { "$path": "../assets/skins" },
+      "GameMeshes": { "$path": "../assets/meshes" },
       "Framework": {
         "$className": "Folder",
         "Core": { "$path": "../src/framework/core" },
