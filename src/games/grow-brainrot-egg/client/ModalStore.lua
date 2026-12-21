@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Avatars = require(ReplicatedStorage.Games.GrowBrainrotEgg.Avatars)
 local GiftPanel = require(script.Parent.GiftPanel)
+local MasteryCards = require(script.Parent.MasteryCards)
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
 local NumberFormat = require(script.Parent.NumberFormat)
 local QuestCards = require(script.Parent.QuestCards)
@@ -66,6 +67,7 @@ function ModalStore.render(
             remotes.SpinWheel:FireServer()
         end)
         QuestCards.render(state, remotes, t, addCard)
+        MasteryCards.render(state, remotes, t, addCard)
         for i, label in ipairs(MILESTONES) do
             local claimed = state.claimedPlaytime and state.claimedPlaytime[tostring(i)]
             local txt = label .. "\n" .. (if claimed then t("claimed") else t("claim"))

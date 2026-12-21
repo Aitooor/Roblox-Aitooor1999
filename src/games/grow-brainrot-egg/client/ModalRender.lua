@@ -11,6 +11,7 @@ local FusePanel = require(script.Parent.FusePanel)
 local MilestoneCards = require(script.Parent.MilestoneCards)
 local ModalStore = require(script.Parent.ModalStore)
 local NumberFormat = require(script.Parent.NumberFormat)
+local PetActions = require(script.Parent.PetActions)
 local TradePanel = require(script.Parent.TradePanel)
 local UiTheme = require(script.Parent.UiTheme)
 
@@ -18,6 +19,7 @@ local ModalRender = {}
 type AddCard = (string, Color3, (() -> ())?) -> ()
 
 local function renderBook(state: any, remotes: { [string]: RemoteEvent }, t: (string) -> string, add: AddCard)
+    PetActions.render(state, remotes, t, add)
     add(t("best"), UiTheme.GOLD, function()
         remotes.PetOptions:FireServer("best")
     end)

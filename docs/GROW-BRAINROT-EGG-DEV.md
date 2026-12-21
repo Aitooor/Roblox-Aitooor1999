@@ -63,6 +63,10 @@ default localized name. The universe display name is the player-facing title.
   player-to-player Social Gifting (`GiftCatalog`, `GiftService`, `GiftPanel`,
   `SendGift`), 3D animated Spin Wheel VFX (`WheelSpinVfx`), 12-language
   event/gift i18n (`LocaleEvents`), and `667x375` mobile sidebar scaling.
+- `v0.8.0-beta` added permanent Mastery ranks (`MasteryCatalog`,
+  `MasteryService`, `MasteryCards`), Pet Manager (`PetSort`, `PetManager`,
+  `PetActions` keeping all mutated pets), ambient shooting stars (`SkyMeteors`),
+  Boss victory confetti (`BossVictoryVfx`), and 12-language i18n (`LocaleMastery`).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

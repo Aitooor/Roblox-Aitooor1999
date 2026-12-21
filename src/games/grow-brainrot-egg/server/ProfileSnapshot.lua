@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Daily = require(ReplicatedStorage.Games.GrowBrainrotEgg.Daily)
 local FusionRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.FusionRules)
+local MasteryCatalog = require(ReplicatedStorage.Games.GrowBrainrotEgg.MasteryCatalog)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Quests = require(ReplicatedStorage.Games.GrowBrainrotEgg.Quests)
 local PlayerTypes = require(script.Parent.PlayerTypes)
@@ -50,5 +51,6 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         coinBoostLeft = math.max(0, math.max(p.megaUntil, p.coinBoostUntil) - now),
         fuseStacks = FusionRules.groupStacks(p.creatures),
         quests = Quests.summary(p, now),
+        mastery = MasteryCatalog.summary(p),
     }
 end

@@ -38,5 +38,6 @@ return function(): PlayerTypes.Profile
         questDay = -1,
         questProgress = {},
         claimedQuests = {},
+        claimedMastery = {},
     }
 end

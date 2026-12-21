@@ -5,10 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Game = require(ReplicatedStorage.Games.GrowBrainrotEgg.Game)
 local Runner = require(script.Parent.Parent.Parent.Framework.Platform.Runner)
+local BossVictoryVfx = require(script.Parent.BossVictoryVfx)
 local HitFeedback = require(script.Parent.HitFeedback)
 local HudController = require(script.Parent.HudController)
 local ModalPanels = require(script.Parent.ModalPanels)
 local PromptOpener = require(script.Parent.PromptOpener)
+local SkyMeteors = require(script.Parent.SkyMeteors)
 local TradePanel = require(script.Parent.TradePanel)
 local TutorialFlow = require(script.Parent.TutorialFlow)
 local WheelSpinVfx = require(script.Parent.WheelSpinVfx)
@@ -21,7 +23,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
     "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions DoRebirth EquipAvatar BuyAvatar SpinWheel "
         .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
-        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift",
+        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets",
     " "
 )
 for _, name in ipairs(REMOTE_NAMES) do
@@ -78,4 +80,6 @@ require(script.Parent.HatchReveal)(hud.gui, remotes.Hatched)
 require(script.Parent.PetMotion)()
 HitFeedback.start(remotes, hud.gui)
 WheelSpinVfx.start(remotes)
+SkyMeteors.start()
+BossVictoryVfx.start(remotes)
 TutorialFlow.start(hud.gui)

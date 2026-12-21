@@ -43,6 +43,7 @@ export type Profile = {
     questDay: number,
     questProgress: { [string]: number },
     claimedQuests: { [string]: boolean },
+    claimedMastery: { [string]: boolean },
 }
 
 return {}
