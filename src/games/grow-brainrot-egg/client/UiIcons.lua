@@ -7,6 +7,7 @@ local ViewportPreview = require(script.Parent.ViewportPreview)
 local UiIcons = {}
 
 local TILE_MODELS: { [string]: { kind: any, id: any, color: Color3 } } = {
+    pets = { kind = "pet", id = "pet", color = Color3.fromRGB(52, 198, 255) },
     tools = { kind = "tool", id = "tool", color = Color3.fromRGB(82, 232, 255) },
     eggs = { kind = "egg", id = "egg", color = Color3.fromRGB(82, 255, 168) },
     fuse = { kind = "crystal", id = "crystal", color = Color3.fromRGB(218, 86, 255) },

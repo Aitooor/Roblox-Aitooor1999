@@ -1,5 +1,5 @@
 --!strict
--- Animated R15 shopkeeper NPCs anchored at MapAnchors.Npc_* (nearby-only signs, MaxDistance=26).
+-- Non-blocking animated R15 shopkeeper NPCs anchored cleanly beside Plaza booths.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -8,17 +8,16 @@ local AnchorUtil = require(script.Parent.AnchorUtil)
 local PlazaNpcs = {}
 local v, rgb = Vector3.new, Color3.fromRGB
 local idleConn: RBXScriptConnection? = nil
+
 local function makeSpot(id: string, name: string, anchor: string, pos: Vector3, text: string, color: Color3)
     return { id = id, name = name, anchor = anchor, pos = pos, text = text, color = color }
 end
 
 local SPOTS = {
-    makeSpot("1", "NpcTools", "Npc_1", v(-19, 2.2, -30), "¡MEJORAR!", rgb(82, 232, 255)),
+    makeSpot("1", "NpcTools", "Npc_1", v(-14, 2.2, -32), "¡TIENDA!", rgb(82, 232, 255)),
     makeSpot("2", "NpcEggs", "Npc_2", v(30, 2.2, -4), "¡HUEVOS!", rgb(82, 255, 168)),
-    makeSpot("3", "NpcWheel", "Npc_3", v(-24, 2.2, 24), "¡RULETA!", rgb(255, 206, 56)),
-    makeSpot("4", "NpcAvatars", "Npc_4", v(-26, 2.2, -2), "¡SKINS!", rgb(255, 96, 198)),
-    makeSpot("5", "NpcRebirth", "Npc_5", v(-24, 2.2, -24), "¡PASE!", rgb(188, 112, 255)),
-    makeSpot("6", "NpcFuse", "Npc_6", v(-24, 2.2, 10), "¡FUSIÓN x3!", rgb(255, 196, 64)),
+    makeSpot("3", "NpcWheel", "Npc_3", v(-20, 2.2, 28), "¡RULETA!", rgb(255, 206, 56)),
+    makeSpot("5", "NpcPass", "Npc_5", v(-24, 2.2, -24), "¡PASE!", rgb(188, 112, 255)),
 }
 
 local function addGreeting(npc: Model, text: string, color: Color3)
@@ -54,7 +53,7 @@ local function prepareNpc(src: Model, spot: any): (Model?, CFrame?)
         npc:Destroy()
         return nil, nil
     end
-    local pos = AnchorUtil.pos(spot.anchor, spot.pos) + v(0, 3.0, 0)
+    local pos = AnchorUtil.pos(spot.anchor, spot.pos) + v(0, 2.2, 0)
     npc.PrimaryPart, root.Anchored = root, true
     local baseCf = CFrame.lookAt(pos, v(0, pos.Y, 0))
     npc:PivotTo(baseCf)

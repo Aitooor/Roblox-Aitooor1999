@@ -48,15 +48,18 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     local coinsLbl = makePill(dock, rgb(186, 128, 22), UiTheme.GOLD, 1, "coins", "75")
     local cpsLbl = makePill(dock, rgb(32, 142, 92), UiTheme.GREEN, 2, "cps", "+0 | R0")
     local nextDest, tpSz = "plot", UDim2.fromOffset(132, 44)
-    local tpBtn = UiTheme.pillButton(dock, "🏠 PARCELA", rgb(124, 68, 224), UDim2.new(), tpSz)
-    tpBtn.Name, tpBtn.LayoutOrder, tpBtn.TextScaled, tpBtn.TextSize = "TeleportPlotBtn", 3, false, 14
-    tpBtn.TextColor3 = Color3.new(1, 1, 1)
+    local tpBtn = UiTheme.pillButton(dock, "", rgb(134, 72, 240), UDim2.new(), tpSz)
+    tpBtn.Name, tpBtn.LayoutOrder, tpBtn.TextTransparency, tpBtn.ZIndex = "TeleportPlotBtn", 3, 1, 4
+    local tpLbl = Instance.new("TextLabel")
+    tpLbl.Size, tpLbl.BackgroundTransparency, tpLbl.Font = UDim2.fromScale(1, 1), 1, Enum.Font.GothamBlack
+    tpLbl.TextSize, tpLbl.TextColor3, tpLbl.TextStrokeTransparency = 14, Color3.new(1, 1, 1), 0.15
+    tpLbl.Text, tpLbl.ZIndex, tpLbl.Parent = "🏠 PARCELA", 6, tpBtn
     tpBtn.Activated:Connect(function()
         if onTeleport then
             onTeleport(nextDest)
         end
         nextDest = if nextDest == "plot" then "plaza" else "plot"
-        tpBtn.Text = if nextDest == "plot" then "🏠 PARCELA" else "🌟 PLAZA"
+        tpLbl.Text = if nextDest == "plot" then "🏠 PARCELA" else "🌟 PLAZA"
     end)
 
     local boss = Instance.new("Frame")
@@ -75,7 +78,6 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     bossTxt.Size, bossTxt.Position, bossTxt.BackgroundTransparency = UDim2.new(1, -36, 1, 0), UDim2.fromOffset(32, 0), 1
     bossTxt.Font, bossTxt.TextSize, bossTxt.TextColor3 = Enum.Font.GothamBlack, 15, UiTheme.TEXT
     bossTxt.TextStrokeTransparency, bossTxt.ZIndex, bossTxt.Text, bossTxt.Parent = 0.25, 3, t("boss_soon"), boss
-
     local banner = StatusBanner.build(gui, t, onTeleport or function() end)
     local bar = HudBar.build(gui, t, onOpen)
     return {
@@ -92,7 +94,11 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
             boss.Visible = active
             if active then
                 fill.Size = UDim2.fromScale(math.clamp(b.hp / b.maxHp, 0, 1), 1)
-                bossTxt.Text = t("boss_title") .. " " .. NumberFormat.compact(b.hp) .. "/" .. NumberFormat.compact(b.maxHp)
+                bossTxt.Text = t("boss_title")
+                    .. " "
+                    .. NumberFormat.compact(b.hp)
+                    .. "/"
+                    .. NumberFormat.compact(b.maxHp)
             end
         end,
     }

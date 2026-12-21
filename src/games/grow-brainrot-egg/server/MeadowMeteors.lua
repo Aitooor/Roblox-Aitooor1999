@@ -1,5 +1,5 @@
 --!strict
--- Spawns 3D stylized crystal meteors in Zone 1 (Pradera, 1x) and Zone 2 (Canon Cristal, 3x).
+-- Spawns vibrant cube3D crystal-cluster meteors in Zone 1 (Pradera, 1x) and Zone 2 (Canon Cristal, 3x).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -11,33 +11,45 @@ local Events = require(script.Parent.RetentionEvents)
 
 local rng = Random.new()
 
-local function attachCrystalMesh(parent: BasePart, tint: Color3)
+local function attachCrystalCluster(parent: BasePart, tint: Color3)
     local palette = ServerStorage:FindFirstChild("MapPalette")
-    local tpl = if palette then palette:FindFirstChild("HeroCrystalMeteor") else nil
+    local tpl = if palette then palette:FindFirstChild("FloatingCrystal") else nil
     if not (tpl and tpl:IsA("Model")) then
         return
     end
-    local visual = tpl:Clone()
-    visual.Name = "CrystalMesh"
-    for _, d in ipairs(visual:GetDescendants()) do
-        if d:IsA("BasePart") then
-            d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
-            d.Color = Color3.new(1, 1, 1):Lerp(tint, 0.72)
+    local cluster = Instance.new("Model")
+    cluster.Name = "CrystalMesh"
+    for k = 1, 3 do
+        local shard = tpl:Clone()
+        pcall(function()
+            shard:ScaleTo(if k == 1 then 1.35 else 0.95)
+        end)
+        for _, d in ipairs(shard:GetDescendants()) do
+            if d:IsA("BasePart") then
+                d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
+                d.Material = Enum.Material.SmoothPlastic
+                d.Color = Color3.new(1, 1, 1):Lerp(tint, 0.78)
+            end
         end
+        local ang = (k - 1) * (math.pi * 2 / 3)
+        local tilt = if k == 1
+            then CFrame.new(0, 0.4, 0)
+            else CFrame.new(math.cos(ang) * 1.1, -0.3, math.sin(ang) * 1.1)
+        shard:PivotTo(parent.CFrame * tilt * CFrame.Angles(0.22 * (k - 1), ang, 0.18))
+        shard.Parent = cluster
     end
     local hl = Instance.new("Highlight")
     hl.FillColor, hl.OutlineColor = tint, Color3.new(1, 1, 1)
-    hl.FillTransparency, hl.OutlineTransparency, hl.Parent = 0.55, 0.15, visual
+    hl.FillTransparency, hl.OutlineTransparency, hl.Parent = 0.55, 0.1, cluster
     local light = Instance.new("PointLight")
-    light.Color, light.Brightness, light.Range, light.Parent = tint, 1.8, 14, parent
-    visual:PivotTo(parent.CFrame)
-    visual.Parent = parent
+    light.Color, light.Brightness, light.Range, light.Parent = tint, 2.0, 14, parent
+    cluster.Parent = parent
     parent.Transparency = 1
 end
 
 local function attachHpBar(parent: BasePart, maxHp: number, color: Color3)
     local bb = Instance.new("BillboardGui")
-    bb.Name, bb.Size, bb.StudsOffset, bb.MaxDistance = "HpBar", UDim2.fromScale(4.6, 0.7), Vector3.new(0, 4.2, 0), 42
+    bb.Name, bb.Size, bb.StudsOffset, bb.MaxDistance = "HpBar", UDim2.fromScale(4.6, 0.7), Vector3.new(0, 4.4, 0), 42
     bb.Parent = parent
     local bg = Instance.new("Frame")
     bg.Size, bg.BackgroundColor3, bg.BorderSizePixel, bg.Parent =
@@ -78,18 +90,9 @@ return function(idx: number): (BasePart, any)
     part:SetAttribute("IsMeteor", true)
     part:SetAttribute("ZoneMult", if isCrystal then 3 else 1)
     part.Parent = folder
-    attachCrystalMesh(part, tint)
+    attachCrystalCluster(part, tint)
     local maxHp = math.floor((if isCrystal then 90 else 28) * mut.mult)
     attachHpBar(part, maxHp, tint)
-    return part,
-        {
-            hp = maxHp,
-            maxHp = maxHp,
-            mutId = mut.id,
-            plot = nil,
-            isBoss = false,
-            isMeadow = true,
-            zoneMult = if isCrystal then 3 else 1,
-            idx = idx,
-        }
+    local info = { hp = maxHp, maxHp = maxHp, mutId = mut.id, isBoss = false, isMeadow = true, idx = idx }
+    return part, info
 end

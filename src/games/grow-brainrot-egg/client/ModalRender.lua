@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
@@ -25,10 +26,28 @@ function ModalRender.tab(
     add: AddCard,
     onRefresh: () -> ()
 )
+    if tab == "wheel" or tab == "season" then
+        tab = "rewards"
+    end
     if ModalStore.render(tab, state, remotes, t, add) then
         return
     end
-    if tab == "tools" then
+    if tab == "pets" then
+        add("EQUIPAR MEJORES\n⚡ Máx CPS", UiTheme.GOLD, function()
+            remotes.ManagePets:FireServer("equip_best")
+        end)
+        add("FUSIÓN x3\nCombinar repetidos", Color3.fromRGB(168, 72, 232), function()
+            FusePanel.render(state, remotes, t, add)
+        end)
+        for _, c in ipairs(state.creatures or {}) do
+            local b = Brainrots.byId(c.creatureId) or Brainrots.list()[1]
+            local col = Color3.fromRGB(b.color[1], b.color[2], b.color[3])
+            local cps = NumberFormat.compact(c.cps or b.baseCps or 1)
+            add(`{b.name}\n+{cps}/s • {c.mutationId or "normal"}`, col, function()
+                remotes.ManagePets:FireServer("equip_best")
+            end, { kind = "pet", id = b.id, color = col })
+        end
+    elseif tab == "tools" then
         local ench = EnchantRules.byId(state.toolEnchant)
         local rollCost = NumberFormat.compact(EnchantRules.rollCost(state.rebirths or 0))
         add(`{t("enchant_roll")} ({if ench then ench.label else "—"})\n{rollCost}`, UiTheme.GOLD, function()

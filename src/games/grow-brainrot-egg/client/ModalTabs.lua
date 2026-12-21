@@ -6,14 +6,22 @@ local UiTheme = require(script.Parent.UiTheme)
 local ModalTabs = {}
 
 local TABS = {
+    { id = "pets", label = "PETS" },
     { id = "book", key = "collection" },
     { id = "avatars", key = "avatars" },
     { id = "store", key = "store" },
 }
-local KEY_BY_TAB: { [string]: string } = {}
-for _, entry in ipairs(TABS) do
-    KEY_BY_TAB[entry.id] = entry.key
-end
+local EXTRA_TITLES: { [string]: string } = {
+    pets = "MIS PETS BRAINROT",
+    rewards = "PREMIOS Y RULETA",
+    wheel = "RULETA GRATIS",
+    season = "PASE DE BATALLA",
+    tools = "HERRAMIENTAS",
+    eggs = "HUEVOS",
+    fuse = "FUSIÓN x3",
+    rebirth = "RENACER",
+    trade = "INTERCAMBIO",
+}
 
 local function makeHint(parent: Instance, text: string, order: number)
     local lbl = Instance.new("TextLabel")
@@ -46,10 +54,10 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
     makeHint(strip, "[LB]", 0)
     for i, entry in ipairs(TABS) do
         local btn = Instance.new("TextButton")
-        btn.Name, btn.LayoutOrder, btn.Size = "Tab_" .. entry.id, i, UDim2.fromOffset(118, 28)
+        btn.Name, btn.LayoutOrder, btn.Size = "Tab_" .. entry.id, i, UDim2.fromOffset(92, 28)
         btn.BackgroundColor3, btn.TextColor3 = UiTheme.BG_DARK, UiTheme.TEXT
         btn.Font, btn.TextSize, btn.TextTruncate = Enum.Font.GothamBold, 10, Enum.TextTruncate.AtEnd
-        btn.Text, btn.Parent = t(entry.key), strip
+        btn.Text, btn.Parent = if entry.label then entry.label else t(entry.key or ""), strip
         UiTheme.corner(btn, 6)
         local bar = Instance.new("Frame")
         bar.Size, bar.AnchorPoint = UDim2.new(1, -8, 0, 3), Vector2.new(0.5, 1)
@@ -66,8 +74,8 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
         setActive = function(tab: string?)
             backdrop.Visible = tab ~= nil
             if header then
-                local key = if tab then KEY_BY_TAB[tab] else nil
-                header.Text = if key then string.upper(t(key)) else t("title")
+                local custom = if tab then EXTRA_TITLES[tab] else nil
+                header.Text = if custom then custom elseif tab then string.upper(t(tab)) else t("title")
             end
             for id, btn in pairs(buttons) do
                 local active = id == tab
