@@ -1,5 +1,5 @@
 --!strict
--- Builds glowing 3D plaza reward chests (Free Hourly + VIP Gold) and handles claims.
+-- Places stylized 3D reward chests (Free Hourly + VIP Gold) on the sides of the sunny plaza.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -11,7 +11,7 @@ local PlayerState = require(script.Parent.PlayerState)
 local WP = require(script.Parent.WorldPrimitives)
 
 local ChestService = {}
-local v, rgb, NEON = Vector3.new, Color3.fromRGB, Enum.Material.Neon
+local v, rgb = Vector3.new, Color3.fromRGB
 local VIP_OFFER = { itemId = "vip", label = "VIP Tag+Aura", coinCost = 0, robuxPrice = 349 }
 
 local function formatWait(seconds: number): string
@@ -19,20 +19,24 @@ local function formatWait(seconds: number): string
     return if mins > 0 then `{mins}m {secs}s` else `{secs}s`
 end
 
-local function buildChest(root: Instance, name: string, pos: Vector3, bodyC: Color3, glowC: Color3, title: string)
-    WP.part(root, name .. "Pedestal", v(5.4, 1.2, 4.4), pos + v(0, 0.6, 0), rgb(32, 22, 68))
-    WP.part(root, name .. "Trim", v(5.7, 0.24, 4.7), pos + v(0, 1.26, 0), glowC, NEON)
-    local body = WP.part(root, name, v(4.2, 2.0, 3.0), pos + v(0, 2.3, 0), bodyC)
-    if MeshHelper.clone("RewardChest", body, CFrame.new(pos + v(0, 2.75, 0)), glowC, 0.95) then
+local function buildChest(root: Instance, name: string, pos: Vector3, glowC: Color3, title: string)
+    WP.part(
+        root,
+        name .. "Pedestal",
+        v(5.0, 0.8, 4.2),
+        pos + v(0, 0.4, 0),
+        rgb(168, 158, 146),
+        Enum.Material.Cobblestone
+    )
+    local body = WP.part(root, name, v(4.0, 2.2, 3.0), pos + v(0, 1.9, 0), rgb(168, 118, 62), Enum.Material.Wood)
+    if MeshHelper.clone("RewardChest", body, CFrame.new(pos + v(0, 2.35, 0)), nil, 1.05) then
         body.Transparency = 1
     else
-        WP.part(root, name .. "Lid", v(4.4, 0.9, 3.2), pos + v(0, 3.65, 0), glowC, NEON)
-        local clasp = WP.part(root, name .. "Clasp", v(0.7, 0.9, 0.4), pos + v(0, 3.1, 1.6), rgb(255, 255, 255), NEON)
-        clasp.CanCollide, clasp.CanTouch, clasp.CanQuery = false, false, false
+        WP.part(root, name .. "Lid", v(4.2, 0.8, 3.2), pos + v(0, 3.0, 0), glowC, Enum.Material.SmoothPlastic)
     end
     local light = Instance.new("PointLight")
-    light.Color, light.Brightness, light.Range, light.Parent = glowC, 2.2, 16, body
-    WP.sign(body, title, glowC, 3.2)
+    light.Color, light.Brightness, light.Range, light.Parent = glowC, 1.2, 12, body
+    WP.sign(body, title, glowC, 2.8)
     local pp = Instance.new("ProximityPrompt")
     pp.ActionText, pp.ObjectText, pp.RequiresLineOfSight = "Claim", title, false
     pp.MaxActivationDistance, pp.HoldDuration, pp.Parent = 12, 0, body
@@ -75,9 +79,8 @@ end
 function ChestService.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Instance.new("Folder")
     world.Name, world.Parent = "BrainrotWorld", Workspace
-    local freeP =
-        buildChest(world, "FreeChest", center + v(-10, 0, 14), rgb(36, 98, 128), rgb(82, 255, 198), "FREE CHEST")
-    local vipP = buildChest(world, "VipChest", center + v(10, 0, 14), rgb(120, 82, 18), rgb(255, 212, 68), "VIP CHEST")
+    local freeP = buildChest(world, "FreeChest", center + v(-24, 1.8, 18), rgb(82, 224, 255), "FREE CHEST")
+    local vipP = buildChest(world, "VipChest", center + v(24, 1.8, 18), rgb(255, 212, 68), "VIP CHEST")
     freeP.Triggered:Connect(function(player: Player)
         handleClaim(player, "free_chest", remotes)
     end)

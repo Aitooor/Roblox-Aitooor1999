@@ -1,5 +1,5 @@
 --!strict
--- Safe cloner for generated PBR meshes in ReplicatedStorage.GameMeshes with graceful nil fallback.
+-- Safe cloner for PBR meshes in ReplicatedStorage.GameMeshes without destroying multi-part colors.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,7 +20,7 @@ function MeshHelper.clone(name: string, parent: Instance, cf: CFrame, tint: Colo
         if d:IsA("BasePart") then
             d.Anchored = true
             d.CanCollide, d.CanTouch, d.CanQuery = false, false, false
-            if tint and not d:FindFirstChildOfClass("SurfaceAppearance") then
+            if tint and d:GetAttribute("Tintable") == true and not d:FindFirstChildOfClass("SurfaceAppearance") then
                 d.Color = tint
             end
         end

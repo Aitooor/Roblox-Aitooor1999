@@ -6,15 +6,9 @@ local UiTheme = require(script.Parent.UiTheme)
 local ModalTabs = {}
 
 local TABS = {
-    { id = "tools", key = "tools" },
-    { id = "eggs", key = "eggs" },
-    { id = "fuse", key = "fuse" },
     { id = "book", key = "collection" },
-    { id = "rebirth", key = "rebirth" },
     { id = "avatars", key = "avatars" },
     { id = "store", key = "store" },
-    { id = "rewards", key = "rewards" },
-    { id = "trade", key = "trade" },
 }
 local KEY_BY_TAB: { [string]: string } = {}
 for _, entry in ipairs(TABS) do
@@ -52,7 +46,7 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
     makeHint(strip, "[LB]", 0)
     for i, entry in ipairs(TABS) do
         local btn = Instance.new("TextButton")
-        btn.Name, btn.LayoutOrder, btn.Size = "Tab_" .. entry.id, i, UDim2.fromOffset(56, 26)
+        btn.Name, btn.LayoutOrder, btn.Size = "Tab_" .. entry.id, i, UDim2.fromOffset(118, 28)
         btn.BackgroundColor3, btn.TextColor3 = UiTheme.BG_DARK, UiTheme.TEXT
         btn.Font, btn.TextSize, btn.TextTruncate = Enum.Font.GothamBold, 10, Enum.TextTruncate.AtEnd
         btn.Text, btn.Parent = t(entry.key), strip

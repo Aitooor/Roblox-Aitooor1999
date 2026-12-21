@@ -1,33 +1,30 @@
 --!strict
--- Periodic auto-smash loop for super_magnet pass owners standing on their plot.
+-- Free proximity auto-smash for ALL players (super_magnet owners swing 1.35x faster).
 
 local Players = game:GetService("Players")
 
 local MeteorDamage = require(script.Parent.MeteorDamage)
 local MeteorSpawner = require(script.Parent.MeteorSpawner)
 local PlayerState = require(script.Parent.PlayerState)
-local PlotBuilder = require(script.Parent.PlotBuilder)
 
 local AutoSmash = {}
 
 function AutoSmash.start(remotes: { [string]: RemoteEvent })
     task.spawn(function()
         while true do
-            task.wait(0.9)
+            task.wait(0.55)
             for _, player in ipairs(Players:GetPlayers()) do
                 local p = PlayerState.peek(player)
                 local char = player.Character
                 local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-                local plot = if p
-                        and p.autoSmash
-                        and p.ownedPasses.super_magnet
-                    then PlotBuilder.assign(player)
-                    else nil
-                if p and hrp and plot and (hrp.Position - plot.origin).Magnitude <= 30 then
-                    local part = MeteorSpawner.findPlotMeteor(plot)
-                    if part then
+                if p and hrp then
+                    local target = MeteorSpawner.findNearest(hrp.Position, 16)
+                    if target then
                         local _, dmg = MeteorDamage.toolAndDmg(p)
-                        MeteorSpawner.damagePlot(player, p, part, dmg, remotes)
+                        if p.ownedPasses.super_magnet then
+                            dmg = math.floor(dmg * 1.35)
+                        end
+                        MeteorSpawner.damageAny(player, p, target, dmg, remotes)
                     end
                 end
             end

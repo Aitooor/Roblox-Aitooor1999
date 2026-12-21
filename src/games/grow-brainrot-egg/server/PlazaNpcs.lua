@@ -9,12 +9,12 @@ local v, rgb = Vector3.new, Color3.fromRGB
 local idleConn: RBXScriptConnection? = nil
 
 local SPOTS = {
-    { id = "1", name = "NpcTools", pos = v(-22, 4.2, -21), text = "UPGRADE!", color = rgb(82, 232, 255) },
-    { id = "2", name = "NpcEggs", pos = v(22, 4.2, -21), text = "HATCH!", color = rgb(82, 255, 168) },
-    { id = "3", name = "NpcWheel", pos = v(-22, 4.2, 21), text = "SPIN!", color = rgb(255, 206, 56) },
-    { id = "4", name = "NpcAvatars", pos = v(22, 4.2, 21), text = "SKINS!", color = rgb(255, 96, 198) },
-    { id = "5", name = "NpcRebirth", pos = v(6.5, 4.2, 35), text = "REBIRTH!", color = rgb(188, 112, 255) },
-    { id = "6", name = "NpcFuse", pos = v(-6.5, 4.2, -35), text = "FUSE x3!", color = rgb(255, 196, 64) },
+    { id = "1", name = "NpcTools", pos = v(-21, 4.9, 4), text = "UPGRADE!", color = rgb(82, 232, 255) },
+    { id = "2", name = "NpcEggs", pos = v(23, 4.9, -12), text = "HATCH!", color = rgb(82, 255, 168) },
+    { id = "3", name = "NpcWheel", pos = v(-21, 4.9, 16), text = "SPIN!", color = rgb(255, 206, 56) },
+    { id = "4", name = "NpcAvatars", pos = v(23, 4.9, 10), text = "SKINS!", color = rgb(255, 96, 198) },
+    { id = "5", name = "NpcRebirth", pos = v(6, 4.9, -24), text = "REBIRTH!", color = rgb(188, 112, 255) },
+    { id = "6", name = "NpcFuse", pos = v(-21, 4.9, -8), text = "FUSE x3!", color = rgb(255, 196, 64) },
 }
 
 local function addGreeting(npc: Model, text: string, color: Color3)

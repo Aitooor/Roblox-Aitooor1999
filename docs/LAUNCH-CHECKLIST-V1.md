@@ -3,7 +3,7 @@
 ## 1. Experience & Account Summary
 
 - **Owner:** `Aitooor1999` (`UserId: 9648253642`) — personal account only.
-- **Current Build:** `v2.1.0-beta1` (`src/games/grow-brainrot-egg/shared/Version.lua`).
+- **Current Build:** `v3.0.0-alpha1` (`src/games/grow-brainrot-egg/shared/Version.lua`).
 - **DEV Experience:** `Grow a Brainrot Egg! [☄️ METEOR] DEV`
   - `universeId`: `10791950585`
   - `placeId`: `92895541223483`

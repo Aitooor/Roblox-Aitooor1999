@@ -21,7 +21,12 @@ function RetentionEvents.start(remotes: { [string]: RemoteEvent })
         while true do
             local c, remaining, featured = Climates.at(workspace:GetServerTimeNow())
             current = c
-            Lighting.Ambient = Color3.fromRGB(c.color[1] * 0.45, c.color[2] * 0.45, c.color[3] * 0.45)
+            -- Keep warm sunny daylight; only apply subtle shift without washing the ground pink.
+            Lighting.ColorShift_Top = Color3.fromRGB(
+                math.floor(255 * 0.72 + c.color[1] * 0.28),
+                math.floor(244 * 0.72 + c.color[2] * 0.28),
+                math.floor(214 * 0.72 + c.color[3] * 0.28)
+            )
             remotes.ClimateSync:FireAllClients({
                 id = c.id,
                 nameKey = c.nameKey,

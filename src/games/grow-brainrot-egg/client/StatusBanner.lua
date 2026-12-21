@@ -39,6 +39,7 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (
     local purple, sz = Color3.fromRGB(84, 52, 168), UDim2.fromOffset(118, 30)
     local tpBtn = UiTheme.pillButton(row, "🏠 " .. t("plot"), purple, UDim2.new(), sz)
     tpBtn.Name, tpBtn.LayoutOrder, tpBtn.TextScaled, tpBtn.TextSize = "TeleportPlotBtn", 3, false, 14
+    tpBtn.Visible = false
     tpBtn.Activated:Connect(function()
         onTeleport(nextDest)
         nextDest = if nextDest == "plot" then "plaza" else "plot"

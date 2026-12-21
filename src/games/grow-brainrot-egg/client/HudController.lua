@@ -1,5 +1,5 @@
 --!strict
--- Glossy arcade HUD stat pills (clean vector badges, zero OS emojis) and Boss HP bar.
+-- Ultra-clean kids HUD: Coins pill + subtle CPS badge + Boss HP bar (hidden when no Boss).
 
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
@@ -23,7 +23,7 @@ local function makePill(p: Instance, col: Color3, rim: Color3, pos: UDim2, icon:
     local pill = Instance.new("Frame")
     pill.Size, pill.AnchorPoint = UDim2.fromOffset(212, 48), Vector2.new(0.5, 0)
     pill.Position, pill.BackgroundColor3, pill.ClipsDescendants, pill.Parent = pos, col, true, p
-    UiTheme.corner(pill, 14)
+    UiTheme.corner(pill, 16)
     UiTheme.stroke(pill, rim, 2.5)
     UiTheme.gloss(pill, col)
     UiIcons.badge(pill, icon, UDim2.fromOffset(30, 30), UDim2.fromOffset(8, 9))
@@ -40,14 +40,14 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
     UiTheme.responsiveScale(gui)
 
-    local coinsLbl = makePill(gui, rgb(168, 112, 18), UiTheme.GOLD, UDim2.new(0.5, -114, 0, 14), "coins", "75")
-    local cpsLbl = makePill(gui, rgb(22, 118, 86), UiTheme.GREEN, UDim2.new(0.5, 114, 0, 14), "cps", "+0 | R0")
+    local coinsLbl = makePill(gui, rgb(186, 128, 22), UiTheme.GOLD, UDim2.new(0.5, -112, 0, 14), "coins", "75")
+    local cpsLbl = makePill(gui, rgb(32, 142, 92), UiTheme.GREEN, UDim2.new(0.5, 112, 0, 14), "cps", "+0 | R0")
 
     local boss = Instance.new("Frame")
-    boss.Size, boss.AnchorPoint = UDim2.fromOffset(412, 34), Vector2.new(0.5, 0)
-    boss.Position, boss.BackgroundColor3, boss.ClipsDescendants, boss.Parent =
-        UDim2.new(0.5, 0, 0, 72), UiTheme.BG_DARK, true, gui
-    UiTheme.corner(boss, 11)
+    boss.Name, boss.Size, boss.AnchorPoint = "BossBar", UDim2.fromOffset(412, 34), Vector2.new(0.5, 0)
+    boss.Position, boss.BackgroundColor3, boss.ClipsDescendants = UDim2.new(0.5, 0, 0, 72), UiTheme.BG_DARK, true
+    boss.Visible, boss.Parent = false, gui
+    UiTheme.corner(boss, 12)
     UiTheme.stroke(boss, rgb(255, 76, 178), 2.5)
     local fill = Instance.new("Frame")
     fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent =
@@ -73,11 +73,15 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
         end,
         setBoss = function(b: any)
             local active = b.active and b.maxHp > 0
-            fill.Size = UDim2.fromScale(if active then math.clamp(b.hp / b.maxHp, 0, 1) else 0, 1)
-            local hpTxt = NumberFormat.compact(b.hp) .. "/" .. NumberFormat.compact(b.maxHp)
-            bossTxt.Text = if active
-                then t("boss_title") .. " " .. hpTxt
-                else t("boss_soon") .. " " .. tostring(b.timeLeft or 0) .. "s"
+            boss.Visible = active
+            if active then
+                fill.Size = UDim2.fromScale(math.clamp(b.hp / b.maxHp, 0, 1), 1)
+                bossTxt.Text = t("boss_title")
+                    .. " "
+                    .. NumberFormat.compact(b.hp)
+                    .. "/"
+                    .. NumberFormat.compact(b.maxHp)
+            end
         end,
     }
 end

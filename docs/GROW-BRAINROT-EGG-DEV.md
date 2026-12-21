@@ -111,6 +111,19 @@ default localized name. The universe display name is the player-facing title.
   live in Roblox Studio with screenshots (`0` `GrowBrainrotEgg` errors), and
   generated clean storefront PNGs (`assets/storefront/thumbnail_1.png` &
   `icon.png`).
+- `v3.0.0-alpha1` total kid-friendly redesign: sunny stylized daylight
+  (`CosmicLighting`: `GlobalShadows = true`, `ShadowSoftness = 0.25`, clean
+  sky `StarCount = 0`, no pink climate wash in `RetentionEvents`),
+  non-destructive `MeshHelper` multi-part colors, real `Workspace.Terrain`
+  island with 3D grass, sand, ocean, and wooden bridges (`TerrainIsland`),
+  side-placed chests (`ChestService`), clean no-black-box floating signs
+  (`WorldPrimitives`), 100% physical floor pads (`FloorPads`, `FloorPadActions`,
+  `ZoneGates`), open-world `MeadowMeteors` + free proximity `AutoSmash`
+  (active tap = `x2` crit), animated ground `GuideBeam`, and ultra-clean
+  3-button HUD (`MASCOTAS`, `AVATARES`, `TIENDA`; Boss bar hidden when idle).
+  Note: open Studio was connected to cloud DEV (`92895541223483`, older v0.5
+  snapshot); open rebuilt `projects/grow-brainrot-egg.rbxl` locally to run
+  live `v3.0.0-alpha1` visual QA & publish to DEV.
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG
