@@ -1,0 +1,134 @@
+{
+  "name": "GrowBrainrotEgg",
+  "tree": {
+    "$className": "DataModel",
+
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Framework": {
+        "$className": "Folder",
+        "Core": { "$path": "../src/framework/core" },
+        "Platform": { "$path": "../src/framework/platform/shared" },
+        "Capability": {
+          "$className": "Folder",
+          "Economy": { "$path": "../src/framework/capabilities/Economy/shared" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/shared" },
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/shared" },
+          "OfflineEarnings": { "$path": "../src/framework/capabilities/OfflineEarnings/shared" },
+          "Rebirth": { "$path": "../src/framework/capabilities/Rebirth/shared" },
+          "Plots": { "$path": "../src/framework/capabilities/Plots/shared" },
+          "Weather": { "$path": "../src/framework/capabilities/Weather/shared" },
+          "BossBar": { "$path": "../src/framework/capabilities/BossBar/shared" },
+          "CollectionBook": { "$path": "../src/framework/capabilities/CollectionBook/shared" },
+          "Feedback": { "$path": "../src/framework/capabilities/Feedback/shared" },
+          "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/shared" },
+          "ScreenJuice": { "$path": "../src/framework/capabilities/ScreenJuice/shared" },
+          "Audio": { "$path": "../src/framework/capabilities/Audio/shared" },
+          "GlobalAnnounce": { "$path": "../src/framework/capabilities/GlobalAnnounce/shared" },
+          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/shared" },
+          "Locale": { "$path": "../src/framework/capabilities/Locale/shared" },
+          "SemVer": { "$path": "../src/framework/capabilities/SemVer/shared" },
+          "Ui": { "$path": "../src/framework/capabilities/Ui/shared" },
+          "Hud": { "$path": "../src/framework/capabilities/Hud/shared" },
+          "MorphR15": { "$path": "../src/framework/capabilities/MorphR15/shared" },
+          "Auras": { "$path": "../src/framework/capabilities/Auras/shared" },
+          "PlayerTags": { "$path": "../src/framework/capabilities/PlayerTags/shared" },
+          "RobuxFallback": { "$path": "../src/framework/capabilities/RobuxFallback/shared" },
+          "RobuxStore": { "$path": "../src/framework/capabilities/RobuxStore/shared" },
+          "FlashSale": { "$path": "../src/framework/capabilities/FlashSale/shared" },
+          "GiftShop": { "$path": "../src/framework/capabilities/GiftShop/shared" },
+          "SeasonPass": { "$path": "../src/framework/capabilities/SeasonPass/shared" },
+          "SpinWheel": { "$path": "../src/framework/capabilities/SpinWheel/shared" },
+          "PlaytimeRewards": { "$path": "../src/framework/capabilities/PlaytimeRewards/shared" },
+          "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/shared" },
+          "Codes": { "$path": "../src/framework/capabilities/Codes/shared" },
+          "Trading": { "$path": "../src/framework/capabilities/Trading/shared" }
+        }
+      },
+      "Games": { "$className": "Folder", "GrowBrainrotEgg": { "$path": "../src/games/grow-brainrot-egg/shared" } }
+    },
+
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": {
+        "$className": "Folder",
+        "Platform": { "$path": "../src/framework/platform/server" },
+        "Capability": {
+          "$className": "Folder",
+          "Economy": { "$path": "../src/framework/capabilities/Economy/server" },
+          "Progress": { "$path": "../src/framework/capabilities/Progress/server" },
+          "Persistence": { "$path": "../src/framework/capabilities/Persistence/server" },
+          "OfflineEarnings": { "$path": "../src/framework/capabilities/OfflineEarnings/server" },
+          "Rebirth": { "$path": "../src/framework/capabilities/Rebirth/server" },
+          "Plots": { "$path": "../src/framework/capabilities/Plots/server" },
+          "Weather": { "$path": "../src/framework/capabilities/Weather/server" },
+          "BossBar": { "$path": "../src/framework/capabilities/BossBar/server" },
+          "CollectionBook": { "$path": "../src/framework/capabilities/CollectionBook/server" },
+          "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/server" },
+          "ScreenJuice": { "$path": "../src/framework/capabilities/ScreenJuice/server" },
+          "Audio": { "$path": "../src/framework/capabilities/Audio/server" },
+          "GlobalAnnounce": { "$path": "../src/framework/capabilities/GlobalAnnounce/server" },
+          "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/server" },
+          "Hud": { "$path": "../src/framework/capabilities/Hud/server" },
+          "MorphR15": { "$path": "../src/framework/capabilities/MorphR15/server" },
+          "Auras": { "$path": "../src/framework/capabilities/Auras/server" },
+          "RobuxStore": { "$path": "../src/framework/capabilities/RobuxStore/server" },
+          "FlashSale": { "$path": "../src/framework/capabilities/FlashSale/server" },
+          "GiftShop": { "$path": "../src/framework/capabilities/GiftShop/server" },
+          "SeasonPass": { "$path": "../src/framework/capabilities/SeasonPass/server" },
+          "SpinWheel": { "$path": "../src/framework/capabilities/SpinWheel/server" },
+          "PlaytimeRewards": { "$path": "../src/framework/capabilities/PlaytimeRewards/server" },
+          "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/server" },
+          "Codes": { "$path": "../src/framework/capabilities/Codes/server" },
+          "Trading": { "$path": "../src/framework/capabilities/Trading/server" }
+        }
+      },
+      "Games": { "$className": "Folder", "GrowBrainrotEgg": { "$path": "../src/games/grow-brainrot-egg/server" } }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Framework": {
+          "$className": "Folder",
+          "Platform": { "$path": "../src/framework/platform/client" },
+          "Capability": {
+            "$className": "Folder",
+            "OfflineEarnings": { "$path": "../src/framework/capabilities/OfflineEarnings/client" },
+            "Plots": { "$path": "../src/framework/capabilities/Plots/client" },
+            "Weather": { "$path": "../src/framework/capabilities/Weather/client" },
+            "BossBar": { "$path": "../src/framework/capabilities/BossBar/client" },
+            "CollectionBook": { "$path": "../src/framework/capabilities/CollectionBook/client" },
+            "Feedback": { "$path": "../src/framework/capabilities/Feedback/client" },
+            "FloatingText": { "$path": "../src/framework/capabilities/FloatingText/client" },
+            "ScreenJuice": { "$path": "../src/framework/capabilities/ScreenJuice/client" },
+            "Audio": { "$path": "../src/framework/capabilities/Audio/client" },
+            "GlobalAnnounce": { "$path": "../src/framework/capabilities/GlobalAnnounce/client" },
+            "Leaderboard": { "$path": "../src/framework/capabilities/Leaderboard/client" },
+            "Locale": { "$path": "../src/framework/capabilities/Locale/client" },
+            "Ui": { "$path": "../src/framework/capabilities/Ui/client" },
+            "Hud": { "$path": "../src/framework/capabilities/Hud/client" },
+            "Auras": { "$path": "../src/framework/capabilities/Auras/client" },
+            "RobuxStore": { "$path": "../src/framework/capabilities/RobuxStore/client" },
+            "FlashSale": { "$path": "../src/framework/capabilities/FlashSale/client" },
+            "GiftShop": { "$path": "../src/framework/capabilities/GiftShop/client" },
+            "SeasonPass": { "$path": "../src/framework/capabilities/SeasonPass/client" },
+            "SpinWheel": { "$path": "../src/framework/capabilities/SpinWheel/client" },
+            "PlaytimeRewards": { "$path": "../src/framework/capabilities/PlaytimeRewards/client" },
+            "DailyRewards": { "$path": "../src/framework/capabilities/DailyRewards/client" },
+            "Codes": { "$path": "../src/framework/capabilities/Codes/client" },
+            "Trading": { "$path": "../src/framework/capabilities/Trading/client" }
+          }
+        },
+        "Games": { "$className": "Folder", "GrowBrainrotEgg": { "$path": "../src/games/grow-brainrot-egg/client" } }
+      }
+    }
+  }
+}

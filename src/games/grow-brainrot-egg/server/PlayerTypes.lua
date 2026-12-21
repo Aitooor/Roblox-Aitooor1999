@@ -1,0 +1,24 @@
+--!strict
+-- Player profile type definitions for GrowBrainrotEgg.
+
+export type CreatureEntry = {
+    creatureId: string,
+    mutationId: string,
+    baseCps: number,
+}
+
+export type Profile = {
+    coins: number,
+    essences: { [string]: number },
+    ownedTools: { [string]: boolean },
+    equippedTool: string,
+    eggs: { [string]: number },
+    creatures: { CreatureEntry },
+    collection: { [string]: boolean },
+    rebirths: number,
+    totalEarned: number,
+    lastSeen: number,
+    lastHit: number,
+}
+
+return {}

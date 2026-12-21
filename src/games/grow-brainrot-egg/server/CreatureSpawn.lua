@@ -1,0 +1,41 @@
+--!strict
+-- Spawns procedural 3D Brainrot creature displays on a player's plot lane.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
+local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
+local PlotBuilder = require(script.Parent.PlotBuilder)
+
+local CreatureSpawn = {}
+
+function CreatureSpawn.place(player: Player, b: Brainrots.Brainrot, mut: Mutations.Mutation, count: number)
+    local plot = PlotBuilder.assign(player)
+    if not plot then
+        return
+    end
+    local idx = math.min(count, 12)
+    local pos = plot.laneStart + Vector3.new(((idx - 1) % 4) * 5.2, 0, math.floor((idx - 1) / 4) * 5.2)
+    local body = Instance.new("Part")
+    body.Name = "Brainrot_" .. b.id
+    body.Size = Vector3.new(2.4, 2.4, 2.4)
+    body.Position = pos
+    body.Anchored = true
+    body.Color = Color3.fromRGB(b.color[1], b.color[2], b.color[3])
+    body.Material = if mut.id == "normal" then Enum.Material.SmoothPlastic else Enum.Material.Neon
+    body.Parent = plot.folder
+    local bb = Instance.new("BillboardGui")
+    bb.Size = UDim2.fromOffset(120, 32)
+    bb.StudsOffset = Vector3.new(0, 2.4, 0)
+    bb.Parent = body
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.fromScale(1, 1)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(mut.color[1], mut.color[2], mut.color[3])
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextScaled = true
+    lbl.Text = b.name
+    lbl.Parent = bb
+end
+
+return CreatureSpawn

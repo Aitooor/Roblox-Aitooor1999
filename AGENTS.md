@@ -34,6 +34,12 @@ complete Roblox games from composable capabilities, plus the games built with it
 11. Before deleting or replacing something destructive, **make a backup (git)** and say so.
 12. **Do NOT touch `E:\Aitor\Roblox`** or any `Aura67 Games` Roblox places (`78512411467281`,
     `90894382439911`) from this repository.
+13. **Dual-experience convention (Prod + DEV):** Every new experience built in this repository
+    MUST have **two** Roblox experiences under **`Aitooor1999`**:
+    - Production: `<Experience Title>` (config in `projects/<slug>.publish.json`)
+    - Development: `<Experience Title> DEV` (config in `projects/<slug>-dev.publish.json`)
+    All iterative development, Studio saves, and playtesting happen on the **` DEV`** experience
+    first; only verified releases promote to Production.
 
 ## Toolchain
 

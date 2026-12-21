@@ -59,3 +59,7 @@
 1. Check existing capabilities in `src/framework/` before building any UI or system.
 2. When a reusable capability is missing, extract it as a short (`<= 100` lines) SOLID module in `src/framework/` with a pure `shared/` test.
 3. Store Studio place files (`.rbxl` / `.rbxlx`) in `projects/` (tracked in Git).
+4. **Dual-experience rule (Prod + ` DEV`):** Every new experience under `Aitooor1999` gets two Roblox experiences:
+   - **Production:** `<Experience Title>` (`projects/<slug>.publish.json`)
+   - **Development:** `<Experience Title> DEV` (`projects/<slug>-dev.publish.json`)
+   All iteration, Studio saves, and playtests run on ` DEV` first; only verified builds promote to Production.
