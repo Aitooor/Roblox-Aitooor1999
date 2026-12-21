@@ -13,7 +13,24 @@ return function(plot: any, name: string, i: number, mut: any): Part
     local landing = part.Position
     part.Position += Vector3.new(0, 32, 0)
     part.CanCollide = false
+    local left = Instance.new("Attachment")
+    left.Position = Vector3.new(-1.25, 0, 0)
+    left.Parent = part
+    local right = Instance.new("Attachment")
+    right.Position = Vector3.new(1.25, 0, 0)
+    right.Parent = part
+    local trail = Instance.new("Trail")
+    trail.Attachment0 = left
+    trail.Attachment1 = right
+    trail.FaceCamera = true
+    trail.Lifetime = 0.32
+    trail.LightEmission = 1
+    trail.Color = ColorSequence.new(Color3.new(1, 1, 1), part.Color)
+    trail.Transparency = NumberSequence.new(0.1, 1)
+    trail.WidthScale = NumberSequence.new(1, 0)
+    trail.Parent = part
     part.Parent = plot.folder
+    game:GetService("Debris"):AddItem(trail, 1)
     local tween = game:GetService("TweenService")
     tween
         :Create(

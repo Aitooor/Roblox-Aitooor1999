@@ -29,7 +29,12 @@ function CreatureSpawn.place(player: Player, b: Brainrots.Brainrot, mut: Mutatio
     body.Anchored = true
     body.Color = Color3.fromRGB(b.color[1], b.color[2], b.color[3])
     body.Material = if mut.id == "normal" then Enum.Material.SmoothPlastic else Enum.Material.Neon
-    body.Parent = pets
+    local model = Instance.new("Model")
+    model.Name = body.Name
+    model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+    body.Parent = model
+    model.PrimaryPart = body
+    body.CanTouch = false
     body.Shape = Enum.PartType.Ball
     body.CanCollide = false
     body.CanQuery = false
@@ -46,6 +51,9 @@ function CreatureSpawn.place(player: Player, b: Brainrots.Brainrot, mut: Mutatio
     lbl.TextScaled = true
     lbl.Text = b.name
     lbl.Parent = bb
+    bb.MaxDistance = 70
+    model:AddTag("EggPlotCreature")
+    model.Parent = pets
 end
 
 function CreatureSpawn.refresh(player: Player, creatures: { any })

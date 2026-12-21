@@ -78,5 +78,6 @@ remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
 end)
 
 require(script.Parent.HatchReveal)(hud.gui, remotes.Hatched)
+require(script.Parent.PetMotion)()
 HitFeedback.start(remotes)
 TutorialFlow.start(hud.gui)

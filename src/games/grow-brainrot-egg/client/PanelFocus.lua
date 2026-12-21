@@ -30,6 +30,10 @@ function Focus.restore(grid: ScrollingFrame, order: number?)
             end
         end
     end
+    local shell = grid.Parent
+    if not closest and shell then
+        closest = shell:FindFirstChildWhichIsA("TextButton")
+    end
     if closest and grid:IsDescendantOf(game) then
         gui.SelectedObject = closest
     end

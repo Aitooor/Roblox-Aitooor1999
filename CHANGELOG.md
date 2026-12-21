@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Nearby visible creatures hop locally as a unit. Falling meteors leave a short trail in their mutation color.
+
+- Gamepad Y toggles the tools menu. LB and RB cycle through the seven tabs, B closes the panel, and focus stays inside the panel even on read-only tabs.
+
 - Grow a Brainrot Egg now has 12 locales for the core HUD, tutorial, egg controls, daily rewards and season cards. Claimed rewards are distinct from equipped items.
 
 - The plaza now has evening lighting, stars, soft bloom and mutation-colored meteor bursts. Modal updates restore the selected controller button.

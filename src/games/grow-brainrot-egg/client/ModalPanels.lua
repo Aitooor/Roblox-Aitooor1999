@@ -2,7 +2,6 @@
 local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local ModalRender = require(script.Parent.ModalRender)
@@ -51,25 +50,19 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         focus.restore(grid, order)
     end
 
-    UserInputService.InputBegan:Connect(function(input: InputObject, gpe: boolean)
-        if
-            not gpe
-            and currentTab
-            and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB)
-        then
-            close()
-        end
-    end)
-
+    local function open(tab: string)
+        require(script.Parent.EggControls).stop()
+        grid.CanvasPosition = Vector2.zero
+        currentTab = tab
+        GuiService.SelectedObject = nil
+        shell.Visible = true
+        render(tab)
+    end
+    require(script.Parent.PanelInput).bind(shell, function()
+        return currentTab
+    end, open, close)
     return {
-        open = function(tab: string)
-            require(script.Parent.EggControls).stop()
-            grid.CanvasPosition = Vector2.zero
-            currentTab = tab
-            GuiService.SelectedObject = nil
-            shell.Visible = true
-            render(tab)
-        end,
+        open = open,
         updateState = function(s: any)
             if currentTab == "rewards" and require(script.Parent.SeasonCards).unchanged(lastState, s) then
                 lastState = s
