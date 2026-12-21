@@ -1,15 +1,25 @@
 --!strict
 local Http = game:GetService("HttpService")
 local studio = game:GetService("RunService"):IsStudio()
-local store = game:GetService("DataStoreService"):GetDataStore(if studio then "EggStudio_v1" else "Egg_v1")
+local storeOk, storeOrErr = pcall(function()
+    return game:GetService("DataStoreService"):GetDataStore(if studio then "EggStudio_v1" else "Egg_v1")
+end)
+local store: DataStore? = if storeOk then storeOrErr else nil
+if not store then
+    warn("Egg profile DataStore unavailable (memory-only mode):", storeOrErr)
+end
 local Storage = {}
 local leases: { [Player]: string } = {}
 local busy: { [Player]: boolean } = {}
 
 local function update(player: Player, transform: any): any
+    local activeStore = store
+    if not activeStore then
+        return nil
+    end
     for attempt = 1, 3 do
         local ok, value = pcall(function()
-            return store:UpdateAsync("user_" .. player.UserId, transform)
+            return activeStore:UpdateAsync("user_" .. player.UserId, transform)
         end)
         if ok then
             return value

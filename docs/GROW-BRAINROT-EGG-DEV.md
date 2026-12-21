@@ -47,6 +47,17 @@ default localized name. The universe display name is the player-facing title.
   state refreshes on every tab. Physical controller testing is pending.
 - Free Creator Store audio loaded in DEV. Music paused and resumed with
   the HUD button. Hit pitch rose from 1 to 1.11 over three simulated hits.
+- Exported Glitch Overlord (`6.rbxm`, 574 KB) and Galaxy Dragon Knight
+  (`7.rbxm`, 595 KB) via `generate_avatar` (`npc`, `dynamicHead=false`) and
+  saved all 7 rigs (`1`..`7`) to `ReplicatedStorage.SkinsR15` in DEV (v32).
+- `v0.6.0-beta` live Studio Play QA passed on the rebuilt local `.rbxl`:
+  Cosmic Plaza, Boss Arena ring, neon bridges (`PLOT 1`..`6`), stalls
+  (`TOOLS`, `EGGS`, `FUSE`, `AVATARS`, `REBIRTH`, `SPIN WHEEL`), 12 prompts
+  with `OpenTab` attributes, Spanish HUD, and all 7 R15 skins (`6` and `7`
+  visually verified upright, R15 `HipHeight` 3.10 and 2.75).
+- Fixed `ProfileStorage.lua` to wrap `DataStoreService:GetDataStore` in
+  `pcall`, enabling unpublished local `.rbxl` files to run in memory-only
+  mode instead of crashing bootstrap.
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG
