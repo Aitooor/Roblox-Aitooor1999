@@ -2,9 +2,9 @@
 -- SemVer 2.0.0 version metadata for Grow a Brainrot Egg! [METEOR].
 
 return {
-    MAJOR = 0,
-    MINOR = 9,
+    MAJOR = 1,
+    MINOR = 0,
     PATCH = 0,
-    PRERELEASE = "beta",
-    LABEL = "0.9.0-beta",
+    PRERELEASE = "rc1",
+    LABEL = "1.0.0-rc1",
 }

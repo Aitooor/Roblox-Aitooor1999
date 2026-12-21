@@ -52,6 +52,7 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         fuseStacks = FusionRules.groupStacks(p.creatures),
         quests = Quests.summary(p, now),
         mastery = MasteryCatalog.summary(p),
+        chestClaims = p.chestClaims,
         toolEnchant = p.toolEnchant,
     }
 end

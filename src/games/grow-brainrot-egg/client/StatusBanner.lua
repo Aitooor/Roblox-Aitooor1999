@@ -1,6 +1,10 @@
 --!strict
--- Live mutant weather pill, active boost timers, and 1-click PLOT/PLAZA teleport.
+-- Live mutant weather pill, active boost timers, friend bonus, and 1-click PLOT/PLAZA teleport.
 
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local FriendBoost = require(ReplicatedStorage.Games.GrowBrainrotEgg.FriendBoost)
 local NumberFormat = require(script.Parent.NumberFormat)
 local UiTheme = require(script.Parent.UiTheme)
 
@@ -19,15 +23,12 @@ end
 
 function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (string) -> ()): any
     local row = Instance.new("Frame")
-    row.Name, row.BackgroundTransparency = "StatusBanner", 1
-    row.Size = UDim2.fromOffset(560, 32)
+    row.Name, row.BackgroundTransparency, row.Size = "StatusBanner", 1, UDim2.fromOffset(560, 32)
     row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 114), gui
 
     local list = Instance.new("UIListLayout")
-    list.FillDirection = Enum.FillDirection.Horizontal
-    list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    list.VerticalAlignment = Enum.VerticalAlignment.Center
-    list.Padding, list.Parent = UDim.new(0, 8), row
+    list.FillDirection, list.Padding, list.Parent = Enum.FillDirection.Horizontal, UDim.new(0, 8), row
+    list.HorizontalAlignment, list.VerticalAlignment = Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
 
     local weatherLbl = makePill(row, 1, UiTheme.BG_DARK, UiTheme.BORDER)
     weatherLbl.Text = "☀️ " .. t("climate_clear")
@@ -35,13 +36,8 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (
     boostLbl.TextColor3, boostLbl.Visible = UiTheme.GOLD, false
 
     local nextDest = "plot"
-    local tpBtn = UiTheme.pillButton(
-        row,
-        "🏠 " .. t("plot"),
-        Color3.fromRGB(84, 52, 168),
-        UDim2.new(),
-        UDim2.fromOffset(118, 30)
-    )
+    local purple, sz = Color3.fromRGB(84, 52, 168), UDim2.fromOffset(118, 30)
+    local tpBtn = UiTheme.pillButton(row, "🏠 " .. t("plot"), purple, UDim2.new(), sz)
     tpBtn.Name, tpBtn.LayoutOrder, tpBtn.TextScaled, tpBtn.TextSize = "TeleportPlotBtn", 3, false, 14
     tpBtn.Activated:Connect(function()
         onTeleport(nextDest)
@@ -53,12 +49,16 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (
     local function refreshBoost()
         local now = os.clock()
         local cLeft, lLeft = math.max(0, math.floor(coinEnd - now)), math.max(0, math.floor(luckEnd - now))
+        local friends = (Players.LocalPlayer:GetAttribute("FriendsInServer") :: number?) or 0
         local parts: { string } = {}
         if cLeft > 0 then
             table.insert(parts, "⚡2x " .. NumberFormat.timer(cLeft))
         end
         if lLeft > 0 then
             table.insert(parts, "🍀 " .. NumberFormat.timer(lLeft))
+        end
+        if friends > 0 then
+            table.insert(parts, "👥 " .. FriendBoost.label(friends))
         end
         boostLbl.Visible = #parts > 0
         if #parts > 0 then
@@ -68,9 +68,7 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (
     task.spawn(function()
         while row.Parent do
             task.wait(1)
-            if boostLbl.Visible then
-                refreshBoost()
-            end
+            refreshBoost()
         end
     end)
 
@@ -79,8 +77,7 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, onTeleport: (
             if type(climate) ~= "table" then
                 return
             end
-            local name = t(climate.nameKey or "climate_clear")
-            local mult = tonumber(climate.mult) or 1
+            local name, mult = t(climate.nameKey or "climate_clear"), tonumber(climate.mult) or 1
             local prefix = if climate.id == "clear" then "☀️ " else "⚡ "
             weatherLbl.Text = prefix .. string.upper(name) .. (if mult > 1 then " x" .. tostring(mult) else "")
             local c = climate.color

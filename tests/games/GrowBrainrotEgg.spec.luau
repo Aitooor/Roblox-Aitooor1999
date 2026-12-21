@@ -12,7 +12,7 @@ local Mutations = require("../../src/games/grow-brainrot-egg/shared/Mutations")
 local Tools = require("../../src/games/grow-brainrot-egg/shared/Tools")
 local Version = require("../../src/games/grow-brainrot-egg/shared/Version")
 
-assert(Version.LABEL == "0.9.0-beta", "expected SemVer 0.9.0-beta")
+assert(Version.LABEL == "1.0.0-rc1", "expected SemVer 1.0.0-rc1")
 assert(#Mutations.list() == 7, "expected 7 mutations")
 assert(#Brainrots.list() == 20, "expected 20 brainrot creatures")
 assert(#Eggs.list() == 5, "expected 5 eggs")
@@ -76,4 +76,4 @@ for index, locale in string.split("en-US es-ES pt-BR fr-FR de-DE it-IT ru-RU ja-
         string.split("COINS MONEDAS MOEDAS PIÈCES MÜNZEN MONETE МОНЕТЫ コイン 코인 金币 KOIN ALTIN", " ")
     assert(LocalePack.t(string.upper(locale), "coins") == coins[index], locale)
 end
-assert(LocalePack.t(nil, "missing") == "missing")
+assert(LocalePack.t(nil, "missing") == "missing", "missing locale key fallback")

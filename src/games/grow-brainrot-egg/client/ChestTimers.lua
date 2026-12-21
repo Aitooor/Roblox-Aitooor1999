@@ -1,0 +1,73 @@
+--!strict
+-- Live 3D BillboardGui countdown labels for plaza FreeChest and VipChest.
+
+local LocalizationService = game:GetService("LocalizationService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local ChestRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.ChestRules)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+local NumberFormat = require(script.Parent.NumberFormat)
+
+local ChestTimers = {}
+
+local CHEST_PARTS = {
+    { part = "FreeChest", id = "free_chest" },
+    { part = "VipChest", id = "vip_chest" },
+}
+local COLOR_READY = Color3.fromRGB(82, 255, 168)
+local COLOR_WAIT = Color3.fromRGB(255, 212, 68)
+
+local started = false
+local chestClaims: { [string]: number } = {}
+
+local function findLabel(partName: string): TextLabel?
+    local world = Workspace:FindFirstChild("BrainrotWorld")
+    local body = if world then world:FindFirstChild(partName) else nil
+    local gui = if body then body:FindFirstChildWhichIsA("BillboardGui") else nil
+    return if gui then gui:FindFirstChildWhichIsA("TextLabel") else nil
+end
+
+local function refreshLabels()
+    local locale = LocalizationService.RobloxLocaleId
+    local now = os.time()
+    for _, entry in ipairs(CHEST_PARTS) do
+        local lbl = findLabel(entry.part)
+        local spec = ChestRules.byId(entry.id)
+        if lbl and spec then
+            local left = ChestRules.timeLeft(chestClaims[entry.id], now, spec.cooldown)
+            local title = LocalePack.t(locale, entry.id)
+            if left <= 0 then
+                lbl.Text = `{title} • {LocalePack.t(locale, "chest_ready")}`
+                lbl.TextColor3 = COLOR_READY
+            else
+                lbl.Text = `{title} • {NumberFormat.timer(left)}`
+                lbl.TextColor3 = COLOR_WAIT
+            end
+        end
+    end
+end
+
+function ChestTimers.start(remotes: { [string]: RemoteEvent })
+    if started then
+        return
+    end
+    started = true
+    local sync = remotes.StateSync
+    if sync then
+        sync.OnClientEvent:Connect(function(state: any)
+            if type(state) == "table" and type(state.chestClaims) == "table" then
+                chestClaims = state.chestClaims
+                refreshLabels()
+            end
+        end)
+    end
+    task.spawn(function()
+        while true do
+            refreshLabels()
+            task.wait(1)
+        end
+    end)
+end
+
+return ChestTimers

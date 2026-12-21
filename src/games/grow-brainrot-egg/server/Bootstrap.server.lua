@@ -11,6 +11,7 @@ local AutoSmash = require(script.Parent.AutoSmash)
 local ChestService = require(script.Parent.ChestService)
 local EnchantService = require(script.Parent.EnchantService)
 local FriendBoostService = require(script.Parent.FriendBoostService)
+local FunnelTracker = require(script.Parent.FunnelTracker)
 local FusionService = require(script.Parent.FusionService)
 local GiftService = require(script.Parent.GiftService)
 local MasteryService = require(script.Parent.MasteryService)
@@ -42,6 +43,7 @@ if ga and type(ga.broadcast) == "function" then
 end
 
 PlayerState.start(remotes)
+FunnelTracker.start()
 FriendBoostService.start()
 ChestService.start(bossCenter, remotes)
 EnchantService.start(remotes, announceFn)

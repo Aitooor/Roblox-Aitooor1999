@@ -6,11 +6,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CollectionRewards = require(ReplicatedStorage.Games.GrowBrainrotEgg.CollectionRewards)
 local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
+local FriendBoost = require(ReplicatedStorage.Games.GrowBrainrotEgg.FriendBoost)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local PlayerTypes = require(script.Parent.PlayerTypes)
 
 export type Profile = PlayerTypes.Profile
 
+local FriendBoostService = require(script.Parent.FriendBoostService)
 local Storage = require(script.Parent.ProfileStorage)
 local newProfile = require(script.Parent.NewProfile)
 local snapshot = require(script.Parent.ProfileSnapshot)
@@ -18,13 +20,14 @@ local PlayerState = {}
 local profiles: { [Player]: Profile } = {}
 local remotesRef: { [string]: RemoteEvent }? = nil
 
-function PlayerState.luck(p: Profile): number
+function PlayerState.luck(p: Profile, friendCount: number?): number
     local base = if p.ownedPasses.x4_luck then 4 elseif p.ownedPasses.x2_luck then 2 else 1
     local boost = if os.time() < p.luckBoostUntil then 10 else 1
-    return base * boost * CollectionRewards.luckMultiplier(p.claimedMilestones) * EnchantRules.luckMult(p.toolEnchant)
+    local mult = CollectionRewards.luckMultiplier(p.claimedMilestones) * EnchantRules.luckMult(p.toolEnchant)
+    return base * boost * mult * FriendBoost.luckMultiplier(friendCount or 0)
 end
 
-function PlayerState.cpsOf(p: Profile): number
+function PlayerState.cpsOf(p: Profile, friendCount: number?): number
     local total = 0
     for _, c in ipairs(p.creatures) do
         total += MeteorMath.creatureCps(c.baseCps, 1, p.rebirths)
@@ -38,7 +41,9 @@ function PlayerState.cpsOf(p: Profile): number
     elseif os.time() < p.coinBoostUntil then
         mult *= 5
     end
-    return math.floor(total * mult * EnchantRules.coinMult(p.toolEnchant))
+    return math.floor(
+        total * mult * EnchantRules.coinMult(p.toolEnchant) * FriendBoost.coinMultiplier(friendCount or 0)
+    )
 end
 
 function PlayerState.peek(player: Player): Profile?
@@ -73,7 +78,7 @@ function PlayerState.sync(player: Player)
     local p = PlayerState.get(player)
     player:SetAttribute("PlazaCoins", p.coins)
     player:SetAttribute("PlazaRebirths", p.rebirths)
-    remotesRef.StateSync:FireClient(player, snapshot(p, PlayerState.cpsOf(p)))
+    remotesRef.StateSync:FireClient(player, snapshot(p, PlayerState.cpsOf(p, FriendBoostService.count(player))))
 end
 
 function PlayerState.start(remotes: { [string]: RemoteEvent })
