@@ -1,30 +1,43 @@
 --!strict
--- Clean vector-style badge emblems (zero OS emojis) for HUD tiles and stat pills.
+-- 3D ViewportFrame sidebar icons and crisp geometric stat badges (zero OS emojis).
 
 local UiTheme = require(script.Parent.UiTheme)
+local ViewportPreview = require(script.Parent.ViewportPreview)
 
 local UiIcons = {}
 
-local BADGES: { [string]: { code: string, bg: Color3 } } = {
-    tools = { code = "PK", bg = Color3.fromRGB(36, 98, 198) },
-    eggs = { code = "EG", bg = Color3.fromRGB(28, 152, 98) },
-    fuse = { code = "FX", bg = Color3.fromRGB(168, 42, 214) },
-    book = { code = "BK", bg = Color3.fromRGB(116, 48, 198) },
-    rebirth = { code = "RB", bg = Color3.fromRGB(204, 102, 18) },
-    avatars = { code = "AV", bg = Color3.fromRGB(198, 38, 134) },
-    store = { code = "R$", bg = Color3.fromRGB(212, 146, 12) },
-    rewards = { code = "RW", bg = Color3.fromRGB(24, 154, 188) },
-    trade = { code = "TR", bg = Color3.fromRGB(52, 158, 52) },
-    coins = { code = "C", bg = Color3.fromRGB(246, 188, 24) },
-    cps = { code = "/S", bg = Color3.fromRGB(48, 206, 128) },
-    boss = { code = "B", bg = Color3.fromRGB(238, 54, 156) },
+local TILE_MODELS: { [string]: { kind: any, id: any, color: Color3 } } = {
+    tools = { kind = "tool", id = "tool", color = Color3.fromRGB(82, 232, 255) },
+    eggs = { kind = "egg", id = "egg", color = Color3.fromRGB(82, 255, 168) },
+    fuse = { kind = "crystal", id = "crystal", color = Color3.fromRGB(218, 86, 255) },
+    book = { kind = "pet", id = "pet", color = Color3.fromRGB(168, 108, 255) },
+    rebirth = { kind = "meteor", id = "meteor", color = Color3.fromRGB(255, 148, 56) },
+    avatars = { kind = "avatar", id = 7, color = Color3.fromRGB(255, 96, 198) },
+    store = { kind = "chest", id = "chest", color = Color3.fromRGB(255, 206, 56) },
+    rewards = { kind = "egg", id = "reward", color = Color3.fromRGB(64, 218, 245) },
+    trade = { kind = "pet", id = "trade", color = Color3.fromRGB(92, 224, 112) },
 }
 
+local BADGES: { [string]: { code: string, bg: Color3 } } = {
+    coins = { code = "$", bg = Color3.fromRGB(246, 188, 24) },
+    cps = { code = "+/s", bg = Color3.fromRGB(48, 206, 128) },
+    boss = { code = "!", bg = Color3.fromRGB(238, 54, 156) },
+}
+
+function UiIcons.tileIcon(parent: Instance, kind: string, size: UDim2, pos: UDim2): Instance
+    local spec = TILE_MODELS[kind]
+    if spec then
+        local vp = ViewportPreview.attach(parent, { kind = spec.kind, id = spec.id, color = spec.color }, size, pos)
+        vp.Name = "Icon3D_" .. kind
+        return vp
+    end
+    return UiIcons.badge(parent, kind, size, pos)
+end
+
 function UiIcons.badge(parent: Instance, kind: string, size: UDim2, pos: UDim2): Frame
-    local spec = BADGES[kind] or { code = "?", bg = UiTheme.BG_TOP }
+    local spec = BADGES[kind] or { code = "*", bg = UiTheme.BG_TOP }
     local frame = Instance.new("Frame")
-    frame.Name = "Icon_" .. kind
-    frame.Size, frame.Position = size, pos
+    frame.Name, frame.Size, frame.Position = "Icon_" .. kind, size, pos
     frame.BackgroundColor3, frame.ZIndex, frame.Parent = spec.bg, 3, parent
     UiTheme.corner(frame, 8)
     UiTheme.stroke(frame, Color3.new(1, 1, 1), 1.5)

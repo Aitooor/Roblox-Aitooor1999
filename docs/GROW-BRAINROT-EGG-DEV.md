@@ -101,6 +101,16 @@ default localized name. The universe display name is the player-facing title.
   auto-attacking Brainrot pets (`PetFollowCombat`, `PetDamageService`), 3D
   cinematic egg hatch (`HatchCinematic3D`), and `CRIT x3!` hits
   (`MeteorDamage`, `HitFeedback`).
+- `v2.1.0-beta1` exported all 7 sanitized 3D models to `assets/meshes/*.rbxm`
+  (`CosmicTree`, `CrystalCluster`, `RewardChest`, `BrainrotEgg`,
+  `CosmicPickaxe`, `BrainrotPet`, `MeteorRock`), added 6 animated R15 Plaza
+  shopkeeper NPCs (`PlazaNpcs`), replaced the plain boss sphere with the
+  sculpted `MeteorRock` + hollow 16-segment neon plasma rings (`BossVisual`),
+  upgraded all 9 sidebar tiles to live spinning 3D `ViewportFrame` icons
+  (`UiIcons`, `HudBar`), added `TestOpenTab` QA hook (`ModalPanels`), verified
+  live in Roblox Studio with screenshots (`0` `GrowBrainrotEgg` errors), and
+  generated clean storefront PNGs (`assets/storefront/thumbnail_1.png` &
+  `icon.png`).
 
 - [Metal Bat Hit](https://create.roblox.com/store/asset/114303603199822) by GleonoffG
 - [Rock Explosion 1](https://create.roblox.com/store/asset/112627943804905) by GleonoffG

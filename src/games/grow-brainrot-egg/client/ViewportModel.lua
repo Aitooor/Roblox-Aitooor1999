@@ -19,11 +19,16 @@ return function(kind: string, id: any, color: Color3?): Model
             return src:Clone()
         end
     end
-    local meshName = if kind == "egg"
-        then "BrainrotEgg"
-        elseif kind == "tool" then "CosmicPickaxe"
-        elseif kind == "pet" then "BrainrotPet"
-        else ""
+    local meshMap: { [string]: string } = {
+        egg = "BrainrotEgg",
+        tool = "CosmicPickaxe",
+        pet = "BrainrotPet",
+        chest = "RewardChest",
+        crystal = "CrystalCluster",
+        meteor = "MeteorRock",
+        tree = "CosmicTree",
+    }
+    local meshName = meshMap[kind] or ""
     local meshes = ReplicatedStorage:FindFirstChild("GameMeshes")
     local tpl = if meshName ~= "" and meshes then meshes:FindFirstChild(meshName) else nil
     if tpl then

@@ -3,7 +3,7 @@
 ## 1. Experience & Account Summary
 
 - **Owner:** `Aitooor1999` (`UserId: 9648253642`) — personal account only.
-- **Current Build:** `v2.0.0-beta1` (`src/games/grow-brainrot-egg/shared/Version.lua`).
+- **Current Build:** `v2.1.0-beta1` (`src/games/grow-brainrot-egg/shared/Version.lua`).
 - **DEV Experience:** `Grow a Brainrot Egg! [☄️ METEOR] DEV`
   - `universeId`: `10791950585`
   - `placeId`: `92895541223483`
@@ -54,7 +54,7 @@ Create these 12 Developer Products in Creator Dashboard under the target univers
 
 ## 4. Storefront Art Assets
 
-Status: **pending generation** (the image-generator server `gemini-nano-banana-3` returned HTTP 503 capacity unavailable during `v1.0.0-rc2` release prep). Once capacity returns, generate both assets with the prompts below and save them to:
+Status: **ready (in-engine Studio hero renders captured & cropped)** — saved under `assets/storefront/` (`thumbnail_1.png` 1920×1080, 16:9 and `icon.png` 512×512, 1:1). Optional AI-generated replacement prompts remain below if desired once image capacity returns:
 
 - **Game Icon (1:1):** `assets/storefront/icon.png`
   > Vibrant Roblox 3D-style square game icon (1:1 aspect ratio) for "Grow a Brainrot Egg!": a glowing neon cosmic galaxy egg cracking open with rainbow-purple plasma energy and a cute stylized cartoon brainrot dino/cat creature peeking out, a flaming cyan-magenta meteor streaking across a starry cosmic background, ultra-clean vibrant arcade Roblox thumbnail style, bold central focal point, NO text or letters.

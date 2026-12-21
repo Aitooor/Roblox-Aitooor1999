@@ -2,17 +2,14 @@
 local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
 local CardBuilder = require(script.Parent.CardBuilder)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local ModalRender = require(script.Parent.ModalRender)
 local ModalTabs = require(script.Parent.ModalTabs)
 local UiTheme = require(script.Parent.UiTheme)
-local clearGrid = require(script.Parent.ClearGrid)
-local focus = require(script.Parent.PanelFocus)
+local clearGrid, focus = require(script.Parent.ClearGrid), require(script.Parent.PanelFocus)
 
 local ModalPanels = {}
-
 local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
 end
@@ -37,7 +34,6 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         local btn = CardBuilder.make(grid, label, color, UDim2.fromOffset(188, 62), onClick, preview)
         btn.LayoutOrder, btn.Selectable = #grid:GetChildren(), onClick ~= nil
     end
-
     local function render(tab: string)
         local order = focus.before(grid)
         clearGrid(grid)
@@ -53,7 +49,6 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         end)
         focus.restore(grid, order)
     end
-
     open = function(tab: string)
         require(script.Parent.EggControls).stop()
         grid.CanvasPosition, currentTab, GuiService.SelectedObject, shell.Visible = Vector2.zero, tab, nil, true
@@ -68,6 +63,14 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     require(script.Parent.PanelInput).bind(shell, function()
         return currentTab
     end, open, close)
+    gui:GetAttributeChangedSignal("TestOpenTab"):Connect(function()
+        local req = gui:GetAttribute("TestOpenTab")
+        if req == "close" then
+            close()
+        elseif type(req) == "string" and req ~= "" then
+            open(req)
+        end
+    end)
     return {
         open = open,
         refresh = refresh,

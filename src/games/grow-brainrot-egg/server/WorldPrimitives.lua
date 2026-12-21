@@ -85,6 +85,7 @@ function WorldPrimitives.buildPlaza(root: Folder)
     spawn.Anchored, spawn.Transparency, spawn.Color = true, 0.55, rgb(188, 136, 255)
     spawn.Parent = root
     require(script.Parent.PlazaProps).buildPlazaStations(root)
+    require(script.Parent.PlazaNpcs).build(root)
     local scenery = require(script.Parent.WorldScenery)
     scenery.buildPlazaScenery(root)
     scenery.buildSkyIslands(root)

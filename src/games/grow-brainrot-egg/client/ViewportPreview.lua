@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 local buildModel = require(script.Parent.ViewportModel)
 
 export type PreviewSpec = {
-    kind: "avatar" | "egg" | "tool" | "pet",
+    kind: "avatar" | "egg" | "tool" | "pet" | "chest" | "crystal" | "meteor" | "tree",
     id: any,
     color: Color3?,
 }

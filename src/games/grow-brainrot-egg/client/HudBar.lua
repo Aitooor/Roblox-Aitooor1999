@@ -15,12 +15,14 @@ local function makeTile(parent: Instance, id: string, caption: string, color: Co
     UiTheme.corner(btn, 12)
     UiTheme.stroke(btn, color:Lerp(Color3.new(1, 1, 1), 0.5), 2)
     UiTheme.gloss(btn, color)
-    UiIcons.badge(btn, id, UDim2.fromOffset(26, 26), UDim2.new(0.5, -13, 0, 5))
+    UiIcons.tileIcon(btn, id, UDim2.fromOffset(32, 32), UDim2.new(0.5, -16, 0, 3))
     local lbl = Instance.new("TextLabel")
-    lbl.Size, lbl.Position = UDim2.new(1, -6, 0, 18), UDim2.new(0, 3, 1, -21)
+    lbl.Size, lbl.Position = UDim2.new(1, -6, 0, 17), UDim2.new(0, 3, 1, -20)
     lbl.BackgroundTransparency, lbl.Font, lbl.TextScaled = 1, Enum.Font.GothamBlack, true
     lbl.TextColor3, lbl.TextStrokeTransparency, lbl.ZIndex = UiTheme.TEXT, 0.25, 3
     lbl.TextStrokeColor3, lbl.Text, lbl.Parent = Color3.fromRGB(16, 10, 34), string.upper(caption), btn
+    local capLimit = Instance.new("UITextSizeConstraint")
+    capLimit.MaxTextSize, capLimit.Parent = 11, lbl
     local dot = Instance.new("Frame")
     dot.Size, dot.AnchorPoint = UDim2.fromOffset(11, 11), Vector2.new(1, 0)
     dot.Position, dot.BackgroundColor3 = UDim2.new(1, -3, 0, 3), UiTheme.GOLD

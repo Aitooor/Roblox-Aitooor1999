@@ -2,9 +2,9 @@
 -- Hybrid Mega-Meteor Boss in the central plaza: rewards all hitters + Top 3 bonus eggs.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local BossArenaVfx = require(script.Parent.BossArenaVfx)
+local BossVisual = require(script.Parent.BossVisual)
 local PlayerState = require(script.Parent.PlayerState)
 local QuestService = require(script.Parent.QuestService)
 local PlazaBoss = {}
@@ -38,13 +38,8 @@ function PlazaBoss.spawn(center: Vector3, remotes: { [string]: RemoteEvent }, re
     end
     table.clear(damageByKey)
     table.clear(playerByKey)
-    local part = Instance.new("Part")
-    part.Name, part.Shape, part.Size = "MegaMeteorBoss", Enum.PartType.Ball, Vector3.new(14, 14, 14)
-    part.Position, part.Anchored, part.Material = center + Vector3.new(0, 4.5, 0), true, Enum.Material.Neon
-    part.Color = Color3.fromRGB(255, 76, 178)
-    part:SetAttribute("IsMeteor", true)
-    part:SetAttribute("IsBoss", true)
-    part.Parent, activePart = Workspace, part
+    local part = BossVisual.create(center)
+    activePart = part
     cleanupVfx = BossArenaVfx.attach(part, center)
     reg(part, maxHp)
     broadcast(remotes)
