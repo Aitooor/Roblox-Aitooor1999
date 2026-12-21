@@ -46,6 +46,9 @@ export type Profile = {
     claimedMastery: { [string]: boolean },
     chestClaims: { [string]: number },
     toolEnchant: string,
+    giantEggEnergy: number?,
+    giantEggLevel: number?,
+    giantEggMutation: string?,
 }
 
 return {}

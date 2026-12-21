@@ -15,30 +15,36 @@ local QuestService = require(script.Parent.QuestService)
 local FloorPadActions = {}
 local rng = Random.new()
 
-function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: RemoteEvent })
+function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: RemoteEvent }, countOpt: number?)
+    local count = if countOpt == 3 then 3 else 1
     local p, price = PlayerState.get(plr), Eggs.quote(egg, workspace:GetServerTimeNow())
-    if p.coins < price then
-        remotes.ToastMsg:FireClient(plr, `Need {price - p.coins} more coins!`)
+    local total = price * count
+    if p.coins < total then
+        remotes.ToastMsg:FireClient(plr, `Need {total - p.coins} more coins!`)
         return
     end
-    p.coins -= price
+    p.coins -= total
     local luck = PlayerState.luck(p, FriendBoostService.count(plr))
-    local roll = MeteorMath.hatchRoll(egg, Brainrots.list(), Mutations.list(), function()
-        return rng:NextNumber()
-    end, luck, nil)
-    local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
-    local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
-    local sold = inventory(p, b, m)
-    p.collection[b.id] = true
-    if sold > 0 then
-        PlayerState.addCoins(plr, sold)
-    elseif #p.creatures <= 12 then
-        CreatureSpawn.place(plr, b, m, #p.creatures)
+    local results = {}
+    for _ = 1, count do
+        local roll = MeteorMath.hatchRoll(egg, Brainrots.list(), Mutations.list(), function()
+            return rng:NextNumber()
+        end, luck, nil)
+        local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
+        local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
+        local sold = inventory(p, b, m)
+        p.collection[b.id] = true
+        if sold > 0 then
+            PlayerState.addCoins(plr, sold)
+        elseif #p.creatures <= 12 then
+            CreatureSpawn.place(plr, b, m, #p.creatures)
+        end
+        p.passXp += 1
+        table.insert(results, { id = b.id, mutation = m.id, sold = sold })
     end
-    p.passXp += 1
-    QuestService.record(plr, "hatch_5", 1)
+    QuestService.record(plr, "hatch_5", count)
     FunnelTracker.step(plr, 3, "FirstEggHatched")
-    remotes.Hatched:FireClient(plr, { { id = b.id, mutation = m.id, sold = sold } })
+    remotes.Hatched:FireClient(plr, results)
     PlayerState.sync(plr)
 end
 

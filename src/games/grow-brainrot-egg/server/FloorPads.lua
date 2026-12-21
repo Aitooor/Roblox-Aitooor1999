@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
+local attachPrompts = require(script.Parent.EggPrompts)
 local FloorPadActions = require(script.Parent.FloorPadActions)
 local MeshHelper = require(script.Parent.MeshHelper)
 local FloorPads = {}
@@ -75,8 +76,11 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
         local pos = anchorPos("Pad_Egg_" .. i, eggOffsets[i] or center + v(40, 0, -22 + (i - 1) * 10))
         local c = EGG_COLORS[((i - 1) % #EGG_COLORS) + 1]
         local pad = makeRing(root, "Pad_Egg_" .. egg.id, pos, c, "HUEVO", tostring(egg.cost), "BrainrotEgg")
+        attachPrompts(pad, egg.id, egg.cost, function(p, count)
+            FloorPadActions.hatch(p, egg, remotes, count)
+        end)
         onTouch(pad, function(p)
-            FloorPadActions.hatch(p, egg, remotes)
+            FloorPadActions.hatch(p, egg, remotes, 1)
         end)
     end
     local extras = {

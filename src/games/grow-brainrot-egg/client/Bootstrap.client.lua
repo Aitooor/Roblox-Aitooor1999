@@ -20,7 +20,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
     "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions DoRebirth EquipAvatar BuyAvatar SpinWheel "
         .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
-        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets RollEnchant",
+        .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets RollEnchant FeedGiantEgg ToggleAutoSmash",
     " "
 )
 for _, name in ipairs(REMOTE_NAMES) do
@@ -34,6 +34,8 @@ local hud = HudController.build(function(tab: string)
     end
 end, function(dest: string)
     remotes.TeleportPlot:FireServer(dest)
+end, function()
+    remotes.ToggleAutoSmash:FireServer()
 end)
 modals = ModalPanels.build(hud.gui, remotes)
 

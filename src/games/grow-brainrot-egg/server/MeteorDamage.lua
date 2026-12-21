@@ -1,5 +1,5 @@
 --!strict
--- Computes tool damage and applies hit VFX, rewards, and respawn for plot meteors.
+-- Computes tool damage, server-side combo (x1..x5), live HpBar updates, and break rewards.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +12,32 @@ local FunnelTracker = require(script.Parent.FunnelTracker)
 local QuestService = require(script.Parent.QuestService)
 
 local MeteorDamage = {}
+local streaks: { [Player]: { count: number, untilAt: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function bumpCombo(player: Player): (number, number)
+    local now = os.clock()
+    local cur = streaks[player]
+    local count = if cur and now <= cur.untilAt then math.min(5, cur.count + 1) else 1
+    streaks[player] = { count = count, untilAt = now + 3.0 }
+    return count, 1 + (count - 1) * 0.12
+end
+
+local function updateHpBar(target: BasePart, hp: number, maxHp: number)
+    local bb = target:FindFirstChild("HpBar")
+    local bg = bb and bb:FindFirstChildOfClass("Frame")
+    if not bg then
+        return
+    end
+    local ratio = math.clamp(hp / math.max(1, maxHp), 0, 1)
+    local fill = bg:FindFirstChild("Fill")
+    if fill and fill:IsA("Frame") then
+        fill.Size = UDim2.fromScale(ratio, 1)
+    end
+    local txt = bg:FindFirstChild("Txt")
+    if txt and txt:IsA("TextLabel") then
+        txt.Text = string.format("%d/%d", math.max(0, math.floor(hp)), maxHp)
+    end
+end
 
 function MeteorDamage.toolAndDmg(p: PlayerState.Profile): (Tools.Tool, number)
     local tool = Tools.byId(p.equippedTool) or Tools.list()[1]
@@ -28,14 +54,20 @@ function MeteorDamage.apply(
     remotes: { [string]: RemoteEvent },
     clearAndRespawn: (BasePart, any) -> ()
 )
+    local combo, comboMult = bumpCombo(player)
     local isCrit = math.random() < 0.15
-    local finalDmg = if isCrit then dmg * 3 else dmg
-    remotes.HitVfx:FireClient(player, target.Position, finalDmg, info.mutId, info.hp <= finalDmg, isCrit)
+    local finalDmg = math.max(1, math.floor((if isCrit then dmg * 3 else dmg) * comboMult))
+    local broken = info.hp <= finalDmg
+    remotes.HitVfx:FireClient(player, target.Position, finalDmg, info.mutId, broken, isCrit, combo)
     info.hp -= finalDmg
-    target.Size = Vector3.one * (3.45 + 0.75 * math.max(0, info.hp / info.maxHp))
-    if info.hp <= 0 then
+    updateHpBar(target, info.hp, info.maxHp)
+    if not info.isMeadow then
+        target.Size = Vector3.one * (3.45 + 0.75 * math.max(0, info.hp / math.max(1, info.maxHp)))
+    end
+    if broken then
         local mut = Mutations.byId(info.mutId) or Mutations.list()[1]
-        PlayerState.addCoins(player, 18 * mut.mult)
+        local zMult = tonumber(target:GetAttribute("ZoneMult")) or 1
+        PlayerState.addCoins(player, math.floor(18 * mut.mult * zMult * comboMult))
         p.passXp += 1
         p.essences[mut.id] = (p.essences[mut.id] or 0) + 1
         QuestService.record(player, "smash_20", 1)

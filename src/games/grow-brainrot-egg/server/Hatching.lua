@@ -26,8 +26,8 @@ return function(remotes: { [string]: RemoteEvent })
         elseif type(value) == "boolean" and p.ownedPasses.super_magnet then
             p.autoSell = value
             PlayerState.sync(player)
-        elseif value == "autoSmash" and p.ownedPasses.super_magnet then
-            p.autoSmash = if type(flag) == "boolean" then flag else not p.autoSmash
+        elseif value == "autoSmash" then
+            p.autoSmash = if type(flag) == "boolean" then flag else not (p.autoSmash ~= false)
             PlayerState.sync(player)
         end
     end)

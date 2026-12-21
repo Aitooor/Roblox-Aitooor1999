@@ -41,9 +41,23 @@ function HitFeedback.start(remotes: { [string]: RemoteEvent }, gui: ScreenGui?)
     local mouse = player:GetMouse()
     local bumpCombo = if gui then ComboMeter.build(gui) else nil
 
+    local function findMeteor(inst: Instance?): BasePart?
+        local cur: Instance? = inst
+        for _ = 1, 5 do
+            if not cur then
+                return nil
+            end
+            if cur:IsA("BasePart") and cur:GetAttribute("IsMeteor") then
+                return cur
+            end
+            cur = cur.Parent
+        end
+        return nil
+    end
+
     local function tryHit()
-        local target = mouse.Target
-        if target and target:GetAttribute("IsMeteor") then
+        local target = findMeteor(mouse.Target)
+        if target then
             remotes.HitMeteor:FireServer(target)
         end
     end

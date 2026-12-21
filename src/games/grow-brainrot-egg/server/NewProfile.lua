@@ -14,7 +14,7 @@ return function(): PlayerTypes.Profile
         equippedTool = "wooden_bat",
         eggs = { meteor_egg = 1 },
         autoSell = false,
-        autoSmash = false,
+        autoSmash = true,
         creatures = {
             {
                 uid = "starter_1",
@@ -52,5 +52,8 @@ return function(): PlayerTypes.Profile
         claimedMastery = {},
         chestClaims = {},
         toolEnchant = "",
+        giantEggEnergy = 0,
+        giantEggLevel = 1,
+        giantEggMutation = "normal",
     }
 end

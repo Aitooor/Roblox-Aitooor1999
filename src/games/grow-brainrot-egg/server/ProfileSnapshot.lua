@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Daily = require(ReplicatedStorage.Games.GrowBrainrotEgg.Daily)
 local FusionRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.FusionRules)
+local GiantEggRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.GiantEggRules)
 local MasteryCatalog = require(ReplicatedStorage.Games.GrowBrainrotEgg.MasteryCatalog)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Quests = require(ReplicatedStorage.Games.GrowBrainrotEgg.Quests)
@@ -54,5 +55,12 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         mastery = MasteryCatalog.summary(p),
         chestClaims = p.chestClaims,
         toolEnchant = p.toolEnchant,
+        giantEgg = (function()
+            local lv = p.giantEggLevel or 1
+            local en = p.giantEggEnergy or 0
+            local goal = GiantEggRules.energyGoal(lv)
+            local stage = GiantEggRules.stageFor(en, goal)
+            return { energy = en, goal = goal, stage = stage, level = lv, mutation = p.giantEggMutation or "normal" }
+        end)(),
     }
 end

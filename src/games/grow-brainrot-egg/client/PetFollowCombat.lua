@@ -1,5 +1,5 @@
 --!strict
--- Spawns up to 12 forward-facing Brainrot pets floating behind the player that dart at hit meteors.
+-- Spawns up to 12 forward-facing Brainrot pets that swarm and bounce-attack hit meteors.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -62,11 +62,11 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
     remotes.StateSync.OnClientEvent:Connect(PetFollowCombat.sync)
     remotes.HitVfx.OnClientEvent:Connect(function(pos: any)
         if typeof(pos) == "Vector3" and #pets > 0 then
-            local now = os.clock()
-            for i = 1, math.min(3, #pets) do
-                local idx = ((math.floor(now * 5) + i - 1) % #pets) + 1
-                pets[idx].attackPos = pos + Vector3.new((i - 2) * 1.4, 1.0, 0)
-                pets[idx].attackUntil = now + 0.4
+            local now, count = os.clock(), math.min(6, #pets)
+            for i = 1, count do
+                local ang = (i - 1) * (math.pi * 2 / math.max(1, count))
+                pets[i].attackPos = pos + Vector3.new(math.cos(ang) * 3.4, 0.9, math.sin(ang) * 3.4)
+                pets[i].attackUntil = now + 1.15
             end
         end
     end)
@@ -80,7 +80,9 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
         for _, p in ipairs(pets) do
             local targetCf: CFrame
             if p.attackPos and now < p.attackUntil then
-                targetCf = CFrame.lookAt(p.attackPos, root.Position) * CFrame.Angles(0, math.pi, 0)
+                local hop = math.abs(math.sin(now * 14 + p.slot)) * 1.4
+                local at = p.attackPos + Vector3.new(0, hop, 0)
+                targetCf = CFrame.lookAt(at, p.attackPos) * CFrame.Angles(0, math.pi, 0)
             else
                 local row, col = math.floor((p.slot - 1) / 4), (p.slot - 1) % 4
                 local bob = math.sin(now * 3.8 + p.slot) * 0.42
@@ -88,7 +90,7 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
                     * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
                     * CFrame.Angles(0, math.pi, 0)
             end
-            p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.18))
+            p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.2))
         end
     end)
 end

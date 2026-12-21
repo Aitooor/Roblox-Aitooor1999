@@ -19,8 +19,8 @@ function MeteorMath.hitDamage(toolDamage: number, rebirthCount: number, comboMul
 end
 
 function MeteorMath.creatureCps(baseCps: number, mutationMult: number, rebirthCount: number): number
-    local b, m =
-        if type(baseCps) == "number" then baseCps else 1, if type(mutationMult) == "number" then mutationMult else 1
+    local b = if type(baseCps) == "number" then baseCps else 1
+    local m = if type(mutationMult) == "number" then mutationMult else 1
     return math.max(1, math.floor(b * m * MeteorMath.rebirthMultiplier(rebirthCount)))
 end
 

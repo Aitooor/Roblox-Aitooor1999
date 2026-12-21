@@ -1,5 +1,5 @@
 --!strict
--- Free proximity auto-smash for ALL players (super_magnet owners swing 1.35x faster).
+-- Free toggleable proximity auto-smash for ALL players (super_magnet owners hit 1.35x harder).
 
 local Players = game:GetService("Players")
 
@@ -10,6 +10,12 @@ local PlayerState = require(script.Parent.PlayerState)
 local AutoSmash = {}
 
 function AutoSmash.start(remotes: { [string]: RemoteEvent })
+    remotes.ToggleAutoSmash.OnServerEvent:Connect(function(player: Player)
+        local p = PlayerState.get(player)
+        p.autoSmash = not (p.autoSmash ~= false)
+        remotes.ToastMsg:FireClient(player, if p.autoSmash then "\u{26A1} AUTO: ON" else "\u{26A1} AUTO: OFF")
+        PlayerState.sync(player)
+    end)
     task.spawn(function()
         while true do
             task.wait(0.55)
@@ -17,7 +23,7 @@ function AutoSmash.start(remotes: { [string]: RemoteEvent })
                 local p = PlayerState.peek(player)
                 local char = player.Character
                 local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-                if p and hrp then
+                if p and hrp and p.autoSmash ~= false then
                     local target = MeteorSpawner.findNearest(hrp.Position, 16)
                     if target then
                         local _, dmg = MeteorDamage.toolAndDmg(p)
