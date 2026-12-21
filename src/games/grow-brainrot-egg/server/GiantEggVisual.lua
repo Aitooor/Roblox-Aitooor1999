@@ -19,6 +19,5 @@ return function(n: any, p: any)
         end
     end)
     n.hl.FillColor, n.light.Color, n.lbl.TextColor3 = col, col, col:Lerp(Color3.new(1, 1, 1), 0.35)
-    n.lbl.Text =
-        string.format("\u{1F95A} HUEVO Nv.%d\nFase %d/5 • %d/%d \u{26A1} • %s", lv, stage, en, goal, mut.id)
+    n.lbl.Text = string.format("🥚 Nv.%d • %d/5\n%d/%d ⚡ %s", lv, stage, en, goal, mut.id)
 end

@@ -6,6 +6,7 @@ local mesh = require("../../src/games/grow-brainrot-egg/shared/PetMesh")
 local function profile(): any
     return {
         starterEgg = true,
+        milestoneTimes = {},
         creatures = {},
         coins = 6500,
         eggs = {},

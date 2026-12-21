@@ -26,7 +26,7 @@ local function startLoop()
                 table.remove(active, i)
             else
                 item.angle += dt * 1.15
-                local yaw = if item.pet then math.pi * 0.5 + math.sin(item.angle) * 0.24 else item.angle
+                local yaw = if item.pet then math.sin(item.angle) * 0.23 else item.angle
                 item.model:PivotTo(item.baseCf * CFrame.Angles(0, yaw, 0))
             end
         end

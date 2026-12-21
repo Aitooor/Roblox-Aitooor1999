@@ -82,13 +82,11 @@ function PetFollowCombat.start(remotes: { [string]: RemoteEvent })
             if p.attackPos and now < p.attackUntil then
                 local hop = math.abs(math.sin(now * 14 + p.slot)) * 1.4
                 local at = p.attackPos + Vector3.new(0, hop, 0)
-                targetCf = CFrame.lookAt(at, p.attackPos) * CFrame.Angles(0, math.pi, 0)
+                targetCf = CFrame.lookAt(at, at + root.CFrame.LookVector) * CFrame.Angles(0, math.pi, 0)
             else
                 local row, col = math.floor((p.slot - 1) / 4), (p.slot - 1) % 4
                 local bob = math.sin(now * 3.8 + p.slot) * 0.42
-                targetCf = root.CFrame
-                    * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
-                    * CFrame.Angles(0, math.pi, 0)
+                targetCf = root.CFrame * CFrame.new((col - 1.5) * 2.6, 1.4 + bob, 4.5 + row * 2.6)
             end
             p.model:PivotTo(p.model:GetPivot():Lerp(targetCf, 0.2))
         end

@@ -34,6 +34,9 @@ function Confirm.rebirth(player: Player, r: any)
     }, function()
         if Journey.ascend(p, level, cost) then
             require(script.Parent.FunnelTracker).step(player, 5, "FirstRebirth")
+            if p.rebirths == 2 then
+                require(script.Parent.JourneyMetrics)(player, p, "SecondRebirth")
+            end
             State.sync(player)
             r.ToastMsg:FireClient(player, "R" .. p.rebirths .. "  •  +1 💎")
         end

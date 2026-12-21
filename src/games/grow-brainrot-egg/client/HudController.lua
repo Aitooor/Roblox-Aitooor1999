@@ -1,5 +1,5 @@
 --!strict
--- Bottom-center Pet Sim 99 dock (Coins, +CPS/s, Plot/Plaza, Auto-Smash) + left rail + top BossBar.
+-- Top currency strip and side actions leave the movement area unobstructed.
 
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
@@ -47,24 +47,31 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
     UiTheme.responsiveScale(gui)
     local dock = Instance.new("Frame")
-    dock.Name, dock.AnchorPoint, dock.BackgroundTransparency = "BottomDock", Vector2.new(0.5, 1), 1
-    dock.Position, dock.Size, dock.Parent = UDim2.new(0.5, 0, 1, -16), UDim2.fromOffset(580, 48), gui
+    dock.Name, dock.AnchorPoint, dock.BackgroundTransparency = "CurrencyStrip", Vector2.new(0.5, 0), 1
+    dock.Position, dock.Size, dock.Parent = UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(340, 46), gui
     local list = Instance.new("UIListLayout")
     list.FillDirection, list.Padding = Enum.FillDirection.Horizontal, UDim.new(0, 8)
     list.HorizontalAlignment, list.VerticalAlignment = Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
-    list.Parent = dock
+    list.SortOrder, list.Parent = Enum.SortOrder.LayoutOrder, dock
     local coinsLbl = makePill(dock, rgb(186, 128, 22), UiTheme.GOLD, 1, "coins", "75")
     local cpsLbl = makePill(dock, rgb(32, 142, 92), UiTheme.GREEN, 2, "cps", "+0 | R0")
+    local actions = Instance.new("Frame")
+    actions.Name, actions.BackgroundTransparency = "QuickActions", 1
+    actions.AnchorPoint, actions.Position = Vector2.new(1, 0.5), UDim2.new(1, -14, 0.4, 0)
+    actions.Size, actions.Parent = UDim2.fromOffset(118, 126), gui
     local nextDest = "plot"
-    local tpBtn, tpLbl = dockBtn(dock, "TeleportPlotBtn", 3, 120, rgb(134, 72, 240), "\u{1F3E0} PARCELA")
+    local tpBtn, tpLbl = dockBtn(actions, "TeleportPlotBtn", 3, 120, rgb(134, 72, 240), "\u{1F95A} PARCELA")
     tpBtn.Activated:Connect(function()
         if onTeleport then
             onTeleport(nextDest)
         end
         nextDest = if nextDest == "plot" then "plaza" else "plot"
-        tpLbl.Text = if nextDest == "plot" then "\u{1F3E0} PARCELA" else "\u{1F31F} PLAZA"
+        tpLbl.Text = if nextDest == "plot" then "\u{1F95A} PARCELA" else "\u{1F31F} PLAZA"
     end)
-    local autoBtn, autoLbl = dockBtn(dock, "AutoSmashBtn", 4, 110, rgb(38, 178, 92), "\u{26A1} AUTO: ON")
+    local autoBtn, autoLbl = dockBtn(actions, "AutoSmashBtn", 4, 110, rgb(38, 178, 92), "\u{26A1} AUTO: ON")
+    autoBtn.Position = UDim2.fromOffset(0, 68)
+    autoBtn.Size, tpBtn.Size = UDim2.fromOffset(118, 56), UDim2.fromOffset(118, 56)
+    autoLbl.TextSize, tpLbl.TextSize = 16, 16
     autoBtn.Activated:Connect(function()
         if onToggleAuto then
             onToggleAuto()

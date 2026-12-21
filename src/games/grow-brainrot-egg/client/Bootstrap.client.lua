@@ -14,7 +14,6 @@ local PetFollowCombat = require(script.Parent.PetFollowCombat)
 local TradePanel = require(script.Parent.TradePanel)
 
 local booted = Runner.startClient(Game)
-local feedback = booted.apis and booted.apis.Feedback
 local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
@@ -44,16 +43,27 @@ if booted.apis and booted.apis.Audio then
     require(script.Parent.EggAudio)(hud.gui, remotes, booted.apis.Audio)
 end
 PromptOpener.start(modals.open)
+if game:GetService("RunService"):IsStudio() then
+    hud.gui:GetAttributeChangedSignal("TestOpenTab"):Connect(function()
+        local tab = hud.gui:GetAttribute("TestOpenTab")
+        if type(tab) == "string" and tab ~= "" then
+            if tab == "close" then
+                modals.close()
+            else
+                modals.open(tab)
+            end
+        end
+    end)
+end
 
 local function notify(text: string)
-    if feedback and type(feedback.notify) == "function" then
-        feedback.notify(text, "info")
-    end
+    require(script.Parent.TutorialFlow).notify(hud.gui, text)
 end
 
 TradePanel.bind(remotes.TradeAction, modals.refresh, notify)
 -- Start pets, tool visuals, and listeners before initial StateSync arrives.
 ClientSubsystems(hud.gui, remotes)
+require(script.Parent.HudVisibility)(hud.gui)
 
 remotes.StateSync.OnClientEvent:Connect(function(state: any)
     hud.setState(state)
@@ -74,14 +84,4 @@ remotes.ToastMsg.OnClientEvent:Connect(function(msg: any)
 end)
 remotes.ClimateSync.OnClientEvent:Connect(function(climate: any)
     hud.setClimate(climate)
-    if type(climate) == "table" and climate.id ~= "clear" then
-        local pack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
-        local locale = game:GetService("LocalizationService").RobloxLocaleId
-        notify(
-            (if climate.featured then "\u{2605} " else "")
-                .. pack.t(locale, climate.nameKey)
-                .. " \u{00D7}"
-                .. climate.mult
-        )
-    end
 end)

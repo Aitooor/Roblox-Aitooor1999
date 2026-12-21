@@ -12,6 +12,8 @@ export type Profile = {
     unlockedZones: { [string]: boolean },
     challengeDone: boolean,
     starterEgg: boolean,
+    playedSeconds: number,
+    milestoneTimes: { [string]: number },
     megaUntil: number,
     coins: number,
     essences: { [string]: number },

@@ -5,11 +5,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
-local CreatureDetails = require(script.Parent.CreatureDetails)
 local PlotBuilder = require(script.Parent.PlotBuilder)
 
 local CreatureSpawn = {}
-local petMesh = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetMesh)
+local buildPet = require(ReplicatedStorage.Games.GrowBrainrotEgg.SpeciesModel)
 local RARITY_COLORS: { [string]: Color3 } = {
     Common = Color3.fromRGB(130, 232, 168),
     Rare = Color3.fromRGB(82, 212, 255),
@@ -18,15 +17,9 @@ local RARITY_COLORS: { [string]: Color3 } = {
     Secret = Color3.fromRGB(255, 76, 178),
 }
 
-local function pickMesh(id: string): Model?
-    local gm = ReplicatedStorage:FindFirstChild("GameMeshes")
-    local m = gm and gm:FindFirstChild(petMesh(id))
-    return if m and m:IsA("Model") then m else nil
-end
-
 local function addTag(anchor: BasePart, b: Brainrots.Brainrot, mut: Mutations.Mutation)
     local bb = Instance.new("BillboardGui")
-    bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(140, 42), Vector3.new(0, 3.0, 0), 42, anchor
+    bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(112, 34), Vector3.new(0, 3.0, 0), 16, anchor
     local t1 = Instance.new("TextLabel")
     t1.Size, t1.BackgroundTransparency, t1.TextStrokeTransparency = UDim2.fromScale(1, 0.56), 1, 0.25
     t1.TextColor3, t1.Font, t1.TextScaled, t1.Text =
@@ -47,29 +40,10 @@ function CreatureSpawn.place(player: Player, b: Brainrots.Brainrot, mut: Mutatio
     local pets = plot.folder:FindFirstChild("Pets") or Instance.new("Folder")
     pets.Name, pets.Parent = "Pets", plot.folder
     local pos = plot.laneStart + Vector3.new(((count - 1) % 4) * 5.2, 0.4, math.floor((count - 1) / 4) * 5.2)
-    local col = Color3.fromRGB(b.color[1], b.color[2], b.color[3])
-    local tpl = pickMesh(b.id)
-    local model = if tpl then tpl:Clone() else Instance.new("Model")
+    local model = buildPet(b, mut)
     model.Name, model.ModelStreamingMode = "Brainrot_" .. b.id, Enum.ModelStreamingMode.Atomic
-    local body: BasePart
-    if tpl then
-        for _, d in ipairs(model:GetDescendants()) do
-            if d:IsA("BasePart") then
-                d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
-                d.Color = d.Color:Lerp(col, 0.35)
-            end
-        end
-        body = assert(model:FindFirstChildWhichIsA("BasePart", true))
-        model.PrimaryPart = body
-        model:PivotTo(CFrame.new(pos))
-    else
-        local p = Instance.new("Part")
-        p.Shape, p.Size, p.Position, p.Color, p.Anchored, p.CanCollide, p.Parent =
-            Enum.PartType.Ball, Vector3.new(2.4, 2.4, 2.4), pos, col, true, false, model
-        body, model.PrimaryPart = p, p
-        CreatureDetails(p, b, mut)
-    end
-    addTag(body, b, mut)
+    model:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.pi, 0))
+    addTag(assert(model.PrimaryPart, "Missing pet root"), b, mut)
     model:AddTag("EggPlotCreature")
     model.Parent = pets
 end
@@ -85,7 +59,7 @@ function CreatureSpawn.refresh(player: Player, creatures: { any })
     end
     local best = table.clone(creatures)
     table.sort(best, function(a, b)
-        return (a.cps or a.baseCps or 0) > (b.cps or b.baseCps or 0)
+        return (a.baseCps or a.cps or 0) > (b.baseCps or b.cps or 0)
     end)
     for i = 1, math.min(12, #best) do
         local c = best[i]

@@ -1,5 +1,5 @@
 --!strict
--- Thin wrapper delegating egg hatch reveals to the 3D ViewportFrame cinematic.
+-- Use one cinematic for inventory, pedestal and nest hatches.
 
 return function(gui: ScreenGui, event: RemoteEvent)
     local cinematic = require(script.Parent.HatchCinematic3D)

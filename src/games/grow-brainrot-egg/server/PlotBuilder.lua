@@ -17,8 +17,7 @@ export type Plot = {
 }
 
 local PlotBuilder = {}
-local plots: { Plot } = {}
-local playerPlot: { [Player]: Plot } = {}
+local plots, playerPlot = {} :: { Plot }, {} :: { [Player]: Plot }
 
 local function setOwnerBoard(index: number, text: string)
     local phys = Workspace:FindFirstChild("PhysicalMap")
@@ -45,6 +44,7 @@ function PlotBuilder.build(): (Vector3, { Plot })
         require(script.Parent.CosmicLighting)()
         WP.buildPlaza(root)
     end
+    require(script.Parent.RouteLandmarks)(root)
     task.spawn(require(script.Parent.PlazaBoards), root)
 
     table.clear(plots)

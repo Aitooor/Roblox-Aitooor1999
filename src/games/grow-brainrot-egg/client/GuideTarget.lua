@@ -30,17 +30,8 @@ return function(s: any): Vector3?
     local goal = Journey.target(s.rebirths)
     local world = workspace:FindFirstChild("BrainrotWorld")
     local pads = world and world:FindFirstChild("FloorPads")
-    local egg = pads and pads:FindFirstChild("Pad_Egg_meteor_egg")
-    if egg and egg:IsA("BasePart") then
-        local prompt = egg:FindFirstChild("PromptX1")
-        if prompt and prompt:IsA("ProximityPrompt") then
-            prompt.ActionText = if s.starterEgg
-                then "🎁 " .. text("gift")
-                else "×1 • " .. require(shared.Eggs).quote(
-                    require(shared.Eggs).byId("meteor_egg"),
-                    workspace:GetServerTimeNow()
-                )
-        end
+    if pads then
+        require(script.Parent.EggPrices)(pads, s.starterEgg)
     end
     local function pad(name: string): Vector3?
         local part = pads and pads:FindFirstChild("Pad_" .. name)
@@ -64,11 +55,12 @@ return function(s: any): Vector3?
             .. require(script.Parent.NumberFormat).compact(s.rebirthCost)
     elseif goal == "nest" then
         local total = 0
+        local nest = player:GetAttribute("NestPosition")
         for _, n in s.essences do
             total += n
         end
         if total > 0 then
-            target = player:GetAttribute("NestPosition")
+            target = nest
         else
             goal, target = "mine", nearest(pos, false)
         end

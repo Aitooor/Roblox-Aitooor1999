@@ -24,7 +24,7 @@ end
 function StatusBanner.build(gui: ScreenGui, t: (string) -> string, _onTeleport: (string) -> ()): any
     local row = Instance.new("Frame")
     row.Name, row.BackgroundTransparency, row.Size = "StatusBanner", 1, UDim2.fromOffset(440, 32)
-    row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 12), gui
+    row.AnchorPoint, row.Position, row.Parent = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 68), gui
 
     local list = Instance.new("UIListLayout")
     list.FillDirection, list.Padding, list.Parent = Enum.FillDirection.Horizontal, UDim.new(0, 8), row
@@ -42,7 +42,7 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, _onTeleport: 
         local friends = (Players.LocalPlayer:GetAttribute("FriendsInServer") :: number?) or 0
         local parts: { string } = {}
         if cLeft > 0 then
-            table.insert(parts, "⚡2x " .. NumberFormat.timer(cLeft))
+            table.insert(parts, "⚡5x " .. NumberFormat.timer(cLeft))
         end
         if lLeft > 0 then
             table.insert(parts, "🍀 " .. NumberFormat.timer(lLeft))

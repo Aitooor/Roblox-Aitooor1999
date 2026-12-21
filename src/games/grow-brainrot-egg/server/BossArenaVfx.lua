@@ -26,7 +26,7 @@ function BossArenaVfx.attach(bossPart: BasePart, center: Vector3): () -> ()
         seg.Size = Vector3.new(7.4, 0.35, 1.2)
         seg.Material = Enum.Material.Neon
         seg.Color = if i % 2 == 0 then rgb(255, 56, 128) else rgb(255, 174, 56)
-        local pos = center + Vector3.new(math.cos(ang) * 13.5, -2.85, math.sin(ang) * 13.5)
+        local pos = center + Vector3.new(math.cos(ang) * 13.5, 0.3, math.sin(ang) * 13.5)
         seg.CFrame = CFrame.lookAt(pos, Vector3.new(center.X, pos.Y, center.Z))
         seg.Parent = folder
     end

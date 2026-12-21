@@ -4,6 +4,9 @@ return function(profile: any, data: any)
         return
     end
     profile.starterEgg = data.starterEgg == true
+    if not data.milestoneTimes and data.creatures and #data.creatures > 0 then
+        profile.milestoneTimes.FirstPet = -1
+    end
     for key, value in pairs(data) do
         if key == "ownedAvatars" or key == "claimedPlaytime" then
             local flags = {}

@@ -3,7 +3,9 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local petMesh = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetMesh)
+local shared = ReplicatedStorage.Games.GrowBrainrotEgg
+local buildPet = require(shared.SpeciesModel)
+local pets = require(shared.Brainrots)
 
 local function makePart(parent: Instance, sz: Vector3, c: Color3, shape: Enum.PartType?, cf: CFrame?): Part
     local p = Instance.new("Part")
@@ -30,7 +32,10 @@ return function(kind: string, id: any, color: Color3?): Model
         meteor = "MeteorRock",
         tree = "CosmicTree",
     }
-    local meshName = if kind == "pet" then petMesh(tostring(id)) else meshMap[kind] or ""
+    if kind == "pet" then
+        return buildPet(pets.byId(tostring(id)) or pets.list()[1], nil)
+    end
+    local meshName = meshMap[kind] or ""
     local meshes = ReplicatedStorage:FindFirstChild("GameMeshes")
     local tpl = if meshName ~= "" and meshes then meshes:FindFirstChild(meshName) else nil
     if tpl then

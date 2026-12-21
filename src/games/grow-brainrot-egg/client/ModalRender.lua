@@ -42,7 +42,7 @@ function ModalRender.tab(
         for _, c in ipairs(state.creatures or {}) do
             local b = Brainrots.byId(c.creatureId) or Brainrots.list()[1]
             local col = Color3.fromRGB(b.color[1], b.color[2], b.color[3])
-            local cps = NumberFormat.compact(c.cps or b.baseCps or 1)
+            local cps = NumberFormat.compact(c.baseCps or c.cps or b.baseCps or 1)
             add(`{b.name}\n+{cps}/s • {c.mutationId or "normal"}`, col, function()
                 remotes.ManagePets:FireServer("equip_best")
             end, { kind = "pet", id = b.id, color = col })

@@ -8,7 +8,6 @@ local ModalRender = require(script.Parent.ModalRender)
 local ModalTabs = require(script.Parent.ModalTabs)
 local UiTheme = require(script.Parent.UiTheme)
 local clearGrid, focus = require(script.Parent.ClearGrid), require(script.Parent.PanelFocus)
-
 local ModalPanels = {}
 local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
@@ -19,10 +18,15 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local shell: Frame
     local tabs: any
     local open: (string) -> ()
+    local previous: GuiObject? = nil
     local function close()
         require(script.Parent.EggControls).stop()
         currentTab, shell.Visible, GuiService.SelectedObject = nil, false, nil
         tabs.setActive(nil)
+        if previous and previous:IsDescendantOf(gui) then
+            GuiService.SelectedObject = previous
+        end
+        previous = nil
     end
     shell = UiTheme.modalShell(gui, t("title"), close)
     tabs = ModalTabs.build(gui, shell, t, function(id)
@@ -50,6 +54,9 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         focus.restore(grid, order)
     end
     open = function(tab: string)
+        if not currentTab then
+            previous = GuiService.SelectedObject
+        end
         require(script.Parent.EggControls).stop()
         grid.CanvasPosition, currentTab, GuiService.SelectedObject, shell.Visible = Vector2.zero, tab, nil, true
         tabs.setActive(tab)
@@ -63,16 +70,9 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     require(script.Parent.PanelInput).bind(shell, function()
         return currentTab
     end, open, close)
-    gui:GetAttributeChangedSignal("TestOpenTab"):Connect(function()
-        local req = gui:GetAttribute("TestOpenTab")
-        if req == "close" then
-            close()
-        elseif type(req) == "string" and req ~= "" then
-            open(req)
-        end
-    end)
     return {
         open = open,
+        close = close,
         refresh = refresh,
         updateState = function(s: any)
             if currentTab == "rewards" and require(script.Parent.SeasonCards).unchanged(lastState, s) then
@@ -96,5 +96,4 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         end,
     }
 end
-
 return ModalPanels

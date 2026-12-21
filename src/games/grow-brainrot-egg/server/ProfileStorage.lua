@@ -65,6 +65,7 @@ function Storage.save(player: Player, profile: any, release: boolean?): boolean
     busy[player] = true
     local data = table.clone(profile)
     data.lastSeen = os.time()
+    data.playedSeconds = profile.playedSeconds + math.max(0, data.lastSeen - profile.joinTime)
     for _, key in { "ownedAvatars", "claimedPlaytime" } do
         data[key] = require(script.Parent.ProfileFlags)(profile[key])
     end

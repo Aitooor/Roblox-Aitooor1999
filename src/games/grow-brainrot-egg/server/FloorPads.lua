@@ -17,18 +17,7 @@ local EGG_COLORS = {
     rgb(255, 216, 77),
 }
 
-local function anchorPos(name: string, fallback: Vector3): Vector3
-    local anchors = Workspace:FindFirstChild("MapAnchors")
-    local mk = if anchors then anchors:FindFirstChild(name) else nil
-    if mk and mk:IsA("BasePart") then
-        return mk.Position
-    end
-    local rp = RaycastParams.new()
-    rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { Workspace.Terrain }
-    local hit = Workspace:Raycast(v(fallback.X, 60, fallback.Z), v(0, -120, 0), rp)
-    return if hit then hit.Position + v(0, 0.15, 0) else fallback
-end
-
+local anchorPos = require(script.Parent.PadPosition)
 local function makeRing(root: Folder, name: string, pos: Vector3, c: Color3, title: string, sub: string, mesh: string?)
     local rot = CFrame.Angles(0, 0, math.pi / 2)
     local rim = Instance.new("Part")
@@ -39,6 +28,7 @@ local function makeRing(root: Folder, name: string, pos: Vector3, c: Color3, tit
     pad.Name, pad.Shape, pad.Size, pad.Anchored = name, Enum.PartType.Cylinder, v(0.32, 5.4, 5.4), true
     pad.CFrame, pad.Color, pad.Material =
         CFrame.new(pos) * rot, c:Lerp(rgb(28, 32, 52), 0.45), Enum.Material.SmoothPlastic
+    pad.CanCollide, rim.CanCollide = false, false
     pad.Transparency, pad.Parent = 0.25, root
     local bb = Instance.new("BillboardGui")
     bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(170, 38), v(0, 4.6, 0), 28, pad
@@ -60,9 +50,23 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     root.Name, root.Parent = "FloorPads", world
     local eggOffsets = { v(38, 6.2, 22), v(44, 6.2, 11), v(46, 6.2, 0), v(44, 6.2, -11), v(38, 6.2, -22) }
     for i, egg in ipairs(Eggs.list()) do
-        local pos = anchorPos("Pad_Egg_" .. i, eggOffsets[i] or center + v(40, 0, -22 + (i - 1) * 10))
+        local padName = "Pad_Egg_" .. i
+        local pos = anchorPos(padName, eggOffsets[i] or center + v(40, 0, 0))
+        local mark = Workspace:FindFirstChild("MapAnchors")
+        local anchor = mark and mark:FindFirstChild("EggPedestal_" .. i)
+        if anchor and anchor:IsA("BasePart") then
+            pos = v(anchor.Position.X - 7, pos.Y, anchor.Position.Z)
+        end
         local c = EGG_COLORS[((i - 1) % #EGG_COLORS) + 1]
-        local pad = makeRing(root, "Pad_Egg_" .. egg.id, pos, c, "HUEVO", tostring(egg.cost), "BrainrotEgg")
+        local pad = makeRing(
+            root,
+            "Pad_Egg_" .. egg.id,
+            pos,
+            c,
+            "HUEVO",
+            tostring(egg.cost),
+            if anchor then nil else "BrainrotEgg"
+        )
         attachPrompts(pad, egg.id, egg.cost, function(p, count)
             require(script.Parent.EggPurchase)(p, egg, remotes, count, pad)
         end)

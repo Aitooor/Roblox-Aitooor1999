@@ -46,6 +46,7 @@ local function feed(plr: Player, remotes: { [string]: RemoteEvent }, announceFn:
             CreatureSpawn.place(plr, b, mut, #p.creatures)
         end
         p.giantEggEnergy, p.giantEggLevel, p.giantEggMutation = 0, lv + 1, "normal"
+        require(script.Parent.JourneyMetrics)(plr, p, "FirstGiantEgg")
         require(script.Parent.FunnelTracker).step(plr, 3, "FirstEggHatched")
         QuestService.record(plr, "hatch_5", 1)
         remotes.Hatched:FireClient(plr, { { id = b.id, mutation = mut.id, sold = sold } })

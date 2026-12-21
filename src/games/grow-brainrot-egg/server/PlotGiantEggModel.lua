@@ -28,7 +28,8 @@ return function(folder: Folder, origin: Vector3): NestView
         Enum.Material.Neon
     ring.CanCollide, ring.Parent = false, m
     local pal = ServerStorage:FindFirstChild("MapPalette")
-    local tpl = if pal then pal:FindFirstChild("HeroGiantEgg") else nil
+    local tpl = (pal and pal:FindFirstChild("HeroGiantEgg"))
+        or game.ReplicatedStorage:FindFirstChild("BrainrotEgg", true)
     local egg: Instance
     if tpl and tpl:IsA("Model") then
         local c = tpl:Clone()
@@ -51,12 +52,14 @@ return function(folder: Folder, origin: Vector3): NestView
     local light = Instance.new("PointLight")
     light.Brightness, light.Range, light.Parent = 2.4, 18, ring
     local bb = Instance.new("BillboardGui")
-    bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(210, 56), Vector3.new(0, 7.5, 0), 55, ring
+    bb.AlwaysOnTop = true
+    bb.Size, bb.StudsOffset, bb.MaxDistance, bb.Parent = UDim2.fromOffset(174, 42), Vector3.new(0, 7.5, 0), 36, ring
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), Color3.fromRGB(22, 16, 48), 0.14
     lbl.Font, lbl.TextScaled, lbl.TextStrokeTransparency, lbl.Parent = Enum.Font.GothamBlack, true, 0.25, bb
     Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 10)
     local pr = Instance.new("ProximityPrompt")
+    pr.RequiresLineOfSight = false
     pr.ActionText, pr.ObjectText = "ALIMENTAR HUEVO", "Huevo Gigante"
     pr.KeyboardKeyCode, pr.GamepadKeyCode = Enum.KeyCode.E, Enum.KeyCode.ButtonX
     pr.MaxActivationDistance, pr.HoldDuration, pr.Parent = 14, 0, ring

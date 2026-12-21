@@ -10,7 +10,7 @@ local rgb = Color3.fromRGB
 return function(gui: ScreenGui, tr: (string) -> string)
     local boss = Instance.new("Frame")
     boss.Name, boss.Size, boss.AnchorPoint = "BossBar", UDim2.fromOffset(412, 34), Vector2.new(0.5, 0)
-    boss.Position, boss.BackgroundColor3, boss.ClipsDescendants = UDim2.new(0.5, 0, 0, 52), UiTheme.BG_DARK, true
+    boss.Position, boss.BackgroundColor3, boss.ClipsDescendants = UDim2.new(0.5, 0, 0, 67), UiTheme.BG_DARK, true
     boss.Visible, boss.Parent = false, gui
     UiTheme.corner(boss, 12)
     UiTheme.stroke(boss, rgb(255, 76, 178), 2.5)
@@ -25,8 +25,8 @@ return function(gui: ScreenGui, tr: (string) -> string)
     bt.Font, bt.TextSize, bt.TextColor3 = Enum.Font.GothamBlack, 15, UiTheme.TEXT
     bt.TextStrokeTransparency, bt.ZIndex, bt.Text, bt.Parent = 0.25, 3, tr("boss_soon"), boss
     return function(b: any)
-        boss.Visible = b.active and b.maxHp > 0
-        if boss.Visible then
+        gui:SetAttribute("BossActive", b.active and b.maxHp > 0)
+        if b.active and b.maxHp > 0 then
             fill.Size = UDim2.fromScale(math.clamp(b.hp / b.maxHp, 0, 1), 1)
             bt.Text = tr("boss_title") .. " " .. NumberFormat.compact(b.hp) .. "/" .. NumberFormat.compact(b.maxHp)
         end

@@ -76,6 +76,9 @@ function PlayerState.sync(player: Player)
         return
     end
     local p = PlayerState.get(player)
+    if #p.creatures > 0 and not p.milestoneTimes.FirstPet then
+        require(script.Parent.JourneyMetrics)(player, p, "FirstPet")
+    end
     player:SetAttribute("StarterEgg", p.starterEgg)
     player:SetAttribute("PlazaCoins", p.coins)
     player:SetAttribute("PlazaRebirths", p.rebirths)

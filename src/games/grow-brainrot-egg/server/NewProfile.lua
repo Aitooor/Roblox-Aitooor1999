@@ -16,6 +16,8 @@ return function(): PlayerTypes.Profile
         unlockedZones = {},
         challengeDone = false,
         starterEgg = true,
+        playedSeconds = 0,
+        milestoneTimes = {},
         collection = {},
         claimedMilestones = {},
         rebirths = 0,

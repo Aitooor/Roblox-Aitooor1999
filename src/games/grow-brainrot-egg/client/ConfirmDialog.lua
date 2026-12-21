@@ -10,9 +10,9 @@ local es = locale:sub(1, 2) == "es"
 local function describe(d: any): string
     if d.kind == "rebirth" then
         local taskName = require(script.Parent.JourneyText)(d.challenge)
-        local goal = (if d.ready then "OK · " else "• ") .. taskName
+        local goal = (if d.ready then "✓ " else "• ") .. taskName
         local pets = if es then "Conservas" else "Pets kept"
-        local damage = if es then "Daño mascotas" else "Pet damage"
+        local damage = if es then "Daño" else "Pet damage"
         return string.format(
             "%s  R%d    •    %d $\n%s\n%s: %d    •    +1 💎\n%s → 75 $\n×%g CPS    •    %s ×%g",
             if es then "Renacer" else "Rebirth",

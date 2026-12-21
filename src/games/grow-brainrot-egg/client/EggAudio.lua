@@ -18,6 +18,19 @@ return function(gui: ScreenGui, remotes: any, audio: any)
         end
     end)
 
+    local zone = 0
+    remotes.StateSync.OnClientEvent:Connect(function()
+        local char = game.Players.LocalPlayer.Character
+        if not char then
+            return
+        end
+        local z = char:GetPivot().Z
+        local region = if z < -269 then 3 elseif z < -171 then 2 elseif z < -88 then 1 else 0
+        if region ~= zone and region > 0 then
+            play(({ "Coin", "Pulse", "Alarm" })[region])
+        end
+        zone = region
+    end)
     local active = false
     remotes.BossSync.OnClientEvent:Connect(function(boss: any)
         if boss.active and not active then
@@ -39,7 +52,7 @@ return function(gui: ScreenGui, remotes: any, audio: any)
 
     local onColor = Color3.fromRGB(64, 178, 255)
     local offColor = Color3.fromRGB(168, 56, 92)
-    local button = Theme.pillButton(gui, "\u{266B} ON", onColor, UDim2.new(1, -92, 0, 14), UDim2.fromOffset(78, 38))
+    local button = Theme.pillButton(gui, "\u{266B} ON", onColor, UDim2.new(1, -96, 0.15, 0), UDim2.fromOffset(78, 38))
     button.Name = "MusicToggle"
     button.ZIndex = 10
     local muted = false
