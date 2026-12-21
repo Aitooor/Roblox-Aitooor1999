@@ -2220,11 +2220,11 @@ function Interface.start(apis)
         new("UIPadding", tb, {
             PaddingLeft = UDim.new(0, 8),
             PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 4),
-            PaddingBottom = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 3),
+            PaddingBottom = UDim.new(0, 10),
         })
         new("UIStroke", tb, { Color = rgb("574474"), Thickness = 1.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-        local stripe = round(frame(tb, 0.18, 0.89, 0.64, 0.09, rgTabAccents[i]), 4)
+        local stripe = round(frame(tb, 0.18, 1.0, 0.64, 0.10, rgTabAccents[i]), 4)
         stripe.Name = "Line"
         stripe.ZIndex = 48
         local dot = round(frame(tb, 0.96, 0.12, 0.08, 0.28, "ff3b5c"), 999)
@@ -2334,8 +2334,8 @@ function Interface.start(apis)
         ico.ZIndex = 48
         local timePill = new("TextLabel", c, {
             AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.fromScale(0.945, 0.11),
-            Size = UDim2.fromScale(0.32, 0.22),
+            Position = UDim2.fromScale(0.945, 0.075),
+            Size = UDim2.fromScale(0.32, 0.20),
             BackgroundColor3 = rgb("141028"),
             BackgroundTransparency = 0.12,
             TextColor3 = rgb(white),
@@ -2352,7 +2352,7 @@ function Interface.start(apis)
             Transparency = 0.25,
             ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         })
-        local rLbl = left(label(c, formatPlaytimeRew(def, 1), 0.28, 0.28, 0.66, 0.24, gold, Enum.Font.GothamBlack))
+        local rLbl = left(label(c, formatPlaytimeRew(def, 1), 0.28, 0.31, 0.66, 0.22, gold, Enum.Font.GothamBlack))
         rLbl.TextScaled = true
         rLbl.ZIndex = 47
         local ptBarBg = round(frame(c, 0.06, 0.56, 0.88, 0.085, ink, 0.12), 999)
