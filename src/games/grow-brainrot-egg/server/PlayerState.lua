@@ -85,6 +85,7 @@ function PlayerState.sync(player: Player)
         freeSpins = p.freeSpins,
         spinCooldown = math.max(0, 900 - (os.time() - p.lastSpin)),
         playSec = math.max(0, os.time() - p.joinTime),
+        daily = require(ReplicatedStorage.Games.GrowBrainrotEgg.Daily).status(p, os.time()),
         passXp = p.passXp,
         seasonClaims = p.seasonClaims,
         passPremium = p.passPremium,

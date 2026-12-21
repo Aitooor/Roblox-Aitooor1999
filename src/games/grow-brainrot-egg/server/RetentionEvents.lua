@@ -27,6 +27,7 @@ function RetentionEvents.start(remotes: { [string]: RemoteEvent })
         end
     end)
 
+    require(script.Parent.DailyEvents)(remotes)
     local season = require(ReplicatedStorage.Games.GrowBrainrotEgg.Season)
     remotes.ClaimSeason.OnServerEvent:Connect(function(player: Player, tier: any, paid: any)
         if season.claim(PlayerState.get(player), tier, paid) then

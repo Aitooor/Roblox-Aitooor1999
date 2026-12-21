@@ -18,6 +18,8 @@ local NAMES = {
     "SpinWheel",
     "ClaimPlaytime",
     "ClaimSeason",
+    "DailyReward",
+    "RedeemCode",
     "BuyRobuxItem",
     "StateSync",
     "BossSync",

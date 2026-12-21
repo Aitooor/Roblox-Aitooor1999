@@ -17,6 +17,7 @@ function Cards.unchanged(a: any, b: any): boolean
     return a.passXp == b.passXp
         and a.passPremium == b.passPremium
         and a.freeSpins == b.freeSpins
+        and same(b.daily, a.daily)
         and same(b.seasonClaims, a.seasonClaims)
         and same(b.claimedPlaytime, a.claimedPlaytime)
 end

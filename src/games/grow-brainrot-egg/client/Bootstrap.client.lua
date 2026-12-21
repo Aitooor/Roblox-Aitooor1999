@@ -28,6 +28,8 @@ for _, name in ipairs({
     "SpinWheel",
     "ClaimPlaytime",
     "ClaimSeason",
+    "DailyReward",
+    "RedeemCode",
     "BuyRobuxItem",
     "StateSync",
     "BossSync",
