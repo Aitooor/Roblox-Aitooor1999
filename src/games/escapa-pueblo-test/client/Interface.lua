@@ -1657,6 +1657,14 @@ function Interface.start(apis)
     end
     p.CharacterAdded:Connect(function(ch)
         ch:WaitForChild("HumanoidRootPart", 10)
+        if ch:GetAttribute("SkinR15Swap") then
+            local hum = ch:FindFirstChildOfClass("Humanoid") or ch:WaitForChild("Humanoid", 5)
+            if hum then
+                cam.CameraSubject = hum
+                cam.CameraType = Enum.CameraType.Custom
+            end
+            return
+        end
         focusPlayer()
     end)
     p:GetAttributeChangedSignal("Entrada"):Connect(focusPlayer)

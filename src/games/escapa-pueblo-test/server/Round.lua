@@ -451,6 +451,10 @@ function Round.start(apis)
                     loseKeys(p)
                 end
             end)
+            if ch:GetAttribute("SkinR15Swap") then
+                ch:SetAttribute("Listo", true)
+                return
+            end
             local d = players[p] or waiting[p]
             if d and not d.out then
                 place(p, d)
@@ -463,6 +467,9 @@ function Round.start(apis)
             ch:SetAttribute("Listo", true)
         end
         p.CharacterRemoving:Connect(function()
+            if p:GetAttribute("CambiandoSkin") == true then
+                return
+            end
             loseKeys(p)
         end)
         p.CharacterAdded:Connect(ready)

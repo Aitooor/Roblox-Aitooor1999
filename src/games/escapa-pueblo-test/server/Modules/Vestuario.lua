@@ -88,20 +88,23 @@ local function computeTitleOffset(p, ch, head)
     local baseTop = head.Size.Y * 0.5
     local headScale = math.clamp(math.max(head.Size.Y * 0.92, math.min(head.Size.X, head.Size.Z) * 0.86), 0.55, 1.75)
     local topY = baseTop
-    local suit = p:GetAttribute("TrajeActivo") or 0
-    local suitTop = ({
-        [1] = 2.55,
-        [2] = 2.65,
-        [3] = 2.25,
-        [4] = 1.95,
-        [5] = 3.15,
-        [6] = 2.35,
-        [7] = 2.85,
-        [8] = 2.75,
-        [9] = 2.65,
-    })[suit]
-    if suitTop then
-        topY = math.max(topY, suitTop * headScale)
+    local isR15Morph = ch:GetAttribute("SkinR15Id") ~= nil
+    if not isR15Morph then
+        local suit = p:GetAttribute("TrajeActivo") or 0
+        local suitTop = ({
+            [1] = 2.55,
+            [2] = 2.65,
+            [3] = 2.25,
+            [4] = 1.95,
+            [5] = 3.15,
+            [6] = 2.35,
+            [7] = 2.85,
+            [8] = 2.75,
+            [9] = 2.65,
+        })[suit]
+        if suitTop then
+            topY = math.max(topY, suitTop * headScale)
+        end
     end
     local cabeza = p:GetAttribute("Cabeza")
     if type(cabeza) == "string" and cabeza ~= "" then
@@ -119,7 +122,7 @@ local function computeTitleOffset(p, ch, head)
             end
         end
     end
-    return math.max(2.35, topY + 1.45)
+    return isR15Morph and math.max(1.85, topY + 1.15) or math.max(2.35, topY + 1.45)
 end
 local function updateTitle(p)
     local ch = p.Character

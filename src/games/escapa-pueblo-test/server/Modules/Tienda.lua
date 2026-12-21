@@ -70,10 +70,21 @@ local dress = require(
         :WaitForChild("EscapaPuebloTest")
         :WaitForChild("Modules").Vestuario
 )
+local MorphR15 = require(
+    game:GetService("ServerScriptService")
+        :WaitForChild("Games")
+        :WaitForChild("EscapaPuebloTest")
+        :WaitForChild("Modules").MorphR15
+)
 local function costume(p, id)
-    if p.Character then
-        return dress(p.Character, id)
+    local ch = p.Character
+    if not ch then
+        return nil
     end
+    if MorphR15.hasSkin(id) or (id == 0 and ch:GetAttribute("SkinR15Id")) then
+        return MorphR15.apply(p, id)
+    end
+    return dress(ch, id)
 end
 local roundState
 local function grantUnlock(p, unlockKey)
@@ -437,8 +448,12 @@ return function(state, handlers)
             end)
         end
         p.CharacterAdded:Connect(function(ch)
+            if ch:GetAttribute("SkinR15Swap") then
+                task.defer(showBlaster, p)
+                return
+            end
             ch:WaitForChild("Head", 8)
-            task.wait(1)
+            task.wait(0.25)
             if p.Character == ch then
                 costume(p, d.suit)
                 showBlaster(p)
@@ -585,7 +600,17 @@ return function(state, handlers)
                 p:SetAttribute("Monedas", p:GetAttribute("Monedas") + refund)
             end
             remote:FireClient(p, id, refund)
-        elseif action == "Vestir" and type(key) == "number" and key >= 0 and key <= 7 and key % 1 == 0 then
+        elseif action == "Vestir" and type(key) == "number" and key >= 0 and key <= 9 and key % 1 == 0 then
+            local inPlaza = roundState
+                and roundState:GetAttribute("Fase") == "Plaza"
+                and not p:GetAttribute("EnCiudad")
+                and not p:GetAttribute("EnCeredy")
+            if not inPlaza then
+                if roundState and roundState:FindFirstChild("Aviso") then
+                    roundState.Aviso:FireClient(p, "Solo en la Plaza")
+                end
+                return
+            end
             if key == 5 and not (p:GetAttribute("Pase") and p:GetAttribute("Traje5")) then
                 return
             end
