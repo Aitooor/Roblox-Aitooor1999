@@ -33,7 +33,7 @@ function ZoneGates.start(remotes: { [string]: RemoteEvent })
         lbl.Size, lbl.BackgroundTransparency = UDim2.fromScale(0.92, 0.85), 1
         lbl.Position, lbl.Font, lbl.TextScaled = UDim2.fromScale(0.04, 0.08), Enum.Font.GothamBlack, true
         lbl.TextColor3, lbl.TextStrokeTransparency = Color3.new(1, 1, 1), 0.12
-        lbl.Text, lbl.Parent = `ZONE {i + 1}\nR{z.rebirthReq} • x{z.mult}`, sg
+        lbl.Text, lbl.Parent = `ZONE {i + 1}\nR{z.reqRebirths} • x{z.mult}`, sg
 
         pad.Touched:Connect(function(hit: BasePart)
             local plr = Players:GetPlayerFromCharacter(hit.Parent)
@@ -42,7 +42,7 @@ function ZoneGates.start(remotes: { [string]: RemoteEvent })
             end
             debounce[plr] = os.clock() + 1.0
             local p = PlayerState.get(plr)
-            if p.rebirths >= z.rebirthReq then
+            if p.rebirths >= z.reqRebirths then
                 local char = plr.Character
                 local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
                 if hrp then
@@ -50,7 +50,7 @@ function ZoneGates.start(remotes: { [string]: RemoteEvent })
                     remotes.ToastMsg:FireClient(plr, `Welcome to {z.title}!`)
                 end
             else
-                remotes.ToastMsg:FireClient(plr, `Need Rebirth {z.rebirthReq} for {z.title}!`)
+                remotes.ToastMsg:FireClient(plr, `Need Rebirth {z.reqRebirths} for {z.title}!`)
             end
         end)
     end

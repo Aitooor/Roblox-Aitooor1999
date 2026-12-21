@@ -43,7 +43,7 @@ end
 function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) -> ())
     local bar = Instance.new("Frame")
     bar.Name, bar.AnchorPoint = "EggTabs", Vector2.new(0.5, 1)
-    bar.Position, bar.BackgroundTransparency, bar.Parent = UDim2.new(0.5, 0, 1, -18), 1, gui
+    bar.Position, bar.BackgroundTransparency, bar.Parent = UDim2.new(0.5, 0, 1, -36), 1, gui
     local rgb = Color3.fromRGB
     local tabs = {
         { id = "book", label = t("collection"), color = rgb(138, 78, 228) },

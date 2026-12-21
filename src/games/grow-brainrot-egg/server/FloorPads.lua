@@ -46,9 +46,9 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Workspace
     local root = world:FindFirstChild("FloorPads") or Instance.new("Folder")
     root.Name, root.Parent = "FloorPads", world
-    local y = center.Y + 2.0
+    local y = 2.45
     for i, egg in ipairs(Eggs.list()) do
-        local pos = center + v(18, y, -16 + (i - 1) * 8)
+        local pos = v(center.X + 18, y, center.Z - 16 + (i - 1) * 8)
         local pad =
             makePad(root, "Pad_Egg_" .. egg.id, pos, rgb(76, 206, 128), "EGG", tostring(egg.cost), "BrainrotEgg")
         onTouch(pad, function(plr)
@@ -58,7 +58,7 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local upPad = makePad(
         root,
         "Pad_UpgradeTool",
-        center + v(-16, y, 4),
+        v(center.X - 16, y, center.Z + 4),
         rgb(64, 178, 248),
         "PICKAXE",
         "UPGRADE",
@@ -67,13 +67,27 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     onTouch(upPad, function(plr)
         FloorPadActions.upgradeTool(plr, remotes)
     end)
-    local fusePad =
-        makePad(root, "Pad_Fuse", center + v(-16, y, -8), rgb(188, 92, 248), "FUSE x3", "AUTO", "CrystalCluster")
+    local fusePad = makePad(
+        root,
+        "Pad_Fuse",
+        v(center.X - 16, y, center.Z - 8),
+        rgb(188, 92, 248),
+        "FUSE x3",
+        "AUTO",
+        "CrystalCluster"
+    )
     onTouch(fusePad, function(plr)
         FloorPadActions.fuse(plr, remotes)
     end)
-    local rebPad =
-        makePad(root, "Pad_Rebirth", center + v(0, y, -24), rgb(248, 162, 52), "REBIRTH", "x2 BOOST", "MeteorRock")
+    local rebPad = makePad(
+        root,
+        "Pad_Rebirth",
+        v(center.X, y, center.Z - 24),
+        rgb(248, 162, 52),
+        "REBIRTH",
+        "x2 BOOST",
+        "MeteorRock"
+    )
     onTouch(rebPad, function(plr)
         FloorPadActions.rebirth(plr, remotes)
     end)
