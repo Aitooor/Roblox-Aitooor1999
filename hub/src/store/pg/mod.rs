@@ -85,9 +85,10 @@ impl HubStore for PgStore {
         since: Option<i64>,
         task_id: Option<Uuid>,
         mention: Option<&str>,
+        kind: Option<&str>,
         limit: i64,
     ) -> Result<Vec<Message>, HubError> {
-        board::messages_for(&self.pool, project_slug, since, task_id, mention, limit).await
+        board::messages_for(&self.pool, project_slug, since, task_id, mention, kind, limit).await
     }
 
     async fn post_message(&self, project_slug: &str, msg: NewMessage) -> Result<Message, HubError> {

@@ -21,7 +21,7 @@ pub trait HubStore: Send + Sync {
         since: Option<i64>,
         limit: i64,
     ) -> Result<Vec<Message>, HubError> {
-        self.messages_for(project_slug, since, None, None, limit)
+        self.messages_for(project_slug, since, None, None, None, limit)
             .await
     }
     async fn messages_for(
@@ -30,6 +30,7 @@ pub trait HubStore: Send + Sync {
         since: Option<i64>,
         task_id: Option<Uuid>,
         mention: Option<&str>,
+        kind: Option<&str>,
         limit: i64,
     ) -> Result<Vec<Message>, HubError>;
     async fn post_message(&self, project_slug: &str, msg: NewMessage) -> Result<Message, HubError>;

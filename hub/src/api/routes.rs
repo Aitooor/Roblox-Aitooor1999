@@ -77,6 +77,7 @@ struct ProjectQuery {
 struct MessagesQuery {
     task_id: Option<Uuid>,
     mention: Option<String>,
+    kind: Option<MessageKind>,
     project: Option<String>,
     since: Option<i64>,
     limit: Option<i64>,
@@ -345,7 +346,9 @@ async fn list_messages(
     Query(query): Query<MessagesQuery>,
 ) -> Result<Json<Vec<Message>>, ApiError> {
     let project = resolve_project(query.project.as_deref(), &state);
-    let limit = query.limit.unwrap_or(50).clamp(1, 200);
+    let kind_str = query.kind.map(|k| k.as_str());
+    let max_cap = if kind_str.is_some() { 500 } else { 200 };
+    let limit = query.limit.unwrap_or(50).clamp(1, max_cap);
     Ok(Json(
         state
             .store
@@ -354,6 +357,7 @@ async fn list_messages(
                 query.since,
                 query.task_id,
                 query.mention.as_deref(),
+                kind_str,
                 limit,
             )
             .await?,

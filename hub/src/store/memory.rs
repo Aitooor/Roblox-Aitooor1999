@@ -139,18 +139,21 @@ impl HubStore for MemoryStore {
         since: Option<i64>,
         task_id: Option<Uuid>,
         mention: Option<&str>,
+        kind: Option<&str>,
         limit: i64,
     ) -> Result<Vec<Message>, HubError> {
         let state = self.state.read().await;
         let project = Self::ensure_project_locked(&state, project_slug)?;
         let since_seq = since.unwrap_or(0);
-        let cap = limit.clamp(1, 200) as usize;
+        let max_cap = if kind.is_some() { 500 } else { 200 };
+        let cap = limit.clamp(1, max_cap) as usize;
 
         let matching = state.messages.iter().filter(|m| {
             m.project_id == project.id
                 && m.seq > since_seq
                 && task_id.is_none_or(|id| m.task_id == Some(id))
                 && mention.is_none_or(|a| m.mentions.iter().any(|v| v == a))
+                && kind.is_none_or(|k| m.kind.as_str() == k)
         });
         if since.is_none() {
             let mut msgs: Vec<_> = matching.rev().take(cap).cloned().collect();

@@ -284,6 +284,7 @@ async fn board_read(state: &AppState, args: Value) -> Result<Value, HubError> {
             input.since,
             input.task_id,
             input.mention.as_deref(),
+            None,
             limit,
         )
         .await?;

@@ -74,22 +74,28 @@ pub async fn messages_for(
     since: Option<i64>,
     task_id: Option<Uuid>,
     mention: Option<&str>,
+    kind: Option<&str>,
     limit: i64,
 ) -> Result<Vec<Message>, HubError> {
     let project = ensure_project(pool, project_slug).await?;
     let since_seq = since.unwrap_or(0);
-    let cap = limit.clamp(1, 200);
+    let max_cap = if kind.is_some() { 500 } else { 200 };
+    let cap = limit.clamp(1, max_cap);
 
     let rows = sqlx::query(
         "SELECT seq, project_id, task_id, author, client_ai, kind, body, mentions, created_at
          FROM messages
-         WHERE project_id = $1 AND seq > $2 AND ($4::uuid IS NULL OR task_id=$4) AND ($5::text IS NULL OR $5=ANY(mentions))
+         WHERE project_id = $1 AND seq > $2 AND ($4::uuid IS NULL OR task_id=$4) AND ($5::text IS NULL OR $5=ANY(mentions)) AND ($7::text IS NULL OR kind=$7)
          ORDER BY CASE WHEN $6 THEN seq END DESC, seq ASC
          LIMIT $3",
     )
     .bind(project.id)
     .bind(since_seq)
-    .bind(cap).bind(task_id).bind(mention).bind(since.is_none())
+    .bind(cap)
+    .bind(task_id)
+    .bind(mention)
+    .bind(since.is_none())
+    .bind(kind)
     .fetch_all(pool)
     .await
     .map_err(map_sqlx_err)?;
