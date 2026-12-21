@@ -38,7 +38,7 @@ function SemVer.isValid(text: string): boolean
         return false
     end
     local major, minor, patch, rest = string.match(text, "^(%d+)%.(%d+)%.(%d+)(.*)$")
-    if not major or not minor or not patch then
+    if not major or not minor or not patch or not rest then
         return false
     end
     if hasLeadingZero(major) or hasLeadingZero(minor) or hasLeadingZero(patch) then

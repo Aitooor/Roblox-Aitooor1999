@@ -11,6 +11,15 @@ if ! command -v node >/dev/null 2>&1; then
     exit 0
 fi
 
+# Run against isolated fixtures for the retired sample.
+fixture="$(mktemp -d)" || exit 1
+trap 'rm -rf -- "$fixture"' EXIT
+cp -R scripts "$fixture/" || exit 1
+cd "$fixture" || exit 1
+mkdir projects
+printf '{}\n' > projects/coin-rush.project.json
+printf '{"name":"Coin Rush","placeId":1,"universeId":1}\n' > projects/coin-rush.publish.json
+
 OUT="$(env -u ROBLOX_API_KEY -u ROBLOX_UNIVERSE_ID -u ROBLOX_PLACE_ID ./scripts/ship.sh coin-rush --dry-run 2>&1)"
 STATUS=$?
 
