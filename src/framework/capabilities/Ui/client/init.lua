@@ -28,7 +28,11 @@ function Ui.Init(ctx: any): any
     local theme = Theme.normalise(ctx.Config)
     local current = Shell(theme)
     state = current
-    Bind(current)
+    if ctx.Config and ctx.Config.CustomHud then
+        current.gui.Enabled = false
+    else
+        Bind(current)
+    end
 
     local api = {
         -- A capability fills its own tab: the first call for an id creates the tab, later calls
