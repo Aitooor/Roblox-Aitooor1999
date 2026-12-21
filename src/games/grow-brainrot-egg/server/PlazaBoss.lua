@@ -67,6 +67,11 @@ function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEv
             if target and target.Parent then
                 PlayerState.addCoins(target, r.coins)
                 local p = PlayerState.get(target)
+                require(ReplicatedStorage.Games.GrowBrainrotEgg.Journey).record(p, "boss")
+                remotes.ToastMsg:FireClient(
+                    target,
+                    string.format("#%d • %d DMG • +%d", r.rank, damageByKey[k], r.coins)
+                )
                 p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + r.bonusEggs
                 PlayerState.sync(target)
                 if r.rank == 1 and ann then

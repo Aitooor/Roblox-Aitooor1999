@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EggBulk = require(ReplicatedStorage.Games.GrowBrainrotEgg.EggBulk)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
-local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local Pricing = require(ReplicatedStorage.Framework.Capability.RobuxFallback.Pricing)
 local FunnelTracker = require(script.Parent.FunnelTracker)
@@ -65,19 +64,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
     end)
 
     require(script.Parent.Hatching)(remotes)
-    remotes.DoRebirth.OnServerEvent:Connect(function(player: Player)
-        local p = PlayerState.get(player)
-        local cost = MeteorMath.rebirthCost(p.rebirths)
-        if p.coins < cost then
-            promptRobux(player, "skip_rebirth", "rebirth", cost)
-            return
-        end
-        p.coins, p.rebirths, p.creatures = 75, p.rebirths + 1, {}
-        require(script.Parent.CreatureSpawn).refresh(player, p.creatures)
-        p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
-        FunnelTracker.step(player, 5, "FirstRebirth")
-        PlayerState.sync(player)
-    end)
+    require(script.Parent.ConfirmAction).start(remotes)
 end
 
 return ShopIncubator

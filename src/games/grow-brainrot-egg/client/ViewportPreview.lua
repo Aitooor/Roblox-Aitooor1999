@@ -11,7 +11,7 @@ export type PreviewSpec = {
 }
 
 local ViewportPreview = {}
-local active: { { vp: ViewportFrame, model: Model, baseCf: CFrame, angle: number } } = {}
+local active: { { vp: ViewportFrame, model: Model, baseCf: CFrame, angle: number, pet: boolean } } = {}
 local loopBound = false
 
 local function startLoop()
@@ -26,7 +26,8 @@ local function startLoop()
                 table.remove(active, i)
             else
                 item.angle += dt * 1.15
-                item.model:PivotTo(item.baseCf * CFrame.Angles(0, item.angle, 0))
+                local yaw = if item.pet then math.pi * 0.5 + math.sin(item.angle) * 0.24 else item.angle
+                item.model:PivotTo(item.baseCf * CFrame.Angles(0, yaw, 0))
             end
         end
     end)
@@ -45,10 +46,13 @@ function ViewportPreview.attach(parent: Instance, spec: PreviewSpec, size: UDim2
     local cf, box = model:GetBoundingBox()
     local dist = math.max(box.X, box.Y, box.Z, 1.5) * 1.45
     local cam = Instance.new("Camera")
+    if spec.kind == "pet" then
+        cam.FieldOfView = 52
+    end
     cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0, box.Y * 0.14, dist), cf.Position)
     cam.Parent, vp.CurrentCamera = vp, cam
 
-    table.insert(active, { vp = vp, model = model, baseCf = cf, angle = 0 })
+    table.insert(active, { vp = vp, model = model, baseCf = model:GetPivot(), angle = 0, pet = spec.kind == "pet" })
     startLoop()
     return vp
 end

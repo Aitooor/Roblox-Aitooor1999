@@ -13,6 +13,7 @@ local NAMES = {
     "Hatched",
     "PetOptions",
     "DoRebirth",
+    "ConfirmAction",
     "EquipAvatar",
     "BuyAvatar",
     "SpinWheel",

@@ -49,17 +49,7 @@ function Storage.load(player: Player, profile: any): boolean
         return false
     end
     leases[player] = token
-    for key, value in pairs(result.data or {}) do
-        if key == "ownedAvatars" or key == "claimedPlaytime" then
-            local flags = {}
-            for id, flag in pairs(value) do
-                flags[tonumber(id) or 0] = flag
-            end
-            profile[key] = flags
-        elseif profile[key] ~= nil then
-            profile[key] = value
-        end
-    end
+    require(script.Parent.ProfileRestore)(profile, result.data)
     profile.joinTime, profile.lastHit, profile.equippedAvatar = os.time(), 0, 1
     return true
 end

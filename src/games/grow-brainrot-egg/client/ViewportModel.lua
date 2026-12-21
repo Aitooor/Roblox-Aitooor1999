@@ -3,6 +3,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local petMesh = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetMesh)
+
 local function makePart(parent: Instance, sz: Vector3, c: Color3, shape: Enum.PartType?, cf: CFrame?): Part
     local p = Instance.new("Part")
     p.Size, p.Color, p.Anchored, p.Material = sz, c, true, Enum.Material.SmoothPlastic
@@ -22,13 +24,13 @@ return function(kind: string, id: any, color: Color3?): Model
     local meshMap: { [string]: string } = {
         egg = "BrainrotEgg",
         tool = "CosmicPickaxe",
-        pet = "BrainrotPet",
+
         chest = "RewardChest",
         crystal = "CrystalCluster",
         meteor = "MeteorRock",
         tree = "CosmicTree",
     }
-    local meshName = meshMap[kind] or ""
+    local meshName = if kind == "pet" then petMesh(tostring(id)) else meshMap[kind] or ""
     local meshes = ReplicatedStorage:FindFirstChild("GameMeshes")
     local tpl = if meshName ~= "" and meshes then meshes:FindFirstChild(meshName) else nil
     if tpl then

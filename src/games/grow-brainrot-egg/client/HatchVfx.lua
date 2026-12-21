@@ -38,15 +38,15 @@ end
 
 function HatchVfx.sunburst(parent: GuiObject, color: Color3)
     local holder = Instance.new("Frame")
-    holder.Name, holder.Size, holder.AnchorPoint = "Sunburst", UDim2.fromOffset(320, 320), Vector2.new(0.5, 0.5)
+    holder.Name, holder.Size, holder.AnchorPoint = "Sunburst", UDim2.fromScale(0.9, 0.67), Vector2.new(0.5, 0.5)
     holder.Position, holder.BackgroundTransparency, holder.ZIndex, holder.Parent =
-        UDim2.fromScale(0.5, 0.42), 1, 91, parent
+        UDim2.fromScale(0.5, 0.34), 1, 93, parent
     for i = 1, 6 do
         local ray = Instance.new("Frame")
         ray.Size, ray.AnchorPoint, ray.Position =
-            UDim2.fromOffset(22, 260), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+            UDim2.fromScale(0.09, 0.96), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
         ray.BackgroundColor3, ray.BackgroundTransparency, ray.BorderSizePixel = color, 0.72, 0
-        ray.Rotation, ray.ZIndex, ray.Parent = (i - 1) * 30, 91, holder
+        ray.Rotation, ray.ZIndex, ray.Parent = (i - 1) * 30, 93, holder
     end
     TweenService:Create(holder, TweenInfo.new(2.2, Enum.EasingStyle.Linear), { Rotation = 95 }):Play()
     return holder

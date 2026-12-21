@@ -18,7 +18,7 @@ local feedback = booted.apis and booted.apis.Feedback
 local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
-    "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions DoRebirth EquipAvatar BuyAvatar SpinWheel "
+    "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions ConfirmAction DoRebirth EquipAvatar BuyAvatar SpinWheel "
         .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
         .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets RollEnchant FeedGiantEgg ToggleAutoSmash",
     " "
@@ -38,6 +38,7 @@ end, function()
     remotes.ToggleAutoSmash:FireServer()
 end)
 modals = ModalPanels.build(hud.gui, remotes)
+require(script.Parent.ConfirmDialog)(hud.gui, remotes.ConfirmAction)
 
 if booted.apis and booted.apis.Audio then
     require(script.Parent.EggAudio)(hud.gui, remotes, booted.apis.Audio)

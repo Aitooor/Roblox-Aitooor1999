@@ -1,10 +1,7 @@
 --!strict
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local PlayerTypes = require(script.Parent.PlayerTypes)
 return function(): PlayerTypes.Profile
     local now = os.time()
-    local starter = Brainrots.list()[1]
     return {
         ledger = { receipts = {}, usosPendientes = {} },
         megaUntil = 0,
@@ -15,15 +12,10 @@ return function(): PlayerTypes.Profile
         eggs = { meteor_egg = 1 },
         autoSell = false,
         autoSmash = true,
-        creatures = {
-            {
-                uid = "starter_1",
-                creatureId = starter.id,
-                mutationId = "normal",
-                cps = starter.baseCps or 1,
-                level = 1,
-            },
-        },
+        creatures = {},
+        unlockedZones = {},
+        challengeDone = false,
+        starterEgg = true,
         collection = {},
         claimedMilestones = {},
         rebirths = 0,

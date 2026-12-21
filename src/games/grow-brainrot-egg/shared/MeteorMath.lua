@@ -1,6 +1,5 @@
 --!strict
 -- Pure gameplay math (no Roblox APIs, no sibling requires).
-
 local MeteorMath = {}
 
 export type BossReward = { coins: number, bonusEggs: number, rank: number }

@@ -1,6 +1,5 @@
 --!strict
 -- Sleek glowing circular interaction rings anchored to MapAnchors (nearby-only signs, MaxDistance=28).
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
@@ -9,7 +8,6 @@ local FloorPadActions = require(script.Parent.FloorPadActions)
 local MeshHelper = require(script.Parent.MeshHelper)
 local FloorPads = {}
 local v, rgb = Vector3.new, Color3.fromRGB
-local debounce: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 local EGG_COLORS = {
     rgb(76, 226, 138),
@@ -56,17 +54,6 @@ local function makeRing(root: Folder, name: string, pos: Vector3, c: Color3, tit
     return pad
 end
 
-local function onTouch(pad: BasePart, fn: (Player) -> ())
-    pad.Touched:Connect(function(hit: BasePart)
-        local plr = Players:GetPlayerFromCharacter(hit.Parent)
-        if not plr or (debounce[plr] or 0) > os.clock() then
-            return
-        end
-        debounce[plr] = os.clock() + 0.8
-        fn(plr)
-    end)
-end
-
 function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Workspace
     local root = world:FindFirstChild("FloorPads") or Instance.new("Folder")
@@ -77,21 +64,20 @@ function FloorPads.start(center: Vector3, remotes: { [string]: RemoteEvent })
         local c = EGG_COLORS[((i - 1) % #EGG_COLORS) + 1]
         local pad = makeRing(root, "Pad_Egg_" .. egg.id, pos, c, "HUEVO", tostring(egg.cost), "BrainrotEgg")
         attachPrompts(pad, egg.id, egg.cost, function(p, count)
-            FloorPadActions.hatch(p, egg, remotes, count)
-        end)
-        onTouch(pad, function(p)
-            FloorPadActions.hatch(p, egg, remotes, 1)
+            require(script.Parent.EggPurchase)(p, egg, remotes, count, pad)
         end)
     end
     local extras = {
         { "Pad_UpgradeTool", v(-33.5, 6.2, -18), rgb(72, 194, 255), "PICO", "+UP", nil, FloorPadActions.upgradeTool },
         { "Pad_Fuse", v(-33.5, 6.2, 10), rgb(198, 102, 255), "FUSI\u{00D3}N", "x3", nil, FloorPadActions.fuse },
-        { "Pad_Rebirth", v(-33.5, 6.2, 24), rgb(255, 174, 58), "RENACER", "x2", nil, FloorPadActions.rebirth },
+        { "Pad_Rebirth", v(-33.5, 6.2, 24), rgb(255, 174, 58), "RENACER", "★", nil, FloorPadActions.rebirth },
     }
     for _, ex in ipairs(extras) do
         local pos = anchorPos(ex[1], ex[2])
         local pad = makeRing(root, ex[1], pos, ex[3], ex[4], ex[5], ex[6])
-        onTouch(pad, function(plr)
+        local action = Instance.new("ProximityPrompt")
+        action.ActionText, action.HoldDuration, action.Parent = ex[4], 0.35, pad
+        action.Triggered:Connect(function(plr)
             ex[7](plr, remotes)
         end)
     end

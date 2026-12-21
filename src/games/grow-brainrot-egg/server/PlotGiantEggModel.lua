@@ -5,6 +5,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local AnchorUtil = require(script.Parent.AnchorUtil)
 
 export type NestView = {
+    prompt: ProximityPrompt,
     model: Model,
     egg: Instance,
     lbl: TextLabel,

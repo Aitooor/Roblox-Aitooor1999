@@ -68,6 +68,9 @@ function MeteorDamage.apply(
         local mut = Mutations.byId(info.mutId) or Mutations.list()[1]
         local zMult = tonumber(target:GetAttribute("ZoneMult")) or 1
         PlayerState.addCoins(player, math.floor(18 * mut.mult * zMult * comboMult))
+        if zMult == 3 then
+            require(game.ReplicatedStorage.Games.GrowBrainrotEgg.Journey).record(p, "crystal")
+        end
         p.passXp += 1
         p.essences[mut.id] = (p.essences[mut.id] or 0) + 1
         QuestService.record(player, "smash_20", 1)

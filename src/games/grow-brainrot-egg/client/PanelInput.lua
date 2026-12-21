@@ -46,7 +46,12 @@ function PanelInput.bind(shell: Frame, current: () -> string?, open: (string) ->
     shell.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
     shell.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
     local connection = inputs.InputBegan:Connect(function(input, processed)
-        if processed or inputs:GetFocusedTextBox() or gui.MenuIsOpen then
+        if
+            (shell.Parent and shell.Parent:FindFirstChild("ActionShield"))
+            or processed
+            or inputs:GetFocusedTextBox()
+            or gui.MenuIsOpen
+        then
             return
         end
         PanelInput.handle(input.KeyCode, shell, current(), open, close)

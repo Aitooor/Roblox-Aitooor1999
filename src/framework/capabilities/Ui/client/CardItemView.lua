@@ -1,9 +1,7 @@
 --!strict
 -- CardItemView: builds a single rarity-styled card for CardGrid.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local KitTheme = require(ReplicatedStorage.Framework.Capability.Ui.KitTheme)
+local KitTheme = require(script.Parent.KitTheme)
 
 local CardItemView = {}
 

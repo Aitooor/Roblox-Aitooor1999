@@ -3,7 +3,6 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local PlayerState = require(script.Parent.PlayerState)
@@ -13,24 +12,7 @@ local PlotCoinPiles = {}
 local rng = Random.new()
 local spinConn: RBXScriptConnection? = nil
 
-local function attachCoinMesh(parent: BasePart)
-    local palette = ServerStorage:FindFirstChild("MapPalette")
-    local tpl = if palette then palette:FindFirstChild("HeroCoinStack") else nil
-    if tpl and tpl:IsA("Model") then
-        local m = tpl:Clone()
-        m.Name = "CoinStack3D"
-        for _, d in ipairs(m:GetDescendants()) do
-            if d:IsA("BasePart") then
-                d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
-            end
-        end
-        m:PivotTo(parent.CFrame)
-        m.Parent = parent
-        parent.Transparency = 1
-    end
-    local light = Instance.new("PointLight")
-    light.Color, light.Brightness, light.Range, light.Parent = Color3.fromRGB(255, 214, 62), 1.6, 10, parent
-end
+local attachCoinMesh = require(script.Parent.PlotCoinMesh)
 
 local function spawnPile(player: Player, origin: Vector3, amount: number, remotes: { [string]: RemoteEvent })
     local world = Workspace:FindFirstChild("BrainrotWorld") or Workspace

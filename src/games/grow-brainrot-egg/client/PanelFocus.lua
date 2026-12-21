@@ -17,7 +17,8 @@ function Focus.before(grid: ScrollingFrame): number?
 end
 
 function Focus.restore(grid: ScrollingFrame, order: number?)
-    if not order then
+    local screen = grid:FindFirstAncestorOfClass("ScreenGui")
+    if not order or (screen and screen:FindFirstChild("ActionShield")) then
         return
     end
     local closest: GuiObject? = nil

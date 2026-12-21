@@ -1,9 +1,7 @@
 --!strict
 -- Handles click/tap/gamepad meteor hits, floating damage text, combo counter, and micro-shake.
 
-local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local ComboMeter = require(script.Parent.ComboMeter)
@@ -37,37 +35,8 @@ local function showPopup(pos: Vector3, dmg: number, isCrit: boolean?)
 end
 
 function HitFeedback.start(remotes: { [string]: RemoteEvent }, gui: ScreenGui?)
-    local player = Players.LocalPlayer
-    local mouse = player:GetMouse()
+    require(script.Parent.MeteorInput)(remotes, gui)
     local bumpCombo = if gui then ComboMeter.build(gui) else nil
-
-    local function findMeteor(inst: Instance?): BasePart?
-        local cur: Instance? = inst
-        for _ = 1, 5 do
-            if not cur then
-                return nil
-            end
-            if cur:IsA("BasePart") and cur:GetAttribute("IsMeteor") then
-                return cur
-            end
-            cur = cur.Parent
-        end
-        return nil
-    end
-
-    local function tryHit()
-        local target = findMeteor(mouse.Target)
-        if target then
-            remotes.HitMeteor:FireServer(target)
-        end
-    end
-
-    mouse.Button1Down:Connect(tryHit)
-    UserInputService.InputBegan:Connect(function(input: InputObject, gpe: boolean)
-        if not gpe and (input.KeyCode == Enum.KeyCode.ButtonX or input.KeyCode == Enum.KeyCode.ButtonR2) then
-            tryHit()
-        end
-    end)
 
     local burst = require(script.Parent.MeteorBurst)
     remotes.HitVfx.OnClientEvent:Connect(

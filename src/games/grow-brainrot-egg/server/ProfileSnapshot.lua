@@ -24,6 +24,9 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
     local now = os.time()
     return {
         coins = p.coins,
+        starterEgg = p.starterEgg,
+        challengeDone = p.challengeDone,
+        unlockedZones = p.unlockedZones,
         cps = cps,
         essences = p.essences,
         ownedTools = p.ownedTools,

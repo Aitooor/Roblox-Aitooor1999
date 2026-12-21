@@ -1,10 +1,9 @@
 --!strict
 -- ModalChrome: builds the styled panel, gradient, stroke, header, and red close button.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local KitTheme = require(ReplicatedStorage.Framework.Capability.Ui.KitTheme)
+local KitTheme = require(script.Parent.KitTheme)
 
 local ModalChrome = {}
 

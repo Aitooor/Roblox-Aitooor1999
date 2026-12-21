@@ -1,7 +1,8 @@
 --!strict
 -- Wires physical coin/rebirth ZoneGate barriers (Zone 2 Crystal Canyon, Zone 3 Boss Crater).
 
-local Players = game:GetService("Players")
+local Journey = require(game.ReplicatedStorage.Games.GrowBrainrotEgg.Journey)
+local Confirm = require(script.Parent.ConfirmAction)
 local Workspace = game:GetService("Workspace")
 
 local AnchorUtil = require(script.Parent.AnchorUtil)
@@ -35,22 +36,22 @@ local function tryEnter(plr: Player, g: any, remotes: { [string]: RemoteEvent })
     end
     debounce[plr] = os.clock() + 0.8
     local p: any = PlayerState.get(plr)
-    p.unlockedZones = if type(p.unlockedZones) == "table" then p.unlockedZones else {}
-    local key = "z" .. tostring(g.id)
-    local unlocked = p.unlockedZones[key] == true or p.rebirths >= g.rebirth
-    if not unlocked and p.coins >= g.cost then
-        p.coins -= g.cost
-        p.unlockedZones[key], unlocked = true, true
-        PlayerState.sync(plr)
-        remotes.ToastMsg:FireClient(plr, `¡Desbloqueaste {g.title}!`)
-    end
-    if unlocked then
-        local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-        if hrp then
+    local function enter()
+        local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+        if hrp and hrp:IsA("BasePart") and Journey.unlock(p, g) then
             hrp.CFrame = CFrame.new(g.target)
+            PlayerState.sync(plr)
         end
+    end
+    if Journey.access(p, g) then
+        enter()
     else
-        remotes.ToastMsg:FireClient(plr, `Necesitas 💰 {g.cost} o R{g.rebirth} para {g.title}`)
+        Confirm.ask(
+            plr,
+            remotes,
+            { kind = "zone", name = g.title, cost = g.cost, balance = p.coins, level = g.rebirth },
+            enter
+        )
     end
 end
 
@@ -65,22 +66,15 @@ function ZoneGates.start(remotes: { [string]: RemoteEvent })
             pp.Triggered:Connect(function(plr: Player)
                 tryEnter(plr, g, remotes)
             end)
-            barrier.Touched:Connect(function(hit: BasePart)
-                local plr = Players:GetPlayerFromCharacter(hit.Parent)
-                if plr then
-                    tryEnter(plr, g, remotes)
-                end
-            end)
         else
             local pos = AnchorUtil.pos(g.name, g.target)
             local pad = Instance.new("Part")
             pad.Name, pad.Size, pad.Anchored, pad.Position = "Pad_" .. g.name, Vector3.new(8, 0.5, 8), true, pos
             pad.Parent = Workspace
-            pad.Touched:Connect(function(hit: BasePart)
-                local plr = Players:GetPlayerFromCharacter(hit.Parent)
-                if plr then
-                    tryEnter(plr, g, remotes)
-                end
+            local pp = Instance.new("ProximityPrompt")
+            pp.ActionText, pp.Parent = g.title, pad
+            pp.Triggered:Connect(function(player)
+                tryEnter(player, g, remotes)
             end)
         end
     end

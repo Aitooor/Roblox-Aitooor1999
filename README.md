@@ -1,5 +1,7 @@
 # Roblox GameFramework (`Aitooor1999`)
 
+For Grow a Brainrot Egg v10, see [Cloud DEV checks and progression](docs/GROW-BRAINROT-EGG-DEV.md).
+
 Personal modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 
 - **98 capabilities** under [`src/framework/capabilities/`](src/framework/capabilities) (including `MorphR15`, `SemVer`, `PlayerTags`, `RobuxFallback`, plus the Dopamine & Robux Microtransactions suite)

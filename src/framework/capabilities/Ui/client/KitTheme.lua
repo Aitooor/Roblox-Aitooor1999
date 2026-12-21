@@ -1,5 +1,5 @@
 --!strict
--- Official visual theme tokens for UiKit (TIENDA / PREMIOS reference standard).
+-- Roblox Color3 theme tokens used by the client UI.
 
 local KitTheme = {}
 

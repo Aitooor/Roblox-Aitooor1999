@@ -4,6 +4,17 @@ Private DEV belongs to Aitooor1999 (9648253642). Match universe 10791950585
 and root place 92895541223483 before saving. The place itself may have the
 default localized name. The universe display name is the player-facing title.
 
+## v10 progression
+
+Start with 75 coins and a free Meteor Egg. Feed the nest before the first
+rebirth, break a Crystal Canyon meteor before the second, then help defeat
+the boss. These three goals repeat. Each rebirth keeps pets, resets coins
+to 75, grants a Crystal Egg and advances the current goal.
+
+Test purchases on isolated DEV data. The server owns the price and the
+pending confirmation. Check cancellation, replay, loss of funds, restored
+zone access and friend income. The physical map in Cloud DEV is canonical.
+
 ## Persistence and purchases
 
 - Studio uses EggStudio_v1. Live sessions use Egg_v1. Both are scoped to

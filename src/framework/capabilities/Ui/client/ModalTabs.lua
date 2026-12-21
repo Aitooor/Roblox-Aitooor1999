@@ -1,9 +1,7 @@
 --!strict
 -- ModalTabs: helper for horizontal tab buttons + LB/RB cycling inside ModalKit.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local KitTheme = require(ReplicatedStorage.Framework.Capability.Ui.KitTheme)
+local KitTheme = require(script.Parent.KitTheme)
 
 local ModalTabs = {}
 

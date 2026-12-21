@@ -1,9 +1,7 @@
 --!strict
 -- Anchors the 6 personal plots to MapAnchors.PlotAnchor_1..6 and updates OwnerBoard signs.
-
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
-
 local AnchorUtil = require(script.Parent.AnchorUtil)
 local PlazaProps = require(script.Parent.PlazaProps)
 local PlotDecor = require(script.Parent.PlotDecor)
@@ -26,9 +24,8 @@ local function setOwnerBoard(index: number, text: string)
     local phys = Workspace:FindFirstChild("PhysicalMap")
     local pf = if phys then phys:FindFirstChild("PlotIsland_" .. tostring(index)) else nil
     local board = if pf then pf:FindFirstChild("OwnerBoard_" .. tostring(index)) else nil
-    local lbl = if board and board:FindFirstChildOfClass("SurfaceGui")
-        then board:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("TextLabel")
-        else nil
+    local surface = board and board:FindFirstChildOfClass("SurfaceGui")
+    local lbl = surface and surface:FindFirstChildOfClass("TextLabel")
     if lbl then
         lbl.Text = text
     end

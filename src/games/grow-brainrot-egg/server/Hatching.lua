@@ -44,6 +44,9 @@ return function(remotes: { [string]: RemoteEvent })
             p.essences[essenceId] -= 1
         end
         local count = if p.ownedPasses.triple_hatch then math.min(3, p.eggs[egg.id]) else 1
+        if egg.id == "meteor_egg" then
+            p.starterEgg = false
+        end
         p.eggs[egg.id] -= count
         local results = {}
         local luck = PlayerState.luck(p, FriendBoostService.count(player))

@@ -9,7 +9,7 @@ local CreatureDetails = require(script.Parent.CreatureDetails)
 local PlotBuilder = require(script.Parent.PlotBuilder)
 
 local CreatureSpawn = {}
-local MESH_NAMES = { "BrainrotCat", "BrainrotDino", "BrainrotAlien" }
+local petMesh = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetMesh)
 local RARITY_COLORS: { [string]: Color3 } = {
     Common = Color3.fromRGB(130, 232, 168),
     Rare = Color3.fromRGB(82, 212, 255),
@@ -20,14 +20,7 @@ local RARITY_COLORS: { [string]: Color3 } = {
 
 local function pickMesh(id: string): Model?
     local gm = ReplicatedStorage:FindFirstChild("GameMeshes")
-    if not gm then
-        return nil
-    end
-    local sum = 0
-    for i = 1, #id do
-        sum += string.byte(id, i)
-    end
-    local m = gm:FindFirstChild(MESH_NAMES[(sum % #MESH_NAMES) + 1])
+    local m = gm and gm:FindFirstChild(petMesh(id))
     return if m and m:IsA("Model") then m else nil
 end
 

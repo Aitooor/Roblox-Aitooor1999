@@ -28,12 +28,7 @@ return function(profiles: any, state: any, newProfile: any, storage: any)
             return
         end
         profiles[player] = p
-        if type(p.creatures) ~= "table" or #p.creatures == 0 then
-            local b = require(game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg.Brainrots).list()[1]
-            p.creatures = {
-                { uid = "starter_1", creatureId = b.id, mutationId = "normal", cps = b.baseCps or 1, level = 1 },
-            }
-        end
+        player:SetAttribute("StarterEgg", p.starterEgg)
         local seconds = math.clamp(os.time() - p.lastSeen, 0, 28800)
         state.addCoins(player, math.floor(state.cpsOf(p) * seconds * 0.5))
         p.lastSeen = os.time()
@@ -67,7 +62,7 @@ return function(profiles: any, state: any, newProfile: any, storage: any)
         while true do
             task.wait(1)
             for player, p in pairs(profiles) do
-                state.addCoins(player, state.cpsOf(p))
+                state.addCoins(player, state.cpsOf(p, require(script.Parent.FriendBoostService).count(player)))
                 state.sync(player)
             end
         end

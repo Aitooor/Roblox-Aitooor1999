@@ -1,8 +1,6 @@
 --!strict
 -- Pure action handlers triggered when a player steps onto a physical floor pad.
-
-local RS = game:GetService("ReplicatedStorage")
-local G = RS.Games.GrowBrainrotEgg
+local G = game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg
 local Brainrots, Eggs, FusionRules = require(G.Brainrots), require(G.Eggs), require(G.FusionRules)
 local MeteorMath, Mutations, Tools = require(G.MeteorMath), require(G.Mutations), require(G.Tools)
 local inventory = require(G.PetInventory)
@@ -12,13 +10,17 @@ local FunnelTracker = require(script.Parent.FunnelTracker)
 local PlayerState = require(script.Parent.PlayerState)
 local QuestService = require(script.Parent.QuestService)
 
-local FloorPadActions = {}
-local rng = Random.new()
+local FloorPadActions, rng = {}, Random.new()
 
 function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: RemoteEvent }, countOpt: number?)
     local count = if countOpt == 3 then 3 else 1
     local p, price = PlayerState.get(plr), Eggs.quote(egg, workspace:GetServerTimeNow())
-    local total = price * count
+    local free = p.starterEgg and egg.id == "meteor_egg" and count == 1 and (p.eggs[egg.id] or 0) > 0
+    local total = if free then 0 else price * count
+    if free then
+        p.starterEgg = false
+        p.eggs[egg.id] -= 1
+    end
     if p.coins < total then
         remotes.ToastMsg:FireClient(plr, `Need {total - p.coins} more coins!`)
         return
@@ -87,17 +89,7 @@ function FloorPadActions.fuse(plr: Player, remotes: { [string]: RemoteEvent })
 end
 
 function FloorPadActions.rebirth(plr: Player, remotes: { [string]: RemoteEvent })
-    local p, cost = PlayerState.get(plr), MeteorMath.rebirthCost(PlayerState.get(plr).rebirths)
-    if p.coins >= cost then
-        p.coins, p.rebirths, p.creatures = 75, p.rebirths + 1, {}
-        p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + 1
-        CreatureSpawn.refresh(plr, p.creatures)
-        FunnelTracker.step(plr, 5, "FirstRebirth")
-        remotes.ToastMsg:FireClient(plr, `REBIRTH #{p.rebirths}!`)
-        PlayerState.sync(plr)
-    else
-        remotes.ToastMsg:FireClient(plr, `Need {cost - p.coins} coins to Rebirth!`)
-    end
+    require(script.Parent.ConfirmAction).rebirth(plr, remotes)
 end
 
 return FloorPadActions

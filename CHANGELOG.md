@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [10.0.0-beta1] — Grow a Brainrot Egg
+
+- Added a free first hatch, guided nest feeding and rotating progression challenges.
+- Rebirth retains pets. Zone access persists. Paid pad hatches, zone unlocks and rebirth use single-use confirmations.
+- Fixed passive friend income and legacy starter stats. Pet previews now use the same models as plots.
+
 ## [0.6.0-beta]
 
 ### Added — Grow a Brainrot Egg! [METEOR]

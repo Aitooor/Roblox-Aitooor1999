@@ -1,7 +1,5 @@
 --!strict
--- Thin lifecycle cleanup wrapper: uses Wally Janitor in Roblox when available,
--- with a pure Luau fallback so headless unit tests run cleanly without Roblox globals.
-
+-- Supply a Janitor instance from the host, or use the built-in LIFO stack.
 export type Task = () -> () | { Destroy: (self: any) -> () } | { Disconnect: (self: any) -> () }
 
 export type Cleanup = {
@@ -11,47 +9,29 @@ export type Cleanup = {
     count: (self: Cleanup) -> number,
 }
 
-local function tryLoadJanitor(): any?
-    if type(game) ~= "userdata" then
-        return nil
-    end
-    local ok, mod = pcall(function()
-        local rs = game:GetService("ReplicatedStorage")
-        local pkgs = rs:FindFirstChild("Packages")
-        local pkg = if pkgs then pkgs:FindFirstChild("Janitor") else nil
-        if pkg and pkg:IsA("ModuleScript") then
-            return require(pkg)
-        end
-        return nil
-    end)
-    return if ok then mod else nil
-end
-
 local function releaseItem(item: any, methodName: string?)
     if item == nil then
         return
     end
-    local kind = type(item)
-    if kind == "function" then
-        item()
-    elseif kind == "table" or kind == "userdata" then
-        if methodName and type(item[methodName]) == "function" then
-            item[methodName](item)
-        elseif type(item.Disconnect) == "function" then
-            item:Disconnect()
-        elseif type(item.Destroy) == "function" then
-            item:Destroy()
-        elseif type(item.destroy) == "function" then
-            item:destroy()
+    if type(item) == "function" then
+        (item :: () -> ())()
+    elseif type(item) == "table" or type(item) == "userdata" then
+        local obj: any = item
+        for _, name in { methodName or "", "Disconnect", "Destroy", "destroy" } do
+            local ok, method = pcall(function()
+                return obj[name]
+            end)
+            if ok and type(method) == "function" then
+                (method :: (any) -> ())(obj)
+                return
+            end
         end
     end
 end
 
 local CleanupModule = {}
 
-function CleanupModule.new(): Cleanup
-    local janitorLib = tryLoadJanitor()
-    local janitor = if janitorLib and type(janitorLib.new) == "function" then janitorLib.new() else nil
+function CleanupModule.new(janitor: any?): Cleanup
     local entries: { { item: any, method: string? } } = {}
 
     local bucket = {} :: Cleanup

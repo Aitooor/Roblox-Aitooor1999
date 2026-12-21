@@ -62,7 +62,7 @@ function HatchCard.reveal(c: any)
         UDim2.fromOffset(c.vpSz, c.vpSz),
         UDim2.new(0.5, -c.vpSz / 2, 0, 8)
     )
-    petVp.ZIndex = 93
+    petVp.ZIndex = 94
     local flash = Instance.new("Frame")
     flash.Size, flash.BackgroundColor3, flash.BackgroundTransparency = UDim2.fromScale(1, 1), c.mCol, 0.3
     flash.ZIndex, flash.Parent = 95, c.card
@@ -71,7 +71,18 @@ function HatchCard.reveal(c: any)
     local loc = LocalizationService.RobloxLocaleId
     local cps = math.floor(c.b.baseCps * c.m.mult)
     local tail = if c.sold > 0 then `+{NumberFormat.compact(c.sold)}` else `+{NumberFormat.compact(cps)}/s`
-    c.info.Text = `{string.upper(c.b.name)}\n{c.b.rarity} • {LocalePack.t(loc, c.m.nameKey)} ({tail})`
+    local glyph = ({
+        gold = "★",
+        ice = "❄",
+        neon = "⚡",
+        rainbow = "🌈",
+        galaxy = "✦",
+        glitch = "◆",
+        normal = "●",
+    } :: {
+        [string]: string,
+    })[c.m.id]
+    c.info.Text = `{string.upper(c.b.name)}\n{c.b.rarity} {glyph} {LocalePack.t(loc, c.m.nameKey)} ({tail})`
     c.info.TextColor3 = c.mCol
 end
 

@@ -6,58 +6,11 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local GuideBeam = {}
-local state: any = {}
+local goal = require(script.Parent.GuideTarget)
+local destination: Vector3? = nil
 
 function GuideBeam.updateState(s: any)
-    state = s or state
-end
-
-local function findNearestMeteor(pos: Vector3): BasePart?
-    local world = Workspace:FindFirstChild("BrainrotWorld")
-    local folder = world and world:FindFirstChild("MeadowMeteors")
-    if not folder then
-        return nil
-    end
-    local best, bestD = nil, math.huge
-    for _, ch in folder:GetChildren() do
-        if ch:IsA("BasePart") then
-            local d = (ch.Position - pos).Magnitude
-            if d < bestD then
-                best, bestD = ch, d
-            end
-        end
-    end
-    return best
-end
-
-local function pickTarget(pos: Vector3): BasePart?
-    local boss = Workspace:FindFirstChild("MegaMeteorBoss")
-    if boss and boss:IsA("BasePart") then
-        return boss
-    end
-    local world = Workspace:FindFirstChild("BrainrotWorld")
-    local pads = world and world:FindFirstChild("FloorPads")
-    local coins = tonumber(state.coins) or 0
-    local pets = if type(state.creatures) == "table" then #state.creatures else 0
-    local tools = if type(state.ownedTools) == "table" then state.ownedTools else {}
-    local toolCount = 0
-    for _, owned in pairs(tools) do
-        if owned then
-            toolCount += 1
-        end
-    end
-    if pets == 0 and coins < 40 then
-        return findNearestMeteor(pos)
-    elseif pets == 0 and pads then
-        return pads:FindFirstChild("Pad_Egg_meteor_egg") :: BasePart?
-    elseif toolCount <= 1 and coins >= 100 and pads then
-        return pads:FindFirstChild("Pad_UpgradeTool") :: BasePart?
-    elseif toolCount <= 1 then
-        return findNearestMeteor(pos)
-    elseif (tonumber(state.rebirths) or 0) == 0 and pads then
-        return pads:FindFirstChild("Pad_Zone_2") :: BasePart?
-    end
-    return nil
+    destination = goal(s)
 end
 
 function GuideBeam.start()
@@ -87,10 +40,10 @@ function GuideBeam.start()
         if a0.Parent ~= hrp then
             a0.Parent, a0.Position = hrp, Vector3.new(0, -2.5, 0)
         end
-        local target = pickTarget(hrp.Position)
+        local target = destination
         if target then
-            anchor.Position = target.Position + Vector3.new(0, 0.4, 0)
-            beam.Enabled = (target.Position - hrp.Position).Magnitude > 6
+            anchor.Position = target + Vector3.new(0, 0.4, 0)
+            beam.Enabled = (target - hrp.Position).Magnitude > 6
         else
             beam.Enabled = false
         end

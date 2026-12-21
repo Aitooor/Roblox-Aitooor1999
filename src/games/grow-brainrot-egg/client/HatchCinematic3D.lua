@@ -23,22 +23,24 @@ function HatchCinematic3D.play(gui: ScreenGui, items: { any })
         UDim2.fromScale(1, 1), Color3.fromRGB(10, 8, 28), 0.35
     overlay.ZIndex, overlay.Parent = 90, gui
 
-    local closed, conn = false, nil :: RBXScriptConnection?
+    local closed = false
     local function dismiss()
         if closed then
             return
         end
         closed = true
-        if conn then
-            conn:Disconnect()
-        end
         overlay:Destroy()
     end
     overlay.Activated:Connect(dismiss)
-    conn = UserInputService.InputBegan:Connect(function(inp)
+    local conn = UserInputService.InputBegan:Connect(function(inp)
         if inp.KeyCode == Enum.KeyCode.Escape or inp.KeyCode == Enum.KeyCode.ButtonB then
             dismiss()
         end
+    end)
+
+    overlay.Destroying:Once(function()
+        closed = true
+        conn:Disconnect()
     end)
 
     local row = Instance.new("Frame")

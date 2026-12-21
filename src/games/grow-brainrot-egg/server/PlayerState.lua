@@ -76,6 +76,7 @@ function PlayerState.sync(player: Player)
         return
     end
     local p = PlayerState.get(player)
+    player:SetAttribute("StarterEgg", p.starterEgg)
     player:SetAttribute("PlazaCoins", p.coins)
     player:SetAttribute("PlazaRebirths", p.rebirths)
     remotesRef.StateSync:FireClient(player, snapshot(p, PlayerState.cpsOf(p, FriendBoostService.count(player))))
