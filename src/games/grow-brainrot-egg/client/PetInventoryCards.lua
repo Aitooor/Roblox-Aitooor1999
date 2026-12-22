@@ -4,28 +4,37 @@ local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local NumberFormat = require(script.Parent.NumberFormat)
 local UiTheme = require(script.Parent.UiTheme)
 local Fusion = require(ReplicatedStorage.Games.GrowBrainrotEgg.FusionRules)
-local filters = { "Todas", "Raras", "Fusionables" }
+local text = require(script.Parent.UiText)
+local filters = { "all", "rare", "fuseable" }
 local filter = 1
 
 return function(
+    tab: string,
     state: any,
     remotes: { [string]: RemoteEvent },
+    t: (string) -> string,
     add: (string, Color3, (() -> ())?, any?) -> (),
     navigate: (string) -> ()
 )
-    add("EQUIPAR MEJORES\nOrdenar por CPS", UiTheme.GOLD, function()
-        remotes.ManagePets:FireServer("equip_best")
-    end)
-    add("FUSIÓN x3\nVer combinaciones", Color3.fromRGB(168, 72, 232), function()
-        navigate("fuse")
-    end)
-    add("VENDER DÉBILES\nVer precio y CPS", UiTheme.BG_TOP, function()
-        remotes.ManagePets:FireServer("sell_weak")
-    end)
-    add("FILTRO\n" .. filters[filter], UiTheme.BG_TOP, function()
-        filter = filter % #filters + 1
-        navigate("pets")
-    end)
+    if tab == "pet_options" then
+        add(text("best_pets"), UiTheme.GOLD, function()
+            remotes.ManagePets:FireServer("equip_best")
+        end, "pets")
+        add(text("fuse"), UiTheme.BG_TOP, function()
+            navigate("fuse")
+        end, "fuse")
+        add(t("sell_weak"), UiTheme.BG_TOP, function()
+            remotes.ManagePets:FireServer("sell_weak")
+        end, "coins")
+        add(text("filter") .. "\n" .. text(filters[filter]), UiTheme.BG_TOP, function()
+            filter = filter % #filters + 1
+            navigate("pets")
+        end, "book")
+        return
+    end
+    add(text("pet_options"), UiTheme.GOLD, function()
+        navigate("pet_options")
+    end, "pets")
     local shown = 0
     for _, stack in state.petStacks or {} do
         local c = stack.creature
@@ -44,6 +53,8 @@ return function(
         end
     end
     if shown == 0 then
-        add("SIN RESULTADOS\nCambia el filtro o abre huevos", UiTheme.BG_TOP, nil)
+        add(text("eggs"), UiTheme.BG_TOP, function()
+            navigate("eggs")
+        end, "eggs")
     end
 end

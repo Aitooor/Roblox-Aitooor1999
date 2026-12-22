@@ -1,8 +1,10 @@
 --!strict
--- All gameplay sections stay reachable in two compact rows.
 local Theme = require(script.Parent.UiTheme)
 local text = require(script.Parent.UiText)
 local NumberFormat = require(script.Parent.NumberFormat)
+local tabTile = require(script.Parent.MenuTabTile)
+local menuBack = require(script.Parent.MenuBack)
+local parentOf = require(script.Parent.MenuParent)
 local ModalTabs = {}
 local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
 local rgb = Color3.fromRGB
@@ -35,7 +37,7 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
     strip.Name, strip.Position, strip.Size = "ModalTabStrip", UDim2.fromOffset(18, 50), UDim2.new(1, -36, 0, 68)
     strip.BackgroundTransparency, strip.ZIndex, strip.Parent = 1, 4, shell
     local grid = Instance.new("UIGridLayout")
-    grid.CellSize, grid.CellPadding = UDim2.fromOffset(105, 30), UDim2.fromOffset(5, 6)
+    grid.CellSize, grid.CellPadding = UDim2.fromOffset(105, 36), UDim2.fromOffset(5, 4)
     grid.FillDirectionMaxCells, grid.SortOrder, grid.Parent = 6, Enum.SortOrder.LayoutOrder, strip
 
     local header = shell:FindFirstChildWhichIsA("TextLabel")
@@ -49,20 +51,20 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
     wallet.Text, wallet.Parent = "$ 0", shell
     Theme.corner(wallet, 10)
     Theme.stroke(wallet, Theme.GOLD, 2)
+    local showBack = menuBack(shell, onOpen)
 
     local buttons: { [string]: TextButton } = {}
     for i, entry in TABS do
         local btn = Instance.new("TextButton")
         btn.Name, btn.LayoutOrder, btn.ZIndex = "Tab_" .. entry.id, i, 5
         btn.BackgroundColor3, btn.TextColor3 = entry.color:Lerp(Theme.BG_DARK, 0.62), Theme.TEXT
-        btn.Font, btn.TextSize, btn.AutoButtonColor = Enum.Font.GothamBlack, 14, false
-        btn.Text, btn.Parent = if es then entry.es else entry.en, strip
+        tabTile(btn, if entry.id == "settings" then "auto" else entry.id, if es then entry.es else entry.en, function()
+            onOpen(entry.id)
+        end)
+        btn.Parent = strip
         Theme.corner(btn, 9)
         Theme.stroke(btn, entry.color, 1.5)
         Theme.feedback(btn)
-        btn.Activated:Connect(function()
-            onOpen(entry.id)
-        end)
         buttons[entry.id] = btn
     end
     return {
@@ -72,16 +74,22 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
         setActive = function(tab: string?)
             gui:SetAttribute("PanelOpen", tab ~= nil)
             backdrop.Visible = tab ~= nil
+            local canGoBack = showBack(tab)
             if header then
                 local entry = tab and table.find(ModalTabs.ids, tab)
+                header.Position = UDim2.fromOffset(if canGoBack then 58 else 20, 2)
                 header.Text = if entry
                     then string.upper(if es then TABS[entry].es else TABS[entry].en)
-                    elseif tab then string.upper(text(tab))
+                    elseif tab then string.upper(text(tab:match("^(%a+):") or tab))
                     else t("title")
+            end
+            local section = tab
+            while parentOf(section) do
+                section = parentOf(section)
             end
             for _, entry in TABS do
                 local btn = buttons[entry.id]
-                local active = entry.id == tab
+                local active = entry.id == section
                 btn.BackgroundColor3 = if active then entry.color else entry.color:Lerp(Theme.BG_DARK, 0.62)
             end
         end,

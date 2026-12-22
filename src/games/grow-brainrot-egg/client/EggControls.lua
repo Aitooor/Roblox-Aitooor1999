@@ -39,9 +39,20 @@ function Controls.hatch(remotes: any, id: string)
     end, refresh)
 end
 
-function Controls.render(state: any, _remotes: any, t: any, add: any, onRefresh: (() -> ())?)
+function Controls.update(state: any, onRefresh: (() -> ())?)
     inventory = state
     refresh = onRefresh
+    if selected and ((state.essences or {})[selected] or 0) <= 0 then
+        selected = nil
+    end
+end
+
+function Controls.hatchLabel(t: any): string
+    return if AutoHatch.active() then t("stop") else t("hatch")
+end
+
+function Controls.render(state: any, _remotes: any, t: any, add: any, onRefresh: (() -> ())?)
+    Controls.update(state, onRefresh)
     local options = {}
     for _, m in Mutations.list() do
         if state.essences and (state.essences[m.id] or 0) > 0 then
@@ -81,5 +92,7 @@ function Controls.stop()
     auto = false
     refresh = nil
 end
+
+Controls.pause = AutoHatch.stop
 
 return Controls

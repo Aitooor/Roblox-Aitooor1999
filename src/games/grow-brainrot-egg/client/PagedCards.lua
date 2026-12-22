@@ -4,9 +4,10 @@ local Pages = require(kit.PageModel)
 local controls = require(script.Parent.Parent.Parent.Framework.Capability.Ui.PageControls)
 local Card = require(script.Parent.CardBuilder)
 local Focus = require(script.Parent.PanelFocus)
+local Actions = require(script.Parent.PanelActions)
 
 type Entry = (Frame) -> GuiObject
-local CAPACITY = 6
+local CAPACITY = 4
 
 return function(shell: Frame, onChange: () -> ())
     local grid = require(script.Parent.PanelGrid)(shell)
@@ -16,14 +17,14 @@ return function(shell: Frame, onChange: () -> ())
     local update = controls(shell, function(page: number)
         positions[tab] = page
         onChange()
-    end)
+    end, Actions.register)
 
     local function widget(build: Entry)
         table.insert(entries, build)
     end
     local function add(label: string, color: Color3, click: (() -> ())?, preview: any?)
         widget(function(parent: Frame): GuiObject
-            local button = Card.make(parent, label, color, UDim2.fromOffset(328, 76), click, preview)
+            local button = Card.make(parent, label, color, UDim2.fromOffset(328, 107), click, preview, tab)
             button.Selectable = click ~= nil
             return button
         end)

@@ -3,12 +3,19 @@ local gui = game:GetService("GuiService")
 local inputs = game:GetService("UserInputService")
 local keys = Enum.KeyCode
 local tabs = require(script.Parent.ModalTabs).ids
+local parentOf = require(script.Parent.MenuParent)
+local Actions = require(script.Parent.PanelActions)
 local PanelInput = {}
 
 function PanelInput.handle(key: Enum.KeyCode, _shell: Frame, current: string?, open: (string) -> (), close: () -> ())
     if key == keys.ButtonB or key == keys.Escape then
         if current then
-            close()
+            local parent = parentOf(current)
+            if parent then
+                open(parent)
+            else
+                close()
+            end
         end
         return
     end
@@ -40,6 +47,9 @@ function PanelInput.bind(shell: Frame, current: () -> string?, open: (string) ->
     shell.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
     shell.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
     shell.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+    local unbind = Actions.bind(shell, close, function()
+        PanelInput.handle(keys.ButtonB, shell, current(), open, close)
+    end)
     local connection = inputs.InputBegan:Connect(function(input, processed)
         if
             (
@@ -60,6 +70,7 @@ function PanelInput.bind(shell: Frame, current: () -> string?, open: (string) ->
     end)
     shell.Destroying:Connect(function()
         connection:Disconnect()
+        unbind()
     end)
 end
 return PanelInput

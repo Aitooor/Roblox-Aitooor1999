@@ -1,6 +1,6 @@
 --!strict
 local theme = require(script.Parent.UiTheme)
-return function(widget: ((Frame) -> GuiObject) -> (), s: any, r: any, t: any, card: any)
+return function(s: any, r: any, t: any, card: any)
     local daily = s.daily
     if not daily then
         return
@@ -10,11 +10,11 @@ return function(widget: ((Frame) -> GuiObject) -> (), s: any, r: any, t: any, ca
     card(
         title .. "\n" .. (if daily.ready then reward else t("claimed")),
         if daily.ready then theme.GOLD else theme.BG_DARK,
-        function()
-            if daily.ready then
+        if daily.ready
+            then function()
                 r.DailyReward:FireServer()
             end
-        end
+            else nil,
+        "rewards"
     )
-    require(script.Parent.CodeEntry)(widget, r, t, card)
 end

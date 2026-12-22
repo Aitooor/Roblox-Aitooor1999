@@ -6,6 +6,7 @@ local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local ModalRender = require(script.Parent.ModalRender)
 local ModalTabs = require(script.Parent.ModalTabs)
 local UiTheme = require(script.Parent.UiTheme)
+local egg = require(script.Parent.EggControls)
 local ModalPanels = {}
 local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
@@ -19,7 +20,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local previous: GuiObject? = nil
     local quoteVersion = 0
     local function close()
-        require(script.Parent.EggControls).stop()
+        egg.stop()
         currentTab, shell.Visible, GuiService.SelectedObject = nil, false, nil
         tabs.setActive(nil)
         if previous and previous:IsDescendantOf(gui) then
@@ -28,6 +29,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         previous = nil
     end
     shell = UiTheme.modalShell(gui, t("title"), close)
+    require(script.Parent.MenuFit)(gui, shell)
     tabs = ModalTabs.build(gui, shell, t, function(id)
         open(id)
     end, close)
@@ -40,8 +42,10 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local addCard = pages.add
     render = function(tab: string)
         pages.begin(tab)
-        if tab == "rewards" then
-            require(script.Parent.DailyCards)(pages.widget, lastState, remotes, t, addCard)
+        if tab == "daily" then
+            require(script.Parent.DailyCards)(lastState, remotes, t, addCard)
+        elseif tab == "codes" then
+            require(script.Parent.CodeEntry)(pages.widget, remotes, t, addCard)
         end
         ModalRender.tab(tab, lastState, remotes, t, addCard, function()
             if currentTab then
@@ -54,7 +58,11 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         if not currentTab then
             previous = GuiService.SelectedObject
         end
-        require(script.Parent.EggControls).stop()
+        if tab:sub(1, 3) == "egg" or tab == "odds" then
+            egg.pause()
+        else
+            egg.stop()
+        end
         currentTab, GuiService.SelectedObject, shell.Visible = tab, nil, true
         tabs.setActive(tab)
         render(tab)
@@ -74,10 +82,6 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         setBalance = tabs.setBalance,
         updateState = function(s: any)
             tabs.setBalance(s.coins or 0)
-            if currentTab == "rewards" and require(script.Parent.SeasonCards).unchanged(lastState, s) then
-                lastState = s
-                return
-            end
             lastState = s
             refresh()
         end,
@@ -86,20 +90,9 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             local version = quoteVersion
             currentTab, shell.Visible = "robux", true
             tabs.setActive("robux")
-            local draw: (any) -> ()
-            local function paint()
-                if currentTab ~= "robux" or quoteVersion ~= version then
-                    return
-                end
-                pages.begin("robux")
-                draw(addCard)
-                pages.draw()
-            end
-            draw = require(script.Parent.RobuxQuote)(offer, t, function(key: string)
-                remotes.BuyRobuxItem:FireServer(key)
-                close()
-            end, paint)
-            paint()
+            require(script.Parent.QuotePanel)(offer, t, remotes, pages, close, function()
+                return currentTab == "robux" and quoteVersion == version
+            end)
         end,
     }
 end

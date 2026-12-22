@@ -19,6 +19,7 @@ return function(gui: ScreenGui)
     number.Font, number.TextColor3, number.TextSize = Enum.Font.GothamBlack, Theme.TEXT, 16
     number.TextStrokeTransparency, number.Parent = 0.35, hp
     require(script.Parent.TopHudLayout)(gui)
+    local hideTouch = require(script.Parent.ModalTouch)(player.PlayerGui)
     local emotes = gui.Parent:FindFirstChild("EmotesGui")
     local emotesButton = if emotes then emotes:FindFirstChild("EmotesHudButton") :: GuiObject? else nil
     local function show(name: string, visible: boolean)
@@ -36,6 +37,7 @@ return function(gui: ScreenGui)
             emotesButton.Visible = not hidden
         end
         gui:SetAttribute("HudHidden", hidden)
+        hideTouch(hidden)
         prompts.Enabled = not hidden
         for _, id in { "CurrencyStrip", "QuickActions", "MusicToggle", "EggTabs" } do
             show(id, not hidden)

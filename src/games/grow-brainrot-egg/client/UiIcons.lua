@@ -18,7 +18,8 @@ local TILE_MODELS: { [string]: { kind: any, id: any, color: Color3 } } = {
     store = { kind = "store", id = "store", color = Color3.fromRGB(255, 206, 56) },
     plot = { kind = "plot", id = "plot", color = Color3.fromRGB(82, 255, 168) },
     auto = { kind = "auto", id = "auto", color = Color3.fromRGB(82, 255, 168) },
-    rewards = { kind = "egg", id = "reward", color = Color3.fromRGB(64, 218, 245) },
+    rewards = { kind = "chest", id = "reward", color = Color3.fromRGB(64, 218, 245) },
+    wheel = { kind = "auto", id = "wheel", color = Color3.fromRGB(228, 149, 24) },
     trade = { kind = "pet", id = "trade", color = Color3.fromRGB(92, 224, 112) },
 }
 
@@ -29,29 +30,30 @@ local BADGES: { [string]: { code: string, bg: Color3 } } = {
     boss = { code = "!", bg = Color3.fromRGB(238, 54, 156) },
 }
 
-function UiIcons.tileIcon(parent: Instance, kind: string, size: UDim2, pos: UDim2): Instance
+function UiIcons.tileIcon(parent: Instance, kind: string, size: UDim2, pos: UDim2, z: number?): Instance
     local spec = TILE_MODELS[kind]
     if spec then
         local vp = ViewportPreview.attach(parent, { kind = spec.kind, id = spec.id, color = spec.color }, size, pos)
         vp.Name = "Icon3D_" .. kind
+        vp.ZIndex = z or vp.ZIndex
         addAtlasIcon(vp, kind)
         return vp
     end
-    return UiIcons.badge(parent, kind, size, pos)
+    return UiIcons.badge(parent, kind, size, pos, z)
 end
 
-function UiIcons.badge(parent: Instance, kind: string, size: UDim2, pos: UDim2): Frame
+function UiIcons.badge(parent: Instance, kind: string, size: UDim2, pos: UDim2, z: number?): Frame
     local spec = BADGES[kind] or { code = "*", bg = UiTheme.BG_TOP }
     local frame = Instance.new("Frame")
     frame.Name, frame.Size, frame.Position = "Icon_" .. kind, size, pos
-    frame.BackgroundColor3, frame.ZIndex, frame.Parent = spec.bg, 3, parent
+    frame.BackgroundColor3, frame.ZIndex, frame.Parent = spec.bg, z or 3, parent
     UiTheme.corner(frame, 8)
     UiTheme.stroke(frame, Color3.new(1, 1, 1), 1.5)
 
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), 1
     lbl.Font, lbl.TextScaled, lbl.TextColor3 = Enum.Font.GothamBlack, true, UiTheme.TEXT
-    lbl.TextStrokeTransparency, lbl.Text, lbl.ZIndex, lbl.Parent = 0.35, spec.code, 4, frame
+    lbl.TextStrokeTransparency, lbl.Text, lbl.ZIndex, lbl.Parent = 0.35, spec.code, frame.ZIndex + 1, frame
     addAtlasIcon(frame, kind)
     return frame
 end

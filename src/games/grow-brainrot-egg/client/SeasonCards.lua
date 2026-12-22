@@ -23,28 +23,28 @@ function Cards.unchanged(a: any, b: any): boolean
         and same(b.claimedPlaytime, a.claimedPlaytime)
         and QuestCards.unchanged(a, b)
 end
-function Cards.render(s: any, r: any, t: any, card: any)
+function Cards.render(s: any, r: any, t: any, card: any, navigate: (string) -> ())
     local xp = s.passXp or 0
     local max = Season.tiers * Season.step
     card((t("pass")) .. "\n" .. xp .. " / " .. max .. " XP", theme.GOLD)
     if not s.passPremium then
-        card("Premium + #7\nR$ 299", theme.BG_TOP, function()
-            r.BuyRobuxItem:FireServer("season_pass_premium")
-        end)
+        card("Premium", theme.BG_TOP, function()
+            navigate("product:season_pass_premium")
+        end, "avatars")
     end
     if xp < max then
-        card((t("skip")) .. "\nR$ 39", theme.BG_TOP, function()
-            r.BuyRobuxItem:FireServer("skip_pass_tier")
-        end)
+        card(t("skip"), theme.BG_TOP, function()
+            navigate("product:skip_pass_tier")
+        end, "auto")
     end
     for i = 1, Season.tiers do
-        card((t("tier") .. " ") .. i .. "\n" .. i * Season.step .. " XP", theme.BG_DARK)
         for _, paid in { false, true } do
             local egg, qty = Season.reward(i, paid)
             local got = (s.seasonClaims or {})[Season.key(i, paid)]
             local ready = xp >= i * Season.step and (not paid or s.passPremium) and not got
             local title = if paid then "Premium" else t("free")
-            local label = if got then t("claimed") else t(assert(Eggs.byId(egg)).nameKey) .. " x" .. qty
+            local spec = assert(Eggs.byId(egg))
+            local label = if got then t("claimed") else "×" .. qty .. " · " .. i * Season.step .. " XP"
             local color = if ready then theme.GREEN elseif got then theme.BG_DARK else theme.BG_TOP
             card(
                 title .. " " .. i .. "\n" .. label,
@@ -53,7 +53,8 @@ function Cards.render(s: any, r: any, t: any, card: any)
                     then function()
                         r.ClaimSeason:FireServer(i, paid)
                     end
-                    else nil
+                    else nil,
+                { kind = "egg", id = egg, color = Color3.fromRGB(spec.color[1], spec.color[2], spec.color[3]) }
             )
         end
     end

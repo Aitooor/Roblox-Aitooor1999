@@ -2,7 +2,8 @@
 -- Glossy arcade card builder with opaque vibrant color, border, live 3D ViewportFrame, and price pill.
 
 local UiTheme = require(script.Parent.UiTheme)
-local ViewportPreview = require(script.Parent.ViewportPreview)
+local addArt = require(script.Parent.CardArt)
+local Actions = require(script.Parent.PanelActions)
 
 local CardBuilder = {}
 
@@ -20,7 +21,8 @@ function CardBuilder.make(
     color: Color3,
     size: UDim2,
     onClick: (() -> ())?,
-    preview: ViewportPreview.PreviewSpec?
+    preview: any,
+    tab: string
 ): TextButton
     local title, sub = splitLabel(text)
     local btn = Instance.new("TextButton")
@@ -32,12 +34,8 @@ function CardBuilder.make(
     UiTheme.stroke(btn, color:Lerp(Color3.new(1, 1, 1), 0.55), 2.4)
     UiTheme.gloss(btn, surface)
 
-    local leftPad = 8
-    if preview then
-        local vp = ViewportPreview.attach(btn, preview, UDim2.new(0, 78, 1, -6), UDim2.fromOffset(4, 3))
-        vp.ZIndex = 6
-        leftPad = 86
-    end
+    local leftPad = 111
+    addArt(btn, tab, preview, color)
 
     local titleLbl = Instance.new("TextLabel")
     titleLbl.BackgroundTransparency, titleLbl.Font, titleLbl.TextScaled = 1, Enum.Font.GothamBlack, true
@@ -46,17 +44,17 @@ function CardBuilder.make(
     titleLbl.Text = title
     titleLbl.TextWrapped = true
     titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-    titleLbl.Size = if sub then UDim2.new(1, -(leftPad + 10), 0.48, -2) else UDim2.new(1, -(leftPad + 10), 1, -10)
-    titleLbl.Position = UDim2.fromOffset(leftPad, 5)
+    titleLbl.Size = if sub then UDim2.new(1, -(leftPad + 12), 0, 51) else UDim2.new(1, -(leftPad + 12), 1, -14)
+    titleLbl.Position = UDim2.fromOffset(leftPad, 7)
     titleLbl.Parent = btn
     local tLimit = Instance.new("UITextSizeConstraint")
-    tLimit.MaxTextSize, tLimit.MinTextSize, tLimit.Parent = 19, 11, titleLbl
+    tLimit.MaxTextSize, tLimit.MinTextSize, tLimit.Parent = 22, 12, titleLbl
 
     if sub then
         local pill = Instance.new("Frame")
-        pill.Size, pill.AnchorPoint = UDim2.new(1, -(leftPad + 10), 0, 22), Vector2.new(1, 1)
+        pill.Size, pill.AnchorPoint = UDim2.new(1, -(leftPad + 12), 0, 36), Vector2.new(1, 1)
         pill.Position, pill.BackgroundColor3 =
-            UDim2.new(1, -6, 1, -5),
+            UDim2.new(1, -12, 1, -11),
             if onClick then color:Lerp(Color3.fromRGB(16, 12, 38), 0.35) else Color3.fromRGB(16, 12, 38)
         pill.BackgroundTransparency, pill.ZIndex, pill.Parent = 0, 7, btn
         UiTheme.corner(pill, 8)
@@ -66,14 +64,17 @@ function CardBuilder.make(
         subLbl.Size, subLbl.Position = UDim2.new(1, -8, 1, -2), UDim2.fromOffset(4, 1)
         subLbl.BackgroundTransparency, subLbl.Font, subLbl.TextScaled = 1, Enum.Font.GothamBlack, true
         subLbl.TextColor3, subLbl.TextStrokeTransparency = UiTheme.TEXT, 0.3
-        subLbl.Text, subLbl.ZIndex, subLbl.Parent = if onClick then sub .. "  ›" else sub, 8, pill
+        subLbl.Text, subLbl.ZIndex, subLbl.Parent = sub, 8, pill
         local sLimit = Instance.new("UITextSizeConstraint")
-        sLimit.MaxTextSize, sLimit.MinTextSize, sLimit.Parent = 17, 10, subLbl
+        sLimit.MaxTextSize, sLimit.MinTextSize, sLimit.Parent = 19, 12, subLbl
+    elseif onClick then
+        titleLbl.Text ..= "  ›"
     end
 
     if onClick then
         UiTheme.feedback(btn)
         btn.Activated:Connect(onClick)
+        Actions.register(btn, onClick)
     end
     return btn
 end

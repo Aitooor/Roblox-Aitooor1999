@@ -2,7 +2,7 @@
 local Pages = require(game.ReplicatedStorage.Framework.Capability.Ui.PageModel)
 local Visual = require(script.Parent.Visual)
 
-return function(parent: Frame, onChange: (number) -> ())
+return function(parent: Frame, onChange: (number) -> (), register: ((GuiObject, () -> ()) -> ())?)
     local bar = Instance.new("Frame")
     bar.Name = "PageControls"
     bar.Size, bar.Position = UDim2.new(1, -36, 0, 38), UDim2.new(0, 18, 1, -44)
@@ -25,16 +25,22 @@ return function(parent: Frame, onChange: (number) -> ())
     label.BackgroundTransparency, label.Font, label.TextSize = 1, Enum.Font.GothamBold, 18
     label.TextColor3, label.ZIndex, label.Parent = Color3.new(1, 1, 1), 9, bar
     local page, total = 1, 1
-    prev.Activated:Connect(function()
+    local function previous()
         if page > 1 then
             onChange(page - 1)
         end
-    end)
-    next.Activated:Connect(function()
+    end
+    local function forward()
         if page < total then
             onChange(page + 1)
         end
-    end)
+    end
+    prev.Activated:Connect(previous)
+    next.Activated:Connect(forward)
+    if register then
+        register(prev, previous)
+        register(next, forward)
+    end
     return function(current: number, items: number, capacity: number): number
         total = Pages.count(items, capacity)
         page = Pages.clamp(current, items, capacity)
