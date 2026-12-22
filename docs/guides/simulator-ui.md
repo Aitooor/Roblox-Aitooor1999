@@ -9,7 +9,7 @@ game previews. The migration adds no paid assets.
 
 Grow a Brainrot Egg renders six cards per page using the shared PageModel and PageControls.
 The page remains selected during state updates. Navigation supports touch and gamepad.
-Coin-pack product IDs live in FallbackPacks and are scoped by universe ID. DEV has six
+Coin-pack product IDs live in FallbackPacks and are scoped by universe ID. DEV and production each have six
 amounts (50, 500, 5,000, 50,000, 500,000 and 5,000,000) with four prices each. The
 first pack costs 5, 7, 9 or 12 Robux and the largest costs 100, 140, 180 or 240.
 Each completed purchase advances the price tier up to the fourth tier. Each ID grants one fixed amount.
