@@ -10,4 +10,9 @@ return {
     spins_x5 = true,
     season_pass_premium = true,
     skip_pass_tier = true,
+    instant_hatch = true,
+    server_meteor_shower = true,
+    server_glitch_boss = true,
+    flash_sale = true,
+    gift_vip = true,
 }
