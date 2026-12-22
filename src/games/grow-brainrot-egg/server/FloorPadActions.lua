@@ -15,6 +15,10 @@ local FloorPadActions, rng = {}, Random.new()
 function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: RemoteEvent }, countOpt: number?)
     local count = if countOpt == 3 then 3 else 1
     local p, price = PlayerState.get(plr), Eggs.quote(egg, workspace:GetServerTimeNow())
+    if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(plr) then
+        remotes.ToastMsg:FireClient(plr, "Paid random items are unavailable.")
+        return
+    end
     local free = p.starterEgg and egg.id == "meteor_egg" and count == 1 and (p.eggs[egg.id] or 0) > 0
     local total = if free then 0 else price * count
     if free then
@@ -22,10 +26,11 @@ function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: 
         p.eggs[egg.id] -= 1
     end
     if p.coins < total then
-        remotes.ToastMsg:FireClient(plr, `Need {total - p.coins} more coins!`)
+        require(script.Parent.FallbackOffers).send(plr, remotes, egg.id, egg.nameKey, total)
         return
     end
     p.coins -= total
+    require(G.Journey).record(p, "hatch", count)
     local luck = PlayerState.luck(p, FriendBoostService.count(plr))
     local results = {}
     for _ = 1, count do
@@ -60,7 +65,7 @@ function FloorPadActions.upgradeTool(plr: Player, remotes: { [string]: RemoteEve
                 remotes.ToastMsg:FireClient(plr, "New pickaxe equipped!")
                 PlayerState.sync(plr)
             else
-                remotes.ToastMsg:FireClient(plr, `Need {tool.cost - p.coins} coins for next pickaxe!`)
+                require(script.Parent.FallbackOffers).send(plr, remotes, tool.id, tool.nameKey, tool.cost)
             end
             return
         end
@@ -71,12 +76,13 @@ end
 function FloorPadActions.fuse(plr: Player, remotes: { [string]: RemoteEvent })
     local p = PlayerState.get(plr)
     for _, e in ipairs(p.creatures) do
-        local b, nMut = Brainrots.byId(e.id), FusionRules.nextMutation(e.mutation)
+        local b, nMut = Brainrots.byId(e.creatureId), FusionRules.nextMutation(e.mutationId)
         local m = if nMut then Mutations.byId(nMut) else nil
         if b and m then
-            local ok, nextList = FusionRules.apply(p.creatures, b.id, e.mutation, b.baseCps, m.mult)
+            local ok, nextList = FusionRules.apply(p.creatures, b.id, e.mutationId, b.baseCps, m.mult)
             if ok and nextList then
                 p.creatures = nextList :: any
+                require(G.Journey).record(p, "fusion")
                 CreatureSpawn.refresh(plr, p.creatures)
                 QuestService.record(plr, "fuse_1", 1)
                 remotes.ToastMsg:FireClient(plr, `Fused {b.name}!`)

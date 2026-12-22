@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EggBulk = require(ReplicatedStorage.Games.GrowBrainrotEgg.EggBulk)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
-local Pricing = require(ReplicatedStorage.Framework.Capability.RobuxFallback.Pricing)
+local Offers = require(script.Parent.FallbackOffers)
 local FunnelTracker = require(script.Parent.FunnelTracker)
 local PlayerState = require(script.Parent.PlayerState)
 
@@ -14,12 +14,7 @@ local ShopIncubator = {}
 
 function ShopIncubator.start(remotes: { [string]: RemoteEvent })
     local function promptRobux(player: Player, itemId: string, label: string, cost: number)
-        remotes.RobuxPrompt:FireClient(player, {
-            itemId = itemId,
-            label = label,
-            coinCost = cost,
-            robuxPrice = Pricing.suggestRobux(cost, 12, 1.2),
-        })
+        Offers.send(player, remotes, itemId, label, cost)
     end
 
     remotes.BuyTool.OnServerEvent:Connect(function(player: Player, toolId: any)
@@ -49,6 +44,10 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
             return
         end
         local p = PlayerState.get(player)
+        if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
+            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            return
+        end
         local price = Eggs.quote(egg, workspace:GetServerTimeNow())
         if quoted ~= nil and price ~= quoted then
             return

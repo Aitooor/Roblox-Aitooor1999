@@ -11,10 +11,12 @@ local TILE_MODELS: { [string]: { kind: any, id: any, color: Color3 } } = {
     tools = { kind = "tool", id = "tool", color = Color3.fromRGB(82, 232, 255) },
     eggs = { kind = "egg", id = "egg", color = Color3.fromRGB(82, 255, 168) },
     fuse = { kind = "crystal", id = "crystal", color = Color3.fromRGB(218, 86, 255) },
-    book = { kind = "pet", id = "pet", color = Color3.fromRGB(168, 108, 255) },
+    book = { kind = "book", id = "book", color = Color3.fromRGB(168, 108, 255) },
     rebirth = { kind = "meteor", id = "meteor", color = Color3.fromRGB(255, 148, 56) },
     avatars = { kind = "avatar", id = 7, color = Color3.fromRGB(255, 96, 198) },
-    store = { kind = "chest", id = "chest", color = Color3.fromRGB(255, 206, 56) },
+    store = { kind = "store", id = "store", color = Color3.fromRGB(255, 206, 56) },
+    plot = { kind = "plot", id = "plot", color = Color3.fromRGB(82, 255, 168) },
+    auto = { kind = "auto", id = "auto", color = Color3.fromRGB(82, 255, 168) },
     rewards = { kind = "egg", id = "reward", color = Color3.fromRGB(64, 218, 245) },
     trade = { kind = "pet", id = "trade", color = Color3.fromRGB(92, 224, 112) },
 }
@@ -22,6 +24,7 @@ local TILE_MODELS: { [string]: { kind: any, id: any, color: Color3 } } = {
 local BADGES: { [string]: { code: string, bg: Color3 } } = {
     coins = { code = "$", bg = Color3.fromRGB(246, 188, 24) },
     cps = { code = "+/s", bg = Color3.fromRGB(48, 206, 128) },
+    rebirth = { code = "R", bg = Color3.fromRGB(142, 83, 242) },
     boss = { code = "!", bg = Color3.fromRGB(238, 54, 156) },
 }
 

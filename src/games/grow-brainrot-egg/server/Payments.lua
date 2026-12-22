@@ -7,20 +7,7 @@ local Ids = require(RS.Games.GrowBrainrotEgg.MonetizationIds)
 local State = require(script.Parent.PlayerState)
 local Payments = {}
 -- Only persistable rewards can be sold.
-Payments.enabled = {
-    instant_hatch = true,
-    server_meteor_shower = true,
-    server_glitch_boss = true,
-    boost_x5_15m = true,
-    boost_x10_30m = true,
-    skip_rebirth = true,
-    secret_egg_pack = true,
-    spins_x5 = true,
-    season_pass_premium = true,
-    skip_pass_tier = true,
-    flash_sale = true,
-    gift_vip = true,
-}
+Payments.enabled = require(RS.Games.GrowBrainrotEgg.ProductAvailability)
 
 local function refresh(player: Player, onlyId: number?)
     local p = State.get(player)
@@ -43,6 +30,9 @@ local function refresh(player: Player, onlyId: number?)
 end
 
 function Payments.start(fulfill: any)
+    local offers = require(script.Parent.FallbackOffers)
+    local packReceipt = require(script.Parent.PackReceipt)
+    Market.PromptProductPurchaseFinished:Connect(offers.finished)
     Players.PlayerAdded:Connect(function(player)
         refresh(player, nil)
     end)
@@ -60,10 +50,17 @@ function Payments.start(fulfill: any)
         if not player or info.ProductId <= 0 then
             return retry
         end
+        local decision = packReceipt(player, info)
+        if decision then
+            return decision
+        end
         for _, item in Ids.list() do
             if item.kind == "product" and item.id == info.ProductId and Payments.enabled[item.key] then
                 local p = State.get(player)
                 if Ledger.grantReceipt(p.ledger, info.PurchaseId, item.key) then
+                    if item.key == "secret_egg_pack" or item.key == "spins_x5" then
+                        p.hasPaidCurrency = true
+                    end
                     fulfill(player, item.key)
                 end
                 if State.save(player) then

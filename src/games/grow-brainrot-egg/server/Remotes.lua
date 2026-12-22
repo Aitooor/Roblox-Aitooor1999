@@ -23,6 +23,7 @@ local NAMES = {
     "RedeemCode",
     "BuyRobuxItem",
     "StateSync",
+    "StatePulse",
     "BossSync",
     "ClimateSync",
     "HitVfx",

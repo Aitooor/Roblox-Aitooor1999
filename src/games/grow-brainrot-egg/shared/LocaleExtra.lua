@@ -1,10 +1,10 @@
 --!strict
 -- Additional 12-language localization entries (en es pt fr de it ru ja ko zh id tr) for LocalePack.
 
-local LocaleEvents = require("./LocaleEvents")
-local LocaleMastery = require("./LocaleMastery")
-local LocaleV9 = require("./LocaleV9")
-local LocaleV10 = require("./LocaleV10")
+local LocaleEvents = if script then require(script.Parent.LocaleEvents) else require("./LocaleEvents")
+local LocaleMastery = if script then require(script.Parent.LocaleMastery) else require("./LocaleMastery")
+local LocaleV9 = if script then require(script.Parent.LocaleV9) else require("./LocaleV9")
+local LocaleV10 = if script then require(script.Parent.LocaleV10) else require("./LocaleV10")
 
 return [[
 fuse|FUSE|FUSIÓN|FUNDIR|FUSION|FUSION|FUSIONE|СЛИЯНИЕ|合成|합성|融合|GABUNG|BİRLEŞTİR

@@ -36,6 +36,9 @@ local LIST: { ProductSpec } = {
     p("skip_pass_tier", "product", 39, "\u{23E9} Saltar Nivel"),
     p("flash_sale", "product", 149, "\u{1F4A5} Oferta Flash"),
     p("gift_vip", "product", 349, "\u{1F381} Regalar VIP"),
+    p("avatar_5", "product", 249, "Oni Meteor Samurai"),
+    p("avatar_6", "product", 349, "Glitch Overlord"),
+    p("avatar_7", "product", 399, "Galaxy Dragon Knight"),
 }
 
 local BY_KEY: { [string]: ProductSpec } = {}

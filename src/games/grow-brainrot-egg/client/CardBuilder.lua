@@ -25,11 +25,12 @@ function CardBuilder.make(
     local title, sub = splitLabel(text)
     local btn = Instance.new("TextButton")
     btn.Text, btn.Size, btn.AutoButtonColor = "", size, false
-    btn.BackgroundColor3, btn.BackgroundTransparency = color, 0
+    local surface = Color3.fromRGB(25, 18, 53):Lerp(color, 0.27)
+    btn.BackgroundColor3, btn.BackgroundTransparency = surface, 0
     btn.BorderSizePixel, btn.ZIndex, btn.Parent = 0, 5, parent
     UiTheme.corner(btn, 12)
     UiTheme.stroke(btn, color:Lerp(Color3.new(1, 1, 1), 0.55), 2.4)
-    UiTheme.gloss(btn, color)
+    UiTheme.gloss(btn, surface)
 
     local leftPad = 8
     if preview then
@@ -40,14 +41,15 @@ function CardBuilder.make(
 
     local titleLbl = Instance.new("TextLabel")
     titleLbl.BackgroundTransparency, titleLbl.Font, titleLbl.TextScaled = 1, Enum.Font.GothamBlack, true
-    titleLbl.TextColor3, titleLbl.TextStrokeTransparency = UiTheme.TEXT, 0.22
+    titleLbl.TextColor3, titleLbl.TextStrokeTransparency = UiTheme.TEXT, 0.5
     titleLbl.TextStrokeColor3, titleLbl.ZIndex = Color3.fromRGB(16, 10, 34), 7
     titleLbl.Text = title
+    titleLbl.TextWrapped = true
     titleLbl.Size = if sub then UDim2.new(1, -(leftPad + 10), 0.48, -2) else UDim2.new(1, -(leftPad + 10), 1, -10)
     titleLbl.Position = UDim2.fromOffset(leftPad, 5)
     titleLbl.Parent = btn
     local tLimit = Instance.new("UITextSizeConstraint")
-    tLimit.MaxTextSize, tLimit.Parent = 16, titleLbl
+    tLimit.MaxTextSize, tLimit.MinTextSize, tLimit.Parent = 18, 15, titleLbl
 
     if sub then
         local pill = Instance.new("Frame")
@@ -63,7 +65,7 @@ function CardBuilder.make(
         subLbl.TextColor3, subLbl.TextStrokeTransparency = UiTheme.GOLD, 0.3
         subLbl.Text, subLbl.ZIndex, subLbl.Parent = sub, 8, pill
         local sLimit = Instance.new("UITextSizeConstraint")
-        sLimit.MaxTextSize, sLimit.Parent = 14, subLbl
+        sLimit.MaxTextSize, sLimit.MinTextSize, sLimit.Parent = 16, 14, subLbl
     end
 
     if onClick then

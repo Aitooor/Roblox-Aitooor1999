@@ -41,7 +41,7 @@ expectCount("EnchantRules", #EnchantRules.list(), 5)
 expectCount("GiftCatalog", #GiftCatalog.list(), 3)
 
 local items = MonetizationIds.list()
-expectCount("MonetizationIds", #items, 20)
+expectCount("MonetizationIds", #items, 23)
 local passes, products = 0, 0
 for _, item in ipairs(items) do
     if item.kind == "pass" then
@@ -51,6 +51,6 @@ for _, item in ipairs(items) do
     end
 end
 expectCount("Passes", passes, 8)
-expectCount("Products", products, 12)
+expectCount("Products", products, 15)
 
 print("EggReleaseCheck OK")

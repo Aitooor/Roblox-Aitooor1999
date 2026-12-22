@@ -9,6 +9,8 @@ export type CreatureEntry = {
 
 export type Profile = {
     ledger: any,
+    fallbackUses: number,
+    hasPaidCurrency: boolean,
     unlockedZones: { [string]: boolean },
     challengeDone: boolean,
     journeyProgress: number?,

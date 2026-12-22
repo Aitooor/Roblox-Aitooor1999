@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added fixed-page menus, original navigation models, readable HUD counters and dynamic egg odds.
+- Added server-validated zone travel, return pads, themed landmarks and lightweight income updates.
+- Added capped coin-pack purchase tiers and idempotent receipt grants. Product IDs require
+  separate DEV and production configuration before purchases can be enabled.
+
 - Added the shared Simulator UI preset, responsive HUD layout, modal and dialog surfaces,
   and reusable button feedback. Migrated Grow a Brainrot Egg's HUD and panels.
 - Moved the player health indicator clear of the compact menu rail and included Settings in

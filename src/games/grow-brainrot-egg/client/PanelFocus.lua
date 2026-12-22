@@ -3,7 +3,7 @@ local gui = game:GetService("GuiService")
 local inputs = game:GetService("UserInputService")
 local Focus = {}
 
-function Focus.before(grid: ScrollingFrame): number?
+function Focus.before(grid: Frame): number?
     local selected = gui.SelectedObject
     if selected and selected:IsDescendantOf(grid) then
         local order = selected.LayoutOrder
@@ -16,7 +16,7 @@ function Focus.before(grid: ScrollingFrame): number?
     return nil
 end
 
-function Focus.restore(grid: ScrollingFrame, order: number?)
+function Focus.restore(grid: Frame, order: number?)
     local screen = grid:FindFirstAncestorOfClass("ScreenGui")
     if not order or (screen and screen:FindFirstChild("ActionShield")) then
         return

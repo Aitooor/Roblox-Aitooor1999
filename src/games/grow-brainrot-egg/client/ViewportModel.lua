@@ -15,6 +15,10 @@ local function makePart(parent: Instance, sz: Vector3, c: Color3, shape: Enum.Pa
 end
 
 return function(kind: string, id: any, color: Color3?): Model
+    local icon = require(script.Parent.ActionIcons).build(kind)
+    if icon then
+        return icon
+    end
     local col = color or Color3.fromRGB(168, 108, 255)
     if kind == "avatar" then
         local skins = ReplicatedStorage:FindFirstChild("SkinsR15")

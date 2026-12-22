@@ -34,6 +34,10 @@ return function(remotes: { [string]: RemoteEvent })
     remotes.HatchEgg.OnServerEvent:Connect(function(player: Player, eggId: any, essenceId: any)
         local egg = if type(eggId) == "string" then Eggs.byId(eggId) else nil
         local p = PlayerState.get(player)
+        if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
+            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            return
+        end
         if not egg or (p.eggs[egg.id] or 0) <= 0 then
             return
         end

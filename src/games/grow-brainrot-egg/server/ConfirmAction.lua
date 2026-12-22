@@ -21,6 +21,10 @@ function Confirm.rebirth(player: Player, r: any)
     local p = State.get(player)
     local level = p.rebirths
     local cost = Math.rebirthCost(level)
+    if p.challengeDone and p.coins < cost then
+        require(script.Parent.FallbackOffers).send(player, r, "rebirth", "rebirth", cost)
+        return
+    end
     Confirm.ask(player, r, {
         kind = "rebirth",
         level = level + 1,

@@ -14,9 +14,13 @@ function EnchantService.start(remotes: { [string]: RemoteEvent }, announceFn: ((
         if not p then
             return
         end
+        if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
+            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            return
+        end
         local cost = EnchantRules.rollCost(p.rebirths or 0)
         if (p.coins or 0) < cost then
-            remotes.ToastMsg:FireClient(player, `Need {cost} coins to enchant!`)
+            require(script.Parent.FallbackOffers).send(player, remotes, "enchant", "enchant_roll", cost)
             return
         end
         p.coins -= cost

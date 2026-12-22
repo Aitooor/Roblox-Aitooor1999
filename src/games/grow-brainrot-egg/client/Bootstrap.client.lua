@@ -18,7 +18,7 @@ local folder = ReplicatedStorage:WaitForChild("GrowBrainrotRemotes")
 local remotes: { [string]: RemoteEvent } = {}
 local REMOTE_NAMES = string.split(
     "HitMeteor BuyTool BuyEgg HatchEgg Hatched PetOptions ConfirmAction DoRebirth EquipAvatar BuyAvatar SpinWheel "
-        .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync BossSync ClimateSync "
+        .. "ClaimPlaytime ClaimSeason DailyReward RedeemCode BuyRobuxItem StateSync StatePulse BossSync ClimateSync "
         .. "HitVfx RobuxPrompt ToastMsg ClaimMilestone TeleportPlot TradeAction FuseCreature ClaimQuest SendGift ClaimMastery ManagePets RollEnchant FeedGiantEgg ToggleAutoSmash",
     " "
 )
@@ -66,6 +66,7 @@ TradePanel.bind(remotes.TradeAction, modals.refresh, notify)
 -- Start pets, tool visuals, and listeners before initial StateSync arrives.
 ClientSubsystems(hud.gui, remotes)
 require(script.Parent.HudVisibility)(hud.gui)
+require(script.Parent.ZoneEffects)(hud.gui)
 
 remotes.StateSync.OnClientEvent:Connect(function(state: any)
     hud.setState(state)
@@ -73,6 +74,7 @@ remotes.StateSync.OnClientEvent:Connect(function(state: any)
     GuideBeam.updateState(state)
     PetFollowCombat.sync(state)
 end)
+remotes.StatePulse.OnClientEvent:Connect(hud.setPulse)
 remotes.BossSync.OnClientEvent:Connect(function(boss: any)
     hud.setBoss(boss)
 end)

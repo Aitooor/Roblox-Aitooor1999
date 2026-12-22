@@ -3,7 +3,6 @@
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
 
@@ -22,7 +21,27 @@ function StoreService.start(
         if type(itemKey) ~= "string" then
             return
         end
+        if itemKey == "fallback" then
+            require(script.Parent.FallbackOffers).prompt(player, remotes)
+            return
+        end
+        if
+            itemKey == "secret_egg_pack"
+            or itemKey == "spins_x5"
+            or itemKey == "x2_luck"
+            or itemKey == "x4_luck"
+            or itemKey == "triple_hatch"
+        then
+            if not require(script.Parent.PurchasePolicy).randomAllowed(player) then
+                remotes.ToastMsg:FireClient(player, "This purchase is unavailable.")
+                return
+            end
+        end
         local prod = MonetizationIds.byKey(itemKey)
+        local avatar = tonumber(itemKey:match("^avatar_(%d+)$") or "")
+        if avatar and require(script.Parent.PlayerState).get(player).ownedAvatars[avatar] then
+            return
+        end
         if itemKey == "season_pass_premium" or itemKey == "skip_pass_tier" then
             local p = require(script.Parent.PlayerState).get(player)
             local season = require(ReplicatedStorage.Games.GrowBrainrotEgg.Season)
@@ -41,11 +60,7 @@ function StoreService.start(
             end
             return
         end
-        if RunService:IsStudio() then
-            fulfill(player, itemKey)
-        else
-            remotes.ToastMsg:FireClient(player, "Product ID not set yet")
-        end
+        remotes.ToastMsg:FireClient(player, "Product is not configured.")
     end)
 end
 

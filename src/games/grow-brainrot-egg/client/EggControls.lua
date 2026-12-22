@@ -15,6 +15,10 @@ function Controls.getQty(): number
     return QUANTITIES[qtyIndex]
 end
 
+function Controls.selected(): string?
+    return selected
+end
+
 function Controls.hatch(remotes: any, id: string)
     if running then
         running = nil

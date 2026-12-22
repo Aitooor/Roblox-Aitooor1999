@@ -1,0 +1,16 @@
+--!strict
+local Assert = require("../../src/test/testkit/Assert")
+local Packs = require("../../src/games/grow-brainrot-egg/shared/FallbackPacks")
+local grant = require("../../src/games/grow-brainrot-egg/shared/FallbackGrant")
+
+Assert.equal(Packs.quote(51, 0).amount, 500, "smallest sufficient pack")
+Assert.equal(Packs.quote(50, 2).tier, 3, "completed purchases raise the tier")
+Assert.equal(Packs.quote(50, 99).tier, 4, "price tier is capped")
+Assert.equal(Packs.quote(0, 0), nil, "no offer without a deficit")
+Assert.equal(Packs.byProduct(0), nil, "unconfigured IDs are never accepted")
+local p: any = { ledger = { receipts = {} }, coins = 10, totalEarned = 10 }
+Assert.isTrue(grant(p, "receipt", 50), "first delivery")
+Assert.isTrue(not grant(p, "receipt", 50), "duplicate delivery")
+Assert.equal(p.coins, 60, "coins granted once")
+Assert.equal(p.fallbackUses, 1, "tier increased once")
+print("Fallback pack tests passed")

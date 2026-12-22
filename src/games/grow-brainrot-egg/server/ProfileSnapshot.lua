@@ -20,7 +20,7 @@ local function sliceCreatures(list: { PlayerTypes.CreatureEntry }): { PlayerType
     return out
 end
 
-return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
+return function(p: PlayerTypes.Profile, cps: number, luck: number): { [string]: any }
     local now = os.time()
     return {
         coins = p.coins,
@@ -30,6 +30,7 @@ return function(p: PlayerTypes.Profile, cps: number): { [string]: any }
         journeyAlt = p.journeyAlt or 0,
         unlockedZones = p.unlockedZones,
         cps = cps,
+        luck = luck,
         essences = p.essences,
         ownedTools = p.ownedTools,
         equippedTool = p.equippedTool,

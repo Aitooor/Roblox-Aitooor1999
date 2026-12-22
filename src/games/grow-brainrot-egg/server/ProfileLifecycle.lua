@@ -4,12 +4,16 @@ local studio = game:GetService("RunService"):IsStudio()
 
 return function(profiles: any, state: any, newProfile: any, storage: any)
     local closing = 0
+    local remainder: { [Player]: number } = {}
+    local accrue = require(game.ReplicatedStorage.Games.GrowBrainrotEgg.IncomeRate)
+    local friends = require(script.Parent.FriendBoostService)
     local function leave(player: Player)
         local profile = profiles[player]
         if not profile then
             return
         end
         profiles[player] = nil
+        remainder[player] = nil
         closing += 1
         storage.save(player, profile, true)
         closing -= 1
@@ -60,10 +64,13 @@ return function(profiles: any, state: any, newProfile: any, storage: any)
     end)
     task.spawn(function()
         while true do
-            task.wait(1)
+            local elapsed = task.wait(1)
             for player, p in pairs(profiles) do
-                state.addCoins(player, state.cpsOf(p, require(script.Parent.FriendBoostService).count(player)))
-                state.sync(player)
+                local cps = state.cpsOf(p, friends.count(player))
+                local coins, carry = accrue(cps, elapsed, remainder[player] or 0)
+                remainder[player] = carry
+                state.addCoins(player, coins)
+                state.pulse(player, cps)
             end
         end
     end)

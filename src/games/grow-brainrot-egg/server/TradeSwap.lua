@@ -15,6 +15,12 @@ return function(
     remotes: { [string]: RemoteEvent }
 ): boolean
     local pFrom, pTo = PlayerState.get(from), PlayerState.get(to)
+    if pFrom.hasPaidCurrency or pTo.hasPaidCurrency then
+        local policy = require(script.Parent.PurchasePolicy)
+        if not policy.tradeAllowed(from) or not policy.tradeAllowed(to) then
+            return false
+        end
+    end
     local fromC, toC = pFrom.creatures[fromIdx], pTo.creatures[toIdx]
     if fromC ~= expectedOffer or not toC then
         return false

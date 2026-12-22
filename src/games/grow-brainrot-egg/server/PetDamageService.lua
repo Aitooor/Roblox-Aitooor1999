@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RebirthZones = require(ReplicatedStorage.Games.GrowBrainrotEgg.RebirthZones)
+local PetSort = require(ReplicatedStorage.Games.GrowBrainrotEgg.PetSort)
 local MeteorSpawner = require(script.Parent.MeteorSpawner)
 local PlayerState = require(script.Parent.PlayerState)
 
@@ -13,8 +14,9 @@ local started = false
 
 local function totalPetCps(creatures: { any }): number
     local sum = 0
-    for i = 1, math.min(12, #creatures) do
-        local c = creatures[i]
+    local best = PetSort.sortBest(creatures)
+    for i = 1, math.min(12, #best) do
+        local c = best[i]
         sum += tonumber(c.cps or c.baseCps) or 2
     end
     return sum

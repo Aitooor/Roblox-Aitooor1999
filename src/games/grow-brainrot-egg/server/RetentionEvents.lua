@@ -47,6 +47,10 @@ function RetentionEvents.start(remotes: { [string]: RemoteEvent })
 
     remotes.SpinWheel.OnServerEvent:Connect(function(player: Player)
         local p = PlayerState.get(player)
+        if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
+            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            return
+        end
         local now = os.time()
         if p.freeSpins > 0 then
             p.freeSpins -= 1

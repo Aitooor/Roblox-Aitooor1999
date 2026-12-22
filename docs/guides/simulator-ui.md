@@ -5,6 +5,14 @@ modal shells and confirmation surfaces. Grow a Brainrot Egg uses these component
 menus and purchase confirmations. All visuals are built from Roblox UI primitives and existing
 game previews. The migration adds no paid assets.
 
+## Fixed pages and purchases
+
+Grow a Brainrot Egg renders six cards per page using the shared PageModel and PageControls.
+The page remains selected during state updates. Navigation supports touch and gamepad.
+Coin-pack product IDs live in FallbackPacks. Configure each tier in the matching Roblox
+experience with the intended ascending prices. Each ID must grant one fixed amount.
+Unconfigured products remain unavailable. Test receipts without spending Robux.
+
 ## Configure a game
 
 Set the preset in the game manifest and override individual theme fields when needed.

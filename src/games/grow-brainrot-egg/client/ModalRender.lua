@@ -28,10 +28,24 @@ function ModalRender.tab(
     if tab == "wheel" or tab == "season" then
         tab = "rewards"
     end
-    if ModalStore.render(tab, state, remotes, t, add) then
+    if tab:sub(1, 8) == "product:" then
+        require(script.Parent.ProductView)(tab:sub(9), t, add, remotes, navigate, onRefresh)
         return
     end
-    if tab == "settings" then
+    if tab == "spin_odds" then
+        require(script.Parent.SpinOdds)(t, add, UiTheme)
+        return
+    end
+    if tab == "enchant_odds" then
+        require(script.Parent.EnchantOdds)(add, UiTheme)
+        return
+    end
+    if ModalStore.render(tab, state, remotes, t, add, navigate, onRefresh) then
+        return
+    end
+    if tab == "odds" then
+        require(script.Parent.OddsView).render(state, t, add, navigate)
+    elseif tab == "settings" then
         local gui = game.Players.LocalPlayer.PlayerGui:FindFirstChild("GrowBrainrotHud")
         if gui then
             local reduced = gui:GetAttribute("ReducedEffects") == true
@@ -47,6 +61,9 @@ function ModalRender.tab(
         require(script.Parent.PetInventoryCards)(state, remotes, add, navigate)
     elseif tab == "tools" then
         local ench = EnchantRules.byId(state.toolEnchant)
+        add(t("odds") .. "\n" .. t("tools"), UiTheme.BG_TOP, function()
+            navigate("enchant_odds")
+        end)
         local rollCost = NumberFormat.compact(EnchantRules.rollCost(state.rebirths or 0))
         add(`{t("enchant_roll")} ({if ench then ench.label else "—"})\n{rollCost}`, UiTheme.GOLD, function()
             remotes.RollEnchant:FireServer()
@@ -72,6 +89,10 @@ function ModalRender.tab(
             add(text, if sec > 0 then UiTheme.GOLD else UiTheme.BG_TOP, function()
                 remotes.BuyEgg:FireServer(egg.id, price, buyQty)
             end, preview)
+            add(t("odds") .. "\n" .. t(egg.nameKey), UiTheme.BG_TOP, function()
+                require(script.Parent.OddsView).select(egg.id)
+                navigate("odds")
+            end)
             if qty > 0 then
                 add(`{t(egg.nameKey)} x{qty}\n{t("hatch")}`, UiTheme.GREEN, function()
                     EggControls.hatch(remotes, egg.id)

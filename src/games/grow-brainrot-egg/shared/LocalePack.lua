@@ -1,5 +1,5 @@
 --!strict
-local LocaleExtra = require("./LocaleExtra")
+local LocaleExtra = if script then require(script.Parent.LocaleExtra) else require("./LocaleExtra")
 local LocalePack = {}
 local languages = string.split("en es pt fr de it ru ja ko zh id tr", " ")
 local labels: { [string]: { string } } = {}
@@ -79,7 +79,8 @@ accept|Accept|Aceptar|Aceitar|Accepter|Annehmen|Accetta|Принять|承諾|�
 decline|Decline|Rechazar|Recusar|Refuser|Ablehnen|Rifiuta|Отклонить|拒否|거절|拒绝|Tolak|Reddet
 cancel|Cancel|Cancelar|Cancelar|Annuler|Abbrechen|Annulla|Отмена|キャンセル|취소|取消|Batal|İptal
 solo_trade|Invite friends to trade!|Invita amigos para intercambiar!|Convide amigos para trocar!|Invite des amis pour échanger !|Lade Freunde zum Handeln ein!|Invita amici per scambiare!|Пригласи друзей для обмена!|友達を誘ってトレードしよう！|친구를 초대해 거래하세요!|邀请好友一起交易！|Ajak teman untuk bertukar!|Takas için arkadaş davet et!]]
-for _, line in string.split(data .. "\n" .. LocaleExtra, "\n") do
+local experience = if script then require(script.Parent.LocaleExperience) else require("./LocaleExperience")
+for _, line in string.split(data .. "\n" .. LocaleExtra .. "\n" .. experience, "\n") do
     local translations = string.split(line, "|")
     local key = table.remove(translations, 1)
     assert(key and #translations == #languages, line)

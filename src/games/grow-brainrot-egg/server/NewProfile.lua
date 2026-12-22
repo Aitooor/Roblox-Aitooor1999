@@ -4,6 +4,8 @@ return function(): PlayerTypes.Profile
     local now = os.time()
     return {
         ledger = { receipts = {}, usosPendientes = {} },
+        fallbackUses = 0,
+        hasPaidCurrency = false,
         megaUntil = 0,
         coins = 75,
         essences = {},

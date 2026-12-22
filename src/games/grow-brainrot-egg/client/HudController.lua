@@ -33,15 +33,6 @@ local function makePill(p: Instance, col: Color3, rim: Color3, order: number, ic
     lbl.TextStrokeTransparency, lbl.TextScaled, lbl.ZIndex, lbl.Text, lbl.Parent = 0.25, true, 3, txt, pill
     return lbl
 end
-local function dockBtn(p: Instance, n: string, ord: number, w: number, col: Color3, txt: string)
-    local b = UiTheme.pillButton(p, "", col, UDim2.new(), UDim2.fromOffset(w, 44))
-    b.Name, b.LayoutOrder, b.TextTransparency, b.ZIndex = n, ord, 1, 4
-    local l = Instance.new("TextLabel")
-    l.Size, l.BackgroundTransparency, l.Font = UDim2.fromScale(1, 1), 1, Enum.Font.GothamBlack
-    l.TextSize, l.TextColor3, l.TextStrokeTransparency, l.Text, l.ZIndex, l.Parent =
-        13, Color3.new(1, 1, 1), 0.15, txt, 6, b
-    return b, l
-end
 function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ())?, onToggleAuto: (() -> ())?): any
     local gui = Instance.new("ScreenGui")
     gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset = "GrowBrainrotHud", false, true
@@ -49,30 +40,31 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     UiTheme.responsiveScale(gui)
     local dock = Instance.new("Frame")
     dock.Name, dock.AnchorPoint, dock.BackgroundTransparency = "CurrencyStrip", Vector2.new(0.5, 0), 1
-    dock.Position, dock.Size, dock.Parent = UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(340, 46), gui
+    dock.Position, dock.Size, dock.Parent = UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(416, 46), gui
     local list = Instance.new("UIListLayout")
     list.FillDirection, list.Padding = Enum.FillDirection.Horizontal, UDim.new(0, 8)
     list.HorizontalAlignment, list.VerticalAlignment = Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
     list.SortOrder, list.Parent = Enum.SortOrder.LayoutOrder, dock
     local coinsLbl = makePill(dock, rgb(186, 128, 22), UiTheme.GOLD, 1, "coins", "75")
     local cpsLbl = makePill(dock, rgb(32, 142, 92), UiTheme.GREEN, 2, "cps", "+0 | R0")
+    local rebirthLbl = makePill(dock, rgb(94, 58, 174), UiTheme.BORDER, 3, "rebirth", "R0")
+    rebirthLbl.Parent.Size = UDim2.fromOffset(80, 44)
+    rebirthLbl.Position, rebirthLbl.Size = UDim2.fromOffset(6, 0), UDim2.new(1, -12, 1, 0)
     local actions = Instance.new("Frame")
     actions.Name, actions.BackgroundTransparency = "QuickActions", 1
     actions.AnchorPoint, actions.Position = Vector2.new(1, 0.5), UDim2.new(1, -14, 0.4, 0)
     actions.Size, actions.Parent = UDim2.fromOffset(118, 126), gui
     local nextDest = "plot"
-    local tpBtn, tpLbl = dockBtn(actions, "TeleportPlotBtn", 3, 120, rgb(134, 72, 240), "🥚 " .. text("plot"))
+    local tile = require(script.Parent.QuickTile)
+    local tpBtn, tpLbl = tile(actions, "plot", text("plot"), rgb(134, 72, 240), 0)
     tpBtn.Activated:Connect(function()
         if onTeleport then
             onTeleport(nextDest)
         end
         nextDest = if nextDest == "plot" then "plaza" else "plot"
-        tpLbl.Text = if nextDest == "plot" then "🥚 " .. text("plot") else "🌟 " .. text("plaza")
+        tpLbl.Text = if nextDest == "plot" then text("plot") else text("plaza")
     end)
-    local autoBtn, autoLbl = dockBtn(actions, "AutoSmashBtn", 4, 110, rgb(38, 178, 92), "\u{26A1} AUTO: ON")
-    autoBtn.Position = UDim2.fromOffset(0, 68)
-    autoBtn.Size, tpBtn.Size = UDim2.fromOffset(118, 56), UDim2.fromOffset(118, 56)
-    autoLbl.TextSize, tpLbl.TextSize = 16, 16
+    local autoBtn, autoLbl = tile(actions, "auto", "AUTO: ON", rgb(38, 178, 92), 68)
     autoBtn.Activated:Connect(function()
         if onToggleAuto then
             onToggleAuto()
@@ -80,13 +72,18 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     end)
     local setBoss = buildBossBar(gui, t)
     local banner, bar = StatusBanner.build(gui, t, onTeleport or function() end), HudBar.build(gui, t, onOpen)
+    local function setPulse(s: any)
+        coinsLbl.Text = NumberFormat.compact(s.coins)
+        cpsLbl.Text = "+" .. NumberFormat.compact(s.cps) .. "/s"
+        rebirthLbl.Text = "R" .. tostring(s.rebirths or 0)
+    end
     return {
         gui = gui,
+        setPulse = setPulse,
         setClimate = banner.setClimate,
         setBoss = setBoss,
         setState = function(s: any)
-            coinsLbl.Text = NumberFormat.compact(s.coins)
-            cpsLbl.Text = "+" .. NumberFormat.compact(s.cps) .. "/s • R" .. tostring(s.rebirths or 0)
+            setPulse(s)
             local on = s.autoSmash ~= false
             autoLbl.Text = if on then "\u{26A1} AUTO: ON" else "\u{26A1} AUTO: OFF"
             autoBtn.BackgroundColor3 = if on then rgb(38, 178, 92) else rgb(84, 92, 118)

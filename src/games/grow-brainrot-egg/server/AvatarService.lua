@@ -69,6 +69,16 @@ function AvatarService.start(remotes: { [string]: RemoteEvent }, morphApi: any)
             return
         end
         if spec.source ~= "coins" or p.coins < spec.cost then
+            if spec.source == "coins" then
+                require(script.Parent.FallbackOffers).send(
+                    player,
+                    remotes,
+                    "avatar_" .. tostring(id),
+                    spec.name,
+                    spec.cost
+                )
+                return
+            end
             remotes.RobuxPrompt:FireClient(player, {
                 itemId = "avatar_" .. tostring(id),
                 label = spec.name,

@@ -1,0 +1,15 @@
+--!strict
+local Assert = require("../../src/test/testkit/Assert")
+local Pages = require("../../src/framework/capabilities/Ui/shared/PageModel")
+
+Assert.equal(Pages.count(0, 6), 1, "empty menus have one page")
+Assert.equal(Pages.count(13, 6), 3, "partial final page")
+Assert.equal(Pages.clamp(9, 7, 6), 2, "removed items clamp selection")
+Assert.equal(Pages.clamp(0, 7, 6), 1, "first page bound")
+local first, last = Pages.range(3, 13, 6)
+Assert.equal(first, 13, "last page starts at thirteen")
+Assert.equal(last, 13, "last page ends at item count")
+local emptyFirst, emptyLast = Pages.range(1, 0, 0)
+Assert.equal(emptyFirst, 1, "invalid capacity is safe")
+Assert.equal(emptyLast, 0, "empty range")
+print("Ui/Pages tests passed")

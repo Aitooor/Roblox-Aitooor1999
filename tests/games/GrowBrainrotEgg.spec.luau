@@ -36,7 +36,7 @@ for _, item in ipairs(MonetizationIds.list()) do
         error("unexpected monetization kind " .. item.kind)
     end
 end
-assert(productCount == 12 and passCount == 8, "expected 12 products and 8 passes")
+assert(productCount == 15 and passCount == 8, "expected 15 products and 8 passes")
 
 for _, m in ipairs(Mutations.list()) do
     assert(m.mult >= 1 and m.weight > 0, "invalid mutation " .. m.id)

@@ -2,12 +2,10 @@
 local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CardBuilder = require(script.Parent.CardBuilder)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local ModalRender = require(script.Parent.ModalRender)
 local ModalTabs = require(script.Parent.ModalTabs)
 local UiTheme = require(script.Parent.UiTheme)
-local clearGrid, focus = require(script.Parent.ClearGrid), require(script.Parent.PanelFocus)
 local ModalPanels = {}
 local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
@@ -19,6 +17,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     local tabs: any
     local open: (string) -> ()
     local previous: GuiObject? = nil
+    local quoteVersion = 0
     local function close()
         require(script.Parent.EggControls).stop()
         currentTab, shell.Visible, GuiService.SelectedObject = nil, false, nil
@@ -32,37 +31,36 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
     tabs = ModalTabs.build(gui, shell, t, function(id)
         open(id)
     end, close)
-    local grid, layout = require(script.Parent.PanelGrid)(shell)
-    local function addCard(label: string, color: Color3, onClick: (() -> ())?, preview: any?)
-        local btn = CardBuilder.make(grid, label, color, UDim2.fromOffset(188, 62), onClick, preview)
-        btn.LayoutOrder, btn.Selectable = #grid:GetChildren(), onClick ~= nil
-    end
-    local function render(tab: string)
-        local order = focus.before(grid)
-        clearGrid(grid)
-        local dense = tab == "store" or tab == "book"
-        require(script.Parent.PanelLayout)(layout, dense)
+    local render: (string) -> ()
+    local pages = require(script.Parent.PagedCards)(shell, function()
+        if currentTab then
+            render(currentTab)
+        end
+    end)
+    local addCard = pages.add
+    render = function(tab: string)
+        pages.begin(tab)
         if tab == "rewards" then
-            require(script.Parent.DailyCards)(grid, lastState, remotes, t, addCard)
+            require(script.Parent.DailyCards)(pages.widget, lastState, remotes, t, addCard)
         end
         ModalRender.tab(tab, lastState, remotes, t, addCard, function()
             if currentTab then
                 render(currentTab)
             end
         end, open)
-        focus.restore(grid, order)
+        pages.draw()
     end
     open = function(tab: string)
         if not currentTab then
             previous = GuiService.SelectedObject
         end
         require(script.Parent.EggControls).stop()
-        grid.CanvasPosition, currentTab, GuiService.SelectedObject, shell.Visible = Vector2.zero, tab, nil, true
+        currentTab, GuiService.SelectedObject, shell.Visible = tab, nil, true
         tabs.setActive(tab)
         render(tab)
     end
     local function refresh()
-        if currentTab and currentTab ~= "robux" then
+        if currentTab and currentTab ~= "robux" and not game:GetService("UserInputService"):GetFocusedTextBox() then
             render(currentTab)
         end
     end
@@ -82,16 +80,24 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             refresh()
         end,
         showRobux = function(offer: any)
-            grid.CanvasPosition, currentTab, shell.Visible = Vector2.zero, "robux", true
+            quoteVersion += 1
+            local version = quoteVersion
+            currentTab, shell.Visible = "robux", true
             tabs.setActive("robux")
-            local order = focus.before(grid)
-            clearGrid(grid)
-            addCard(t("need_coins") .. "\n" .. t(offer.label or "buy"), UiTheme.BG_TOP, nil)
-            addCard(t("robux_fast") .. "\nR$ " .. tostring(offer.robuxPrice or 19), UiTheme.GREEN, function()
-                remotes.BuyRobuxItem:FireServer(offer.itemId)
+            local draw: (any) -> ()
+            local function paint()
+                if currentTab ~= "robux" or quoteVersion ~= version then
+                    return
+                end
+                pages.begin("robux")
+                draw(addCard)
+                pages.draw()
+            end
+            draw = require(script.Parent.RobuxQuote)(offer, t, function(key: string)
+                remotes.BuyRobuxItem:FireServer(key)
                 close()
-            end)
-            focus.restore(grid, order)
+            end, paint)
+            paint()
         end,
     }
 end

@@ -5,7 +5,18 @@ local RunService = game:GetService("RunService")
 local buildModel = require(script.Parent.ViewportModel)
 
 export type PreviewSpec = {
-    kind: "avatar" | "egg" | "tool" | "pet" | "chest" | "crystal" | "meteor" | "tree",
+    kind: "avatar"
+        | "egg"
+        | "tool"
+        | "pet"
+        | "chest"
+        | "crystal"
+        | "meteor"
+        | "tree"
+        | "book"
+        | "store"
+        | "plot"
+        | "auto",
     id: any,
     color: Color3?,
 }
@@ -24,7 +35,23 @@ local function startLoop()
             local item = active[i]
             if not item.vp.Parent then
                 table.remove(active, i)
-            else
+            elseif item.vp.Visible and item.vp:IsDescendantOf(game) then
+                local screen = item.vp:FindFirstAncestorOfClass("ScreenGui")
+                if screen and screen:GetAttribute("ReducedEffects") then
+                    continue
+                end
+                local ancestor = item.vp.Parent
+                local visible = true
+                while ancestor do
+                    if ancestor:IsA("GuiObject") and not ancestor.Visible then
+                        visible = false
+                        break
+                    end
+                    ancestor = ancestor.Parent
+                end
+                if not visible then
+                    continue
+                end
                 item.angle += dt * 1.15
                 local yaw = if item.pet then math.sin(item.angle) * 0.23 else item.angle
                 item.model:PivotTo(item.baseCf * CFrame.Angles(0, yaw, 0))
@@ -52,7 +79,14 @@ function ViewportPreview.attach(parent: Instance, spec: PreviewSpec, size: UDim2
     cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0, box.Y * 0.14, dist), cf.Position)
     cam.Parent, vp.CurrentCamera = vp, cam
 
-    table.insert(active, { vp = vp, model = model, baseCf = model:GetPivot(), angle = 0, pet = spec.kind == "pet" })
+    local icon = spec.kind == "book" or spec.kind == "store" or spec.kind == "plot" or spec.kind == "auto"
+    table.insert(active, {
+        vp = vp,
+        model = model,
+        baseCf = model:GetPivot(),
+        angle = 0,
+        pet = spec.kind == "pet" or icon,
+    })
     startLoop()
     return vp
 end

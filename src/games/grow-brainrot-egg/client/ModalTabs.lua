@@ -15,6 +15,7 @@ local TABS = {
 }
 ModalTabs.ids = { "pets", "book", "avatars", "store", "settings" }
 local EXTRA_TITLES = {
+    odds = true,
     pets = true,
     rewards = true,
     wheel = true,
