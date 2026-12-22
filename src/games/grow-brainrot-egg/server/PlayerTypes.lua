@@ -61,6 +61,7 @@ export type Profile = {
     giantEggLevel: number?,
     giantEggMutation: string?,
     giantEggReserve: { [string]: number }?,
+    language: string?,
 }
 
 return {}

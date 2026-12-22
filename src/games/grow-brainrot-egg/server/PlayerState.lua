@@ -63,6 +63,14 @@ function PlayerState.addCoins(player: Player, amount: number, txType: string?, i
     end
 end
 
+function PlayerState.locale(player: Player): string
+    local p = profiles[player]
+    if p and type(p.language) == "string" and #p.language > 0 then
+        return p.language
+    end
+    return player.LocaleId or "en"
+end
+
 function PlayerState.sync(player: Player)
     if not remotesRef or not player.Parent then
         return
@@ -76,12 +84,31 @@ function PlayerState.sync(player: Player)
     player:SetAttribute("PlazaCoins", p.coins)
     player:SetAttribute("PlazaRebirths", p.rebirths)
     player:SetAttribute("PlazaPlaytime", totalPlayed(p))
+    player:SetAttribute("PreferredLocale", p.language or "")
     local friends = FriendBoostService.count(player)
     remotesRef.StateSync:FireClient(player, snapshot(p, PlayerState.cpsOf(p, friends), PlayerState.luck(p, friends)))
 end
 
 function PlayerState.start(remotes: { [string]: RemoteEvent })
     remotesRef = remotes
+    if remotes.SetLanguage then
+        local pack = require(game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg.LocalePack)
+        remotes.SetLanguage.OnServerEvent:Connect(function(player: Player, code: any)
+            local p = PlayerState.peek(player)
+            if not p or type(code) ~= "string" then
+                return
+            end
+            local norm = string.lower(code)
+            if norm == "auto" then
+                p.language = nil
+            elseif pack.isSupported(norm) then
+                p.language = norm:sub(1, 2)
+            else
+                return
+            end
+            PlayerState.sync(player)
+        end)
+    end
     require(script.Parent.ProfileLifecycle)(profiles, PlayerState, newProfile, Storage)
 end
 

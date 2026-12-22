@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Brainrots = require(ReplicatedStorage.Games.GrowBrainrotEgg.Brainrots)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local MeteorMath = require(ReplicatedStorage.Games.GrowBrainrotEgg.MeteorMath)
 local Mutations = require(ReplicatedStorage.Games.GrowBrainrotEgg.Mutations)
 local CreatureSpawn = require(script.Parent.CreatureSpawn)
@@ -22,7 +23,7 @@ return function(remotes: { [string]: RemoteEvent })
         if value == "best" and (cooldown[player] or 0) <= os.clock() then
             cooldown[player] = os.clock() + 3
             CreatureSpawn.refresh(player, p.creatures)
-            remotes.ToastMsg:FireClient(player, "★ Top 12")
+            remotes.ToastMsg:FireClient(player, LocalePack.t(PlayerState.locale(player), "toast_top12"))
         elseif type(value) == "boolean" and p.ownedPasses.super_magnet then
             p.autoSell = value
             PlayerState.sync(player)
@@ -35,7 +36,7 @@ return function(remotes: { [string]: RemoteEvent })
         local egg = if type(eggId) == "string" then Eggs.byId(eggId) else nil
         local p = PlayerState.get(player)
         if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
-            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            remotes.ToastMsg:FireClient(player, LocalePack.t(PlayerState.locale(player), "toast_paid_random"))
             return
         end
         if not egg or (p.eggs[egg.id] or 0) <= 0 then

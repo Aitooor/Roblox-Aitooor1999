@@ -3,7 +3,7 @@
 local G = game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg
 local Brainrots, Eggs, FusionRules = require(G.Brainrots), require(G.Eggs), require(G.FusionRules)
 local MeteorMath, Mutations, Tools = require(G.MeteorMath), require(G.Mutations), require(G.Tools)
-local inventory, Hub = require(G.PetInventory), require(script.Parent.AnalyticsHub)
+local inventory, Hub, L = require(G.PetInventory), require(script.Parent.AnalyticsHub), require(G.LocalePack)
 local CreatureSpawn, FriendBoostService =
     require(script.Parent.CreatureSpawn), require(script.Parent.FriendBoostService)
 local FunnelTracker, PlayerState, QuestService =
@@ -14,7 +14,7 @@ function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: 
     local count = if countOpt == 3 then 3 else 1
     local p, price = PlayerState.get(plr), Eggs.quote(egg, workspace:GetServerTimeNow())
     if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(plr) then
-        remotes.ToastMsg:FireClient(plr, "Paid random items are unavailable.")
+        remotes.ToastMsg:FireClient(plr, L.t(PlayerState.locale(plr), "toast_paid_random"))
         return
     end
     local free = p.starterEgg and egg.id == "meteor_egg" and count == 1 and (p.eggs[egg.id] or 0) > 0
@@ -65,7 +65,7 @@ function FloorPadActions.upgradeTool(plr: Player, remotes: { [string]: RemoteEve
                 p.coins, p.ownedTools[tool.id], p.equippedTool = p.coins - tool.cost, true, tool.id
                 Hub.coinSink(plr, tool.cost, p.coins, nil, tool.id)
                 FunnelTracker.step(plr, 4, "FirstToolUpgraded")
-                remotes.ToastMsg:FireClient(plr, "New pickaxe equipped!")
+                remotes.ToastMsg:FireClient(plr, L.t(PlayerState.locale(plr), "toast_new_pickaxe"))
                 PlayerState.sync(plr)
             else
                 require(script.Parent.FallbackOffers).send(plr, remotes, tool.id, tool.nameKey, tool.cost)
@@ -73,7 +73,7 @@ function FloorPadActions.upgradeTool(plr: Player, remotes: { [string]: RemoteEve
             return
         end
     end
-    remotes.ToastMsg:FireClient(plr, "MAX pickaxe owned!")
+    remotes.ToastMsg:FireClient(plr, L.t(PlayerState.locale(plr), "toast_max_pickaxe"))
 end
 
 function FloorPadActions.fuse(plr: Player, remotes: { [string]: RemoteEvent })
@@ -94,7 +94,7 @@ function FloorPadActions.fuse(plr: Player, remotes: { [string]: RemoteEvent })
             end
         end
     end
-    remotes.ToastMsg:FireClient(plr, "Need 3 matching pets to fuse!")
+    remotes.ToastMsg:FireClient(plr, L.t(PlayerState.locale(plr), "toast_need_fuse"))
 end
 
 function FloorPadActions.rebirth(plr: Player, remotes: { [string]: RemoteEvent })

@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(ReplicatedStorage.Framework.Capability.Ui.SimulatorTheme)
 local Visual = require(script.Parent.Parent.Ui.Visual)
+local EmotesText = require(script.Parent.EmotesText)
 
 local function rgb(t: { number }): Color3
     return Color3.fromRGB(t[1], t[2], t[3])
@@ -25,7 +26,10 @@ local function buildHudButton(gui: ScreenGui, onToggle: () -> ())
     lbl.Size, lbl.Position = UDim2.new(1, -12, 1, 0), UDim2.fromOffset(6, 0)
     lbl.BackgroundTransparency, lbl.ZIndex = 1, 3
     lbl.Font, lbl.TextScaled, lbl.TextColor3 = Enum.Font.GothamBlack, true, Color3.new(1, 1, 1)
-    lbl.TextStrokeTransparency, lbl.Text = 0.25, "\u{1F483} EMOTES"
+    lbl.TextStrokeTransparency, lbl.Text = 0.25, "\u{1F483} " .. EmotesText.t("emotes_btn", "EMOTES")
+    EmotesText.onChange(function()
+        lbl.Text = "\u{1F483} " .. EmotesText.t("emotes_btn", "EMOTES")
+    end)
     lbl.Parent = btn
 
     local cap = Instance.new("UITextSizeConstraint")

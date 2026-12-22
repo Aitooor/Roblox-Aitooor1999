@@ -7,13 +7,15 @@ local MeteorDamage = require(script.Parent.MeteorDamage)
 local MeteorSpawner = require(script.Parent.MeteorSpawner)
 local PlayerState = require(script.Parent.PlayerState)
 
+local LocalePack = require(game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg.LocalePack)
 local AutoSmash = {}
 
 function AutoSmash.start(remotes: { [string]: RemoteEvent })
     remotes.ToggleAutoSmash.OnServerEvent:Connect(function(player: Player)
         local p = PlayerState.get(player)
         p.autoSmash = not (p.autoSmash ~= false)
-        remotes.ToastMsg:FireClient(player, if p.autoSmash then "\u{26A1} AUTO: ON" else "\u{26A1} AUTO: OFF")
+        local key = if p.autoSmash then "toast_auto_on" else "toast_auto_off"
+        remotes.ToastMsg:FireClient(player, LocalePack.t(PlayerState.locale(player), key))
         PlayerState.sync(player)
     end)
     task.spawn(function()

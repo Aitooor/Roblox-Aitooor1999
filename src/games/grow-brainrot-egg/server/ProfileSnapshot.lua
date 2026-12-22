@@ -63,6 +63,7 @@ return function(p: PlayerTypes.Profile, cps: number, luck: number): { [string]: 
         mastery = MasteryCatalog.summary(p),
         chestClaims = p.chestClaims,
         toolEnchant = p.toolEnchant,
+        language = p.language,
         giantEgg = (function()
             local lv = p.giantEggLevel or 1
             local en = GiantEggRules.total(GiantEggRules.reserve(p))

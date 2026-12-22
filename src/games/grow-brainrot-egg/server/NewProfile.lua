@@ -55,5 +55,6 @@ return function(): PlayerTypes.Profile
         giantEggEnergy = 0,
         giantEggLevel = 1,
         giantEggMutation = "normal",
+        language = nil,
     }
 end

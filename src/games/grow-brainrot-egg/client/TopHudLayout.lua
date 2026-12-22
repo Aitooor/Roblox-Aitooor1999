@@ -4,6 +4,7 @@ local GuiService = game:GetService("GuiService")
 local Y = {
     CurrencyStrip = 10,
     MusicToggle = 9,
+    LanguageToggle = 9,
     StatusBanner = 68,
     BossBar = 67,
     PlayerHealth = 108,
@@ -22,7 +23,7 @@ return function(gui: ScreenGui)
         -- Move the centered strip into the rectangle Roblox leaves free of its own buttons.
         local canUseTopbar = topbar.Max.Y > topbar.Min.Y
             and center - 212 * s >= topbar.Min.X + 8
-            and center + 272 * s <= topbar.Max.X - 8
+            and center + 324 * s <= topbar.Max.X - 8
         local offset = if canUseTopbar then (topbar.Min.Y - topLeft.Y) / s else 0
         for name, y in pairs(Y) do
             local node = gui:FindFirstChild(name)

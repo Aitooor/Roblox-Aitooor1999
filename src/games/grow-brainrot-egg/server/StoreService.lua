@@ -5,6 +5,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 
 local StoreService = {}
 
@@ -65,7 +66,10 @@ function StoreService.start(
             end
             return
         end
-        remotes.ToastMsg:FireClient(player, "Product is not configured.")
+        remotes.ToastMsg:FireClient(
+            player,
+            LocalePack.t(require(script.Parent.PlayerState).locale(player), "toast_not_configured")
+        )
     end)
 end
 

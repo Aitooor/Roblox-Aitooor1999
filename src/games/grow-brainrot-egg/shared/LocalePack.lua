@@ -80,11 +80,34 @@ decline|Decline|Rechazar|Recusar|Refuser|Ablehnen|Rifiuta|Отклонить|拒
 cancel|Cancel|Cancelar|Cancelar|Annuler|Abbrechen|Annulla|Отмена|キャンセル|취소|取消|Batal|İptal
 solo_trade|Invite friends to trade!|Invita amigos para intercambiar!|Convide amigos para trocar!|Invite des amis pour échanger !|Lade Freunde zum Handeln ein!|Invita amici per scambiare!|Пригласи друзей для обмена!|友達を誘ってトレードしよう！|친구를 초대해 거래하세요!|邀请好友一起交易！|Ajak teman untuk bertukar!|Takas için arkadaş davet et!]]
 local experience = if script then require(script.Parent.LocaleExperience) else require("./LocaleExperience")
-for _, line in string.split(data .. "\n" .. LocaleExtra .. "\n" .. experience, "\n") do
+local ui = if script then require(script.Parent.LocaleUi) else require("./LocaleUi")
+local emotes = if script then require(script.Parent.LocaleEmotes) else require("./LocaleEmotes")
+local toasts = if script then require(script.Parent.LocaleToasts) else require("./LocaleToasts")
+local all = table.concat({ data, LocaleExtra, experience, ui, emotes, toasts }, "\n")
+for _, line in string.split(all, "\n") do
     local translations = string.split(line, "|")
     local key = table.remove(translations, 1)
     assert(key and #translations == #languages, line)
     labels[key] = translations
+end
+
+LocalePack.LANGUAGES = {
+    { code = "en", badge = "EN", native = "English" },
+    { code = "es", badge = "ES", native = "Espa\u{00F1}ol" },
+    { code = "pt", badge = "PT", native = "Portugu\u{00EA}s" },
+    { code = "fr", badge = "FR", native = "Fran\u{00E7}ais" },
+    { code = "de", badge = "DE", native = "Deutsch" },
+    { code = "it", badge = "IT", native = "Italiano" },
+    { code = "ru", badge = "RU", native = "\u{0420}\u{0443}\u{0441}\u{0441}\u{043A}\u{0438}\u{0439}" },
+    { code = "ja", badge = "JA", native = "\u{65E5}\u{672C}\u{8A9E}" },
+    { code = "ko", badge = "KO", native = "\u{D55C}\u{AD6D}\u{C5B4}" },
+    { code = "zh", badge = "ZH", native = "\u{4E2D}\u{6587}" },
+    { code = "id", badge = "ID", native = "Indonesia" },
+    { code = "tr", badge = "TR", native = "T\u{00FC}rk\u{00E7}e" },
+}
+
+function LocalePack.isSupported(code: string?): boolean
+    return code ~= nil and table.find(languages, string.lower(code):sub(1, 2)) ~= nil
 end
 
 function LocalePack.t(locale: string?, key: string): string

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EggBulk = require(ReplicatedStorage.Games.GrowBrainrotEgg.EggBulk)
 local Eggs = require(ReplicatedStorage.Games.GrowBrainrotEgg.Eggs)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local Tools = require(ReplicatedStorage.Games.GrowBrainrotEgg.Tools)
 local Offers = require(script.Parent.FallbackOffers)
 local FunnelTracker = require(script.Parent.FunnelTracker)
@@ -46,7 +47,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
         end
         local p = PlayerState.get(player)
         if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
-            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            remotes.ToastMsg:FireClient(player, LocalePack.t(PlayerState.locale(player), "toast_paid_random"))
             return
         end
         local price = Eggs.quote(egg, workspace:GetServerTimeNow())

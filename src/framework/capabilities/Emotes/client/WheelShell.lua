@@ -2,6 +2,7 @@
 local Look = require(script.Parent.WheelLook)
 local Visual = require(script.Parent.Parent.Ui.Visual)
 local Dial = require(script.Parent.WheelDial)
+local EmotesText = require(script.Parent.EmotesText)
 local UserInputService = game:GetService("UserInputService")
 
 local function action(parent: GuiObject, name: string, caption: string, width: number, tint: Color3)
@@ -37,7 +38,8 @@ return function(gui: ScreenGui)
     hub.Name, hub.AnchorPoint, hub.BackgroundTransparency = "EmotesWheel", Vector2.new(0.5, 0.5), 1
     hub.Position, hub.Size, hub.ZIndex, hub.Parent = UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(392, 420), 11, backdrop
     hub.Active = true
-    local title = Look.text(hub, "EMOTES", 22, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 27), 18)
+    local title =
+        Look.text(hub, EmotesText.t("emotes_title", "EMOTES"), 22, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 27), 18)
     title.TextStrokeColor3, title.TextStrokeTransparency = Look.ink, 0.35
     local close, closeText = action(hub, "CloseWheel", "×", 44, Look.cyan)
     closeText.TextSize, close.Position = 26, UDim2.new(1, -52, 0, 0)
@@ -54,9 +56,13 @@ return function(gui: ScreenGui)
     stop.Visible = false
     local function hints()
         local gamepad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-        menuText.Text = if gamepad then "Y   CATÁLOGO" else "CATÁLOGO"
-        stopText.Text = if gamepad then "X   PARAR" else "PARAR"
+        local menuLabel = EmotesText.t("emotes_title", "EMOTES")
+        local stopLabel = EmotesText.t("emotes_stop", "STOP")
+        title.Text = menuLabel
+        menuText.Text = if gamepad then "Y   " .. menuLabel else menuLabel
+        stopText.Text = if gamepad then "X   " .. stopLabel else stopLabel
     end
+    EmotesText.onChange(hints)
     local conn = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(hints)
     hub.Destroying:Once(function()
         conn:Disconnect()

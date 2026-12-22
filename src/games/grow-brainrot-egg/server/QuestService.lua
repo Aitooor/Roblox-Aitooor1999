@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Quests = require(ReplicatedStorage.Games.GrowBrainrotEgg.Quests)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local PlayerState = require(script.Parent.PlayerState)
 
 local QuestService = {}
@@ -39,7 +40,7 @@ function QuestService.start(remotes: { [string]: RemoteEvent })
         if def.eggId and def.eggQty > 0 then
             p.eggs[def.eggId] = (p.eggs[def.eggId] or 0) + def.eggQty
         end
-        remotes.ToastMsg:FireClient(player, "★ Quest Claimed!")
+        remotes.ToastMsg:FireClient(player, LocalePack.t(PlayerState.locale(player), "toast_quest_claimed"))
         PlayerState.sync(player)
     end)
 end

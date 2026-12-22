@@ -13,6 +13,7 @@ type BoardSpec = {
     title: string,
     tint: Color3,
     mode: string,
+    localeKey: string,
     fallback: Vector3,
 }
 
@@ -23,6 +24,7 @@ local BOARDS: { BoardSpec } = {
         title = "\u{1FA99} MONEDAS",
         tint = rgb(255, 206, 56),
         mode = "number",
+        localeKey = "board_coins",
         fallback = Vector3.new(27, 2.2, 43),
     },
     {
@@ -31,6 +33,7 @@ local BOARDS: { BoardSpec } = {
         title = "\u{1F504} RENACIMIENTOS",
         tint = rgb(76, 255, 204),
         mode = "number",
+        localeKey = "board_rebirths",
         fallback = Vector3.new(2, 2.2, 49),
     },
     {
@@ -39,6 +42,7 @@ local BOARDS: { BoardSpec } = {
         title = "\u{1F4A5} DA\u{00D1}O AL JEFE",
         tint = rgb(255, 105, 181),
         mode = "number",
+        localeKey = "board_damage",
         fallback = Vector3.new(-13, 2.2, 49),
     },
     {
@@ -47,6 +51,7 @@ local BOARDS: { BoardSpec } = {
         title = "\u{23F1}\u{FE0F} TIEMPO JUGADO",
         tint = rgb(138, 168, 255),
         mode = "duration",
+        localeKey = "board_playtime",
         fallback = Vector3.new(-29, 2.2, 44),
     },
 }
@@ -63,7 +68,10 @@ return function(world: Folder)
     local updaters: { { attr: string, fn: (string) -> () } } = {}
     for _, spec in ipairs(BOARDS) do
         local screen = findPhysicalScreen(spec.name) or createFallbackScreen(world, spec)
-        table.insert(updaters, { attr = spec.attr, fn = BoardDisplay.attach(screen, spec.title, spec.tint, spec.mode) })
+        table.insert(
+            updaters,
+            { attr = spec.attr, fn = BoardDisplay.attach(screen, spec.title, spec.tint, spec.mode, spec.localeKey) }
+        )
     end
     while world.Parent do
         for _, u in ipairs(updaters) do

@@ -1,6 +1,7 @@
 --!strict
 local market = game:GetService("MarketplaceService")
 local packs = require(game.ReplicatedStorage.Games.GrowBrainrotEgg.FallbackPacks)
+local LocalePack = require(game.ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local policy = require(script.Parent.PurchasePolicy)
 local state = require(script.Parent.PlayerState)
 local Offers = {}
@@ -29,7 +30,7 @@ end
 function Offers.prompt(player: Player, remotes: any)
     local offer = pending[player]
     if not offer or prompting[player] or not policy.randomAllowed(player) then
-        remotes.ToastMsg:FireClient(player, "This purchase is currently unavailable.")
+        remotes.ToastMsg:FireClient(player, LocalePack.t(state.locale(player), "toast_purchase_unavail"))
         return
     end
     local p = state.get(player)
@@ -39,14 +40,14 @@ function Offers.prompt(player: Player, remotes: any)
         game.GameId
     )
     if not current or current.productId <= 0 or current.productId ~= offer.pack.productId then
-        remotes.ToastMsg:FireClient(player, "Please refresh the purchase offer.")
+        remotes.ToastMsg:FireClient(player, LocalePack.t(state.locale(player), "toast_refresh_offer"))
         return
     end
     prompting[player] = current.productId
     local ok = pcall(market.PromptProductPurchase, market, player, current.productId)
     if not ok then
         prompting[player] = nil
-        remotes.ToastMsg:FireClient(player, "This purchase is currently unavailable.")
+        remotes.ToastMsg:FireClient(player, LocalePack.t(state.locale(player), "toast_purchase_unavail"))
     end
 end
 

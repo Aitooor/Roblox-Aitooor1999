@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GiftCatalog = require(ReplicatedStorage.Games.GrowBrainrotEgg.GiftCatalog)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local PlayerState = require(script.Parent.PlayerState)
 
 local GiftService = {}
@@ -34,7 +35,7 @@ function GiftService.start(remotes: { [string]: RemoteEvent }, announceFn: ((str
                 or not policy.tradeAllowed(target)
                 or not policy.randomAllowed(target)
             then
-                remotes.ToastMsg:FireClient(sender, "This gift is unavailable.")
+                remotes.ToastMsg:FireClient(sender, LocalePack.t(PlayerState.locale(sender), "toast_gift_unavail"))
                 return
             end
         end
@@ -42,7 +43,7 @@ function GiftService.start(remotes: { [string]: RemoteEvent }, announceFn: ((str
         if not ok then
             if reason == "coins" then
                 require(script.Parent.FallbackOffers).send(sender, remotes, gift.id, gift.label, gift.cost)
-                remotes.ToastMsg:FireClient(sender, "Not enough coins!")
+                remotes.ToastMsg:FireClient(sender, LocalePack.t(PlayerState.locale(sender), "toast_not_enough_coins"))
             end
             return
         end

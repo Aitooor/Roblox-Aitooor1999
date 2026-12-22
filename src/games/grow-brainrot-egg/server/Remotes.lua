@@ -40,6 +40,7 @@ local NAMES = {
     "RollEnchant",
     "FeedGiantEgg",
     "ToggleAutoSmash",
+    "SetLanguage",
 }
 
 function Remotes.get(): { [string]: RemoteEvent }

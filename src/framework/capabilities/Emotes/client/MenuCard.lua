@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(ReplicatedStorage.Framework.Capability.Ui.SimulatorTheme)
 local Visual = require(script.Parent.Parent.Ui.Visual)
+local EmotesText = require(script.Parent.EmotesText)
 
 local MenuCard = {}
 
@@ -38,7 +39,7 @@ function MenuCard.build(parent: Instance, order: number, row: any, coins: number
     local title = Instance.new("TextLabel")
     title.Position, title.Size, title.BackgroundTransparency = UDim2.fromOffset(66, 14), UDim2.new(1, -76, 0, 24), 1
     title.Font, title.TextScaled, title.TextXAlignment = Enum.Font.GothamBlack, true, Enum.TextXAlignment.Left
-    title.TextColor3, title.Text, title.Parent = Color3.new(1, 1, 1), row.Title, card
+    title.TextColor3, title.Text, title.Parent = Color3.new(1, 1, 1), EmotesText.t("emote_" .. row.Id, row.Title), card
 
     local cat = Instance.new("TextLabel")
     cat.Position, cat.Size, cat.BackgroundTransparency = UDim2.fromOffset(66, 38), UDim2.new(1, -76, 0, 18), 1
@@ -48,7 +49,7 @@ function MenuCard.build(parent: Instance, order: number, row: any, coins: number
     if row.Owned then
         local playB = MenuCard.button(
             card,
-            "\u{25B6} USAR",
+            "\u{25B6} " .. EmotesText.t("emotes_play", "PLAY"),
             Color3.fromRGB(42, 190, 123),
             UDim2.new(0, 10, 1, -44),
             UDim2.new(0.5, -14, 0, 34),

@@ -22,7 +22,13 @@ local function makeLabel(parent: Instance, pos: UDim2, sz: UDim2, col: Color3, a
     return lbl
 end
 
-function BoardDisplay.attach(screen: BasePart, title: string, tint: Color3, mode: string): (string) -> ()
+function BoardDisplay.attach(
+    screen: BasePart,
+    title: string,
+    tint: Color3,
+    mode: string,
+    localeKey: string?
+): (string) -> ()
     local prev = screen:FindFirstChild("LeaderboardGui")
     if prev then
         prev:Destroy()
@@ -51,6 +57,9 @@ function BoardDisplay.attach(screen: BasePart, title: string, tint: Color3, mode
     )
     titleLbl.Text = title
     titleLbl.TextStrokeTransparency = 0.25
+    if localeKey then
+        titleLbl:SetAttribute("LocaleKey", localeKey)
+    end
 
     local slots = {}
     for i = 1, 5 do

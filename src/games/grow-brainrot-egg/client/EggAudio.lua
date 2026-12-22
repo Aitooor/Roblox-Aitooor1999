@@ -1,6 +1,8 @@
 --!strict
 local Brainrots = require(game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg.Brainrots)
 local buildMusicButton = require(script.Parent.MusicButton)
+local buildLanguageButton = require(script.Parent.LanguageButton)
+local WorldLocalizer = require(script.Parent.WorldLocalizer)
 
 return function(gui: ScreenGui, remotes: any, audio: any)
     local play = audio.play
@@ -51,6 +53,8 @@ return function(gui: ScreenGui, remotes: any, audio: any)
     end)
 
     buildMusicButton(gui, audio)
+    buildLanguageButton(gui, remotes.SetLanguage)
+    WorldLocalizer.start()
 
     local function bind(child: Instance)
         if child:IsA("GuiButton") then

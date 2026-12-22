@@ -1,42 +1,45 @@
 --!strict
-local locale = game:GetService("LocalizationService").RobloxLocaleId
-local spanish = locale:sub(1, 2) == "es"
-local labels = {
-    pets = { "MIS PETS BRAINROT", "MY BRAINROT PETS" },
-    rewards = { "PREMIOS Y RULETA", "REWARDS AND WHEEL" },
-    wheel = { "RULETA GRATIS", "FREE WHEEL" },
-    season = { "PASE DE BATALLA", "BATTLE PASS" },
-    tools = { "HERRAMIENTAS", "TOOLS" },
-    eggs = { "HUEVOS", "EGGS" },
-    fuse = { "FUSIÓN x3", "FUSION x3" },
-    rebirth = { "RENACER", "REBIRTH" },
-    trade = { "INTERCAMBIO", "TRADE" },
-    settings = { "AJUSTES", "SETTINGS" },
-    plot = { "PARCELA", "PLOT" },
-    plaza = { "PLAZA", "PLAZA" },
-    coin_packs = { "PAQUETES DE MONEDAS", "COIN PACKS" },
-    passes = { "PASES", "PASSES" },
-    upgrades = { "MEJORAS", "BOOSTS" },
-    quests = { "MISIONES", "QUESTS" },
-    mastery = { "COLECCIÓN", "COLLECTION" },
-    playtime = { "TIEMPO JUGADO", "PLAYTIME" },
-    codes = { "CÓDIGOS", "CODES" },
-    egg_options = { "AJUSTES DE HUEVO", "EGG SETTINGS" },
-    egg = { "HUEVO", "EGG" },
-    product = { "TIENDA", "SHOP" },
-    robux = { "CONFIRMAR COMPRA", "CONFIRM PURCHASE" },
-    daily = { "REGALO DIARIO", "DAILY GIFT" },
-    next_spin = { "PRÓXIMO GIRO GRATIS", "NEXT FREE SPIN" },
-    five_spins = { "5 GIROS CON ROBUX", "5 SPINS WITH ROBUX" },
-    bag = { "EN MI MOCHILA", "IN MY BAG" },
-    pet_options = { "CUIDAR PETS", "PET CARE" },
-    best_pets = { "MEJORES PETS", "BEST PETS" },
-    filter = { "FILTRO", "FILTER" },
-    all = { "Todas", "All" },
-    rare = { "Raras", "Rare" },
-    fuseable = { "Fusionables", "Can fuse" },
+-- Thin wrapper delegating all UI labels to the 12-language ClientLocale store.
+
+local ClientLocale = require(script.Parent.ClientLocale)
+
+local ALIAS: { [string]: string } = {
+    pets = "ui_pets",
+    rewards = "ui_rewards",
+    wheel = "ui_wheel",
+    season = "ui_season",
+    tools = "ui_tools",
+    eggs = "ui_eggs",
+    fuse = "ui_fuse",
+    rebirth = "ui_rebirth",
+    trade = "ui_trade",
+    settings = "ui_settings",
+    plot = "ui_plot",
+    plaza = "ui_plaza",
+    coin_packs = "ui_coin_packs",
+    passes = "ui_passes",
+    upgrades = "ui_upgrades",
+    quests = "ui_quests",
+    mastery = "ui_mastery",
+    playtime = "ui_playtime",
+    codes = "ui_codes",
+    egg_options = "ui_egg_options",
+    egg = "ui_egg",
+    product = "ui_product",
+    robux = "ui_robux",
+    daily = "ui_daily",
+    next_spin = "ui_next_spin",
+    five_spins = "ui_five_spins",
+    bag = "ui_bag",
+    pet_options = "ui_pet_options",
+    best_pets = "ui_best_pets",
+    filter = "ui_filter",
+    all = "ui_all",
+    rare = "ui_rare",
+    fuseable = "ui_fuseable",
 }
+
 return function(key: string): string
-    local entry = labels[key]
-    return if entry then entry[if spanish then 1 else 2] else key
+    local mapped = ALIAS[key] or key
+    return ClientLocale.t(mapped)
 end

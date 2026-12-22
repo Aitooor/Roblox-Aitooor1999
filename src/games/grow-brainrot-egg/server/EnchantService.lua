@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EnchantRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.EnchantRules)
+local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local PlayerState = require(script.Parent.PlayerState)
 
 local EnchantService = {}
@@ -15,7 +16,7 @@ function EnchantService.start(remotes: { [string]: RemoteEvent }, announceFn: ((
             return
         end
         if p.hasPaidCurrency and not require(script.Parent.PurchasePolicy).randomAllowed(player) then
-            remotes.ToastMsg:FireClient(player, "Paid random items are unavailable.")
+            remotes.ToastMsg:FireClient(player, LocalePack.t(PlayerState.locale(player), "toast_paid_random"))
             return
         end
         local cost = EnchantRules.rollCost(p.rebirths or 0)
