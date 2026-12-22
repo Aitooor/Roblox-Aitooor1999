@@ -1,8 +1,8 @@
 --!strict
--- Emotes' descriptor: identity and composition facts for every realm.
+-- Public shared exports for the Emotes capability.
 
 return {
-    Id = "Emotes",
-    Depends = { "Economy", "Ui" },
-    Priority = 0,
+    Catalog = require("./Catalog"),
+    WheelSlots = require("./WheelSlots"),
+    Keyframes = require("./Keyframes"),
 }

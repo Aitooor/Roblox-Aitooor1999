@@ -64,10 +64,15 @@ function PlayerState.save(player: Player): boolean
     return profiles[player] ~= nil and Storage.save(player, profiles[player])
 end
 
+local function totalPlayed(p: PlayerTypes.Profile): number
+    return math.floor((p.playedSeconds or 0) + math.max(0, os.time() - (p.joinTime or os.time())))
+end
+
 function PlayerState.pulse(player: Player, cps: number)
     local p = profiles[player]
     if p and remotesRef and player.Parent then
         player:SetAttribute("PlazaCoins", p.coins)
+        player:SetAttribute("PlazaPlaytime", totalPlayed(p))
         remotesRef.StatePulse:FireClient(player, { coins = p.coins, cps = cps, rebirths = p.rebirths })
     end
 end
@@ -92,6 +97,7 @@ function PlayerState.sync(player: Player)
     player:SetAttribute("StarterEgg", p.starterEgg)
     player:SetAttribute("PlazaCoins", p.coins)
     player:SetAttribute("PlazaRebirths", p.rebirths)
+    player:SetAttribute("PlazaPlaytime", totalPlayed(p))
     local friends = FriendBoostService.count(player)
     remotesRef.StateSync:FireClient(player, snapshot(p, PlayerState.cpsOf(p, friends), PlayerState.luck(p, friends)))
 end

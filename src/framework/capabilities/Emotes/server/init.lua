@@ -1,28 +1,41 @@
 --!strict
--- Emotes (server): unlocks emotes with coins and broadcasts Play flourishes.
+-- Emotes (server): owns unlock state, 8-slot wheel, active emote, and broadcasts Play events.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Framework.Capability.Emotes.Catalog)
+local WheelSlots = require(ReplicatedStorage.Framework.Capability.Emotes.WheelSlots)
+local Actions = require(script.Actions)
 
 local Emotes = { Id = "Emotes" }
-local DEFINITION = { Folder = "Emotes", Events = { "State", "Play" }, Functions = { "Trigger" } }
+local DEFINITION = {
+    Folder = "Emotes",
+    Events = { "State", "Play" },
+    Functions = { "Action", "Trigger" },
+}
 
 function Emotes.Init(ctx: any): any
     local economy = ctx.get("Economy")
     local catalog = Catalog.catalog(ctx.Config)
     local remotes = ctx.Remotes.server(DEFINITION)
     local stateEvent, playEvent = remotes.State :: RemoteEvent, remotes.Play :: RemoteEvent
-    local triggerFn = remotes.Trigger :: RemoteFunction
+    local actionFn, triggerFn = remotes.Action :: RemoteFunction, remotes.Trigger :: RemoteFunction
 
     local ownedByPlayer: { [Player]: { [string]: boolean } } = {}
+    local wheelByPlayer: { [Player]: { [number]: string } } = {}
+    local activeByPlayer: { [Player]: string? } = {}
+    local cooldownByPlayer: { [Player]: number } = {}
     local watched: { [Player]: any } = {}
 
     local function push(player: Player)
-        local owned = ownedByPlayer[player] or {}
+        local owned = ownedByPlayer[player] or Catalog.defaultOwned(catalog)
+        local wheel = wheelByPlayer[player] or WheelSlots.defaultWheel(catalog)
+        local activeId = activeByPlayer[player]
         stateEvent:FireClient(player, {
-            Emotes = Catalog.snapshot(catalog, owned),
+            Emotes = Catalog.snapshot(catalog, owned, wheel, activeId),
+            Wheel = wheel,
+            ActiveId = activeId,
             Coins = economy.get(player),
         })
     end
@@ -31,7 +44,7 @@ function Emotes.Init(ctx: any): any
         if ownedByPlayer[player] then
             return
         end
-        ownedByPlayer[player] = {}
+        ownedByPlayer[player], wheelByPlayer[player] = Catalog.defaultOwned(catalog), WheelSlots.defaultWheel(catalog)
         push(player)
         watched[player] = economy.changed:connect(function(p: Player)
             if p == player then
@@ -45,7 +58,8 @@ function Emotes.Init(ctx: any): any
     end
     local addedConn = Players.PlayerAdded:Connect(attachPlayer)
     local removingConn = Players.PlayerRemoving:Connect(function(player: Player)
-        ownedByPlayer[player] = nil
+        ownedByPlayer[player], wheelByPlayer[player], activeByPlayer[player], cooldownByPlayer[player] =
+            nil, nil, nil, nil
         local conn = watched[player]
         watched[player] = nil
         if conn then
@@ -53,25 +67,23 @@ function Emotes.Init(ctx: any): any
         end
     end)
 
-    triggerFn.OnServerInvoke = function(player: Player, id: any): (boolean, string?)
-        local emote = if type(id) == "string" then Catalog.getEmote(catalog, id) else nil
-        if not emote then
-            return false, "unknown emote"
-        end
-        local owned = ownedByPlayer[player] or {}
-        ownedByPlayer[player] = owned
-        if not owned[emote.Id] then
-            local ok, reason = Catalog.canUnlock(owned, economy.get(player), emote)
-            if not ok then
-                return false, reason
-            end
-            economy.add(player, -emote.Cost, "emote")
-            owned[emote.Id] = true
-            push(player)
-        end
-        playEvent:FireAllClients(player, emote.Id, emote.Duration)
-        return true, nil
+    local env = {
+        economy = economy,
+        catalog = catalog,
+        ownedByPlayer = ownedByPlayer,
+        wheelByPlayer = wheelByPlayer,
+        activeByPlayer = activeByPlayer,
+        cooldownByPlayer = cooldownByPlayer,
+        playEvent = playEvent,
+        push = push,
+    }
+    actionFn.OnServerInvoke = function(player: Player, op: any, arg1: any, arg2: any): (boolean, any)
+        return Actions.handle(env, player, op, arg1, arg2)
     end
+    triggerFn.OnServerInvoke = function(player: Player, id: any): (boolean, string?)
+        return Actions.triggerLegacy(env, player, id)
+    end
+
     return { addedConn = addedConn, removingConn = removingConn, watched = watched }
 end
 
