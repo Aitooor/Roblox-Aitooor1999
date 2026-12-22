@@ -1,14 +1,39 @@
 --!strict
--- Leaderboards anchored at MapAnchors.Board_* facing the plaza.
+-- Physical-first plaza leaderboards (4 boards incl. Tiempo Jugado).
+-- Binds directly to Workspace.PhysicalMap.Leaderboards.<Name>.Screen when present.
 
-local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
+local BoardDisplay = require(script.Parent.BoardDisplay)
 local WP = require(script.Parent.WorldPrimitives)
 local rgb = Color3.fromRGB
 
+type BoardSpec = {
+    name: string,
+    attr: string,
+    title: string,
+    tint: Color3,
+    mode: string,
+    fallback: Vector3,
+}
+
+local BOARDS: { BoardSpec } = {
+    { name = "Board_Coins", attr = "PlazaCoins", title = "\u{1FA99} MONEDAS", tint = rgb(255, 206, 56), mode = "number", fallback = Vector3.new(-21, 4, 44) },
+    { name = "Board_Rebirths", attr = "PlazaRebirths", title = "\u{1F504} RENACIMIENTOS", tint = rgb(76, 255, 204), mode = "number", fallback = Vector3.new(-7, 4, 48) },
+    { name = "Board_Damage", attr = "PlazaDamage", title = "\u{1F4A5} DA\u{00D1}O AL JEFE", tint = rgb(255, 105, 181), mode = "number", fallback = Vector3.new(7, 4, 48) },
+    { name = "Board_Playtime", attr = "PlazaPlaytime", title = "\u{23F1}\u{FE0F} TIEMPO JUGADO", tint = rgb(138, 168, 255), mode = "duration", fallback = Vector3.new(21, 4, 44) },
+}
+
+local function findPhysicalScreen(name: string): BasePart?
+    local phys = Workspace:FindFirstChild("PhysicalMap")
+    local folder = phys and phys:FindFirstChild("Leaderboards")
+    local model = folder and folder:FindFirstChild(name)
+    local screen = model and model:FindFirstChild("Screen")
+    return if screen and screen:IsA("BasePart") then screen else nil
+end
+
 local function anchorPos(name: string, fallback: Vector3): Vector3
     local anchors = Workspace:FindFirstChild("MapAnchors")
-    local mk = if anchors then anchors:FindFirstChild(name) else nil
+    local mk = anchors and anchors:FindFirstChild(name)
     if mk and mk:IsA("BasePart") then
         return mk.Position
     end
@@ -18,59 +43,37 @@ local function anchorPos(name: string, fallback: Vector3): Vector3
     return if hit then hit.Position else fallback
 end
 
-local function board(world: Folder, anchorName: string, fx: number, title: string, tint: Color3)
-    local base = anchorPos(anchorName, Vector3.new(fx, 6, 56))
-    local slab = WP.part(world, title, Vector3.new(12, 8, 0.7), base + Vector3.new(0, 6.2, 0), rgb(25, 17, 58))
-    slab.CFrame = CFrame.lookAt(slab.Position, Vector3.new(0, slab.Position.Y, 0))
-    for _, sx in { -4.6, 4.6 } do
-        local post =
-            WP.part(world, "BoardPost", Vector3.new(0.8, 3.4, 0.8), slab.Position, rgb(112, 74, 46), Enum.Material.Wood)
-        post.CFrame = slab.CFrame * CFrame.new(sx, -5.2, 0)
-    end
-    local trim = WP.part(world, "Glow", Vector3.new(12.2, 0.25, 0.8), slab.Position, tint, Enum.Material.Neon)
-    trim.CFrame = slab.CFrame * CFrame.new(0, 4.05, 0)
-    local surface = Instance.new("SurfaceGui")
-    surface.Face, surface.CanvasSize, surface.LightInfluence, surface.Parent =
-        Enum.NormalId.Front, Vector2.new(600, 400), 0, slab
-    local function label(y: number, width: number, left: number, color: Color3)
-        local text = Instance.new("TextLabel")
-        text.Position, text.Size = UDim2.fromOffset(left, y), UDim2.fromOffset(width, 54)
-        text.Font, text.TextColor3, text.TextScaled, text.BackgroundTransparency, text.Parent =
-            Enum.Font.GothamBlack, color, true, 1, surface
-        return text
-    end
-    label(14, 550, 25, tint).Text = title
-    local slots = {}
-    for i = 1, 5 do
-        local y = 78 + (i - 1) * 62
-        local color = if i == 1 then rgb(255, 215, 83) else rgb(236, 230, 255)
-        label(y, 48, 12, tint).Text = tostring(i)
-        local name, score = label(y, 300, 75, color), label(y, 190, 385, color)
-        name.TextXAlignment, score.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-        slots[i] = { name, score }
-    end
-    return function(key: string)
-        local rows = Players:GetPlayers()
-        table.sort(rows, function(a, b)
-            local va, vb = a:GetAttribute(key) or 0, b:GetAttribute(key) or 0
-            return if va == vb then a.UserId < b.UserId else va > vb
-        end)
-        for i, pair in slots do
-            local player = rows[i]
-            pair[1].Text = if player then player.DisplayName else "-"
-            pair[2].Text = if player then tostring(player:GetAttribute(key) or 0) else ""
-        end
-    end
+local function createFallbackScreen(world: Folder, spec: BoardSpec): BasePart
+    local base = anchorPos(spec.name, spec.fallback)
+    local cf = CFrame.lookAt(Vector3.new(base.X, base.Y + 6.4, base.Z), Vector3.new(0, base.Y + 6.4, 0))
+    local plinth = WP.part(
+        world,
+        spec.name .. "_Base",
+        Vector3.new(12.8, 2.2, 2.6),
+        base,
+        rgb(210, 214, 228),
+        Enum.Material.Marble
+    )
+    plinth.CFrame = cf * CFrame.new(0, -6.4, 0)
+    local frame = WP.part(world, spec.name .. "_Frame", Vector3.new(12.4, 9.2, 1.1), base, rgb(26, 22, 58))
+    frame.CFrame = cf
+    local trim = WP.part(world, spec.name .. "_Trim", Vector3.new(12.8, 0.35, 1.3), base, spec.tint, Enum.Material.Neon)
+    trim.CFrame = cf * CFrame.new(0, 4.7, 0)
+    local screen = WP.part(world, spec.name .. "_Screen", Vector3.new(11.4, 8.2, 0.2), base, rgb(16, 18, 42))
+    screen.CFrame = cf * CFrame.new(0, 0, -0.58)
+    return screen
 end
 
 return function(world: Folder)
-    local coins = board(world, "Board_Coins", -13.5, "MONEDAS", rgb(255, 201, 60))
-    local rebirths = board(world, "Board_Rebirths", 0, "RENACIMIENTOS", rgb(76, 255, 204))
-    local hits = board(world, "Board_Damage", 13.5, "DA\u{00D1}O AL JEFE", rgb(255, 105, 181))
+    local updaters: { { attr: string, fn: (string) -> () } } = {}
+    for _, spec in ipairs(BOARDS) do
+        local screen = findPhysicalScreen(spec.name) or createFallbackScreen(world, spec)
+        table.insert(updaters, { attr = spec.attr, fn = BoardDisplay.attach(screen, spec.title, spec.tint, spec.mode) })
+    end
     while world.Parent do
-        coins("PlazaCoins")
-        rebirths("PlazaRebirths")
-        hits("PlazaDamage")
+        for _, u in ipairs(updaters) do
+            u.fn(u.attr)
+        end
         task.wait(3)
     end
 end
