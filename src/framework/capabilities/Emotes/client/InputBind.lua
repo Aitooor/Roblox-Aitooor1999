@@ -33,6 +33,8 @@ return function(h: BindHandlers): () -> ()
                 h.wheel.choose()
             elseif key == Enum.KeyCode.ButtonY then
                 h.wheel.catalog()
+            elseif key == Enum.KeyCode.ButtonX then
+                h.wheel.stop()
             elseif key == Enum.KeyCode.ButtonB then
                 h.wheel.setOpen(false)
             else
@@ -49,6 +51,7 @@ return function(h: BindHandlers): () -> ()
         Enum.KeyCode.ButtonA,
         Enum.KeyCode.ButtonB,
         Enum.KeyCode.ButtonY,
+        Enum.KeyCode.ButtonX,
         Enum.KeyCode.ButtonL1,
         Enum.KeyCode.ButtonR1,
         Enum.KeyCode.DPadLeft,

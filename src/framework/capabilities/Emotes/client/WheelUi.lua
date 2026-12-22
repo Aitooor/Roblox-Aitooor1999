@@ -1,23 +1,16 @@
 --!strict
--- 8-slot radial quick wheel controller for equipped favorite emotes.
-
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Theme = require(ReplicatedStorage.Framework.Capability.Ui.SimulatorTheme)
 local WheelSlots = require(ReplicatedStorage.Framework.Capability.Emotes.WheelSlots)
 local buildShell = require(script.Parent.WheelShell)
 local makeSlot = require(script.Parent.WheelSlotView)
 
-local function rgb(t: { number }): Color3
-    return Color3.fromRGB(t[1], t[2], t[3])
-end
-
 type Callbacks = { onPlay: (string) -> (), onStop: () -> (), onOpenMenu: () -> () }
 
 return function(gui: ScreenGui, cb: Callbacks)
-    local backdrop, hub, center, menuBtn = buildShell(gui)
-    local slots, slotEmotes, activeId = {}, {}, nil :: string?
+    local backdrop, _, dial, menuButton, stopButton, closeButton = buildShell(gui)
+    local slots, rows = {}, {}
+    local activeId: string? = nil
     local selected = 1
     local function close()
         backdrop.Visible = false
@@ -25,76 +18,83 @@ return function(gui: ScreenGui, cb: Callbacks)
             GuiService.SelectedObject = nil
         end
     end
-    local function fireSlot(i: number)
-        local id = slotEmotes[i]
+    local function afterClose(action: () -> ())
+        return function()
+            close()
+            action()
+        end
+    end
+    local catalog, stop = afterClose(cb.onOpenMenu), afterClose(cb.onStop)
+    local function fireSlot(index: number)
+        local row = rows[index]
         close()
-        if id then
-            cb.onPlay(id)
+        if row then
+            cb.onPlay(row.Id)
         else
             cb.onOpenMenu()
         end
+    end
+    local function highlight(index: number)
+        selected = index
+        for i, slot in ipairs(slots) do
+            local row = rows[i]
+            slot.set(row, row ~= nil and row.Id == activeId, i == selected)
+        end
+        local row = rows[selected]
+        dial.show(row, row ~= nil and row.Id == activeId)
     end
     for i = 1, WheelSlots.MAX_SLOTS do
-        slots[i] = makeSlot(hub, i, function()
+        slots[i] = makeSlot(dial.container, i, function()
             fireSlot(i)
+        end, function()
+            highlight(i)
         end)
     end
-    backdrop.Activated:Connect(close)
-    backdrop:GetPropertyChangedSignal("Visible"):Connect(function()
-        gui:SetAttribute("WheelOpen", backdrop.Visible)
-    end)
-    center.Activated:Connect(function()
-        close()
-        if activeId then
-            cb.onStop()
-        else
-            cb.onOpenMenu()
+    local function choose()
+        if activeId and rows[selected] and rows[selected].Id == activeId then
+            stop()
+            return
         end
-    end)
-    menuBtn.Activated:Connect(function()
-        close()
-        cb.onOpenMenu()
-    end)
-
+        fireSlot(selected)
+    end
+    backdrop.Activated:Connect(close)
+    closeButton.Activated:Connect(close)
+    menuButton.Activated:Connect(catalog)
+    stopButton.Activated:Connect(stop)
+    dial.button.Activated:Connect(choose)
     return {
         isOpen = function(): boolean
             return backdrop.Visible
         end,
         setOpen = function(open: boolean)
-            backdrop.Visible = open
             if open then
-                selected = 1
+                highlight(1)
+                backdrop.Visible = true
                 GuiService.SelectedObject = slots[1].button
             else
                 close()
             end
         end,
         step = function(delta: number)
-            selected = ((selected - 1 + delta) % WheelSlots.MAX_SLOTS) + 1
+            highlight(((selected - 1 + delta) % WheelSlots.MAX_SLOTS) + 1)
             GuiService.SelectedObject = slots[selected].button
         end,
-        choose = function()
-            fireSlot(selected)
-        end,
-        catalog = function()
-            close()
-            cb.onOpenMenu()
-        end,
+        choose = choose,
+        catalog = catalog,
+        stop = stop,
         triggerSlot = fireSlot,
         render = function(state: any)
             activeId = state and state.ActiveId or nil
-            center.Text = if activeId then "\u{23F9} PARAR" else "\u{2630} MEN\u{00DA}"
-            center.BackgroundColor3 = if activeId then Color3.fromRGB(224, 62, 86) else rgb(Theme.Surface)
+            stopButton.Visible = activeId ~= nil
             local byId: { [string]: any } = {}
             for _, row in ipairs(state and state.Emotes or {}) do
                 byId[row.Id] = row
             end
             local wheel = state and state.Wheel or {}
             for i = 1, WheelSlots.MAX_SLOTS do
-                local id = if wheel[i] == "" then nil else wheel[i]
-                slotEmotes[i] = id
-                slots[i].set(if id then byId[id] else nil, activeId)
+                rows[i] = byId[wheel[i] or ""]
             end
+            highlight(selected)
         end,
     }
 end
