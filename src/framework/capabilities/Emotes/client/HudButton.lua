@@ -44,7 +44,7 @@ local function buildHudButton(gui: ScreenGui, onToggle: () -> ())
         local compact = gui:GetAttribute("CompactHud") == true
         hint.Visible = not compact
         btn.Size = if compact then UDim2.fromOffset(96, 40) else UDim2.fromOffset(118, 46)
-        btn.Position = if compact then UDim2.new(1, -12, 0.24, 0) else UDim2.new(1, -14, 0.4, 108)
+        btn.Position = if compact then UDim2.new(1, -12, 0.24, 0) else UDim2.new(1, -14, 0.4, 96)
     end
     arrange()
     local conn = gui:GetAttributeChangedSignal("CompactHud"):Connect(arrange)

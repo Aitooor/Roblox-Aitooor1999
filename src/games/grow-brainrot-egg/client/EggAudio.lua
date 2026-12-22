@@ -1,6 +1,6 @@
 --!strict
 local Brainrots = require(game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg.Brainrots)
-local Theme = require(script.Parent.UiTheme)
+local buildMusicButton = require(script.Parent.MusicButton)
 
 return function(gui: ScreenGui, remotes: any, audio: any)
     local play = audio.play
@@ -50,22 +50,7 @@ return function(gui: ScreenGui, remotes: any, audio: any)
         end
     end)
 
-    local onColor = Color3.fromRGB(64, 178, 255)
-    local offColor = Color3.fromRGB(168, 56, 92)
-    local button = Theme.pillButton(gui, "\u{266B} ON", onColor, UDim2.new(1, -96, 0.15, 0), UDim2.fromOffset(78, 38))
-    button.Name = "MusicToggle"
-    button.ZIndex = 10
-    local muted = false
-    button.Activated:Connect(function()
-        muted = not muted
-        button.Text = if muted then "\u{266B} OFF" else "\u{266B} ON"
-        button.BackgroundColor3 = if muted then offColor else onColor
-        if muted then
-            audio.ambient:Pause()
-        else
-            audio.ambient:Resume()
-        end
-    end)
+    buildMusicButton(gui, audio)
 
     local function bind(child: Instance)
         if child:IsA("GuiButton") then
