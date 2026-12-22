@@ -6,21 +6,26 @@ local tabTile = require(script.Parent.MenuTabTile)
 local menuBack = require(script.Parent.MenuBack)
 local parentOf = require(script.Parent.MenuParent)
 local ModalTabs = {}
-local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
 local rgb = Color3.fromRGB
 local TABS = {
-    { id = "pets", es = "PETS", en = "PETS", color = rgb(39, 133, 238) },
-    { id = "eggs", es = "HUEVOS", en = "EGGS", color = rgb(166, 74, 238) },
-    { id = "tools", es = "PICOS", en = "TOOLS", color = rgb(30, 172, 190) },
-    { id = "book", es = "LIBRO", en = "BOOK", color = rgb(131, 84, 235) },
-    { id = "fuse", es = "FUSIÓN", en = "FUSION", color = rgb(219, 64, 194) },
-    { id = "avatars", es = "AVATARES", en = "AVATARS", color = rgb(230, 68, 143) },
-    { id = "rewards", es = "PREMIOS", en = "REWARDS", color = rgb(228, 149, 24) },
-    { id = "rebirth", es = "RENACER", en = "REBIRTH", color = rgb(220, 99, 35) },
-    { id = "trade", es = "CAMBIOS", en = "TRADE", color = rgb(27, 163, 133) },
-    { id = "store", es = "TIENDA", en = "SHOP", color = rgb(218, 147, 30) },
-    { id = "settings", es = "AJUSTES", en = "SETTINGS", color = rgb(97, 108, 158) },
+    { id = "pets", key = "pets", color = rgb(39, 133, 238) },
+    { id = "eggs", key = "eggs", color = rgb(166, 74, 238) },
+    { id = "tools", key = "tools", color = rgb(30, 172, 190) },
+    { id = "book", key = "collection", color = rgb(131, 84, 235) },
+    { id = "fuse", key = "ui_fuse", color = rgb(219, 64, 194) },
+    { id = "avatars", key = "avatars", color = rgb(230, 68, 143) },
+    { id = "rewards", key = "rewards", color = rgb(228, 149, 24) },
+    { id = "rebirth", key = "rebirth", color = rgb(220, 99, 35) },
+    { id = "trade", key = "trade", color = rgb(27, 163, 133) },
+    { id = "store", key = "store", color = rgb(218, 147, 30) },
+    { id = "settings", key = "ui_settings", color = rgb(97, 108, 158) },
 }
+local function tabLabel(t: (string) -> string, key: string): string
+    if key == "pets" then
+        return "PETS"
+    end
+    return string.upper((t(key):gsub(" [xX]3$", "")))
+end
 ModalTabs.ids = {}
 for _, tab in TABS do
     table.insert(ModalTabs.ids, tab.id)
@@ -54,13 +59,15 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
     local showBack = menuBack(shell, onOpen)
 
     local buttons: { [string]: TextButton } = {}
+    local labels: { { lbl: TextLabel, key: string } } = {}
     for i, entry in TABS do
         local btn = Instance.new("TextButton")
         btn.Name, btn.LayoutOrder, btn.ZIndex = "Tab_" .. entry.id, i, 5
         btn.BackgroundColor3, btn.TextColor3 = entry.color:Lerp(Theme.BG_DARK, 0.62), Theme.TEXT
-        tabTile(btn, if entry.id == "settings" then "auto" else entry.id, if es then entry.es else entry.en, function()
+        local lbl = tabTile(btn, if entry.id == "settings" then "auto" else entry.id, tabLabel(t, entry.key), function()
             onOpen(entry.id)
         end)
+        table.insert(labels, { lbl = lbl, key = entry.key })
         btn.Parent = strip
         Theme.corner(btn, 9)
         Theme.stroke(btn, entry.color, 1.5)
@@ -68,6 +75,11 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
         buttons[entry.id] = btn
     end
     return {
+        refresh = function()
+            for _, item in labels do
+                item.lbl.Text = tabLabel(t, item.key)
+            end
+        end,
         setBalance = function(coins: number)
             wallet.Text = "$ " .. NumberFormat.compact(coins)
         end,
@@ -79,7 +91,7 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
                 local entry = tab and table.find(ModalTabs.ids, tab)
                 header.Position = UDim2.fromOffset(if canGoBack then 58 else 20, 2)
                 header.Text = if entry
-                    then string.upper(if es then TABS[entry].es else TABS[entry].en)
+                    then tabLabel(t, TABS[entry].key)
                     elseif tab then string.upper(text(tab:match("^(%a+):") or tab))
                     else t("title")
             end

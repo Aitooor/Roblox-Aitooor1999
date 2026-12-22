@@ -2,9 +2,11 @@
 local shared = game.ReplicatedStorage.Games.GrowBrainrotEgg
 local eggs = require(shared.Eggs)
 local pack = require(shared.LocalePack)
-local gift = require(script.Parent.JourneyText)("gift")
-local locale = game:GetService("LocalizationService").RobloxLocaleId
+local ClientLocale = require(script.Parent.ClientLocale)
+local journeyText = require(script.Parent.JourneyText)
 return function(pads: Instance, starter: boolean)
+    local locale = ClientLocale.get()
+    local gift = journeyText("gift")
     for _, egg in eggs.list() do
         local pad = pads:FindFirstChild("Pad_Egg_" .. egg.id)
         if not pad then

@@ -12,4 +12,5 @@ return function(button: TextButton, icon: string, title: string, onOpen: () -> (
     label.Position, label.Size, label.Parent = UDim2.fromOffset(32, 0), UDim2.new(1, -35, 1, 0), button
     button.Activated:Connect(onOpen)
     Actions.register(button, onOpen)
+    return label
 end

@@ -1,12 +1,12 @@
 --!strict
 -- Live 3D BillboardGui countdown labels for plaza FreeChest and VipChest (Spanish-first, 0 mojibake).
 
-local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local ChestRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.ChestRules)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+local ClientLocale = require(script.Parent.ClientLocale)
 local NumberFormat = require(script.Parent.NumberFormat)
 
 local ChestTimers = {}
@@ -33,7 +33,7 @@ local function findLabel(partName: string): TextLabel?
 end
 
 local function refreshLabels()
-    local locale = LocalizationService.RobloxLocaleId
+    local locale = ClientLocale.get()
     local now = os.time()
     for _, entry in ipairs(CHEST_PARTS) do
         local lbl = findLabel(entry.part)
@@ -60,6 +60,7 @@ function ChestTimers.start(remotes: { [string]: RemoteEvent })
         return
     end
     started = true
+    ClientLocale.onChange(refreshLabels)
     local sync = remotes.StateSync
     if sync then
         sync.OnClientEvent:Connect(function(state: any)

@@ -1,12 +1,11 @@
 --!strict
 -- Top currency strip and side actions leave the movement area unobstructed.
 
-local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 local BadgeRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.BadgeRules)
-local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+local ClientLocale = require(script.Parent.ClientLocale)
 local HudBar = require(script.Parent.HudBar)
 local buildBossBar = require(script.Parent.HudBossBar)
 local NumberFormat = require(script.Parent.NumberFormat)
@@ -17,9 +16,7 @@ local text = require(script.Parent.UiText)
 
 local HudController = {}
 local rgb = Color3.fromRGB
-local function t(key: string): string
-    return LocalePack.t(LocalizationService.RobloxLocaleId, key)
-end
+local t = ClientLocale.t
 function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ())?, onToggleAuto: (() -> ())?): any
     local chatWindow = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
     if chatWindow then
@@ -72,6 +69,11 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     end)
     local setBoss = buildBossBar(gui, t)
     local banner, bar = StatusBanner.build(gui, t, onTeleport or function() end), HudBar.build(gui, t, onOpen)
+    ClientLocale.onChange(function()
+        tpLbl.Text = if nextDest == "plot" then text("plot") else text("plaza")
+        banner.refresh()
+        bar.refresh()
+    end)
     local function setPulse(s: any)
         coinsLbl.Text = NumberFormat.compact(s.coins)
         cpsLbl.Text = "+" .. NumberFormat.compact(s.cps) .. "/s"

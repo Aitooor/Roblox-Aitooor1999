@@ -4,13 +4,14 @@ local Controls = require(script.Parent.EggControls)
 local Format = require(script.Parent.NumberFormat)
 local Theme = require(script.Parent.UiTheme)
 local text = require(script.Parent.UiText)
-local locale = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2)
+local ClientLocale = require(script.Parent.ClientLocale)
 
 local function preview(egg: any)
     return { kind = "egg", id = egg.id, color = Color3.fromRGB(egg.color[1], egg.color[2], egg.color[3]) }
 end
 
 local function nameOf(label: string): string
+    local locale = ClientLocale.get()
     if locale == "es" then
         return (label:gsub("^Huevo ", ""))
     elseif locale == "en" then

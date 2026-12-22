@@ -1,16 +1,12 @@
 --!strict
 local GuiService = game:GetService("GuiService")
-local LocalizationService = game:GetService("LocalizationService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+local ClientLocale = require(script.Parent.ClientLocale)
 local draw = require(script.Parent.MenuContents)
 local ModalTabs = require(script.Parent.ModalTabs)
 local UiTheme = require(script.Parent.UiTheme)
 local egg = require(script.Parent.EggControls)
 local ModalPanels = {}
-local function t(key: string): string
-    return LocalePack.t(LocalizationService.RobloxLocaleId, key)
-end
+local t = ClientLocale.t
 function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): any
     local currentTab: string? = nil
     local lastState: any = { coins = 0, ownedTools = {}, eggs = {}, collection = {}, rebirths = 0, rebirthCost = 5000 }
@@ -70,6 +66,11 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
             render(currentTab)
         end
     end
+    ClientLocale.onChange(function()
+        tabs.refresh()
+        tabs.setActive(currentTab)
+        refresh()
+    end)
     require(script.Parent.PanelInput).bind(shell, function()
         return currentTab
     end, open, close)

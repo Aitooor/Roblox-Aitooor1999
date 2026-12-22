@@ -1,10 +1,11 @@
 --!strict
 local shared = game.ReplicatedStorage.Games.GrowBrainrotEgg
 local pack = require(shared.LocalePack)
-local locale = game:GetService("LocalizationService").RobloxLocaleId
-local es = locale:sub(1, 2) == "es"
+local ClientLocale = require(script.Parent.ClientLocale)
 
 local function describe(d: any): string
+    local locale = ClientLocale.get()
+    local es = locale == "es"
     if d.kind == "sell" then
         return string.format(
             if es then "Vender %d mascotas\n+%d monedas\n−%d CPS" else "Sell %d pets\n+%d coins\n−%d CPS",

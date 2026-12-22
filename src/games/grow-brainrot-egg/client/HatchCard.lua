@@ -1,7 +1,6 @@
 --!strict
 -- Builds and reveals an individual card inside HatchCinematic3D.
 
-local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -9,6 +8,7 @@ local shared = ReplicatedStorage.Games.GrowBrainrotEgg
 local Brainrots = require(shared.Brainrots)
 local LocalePack = require(shared.LocalePack)
 local Mutations = require(shared.Mutations)
+local ClientLocale = require(script.Parent.ClientLocale)
 local HatchVfx = require(script.Parent.HatchVfx)
 local NumberFormat = require(script.Parent.NumberFormat)
 local UiTheme = require(script.Parent.UiTheme)
@@ -68,7 +68,7 @@ function HatchCard.reveal(c: any)
     flash.ZIndex, flash.Parent = 95, c.card
     UiTheme.corner(flash, 18)
     TweenService:Create(flash, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
-    local loc = LocalizationService.RobloxLocaleId
+    local loc = ClientLocale.get()
     local cps = math.floor(c.b.baseCps * c.m.mult)
     local tail = if c.sold > 0 then `+{NumberFormat.compact(c.sold)}` else `+{NumberFormat.compact(cps)}/s`
     local glyph = ({

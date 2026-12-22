@@ -3,7 +3,7 @@ local shared = game.ReplicatedStorage.Games.GrowBrainrotEgg
 local Rules = require(shared.GiantEggRules)
 local Mutations = require(shared.Mutations)
 local Theme = require(script.Parent.UiTheme)
-local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+local ClientLocale = require(script.Parent.ClientLocale)
 
 return function(gui: ScreenGui, remote: RemoteEvent)
     local state: any = {}
@@ -11,6 +11,7 @@ return function(gui: ScreenGui, remote: RemoteEvent)
         state = s
     end)
     remote.OnClientEvent:Connect(function()
+        local es = ClientLocale.get() == "es"
         if gui:FindFirstChild("ActionShield") then
             return
         end

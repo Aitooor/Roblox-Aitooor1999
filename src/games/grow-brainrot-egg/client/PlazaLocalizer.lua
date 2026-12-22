@@ -1,11 +1,11 @@
 --!strict
 -- Localizes 3D Plaza stall signs and ProximityPrompts to the player's locale.
 
-local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
+local ClientLocale = require(script.Parent.ClientLocale)
 
 local PlazaLocalizer = {}
 
@@ -32,7 +32,7 @@ local function localizeObject(obj: Instance, locale: string, key: string, action
 end
 
 local function applyAll(world: Instance)
-    local locale = LocalizationService.RobloxLocaleId
+    local locale = ClientLocale.get()
     for _, d in ipairs(world:GetDescendants()) do
         local key = STALL_KEYS[d.Name]
         if key then
@@ -50,6 +50,9 @@ function PlazaLocalizer.start()
             return
         end
         applyAll(world)
+        ClientLocale.onChange(function()
+            applyAll(world)
+        end)
         task.wait(2)
         applyAll(world)
     end)

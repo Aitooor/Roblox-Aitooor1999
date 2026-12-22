@@ -36,6 +36,21 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, _onTeleport: 
     boostLbl.TextColor3, boostLbl.Visible = UiTheme.GOLD, false
 
     local coinEnd, luckEnd = 0, 0
+    local lastClimate: any = nil
+    local function applyClimate(climate: any)
+        if type(climate) ~= "table" then
+            weatherLbl.Text = "☀️ " .. t("climate_clear")
+            return
+        end
+        lastClimate = climate
+        local name, mult = t(climate.nameKey or "climate_clear"), tonumber(climate.mult) or 1
+        local prefix = if climate.id == "clear" then "☀️ " else "⚡ "
+        weatherLbl.Text = prefix .. string.upper(name) .. (if mult > 1 then " x" .. tostring(mult) else "")
+        local c = climate.color
+        weatherLbl.TextColor3 = if type(c) == "table" and #c >= 3
+            then Color3.fromRGB(c[1], c[2], c[3])
+            else UiTheme.TEXT
+    end
     local function refreshBoost()
         local now = os.clock()
         local cLeft, lLeft = math.max(0, math.floor(coinEnd - now)), math.max(0, math.floor(luckEnd - now))
@@ -63,17 +78,10 @@ function StatusBanner.build(gui: ScreenGui, t: (string) -> string, _onTeleport: 
     end)
 
     return {
-        setClimate = function(climate: any)
-            if type(climate) ~= "table" then
-                return
-            end
-            local name, mult = t(climate.nameKey or "climate_clear"), tonumber(climate.mult) or 1
-            local prefix = if climate.id == "clear" then "☀️ " else "⚡ "
-            weatherLbl.Text = prefix .. string.upper(name) .. (if mult > 1 then " x" .. tostring(mult) else "")
-            local c = climate.color
-            weatherLbl.TextColor3 = if type(c) == "table" and #c >= 3
-                then Color3.fromRGB(c[1], c[2], c[3])
-                else UiTheme.TEXT
+        setClimate = applyClimate,
+        refresh = function()
+            applyClimate(lastClimate)
+            refreshBoost()
         end,
         setState = function(s: any)
             local now = os.clock()

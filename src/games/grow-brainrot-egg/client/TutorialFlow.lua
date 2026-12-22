@@ -1,7 +1,7 @@
 --!strict
+local ClientLocale = require(script.Parent.ClientLocale)
 local Theme = require(script.Parent.UiTheme)
 local player = game.Players.LocalPlayer
-local spanish = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
 local TutorialFlow = {}
 local token = 0
 function TutorialFlow.notify(gui: ScreenGui, text: string)
@@ -31,16 +31,18 @@ function TutorialFlow.start(gui: ScreenGui)
     body.BackgroundTransparency, body.TextColor3 = 1, Theme.TEXT
     body.Font, body.TextSize, body.TextXAlignment = Enum.Font.GothamBold, 17, Enum.TextXAlignment.Left
     body.TextTruncate, body.Parent = Enum.TextTruncate.AtEnd, hint
-    local gift = require(script.Parent.JourneyText)("gift")
+    local journeyText = require(script.Parent.JourneyText)
     local remote = game.ReplicatedStorage.GrowBrainrotRemotes.HatchEgg
     hint.Activated:Connect(function()
-        if player:GetAttribute("StarterEgg") and body.Text == gift then
+        if player:GetAttribute("StarterEgg") and body.Text == journeyText("gift") then
             remote:FireServer("meteor_egg")
         end
     end)
     Theme.corner(hint, 18)
     Theme.stroke(hint, Theme.BORDER, 2)
     local function update()
+        local spanish = ClientLocale.get() == "es"
+        local gift = journeyText("gift")
         local notice = gui:GetAttribute("Notice")
         body.Text = notice or player:GetAttribute("JourneyHint") or ""
         hint.Visible = body.Text ~= "" and not gui:GetAttribute("HudHidden")
@@ -66,6 +68,7 @@ function TutorialFlow.start(gui: ScreenGui)
     gui:GetAttributeChangedSignal("Notice"):Connect(update)
     player:GetAttributeChangedSignal("JourneyHint"):Connect(update)
     player:GetAttributeChangedSignal("JourneyDistance"):Connect(update)
+    ClientLocale.onChange(update)
     update()
     task.spawn(require(script.Parent.ArrivalView), gui)
 end

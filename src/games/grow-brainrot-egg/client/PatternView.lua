@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Patterns = require(game.ReplicatedStorage.Games.GrowBrainrotEgg.MeteorPatterns)
+local ClientLocale = require(script.Parent.ClientLocale)
 
 return function(gui: ScreenGui)
     local warningLabel = Instance.new("TextLabel")
@@ -78,7 +79,7 @@ return function(gui: ScreenGui)
                 nearest:GetAttribute("PatternEpoch"),
                 nearest:GetAttribute("ZoneMult") == 3
             )
-            local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+            local es = ClientLocale.get() == "es"
             local names = if es
                 then {
                     precision = "GRIETA • PRECISIÓN",
@@ -114,7 +115,7 @@ return function(gui: ScreenGui)
                 boss:GetAttribute("BossPhase") or 1
             )
             if warning then
-                local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+                local es = ClientLocale.get() == "es"
                 warningLabel.Text = (
                     if es
                         then (if outer then "EVITA EL BORDE" else "SAL DEL CENTRO")

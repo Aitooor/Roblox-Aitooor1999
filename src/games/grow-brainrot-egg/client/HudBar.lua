@@ -48,8 +48,19 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
     layout.Parent = rail
 
     local badges = {}
+    local labels: { { lbl: TextLabel, key: string? } } = {}
     for i, item in ipairs(tabs) do
         local btn, dot = makeTile(rail, item.id, item.label, item.color, i)
+        local lbl = btn:FindFirstChildWhichIsA("TextLabel")
+        if lbl then
+            table.insert(
+                labels,
+                {
+                    lbl = lbl,
+                    key = if item.id == "pets" then nil elseif item.id == "book" then "collection" else item.id,
+                }
+            )
+        end
         btn.Activated:Connect(function()
             onOpen(item.id)
         end)
@@ -71,6 +82,11 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
         rails:Disconnect()
     end)
     return {
+        refresh = function()
+            for _, entry in labels do
+                entry.lbl.Text = string.upper(if entry.key then t(entry.key) else "PETS")
+            end
+        end,
         setBadges = function(flags: { [string]: boolean })
             for id, dot in pairs(badges) do
                 dot.Visible = flags[id] == true

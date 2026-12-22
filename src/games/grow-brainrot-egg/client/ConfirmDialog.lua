@@ -2,8 +2,8 @@
 local Gui = game:GetService("GuiService")
 local Input = game:GetService("UserInputService")
 local Theme = require(script.Parent.UiTheme)
+local ClientLocale = require(script.Parent.ClientLocale)
 local dialog = require(script.Parent.Parent.Parent.Framework.Capability.Ui.DialogSurface)
-local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
 local describe = require(script.Parent.ConfirmText)
 
 return function(gui: ScreenGui, remote: RemoteEvent)
@@ -14,6 +14,7 @@ return function(gui: ScreenGui, remote: RemoteEvent)
         end
     end)
     remote.OnClientEvent:Connect(function(id: string, d: any)
+        local es = ClientLocale.get() == "es"
         if close then
             close(false)
         end

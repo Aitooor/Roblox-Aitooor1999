@@ -1,5 +1,5 @@
 --!strict
-local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+local ClientLocale = require(script.Parent.ClientLocale)
 local labels = {
     rebirth = { "Rebirth", "Renacer" },
     nest = { "Feed your giant egg", "Alimenta tu huevo gigante" },
@@ -14,5 +14,5 @@ local labels = {
 }
 return function(key: string): string
     local row = (labels :: { [string]: { string } })[key]
-    return if row then row[if es then 2 else 1] else key
+    return if row then row[if ClientLocale.get() == "es" then 2 else 1] else key
 end
