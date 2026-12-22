@@ -11,6 +11,7 @@ Assert.equal(Packs.quote(0, 0), nil, "no offer without a deficit")
 Assert.equal(Packs.byProduct(0), nil, "unconfigured IDs are never accepted")
 local seen: { [number]: boolean } = {}
 for _, universe in { 10791950585, 10792505334 } do
+    Assert.equal(#Packs.list(0, universe), 6, "six shop package options")
     local otherUniverse = if universe == 10791950585 then 10792505334 else 10791950585
     for _, amount in { 50, 500, 5000, 50000, 500000, 5000000 } do
         for tier = 1, 4 do

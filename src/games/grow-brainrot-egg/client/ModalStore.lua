@@ -54,8 +54,14 @@ function ModalStore.render(
         end
         GiftPanel.render(state, remotes, t, addCard)
         return true
+    elseif tab == "coin_packs" then
+        require(script.Parent.CoinShop)(state, remotes, t, addCard, refresh)
+        return true
     elseif tab == "store" then
-        for _, prod in ipairs(MonetizationIds.list()) do
+        addCard(t("coins_pack") .. "\n" .. "R$", UiTheme.GOLD, function()
+            navigate("coin_packs")
+        end)
+        for _, prod in ipairs(MonetizationIds.list(game.GameId)) do
             local owned = prod.kind == "pass" and state.ownedPasses and state.ownedPasses[prod.key]
             local price = Prices.get(prod.id, prod.kind, refresh)
             local label = prod.label
@@ -65,11 +71,15 @@ function ModalStore.render(
                 then Color3.fromRGB(46, 196, 128)
                 elseif prod.kind == "pass" then PASS_COLOR
                 else PROD_COLOR
-            addCard(label, cardColor, function()
-                if not owned then
-                    navigate("product:" .. prod.key)
-                end
-            end)
+            addCard(
+                label,
+                cardColor,
+                if not owned and price
+                    then function()
+                        navigate("product:" .. prod.key)
+                    end
+                    else nil
+            )
         end
         GiftPanel.render(state, remotes, t, addCard)
         return true

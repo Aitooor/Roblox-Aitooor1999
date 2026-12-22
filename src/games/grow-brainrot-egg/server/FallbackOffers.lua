@@ -7,18 +7,19 @@ local Offers = {}
 local pending: { [Player]: any } = setmetatable({}, { __mode = "k" }) :: any
 local prompting: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
-function Offers.send(player: Player, remotes: any, id: string, label: string, cost: number)
+function Offers.send(player: Player, remotes: any, id: string, label: string, cost: number, direct: boolean?)
     local p = state.get(player)
-    local pack = packs.quote(math.max(0, cost - p.coins), p.fallbackUses or 0, game.GameId)
+    local pack = packs.quote(if direct then cost else math.max(0, cost - p.coins), p.fallbackUses or 0, game.GameId)
     if not pack then
         return
     end
-    pending[player] = { cost = cost, pack = pack }
+    pending[player] = { cost = cost, pack = pack, direct = direct == true }
     remotes.RobuxPrompt:FireClient(player, {
         itemId = id,
         label = label,
         coinCost = cost,
         fallback = true,
+        direct = direct == true,
         amount = pack.amount,
         tier = pack.tier,
         productId = pack.productId,
@@ -32,13 +33,30 @@ function Offers.prompt(player: Player, remotes: any)
         return
     end
     local p = state.get(player)
-    local current = packs.quote(math.max(0, offer.cost - p.coins), p.fallbackUses or 0, game.GameId)
+    local current = packs.quote(
+        if offer.direct then offer.cost else math.max(0, offer.cost - p.coins),
+        p.fallbackUses or 0,
+        game.GameId
+    )
     if not current or current.productId <= 0 or current.productId ~= offer.pack.productId then
         remotes.ToastMsg:FireClient(player, "Please refresh the purchase offer.")
         return
     end
     prompting[player] = current.productId
-    market:PromptProductPurchase(player, current.productId)
+    local ok = pcall(market.PromptProductPurchase, market, player, current.productId)
+    if not ok then
+        prompting[player] = nil
+        remotes.ToastMsg:FireClient(player, "This purchase is currently unavailable.")
+    end
+end
+
+function Offers.selectPack(player: Player, remotes: any, amount: number)
+    for _, pack in packs.list(state.get(player).fallbackUses or 0, game.GameId) do
+        if pack.amount == amount and pack.productId > 0 then
+            Offers.send(player, remotes, "coins_pack", "coins_pack", amount, true)
+            return
+        end
+    end
 end
 
 function Offers.finished(userId: number, product: number, purchased: boolean)

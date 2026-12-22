@@ -4,7 +4,7 @@ local ids = require(game.ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds
 local theme = require(script.Parent.UiTheme)
 
 return function(offer: any, t: (string) -> string, buy: (string) -> (), redraw: () -> ())
-    local product = ids.byKey(offer.itemId)
+    local product = ids.byKey(offer.itemId, game.GameId)
     local id = if offer.fallback then offer.productId else if product then product.id else 0
     local infoType = if product
             and not offer.fallback
@@ -14,7 +14,9 @@ return function(offer: any, t: (string) -> string, buy: (string) -> (), redraw: 
     local price: number? = nil
     local loaded = false
     local function draw(add: any)
-        add(t("need_coins") .. "\n" .. t(offer.label or "buy"), theme.BG_TOP, nil)
+        if not offer.direct then
+            add(t("need_coins") .. "\n" .. t(offer.label or "buy"), theme.BG_TOP, nil)
+        end
         if offer.fallback then
             add(t("coins_pack") .. "\n+" .. tostring(offer.amount), theme.GOLD, nil)
             add(t("tier") .. "\n" .. tostring(offer.tier) .. " / 4", theme.BG_TOP, nil)

@@ -24,6 +24,7 @@ return function(p: PlayerTypes.Profile, cps: number, luck: number): { [string]: 
     local now = os.time()
     return {
         coins = p.coins,
+        fallbackUses = p.fallbackUses or 0,
         starterEgg = p.starterEgg,
         challengeDone = p.challengeDone,
         journeyProgress = p.journeyProgress or 0,

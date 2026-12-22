@@ -25,6 +25,11 @@ function StoreService.start(
             require(script.Parent.FallbackOffers).prompt(player, remotes)
             return
         end
+        local coinAmount = tonumber(itemKey:match("^coins:(%d+)$") or "")
+        if coinAmount then
+            require(script.Parent.FallbackOffers).selectPack(player, remotes, coinAmount)
+            return
+        end
         if
             itemKey == "secret_egg_pack"
             or itemKey == "spins_x5"
@@ -37,7 +42,7 @@ function StoreService.start(
                 return
             end
         end
-        local prod = MonetizationIds.byKey(itemKey)
+        local prod = MonetizationIds.byKey(itemKey, game.GameId)
         local avatar = tonumber(itemKey:match("^avatar_(%d+)$") or "")
         if avatar and require(script.Parent.PlayerState).get(player).ownedAvatars[avatar] then
             return

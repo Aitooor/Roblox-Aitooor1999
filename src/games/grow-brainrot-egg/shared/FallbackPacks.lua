@@ -58,4 +58,12 @@ function Packs.byProduct(id: number, universeId: number?): any?
     return nil
 end
 
+function Packs.list(uses: number, universeId: number?): { any }
+    local result = {}
+    for _, amount in amounts do
+        table.insert(result, Packs.quote(amount, uses, universeId))
+    end
+    return result
+end
+
 return Packs

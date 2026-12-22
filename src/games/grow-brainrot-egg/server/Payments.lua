@@ -11,7 +11,7 @@ Payments.enabled = require(RS.Games.GrowBrainrotEgg.ProductAvailability)
 
 local function refresh(player: Player, onlyId: number?)
     local p = State.get(player)
-    for _, item in Ids.list() do
+    for _, item in Ids.list(game.GameId) do
         if item.kind == "pass" and item.id > 0 and (not onlyId or onlyId == item.id) then
             local ok, owns = pcall(Market.UserOwnsGamePassAsync, Market, player.UserId, item.id)
             if ok then
@@ -54,7 +54,7 @@ function Payments.start(fulfill: any)
         if decision then
             return decision
         end
-        for _, item in Ids.list() do
+        for _, item in Ids.list(game.GameId) do
             if item.kind == "product" and item.id == info.ProductId and Payments.enabled[item.key] then
                 local p = State.get(player)
                 if Ledger.grantReceipt(p.ledger, info.PurchaseId, item.key) then

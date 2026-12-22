@@ -14,6 +14,7 @@ local labels = {
     settings = { "AJUSTES", "SETTINGS" },
     plot = { "PARCELA", "PLOT" },
     plaza = { "PLAZA", "PLAZA" },
+    coin_packs = { "PAQUETES DE MONEDAS", "COIN PACKS" },
 }
 return function(key: string): string
     local entry = labels[key]

@@ -53,4 +53,23 @@ end
 expectCount("Passes", passes, 8)
 expectCount("Products", products, 15)
 
+local seen: { [number]: boolean } = {}
+for _, universe in { 10791950585, 10792505334 } do
+    local activePasses, activeProducts = 0, 0
+    for _, item in MonetizationIds.list(universe) do
+        if item.id > 0 then
+            assert(not seen[item.id], "Duplicate store ID: " .. item.key)
+            seen[item.id] = true
+            assert(MonetizationIds.byKey(item.key, universe) == item, "Store lookup mismatch")
+            if item.kind == "pass" then
+                activePasses += 1
+            else
+                activeProducts += 1
+            end
+        end
+    end
+    expectCount("Configured passes", activePasses, 8)
+    expectCount("Configured products", activeProducts, 10)
+end
+
 print("EggReleaseCheck OK")

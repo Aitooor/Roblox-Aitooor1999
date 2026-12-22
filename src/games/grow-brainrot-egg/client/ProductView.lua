@@ -6,7 +6,7 @@ local prices = require(script.Parent.ProductPrices)
 local theme = require(script.Parent.UiTheme)
 
 return function(key: string, t: any, add: any, remotes: any, navigate: any, refresh: () -> ())
-    local product = ids.byKey(key)
+    local product = ids.byKey(key, game.GameId)
     if not product then
         return
     end
