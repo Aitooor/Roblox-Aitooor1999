@@ -6,7 +6,30 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "Technology": "ShadowMap"
+        "Technology": "ShadowMap",
+        "Ambient": [0.470588, 0.501961, 0.627451],
+        "OutdoorAmbient": [0.541176, 0.627451, 0.776471],
+        "Brightness": 1.95,
+        "ClockTime": 10.8,
+        "EnvironmentDiffuseScale": 0.75,
+        "EnvironmentSpecularScale": 0.85,
+        "ExposureCompensation": -0.18,
+        "GeographicLatitude": 32,
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.35
+      },
+      "Atmosphere": { "$path": "../assets/maps/grow-brainrot-egg/Atmosphere.rbxm" },
+      "Bloom": { "$path": "../assets/maps/grow-brainrot-egg/Bloom.rbxm" },
+      "ColorCorrection": { "$path": "../assets/maps/grow-brainrot-egg/ColorCorrection.rbxm" }
+    },
+
+    "Workspace": {
+      "$className": "Workspace",
+      "PhysicalMap": { "$path": "../assets/maps/grow-brainrot-egg/PhysicalMap.rbxm" },
+      "MapAnchors": { "$path": "../assets/maps/grow-brainrot-egg/MapAnchors.rbxm" },
+      "Terrain": {
+        "$className": "Terrain",
+        "Clouds": { "$path": "../assets/maps/grow-brainrot-egg/Clouds.rbxm" }
       }
     },
 

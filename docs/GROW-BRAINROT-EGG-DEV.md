@@ -14,6 +14,8 @@ to 75, grants a Crystal Egg and advances the current goal.
 Test purchases on isolated DEV data. The server owns the price and the
 pending confirmation. Check cancellation, replay, loss of funds, restored
 zone access and friend income. The physical map in Cloud DEV is canonical.
+The Rojo release includes its version 88 map, navigation anchors, clouds,
+lighting effects and pet meshes. Re-export these assets after changes in Studio.
 
 ## Persistence and purchases
 
