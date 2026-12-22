@@ -3,6 +3,7 @@
 
 local UiTheme = require(script.Parent.UiTheme)
 local ViewportPreview = require(script.Parent.ViewportPreview)
+local addAtlasIcon = require(script.Parent.HudIconAtlas)
 
 local UiIcons = {}
 
@@ -33,6 +34,7 @@ function UiIcons.tileIcon(parent: Instance, kind: string, size: UDim2, pos: UDim
     if spec then
         local vp = ViewportPreview.attach(parent, { kind = spec.kind, id = spec.id, color = spec.color }, size, pos)
         vp.Name = "Icon3D_" .. kind
+        addAtlasIcon(vp, kind)
         return vp
     end
     return UiIcons.badge(parent, kind, size, pos)
@@ -50,6 +52,7 @@ function UiIcons.badge(parent: Instance, kind: string, size: UDim2, pos: UDim2):
     lbl.Size, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), 1
     lbl.Font, lbl.TextScaled, lbl.TextColor3 = Enum.Font.GothamBlack, true, UiTheme.TEXT
     lbl.TextStrokeTransparency, lbl.Text, lbl.ZIndex, lbl.Parent = 0.35, spec.code, 4, frame
+    addAtlasIcon(frame, kind)
     return frame
 end
 

@@ -9,15 +9,17 @@ return function(parent: Frame, onChange: (number) -> ())
     bar.BackgroundTransparency, bar.ZIndex, bar.Parent = 1, 8, parent
     local function button(text: string, x: number): TextButton
         local b = Instance.new("TextButton")
-        b.Size, b.Position = UDim2.fromOffset(48, 36), UDim2.new(0.5, x, 0, 0)
-        b.Text, b.Font, b.TextSize = text, Enum.Font.GothamBlack, 22
+        b.Size, b.Position = UDim2.fromOffset(116, 36), UDim2.new(0.5, x, 0, 0)
+        b.Text, b.Font, b.TextSize = text, Enum.Font.GothamBlack, 16
         b.BackgroundColor3, b.TextColor3 = Color3.fromRGB(71, 39, 120), Color3.new(1, 1, 1)
         b.ZIndex, b.Parent = 9, bar
         Visual.corner(b, 10)
         Visual.feedback(b)
         return b
     end
-    local prev, next = button("‹", -108), button("›", 60)
+    local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+    local prev = button(if es then "‹  ANTERIOR" else "‹  PREVIOUS", -180)
+    local next = button(if es then "SIGUIENTE  ›" else "NEXT  ›", 64)
     local label = Instance.new("TextLabel")
     label.Size, label.Position = UDim2.fromOffset(112, 36), UDim2.new(0.5, -56, 0, 0)
     label.BackgroundTransparency, label.Font, label.TextSize = 1, Enum.Font.GothamBold, 18

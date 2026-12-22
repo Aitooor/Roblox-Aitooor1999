@@ -4,6 +4,7 @@
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
 local BadgeRules = require(ReplicatedStorage.Games.GrowBrainrotEgg.BadgeRules)
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
 local HudBar = require(script.Parent.HudBar)
@@ -34,6 +35,10 @@ local function makePill(p: Instance, col: Color3, rim: Color3, order: number, ic
     return lbl
 end
 function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ())?, onToggleAuto: (() -> ())?): any
+    local chatWindow = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+    if chatWindow then
+        chatWindow.HeightScale = 0.5
+    end
     local gui = Instance.new("ScreenGui")
     gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset = "GrowBrainrotHud", false, true
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

@@ -23,7 +23,9 @@ UiTheme.corner = function(parent: Instance, radius: number?)
     visual.corner(parent, radius or colors.Corner)
 end
 UiTheme.stroke = function(parent: Instance, tint: Color3?, thickness: number?)
-    visual.stroke(parent, tint or UiTheme.BORDER, thickness or colors.StrokeThickness)
+    local stroke = Instance.new("UIStroke")
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Color, stroke.Thickness, stroke.Parent = tint or UiTheme.BORDER, thickness or colors.StrokeThickness, parent
 end
 UiTheme.gloss = visual.gloss
 UiTheme.feedback = visual.feedback
@@ -44,13 +46,15 @@ function UiTheme.pillButton(parent: Instance, text: string, tint: Color3, pos: U
 end
 
 function UiTheme.modalShell(parent: ScreenGui, title: string, onClose: () -> ()): Frame
-    return modal(parent, title, onClose, {
+    local shell = modal(parent, title, onClose, {
         dark = UiTheme.BG_DARK,
         surface = UiTheme.BG_TOP,
         border = UiTheme.BORDER,
         close = UiTheme.CLOSE_RED,
         text = UiTheme.TEXT,
     })
+    shell.Size = UDim2.fromOffset(700, 420)
+    return shell
 end
 
 return UiTheme

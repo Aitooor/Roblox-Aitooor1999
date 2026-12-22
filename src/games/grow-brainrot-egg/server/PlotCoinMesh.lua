@@ -17,5 +17,5 @@ return function(parent: BasePart)
         parent.Transparency = 1
     end
     local light = Instance.new("PointLight")
-    light.Color, light.Brightness, light.Range, light.Parent = Color3.fromRGB(255, 214, 62), 1.6, 10, parent
+    light.Color, light.Brightness, light.Range, light.Parent = Color3.fromRGB(255, 214, 62), 0.3, 6, parent
 end

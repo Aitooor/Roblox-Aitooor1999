@@ -2,12 +2,15 @@
 
 The shared `Ui` capability supplies a simulator palette, responsive sizing, visual feedback,
 modal shells and confirmation surfaces. Grow a Brainrot Egg uses these components for its HUD,
-menus and purchase confirmations. All visuals are built from Roblox UI primitives and existing
-game previews. The migration adds no paid assets.
+menus and purchase confirmations. The HUD uses eight original MOKUVA icons
+from `assets/ui/grow-brainrot-egg`, with procedural previews as fallbacks.
+The migration adds no paid assets.
 
 ## Fixed pages and purchases
 
 Grow a Brainrot Egg renders six cards per page using the shared PageModel and PageControls.
+Eleven color-coded navigation tabs remain visible, including eggs, tools, rewards, trade and rebirth.
+The modal header displays the current coin balance and each card distinguishes actions from status.
 The page remains selected during state updates. Navigation supports touch and gamepad.
 Coin-pack product IDs live in FallbackPacks and are scoped by universe ID. DEV and production each have six
 amounts (50, 500, 5,000, 50,000, 500,000 and 5,000,000) with four prices each. The

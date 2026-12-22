@@ -45,6 +45,22 @@ return function(kind: string, id: any, color: Color3?): Model
     if tpl then
         local m = Instance.new("Model")
         tpl:Clone().Parent = m
+        if color and (kind == "egg" or kind == "tool") then
+            local largest: BasePart? = nil
+            local volume = 0
+            for _, item in m:GetDescendants() do
+                if item:IsA("BasePart") then
+                    local size = item.Size
+                    local candidate = size.X * size.Y * size.Z
+                    if candidate > volume then
+                        largest, volume = item, candidate
+                    end
+                end
+            end
+            if largest then
+                largest.Color = col
+            end
+        end
         return m
     end
     local m = Instance.new("Model")

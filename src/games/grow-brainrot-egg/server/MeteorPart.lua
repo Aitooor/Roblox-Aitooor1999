@@ -16,7 +16,8 @@ local function addLabel(part: BasePart, mut: any, color: Color3)
     local corner = Instance.new("UICorner")
     corner.CornerRadius, corner.Parent = UDim.new(0, 8), lbl
     local stroke = Instance.new("UIStroke")
-    stroke.Color, stroke.Thickness, stroke.Parent = color, 2, lbl
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Color, stroke.Thickness, stroke.Parent = color, 1.5, lbl
 end
 
 return function(plot: any, name: string, i: number, mut: any): Part
@@ -25,7 +26,7 @@ return function(plot: any, name: string, i: number, mut: any): Part
     part.Name, part.Shape, part.Size = name, Enum.PartType.Ball, Vector3.new(4.2, 4.2, 4.2)
     local landing = plot.meteorZone + Vector3.new((i - 2) * 5.2, 1.4, math.sin(i * 1.4) * 4)
     part.Position, part.Anchored, part.CanCollide = landing + Vector3.new(0, 26, 0), true, false
-    part.Material, part.Color = Enum.Material.Neon, color
+    part.Material, part.Color = Enum.Material.SmoothPlastic, color
     part:SetAttribute("MutationId", mut.id)
     part:SetAttribute("IsMeteor", true)
 
@@ -57,7 +58,7 @@ return function(plot: any, name: string, i: number, mut: any): Part
     end
 
     local light = Instance.new("PointLight")
-    light.Color, light.Brightness, light.Range, light.Parent = color, 1.8, 12, part
+    light.Color, light.Brightness, light.Range, light.Parent = color, 0.35, 7, part
     addLabel(part, mut, color)
     part.Parent = plot.folder
     TweenService:Create(part, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {

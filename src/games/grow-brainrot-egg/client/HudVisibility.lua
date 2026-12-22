@@ -6,7 +6,8 @@ local Theme = require(script.Parent.UiTheme)
 return function(gui: ScreenGui)
     local hp = Instance.new("Frame")
     hp.Name, hp.Size = "PlayerHealth", UDim2.fromOffset(152, 24)
-    hp.Position, hp.BackgroundColor3 = UDim2.fromOffset(14, 54), Theme.BG_DARK
+    hp.AnchorPoint, hp.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 108)
+    hp.BackgroundColor3 = Theme.BG_DARK
     hp.Visible, hp.ClipsDescendants, hp.Parent = false, true, gui
     Theme.corner(hp, 12)
     Theme.stroke(hp, Theme.BORDER, 2)

@@ -23,7 +23,7 @@ return function(shell: Frame, onChange: () -> ())
     end
     local function add(label: string, color: Color3, click: (() -> ())?, preview: any?)
         widget(function(parent: Frame): GuiObject
-            local button = Card.make(parent, label, color, UDim2.fromOffset(288, 76), click, preview)
+            local button = Card.make(parent, label, color, UDim2.fromOffset(328, 76), click, preview)
             button.Selectable = click ~= nil
             return button
         end)

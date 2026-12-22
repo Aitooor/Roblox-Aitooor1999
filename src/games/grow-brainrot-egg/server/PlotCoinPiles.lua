@@ -21,7 +21,7 @@ local function spawnPile(player: Player, origin: Vector3, amount: number, remote
 
     local pile = Instance.new("Part")
     pile.Name, pile.Size = "CoinPile_" .. tostring(player.UserId), Vector3.new(3.2, 2.4, 3.2)
-    pile.Color, pile.Material = Color3.fromRGB(255, 214, 62), Enum.Material.Neon
+    pile.Color, pile.Material = Color3.fromRGB(255, 214, 62), Enum.Material.SmoothPlastic
     pile.Anchored, pile.CanCollide = true, false
     pile.CFrame = CFrame.new(origin + Vector3.new(rng:NextNumber(-10, 10), 1.4, rng:NextNumber(-10, 10)))
     pile.Parent = folder

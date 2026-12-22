@@ -71,7 +71,8 @@ function ModalRender.tab(
         for _, item in ipairs(Tools.list()) do
             local owned = state.ownedTools and state.ownedTools[item.id]
             local cost = if owned then t("owned") else NumberFormat.compact(item.cost)
-            local preview = { kind = "tool", id = item.id, color = if owned then UiTheme.GREEN else UiTheme.BORDER }
+            local preview =
+                { kind = "tool", id = item.id, color = Color3.fromRGB(item.color[1], item.color[2], item.color[3]) }
             add(t(item.nameKey) .. "\n" .. cost, if owned then UiTheme.GREEN else UiTheme.BG_TOP, function()
                 remotes.BuyTool:FireServer(item.id)
             end, preview)
@@ -85,7 +86,8 @@ function ModalRender.tab(
             local total = NumberFormat.compact(price * buyQty)
             local sale = if sec > 0 then string.format(" -20%% %02d:%02d", math.floor(sec / 60), sec % 60) else ""
             local text = `{t(egg.nameKey)} ({t("have")} {qty})\n{t("buy")} x{buyQty} · {total}{sale}`
-            local preview = { kind = "egg", id = egg.id, color = Color3.fromRGB(168, 108, 255) }
+            local preview =
+                { kind = "egg", id = egg.id, color = Color3.fromRGB(egg.color[1], egg.color[2], egg.color[3]) }
             add(text, if sec > 0 then UiTheme.GOLD else UiTheme.BG_TOP, function()
                 remotes.BuyEgg:FireServer(egg.id, price, buyQty)
             end, preview)

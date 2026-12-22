@@ -71,7 +71,9 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         open = open,
         close = close,
         refresh = refresh,
+        setBalance = tabs.setBalance,
         updateState = function(s: any)
+            tabs.setBalance(s.coins or 0)
             if currentTab == "rewards" and require(script.Parent.SeasonCards).unchanged(lastState, s) then
                 lastState = s
                 return

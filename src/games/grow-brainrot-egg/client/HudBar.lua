@@ -13,7 +13,7 @@ local function makeTile(parent: Instance, id: string, caption: string, color: Co
     UiTheme.corner(btn, 14)
     UiTheme.stroke(btn, Color3.new(1, 1, 1), 2.5)
     UiTheme.gloss(btn, color)
-    UiIcons.tileIcon(btn, id, UDim2.fromOffset(38, 38), UDim2.new(0.5, -19, 0, 5))
+    UiIcons.tileIcon(btn, id, UDim2.fromOffset(48, 48), UDim2.new(0.5, -24, 0, 1))
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.Position = UDim2.new(1, -6, 0, 16), UDim2.new(0, 3, 1, -18)
     lbl.BackgroundTransparency, lbl.Font, lbl.TextScaled = 1, Enum.Font.GothamBlack, true
@@ -34,7 +34,7 @@ end
 function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) -> ())
     local rail = Instance.new("Frame")
     rail.Name, rail.AnchorPoint = "EggTabs", Vector2.new(0, 0.5)
-    rail.Position, rail.BackgroundTransparency, rail.Parent = UDim2.new(0, 14, 0.44, 0), 1, gui
+    rail.BackgroundTransparency, rail.Parent = 1, gui
     local rgb = Color3.fromRGB
     local tabs = {
         { id = "pets", label = "PETS", color = rgb(52, 168, 255) },
@@ -59,7 +59,7 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
         local compact = gui:GetAttribute("CompactHud") == true
         layout.FillDirectionMaxCells = if compact then 2 else 1
         rail.AnchorPoint = if compact then Vector2.zero else Vector2.new(0, 0.5)
-        rail.Position = if compact then UDim2.fromOffset(14, 90) else UDim2.new(0, 14, 0.44, 0)
+        rail.Position = if compact then UDim2.fromOffset(14, 140) else UDim2.new(0, 14, 0.55, 0)
         rail.Size = if compact then UDim2.fromOffset(142, 142) else UDim2.fromOffset(72, 302)
     end
     arrange()
