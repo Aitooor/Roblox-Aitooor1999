@@ -25,10 +25,10 @@ local folder = ensureFolder(phys, "Leaderboards")
 local anchors = ensureFolder(Workspace, "MapAnchors")
 
 local SPECS = {
-    { name = "Board_Coins", pos = Vector3.new(-21, 60, 44), tint = rgb(255, 206, 56) },
-    { name = "Board_Rebirths", pos = Vector3.new(-7, 60, 48), tint = rgb(76, 255, 204) },
-    { name = "Board_Damage", pos = Vector3.new(7, 60, 48), tint = rgb(255, 105, 181) },
-    { name = "Board_Playtime", pos = Vector3.new(21, 60, 44), tint = rgb(138, 168, 255) },
+    { name = "Board_Coins", pos = Vector3.new(27, 60, 43), tint = rgb(255, 206, 56) },
+    { name = "Board_Rebirths", pos = Vector3.new(2, 60, 49), tint = rgb(76, 255, 204) },
+    { name = "Board_Damage", pos = Vector3.new(-13, 60, 49), tint = rgb(255, 105, 181) },
+    { name = "Board_Playtime", pos = Vector3.new(-29, 60, 44), tint = rgb(138, 168, 255) },
 }
 
 local function groundY(x: number, z: number): number

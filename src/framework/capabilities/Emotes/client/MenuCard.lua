@@ -18,7 +18,7 @@ function MenuCard.button(parent: Instance, txt: string, col: Color3, pos: UDim2,
         Enum.Font.GothamBlack, true, Color3.new(1, 1, 1), false, 4
     b.Parent = parent
     Visual.corner(b, 8)
-    Visual.stroke(b, col:Lerp(Color3.new(1, 1, 1), 0.35), 1.5)
+    Visual.stroke(b, col:Lerp(Color3.new(1, 1, 1), 0.35), 1.5, Enum.ApplyStrokeMode.Border)
     Visual.feedback(b)
     b.Activated:Connect(fn)
     return b
@@ -64,16 +64,9 @@ function MenuCard.build(parent: Instance, order: number, row: any, coins: number
         return playB
     end
     local buyCol = if coins >= row.Cost then Color3.fromRGB(232, 168, 28) else rgb(Theme.Disabled)
-    return MenuCard.button(
-        card,
-        `\u{1FA99} {row.Cost}`,
-        buyCol,
-        UDim2.new(0, 10, 1, -44),
-        UDim2.new(1, -20, 0, 34),
-        function()
-            cb.onUnlock(row.Id)
-        end
-    )
+    return MenuCard.button(card, `$ {row.Cost}`, buyCol, UDim2.new(0, 10, 1, -44), UDim2.new(1, -20, 0, 34), function()
+        cb.onUnlock(row.Id)
+    end)
 end
 
 return MenuCard

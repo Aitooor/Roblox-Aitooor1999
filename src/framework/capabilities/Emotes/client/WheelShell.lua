@@ -23,11 +23,10 @@ return function(gui: ScreenGui)
     local center = Instance.new("TextButton")
     center.Name, center.AnchorPoint, center.Position = "CenterButton", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
     center.Size, center.BackgroundColor3 = UDim2.fromOffset(92, 92), rgb(Theme.Surface)
-    center.Font, center.TextScaled, center.TextColor3, center.ZIndex =
-        Enum.Font.GothamBlack, true, Color3.new(1, 1, 1), 13
+    center.Font, center.TextSize, center.TextColor3, center.ZIndex = Enum.Font.GothamBlack, 15, Color3.new(1, 1, 1), 13
     center.Text, center.AutoButtonColor, center.Parent = "\u{2630} MEN\u{00DA}", false, hub
     Visual.corner(center, 99)
-    Visual.stroke(center, rgb(Theme.Accent), 3)
+    Visual.stroke(center, rgb(Theme.Accent), 3, Enum.ApplyStrokeMode.Border)
     Visual.gloss(center, rgb(Theme.Surface))
     Visual.feedback(center)
 
@@ -38,7 +37,7 @@ return function(gui: ScreenGui)
     menuBtn.TextColor3, menuBtn.Text, menuBtn.ZIndex = Color3.new(1, 1, 1), "\u{2630} CAT\u{00C1}LOGO Y EQUIPAR", 13
     menuBtn.AutoButtonColor, menuBtn.Parent = false, hub
     Visual.corner(menuBtn, 12)
-    Visual.stroke(menuBtn, Color3.new(1, 1, 1), 2)
+    Visual.stroke(menuBtn, Color3.new(1, 1, 1), 2, Enum.ApplyStrokeMode.Border)
     Visual.feedback(menuBtn)
 
     return backdrop, hub, center, menuBtn

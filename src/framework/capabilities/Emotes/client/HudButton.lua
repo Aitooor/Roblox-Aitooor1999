@@ -44,12 +44,16 @@ local function buildHudButton(gui: ScreenGui, onToggle: () -> ())
         local compact = gui:GetAttribute("CompactHud") == true
         hint.Visible = not compact
         btn.Size = if compact then UDim2.fromOffset(96, 40) else UDim2.fromOffset(118, 46)
-        btn.Position = if compact then UDim2.new(1, -12, 0.24, 0) else UDim2.new(1, -14, 0.4, 96)
+        btn.Position = if gui:GetAttribute("TopHudRails")
+            then UDim2.new(1, -14, 0, 196)
+            else UDim2.new(1, -14, if compact then 0.36 else 0.4, 96)
     end
     arrange()
     local conn = gui:GetAttributeChangedSignal("CompactHud"):Connect(arrange)
+    local rails = gui:GetAttributeChangedSignal("TopHudRails"):Connect(arrange)
     btn.Destroying:Connect(function()
         conn:Disconnect()
+        rails:Disconnect()
     end)
     btn.Activated:Connect(onToggle)
 

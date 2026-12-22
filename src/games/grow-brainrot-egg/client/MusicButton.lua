@@ -43,10 +43,9 @@ return function(gui: ScreenGui, audio: any): TextButton
     Theme.corner(dot, 99)
     Theme.stroke(dot, Color3.fromRGB(14, 18, 34), 1.5)
 
+    btn.Position = UDim2.new(0.5, 218, 0, 9)
     local function arrange()
         local compact = gui:GetAttribute("CompactHud") == true
-        btn.AnchorPoint = if compact then Vector2.new(1, 0) else Vector2.new(0, 0)
-        btn.Position = if compact then UDim2.new(1, -12, 0, 62) else UDim2.new(0.5, 218, 0, 9)
         btn.Size = if compact then UDim2.fromOffset(42, 42) else UDim2.fromOffset(46, 46)
     end
     arrange()

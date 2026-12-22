@@ -1,22 +1,17 @@
 --!strict
--- Emotes (server): owns unlock state, 8-slot wheel, active emote, and broadcasts Play events.
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Framework.Capability.Emotes.Catalog)
 local WheelSlots = require(ReplicatedStorage.Framework.Capability.Emotes.WheelSlots)
-local Actions = require(script.Actions)
+local Dispatch = require(script.Dispatch)
 
-local Emotes = { Id = "Emotes" }
-local DEFINITION = {
-    Folder = "Emotes",
-    Events = { "State", "Play" },
-    Functions = { "Action", "Trigger" },
-}
+local Emotes: any = { Id = "Emotes" }
+local DEFINITION = { Folder = "Emotes", Events = { "State", "Play" }, Functions = { "Action", "Trigger" } }
 
 function Emotes.Init(ctx: any): any
     local economy = ctx.get("Economy")
+    local gameStore = Emotes.gameStore
     local catalog = Catalog.catalog(ctx.Config)
     local remotes = ctx.Remotes.server(DEFINITION)
     local stateEvent, playEvent = remotes.State :: RemoteEvent, remotes.Play :: RemoteEvent
@@ -32,11 +27,15 @@ function Emotes.Init(ctx: any): any
         local owned = ownedByPlayer[player] or Catalog.defaultOwned(catalog)
         local wheel = wheelByPlayer[player] or WheelSlots.defaultWheel(catalog)
         local activeId = activeByPlayer[player]
+        local slots = table.create(WheelSlots.MAX_SLOTS, "")
+        for i, id in pairs(wheel) do
+            slots[i] = id
+        end
         stateEvent:FireClient(player, {
             Emotes = Catalog.snapshot(catalog, owned, wheel, activeId),
-            Wheel = wheel,
+            Wheel = slots,
             ActiveId = activeId,
-            Coins = economy.get(player),
+            Coins = if gameStore then gameStore.balance(player) else economy.get(player),
         })
     end
 
@@ -68,7 +67,15 @@ function Emotes.Init(ctx: any): any
     end)
 
     local env = {
-        economy = economy,
+        spend = if gameStore
+            then gameStore.spend
+            else function(player: Player, cost: number)
+                if economy.get(player) < cost then
+                    return false
+                end
+                economy.add(player, -cost, "emote")
+                return true
+            end,
         catalog = catalog,
         ownedByPlayer = ownedByPlayer,
         wheelByPlayer = wheelByPlayer,
@@ -77,12 +84,7 @@ function Emotes.Init(ctx: any): any
         playEvent = playEvent,
         push = push,
     }
-    actionFn.OnServerInvoke = function(player: Player, op: any, arg1: any, arg2: any): (boolean, any)
-        return Actions.handle(env, player, op, arg1, arg2)
-    end
-    triggerFn.OnServerInvoke = function(player: Player, id: any): (boolean, string?)
-        return Actions.triggerLegacy(env, player, id)
-    end
+    actionFn.OnServerInvoke, triggerFn.OnServerInvoke = Dispatch(env, gameStore)
 
     return { addedConn = addedConn, removingConn = removingConn, watched = watched }
 end

@@ -18,8 +18,12 @@ type Callbacks = { onPlay: (string) -> (), onStop: () -> (), onOpenMenu: () -> (
 return function(gui: ScreenGui, cb: Callbacks)
     local backdrop, hub, center, menuBtn = buildShell(gui)
     local slots, slotEmotes, activeId = {}, {}, nil :: string?
+    local selected = 1
     local function close()
         backdrop.Visible = false
+        if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(backdrop) then
+            GuiService.SelectedObject = nil
+        end
     end
     local function fireSlot(i: number)
         local id = slotEmotes[i]
@@ -36,6 +40,9 @@ return function(gui: ScreenGui, cb: Callbacks)
         end)
     end
     backdrop.Activated:Connect(close)
+    backdrop:GetPropertyChangedSignal("Visible"):Connect(function()
+        gui:SetAttribute("WheelOpen", backdrop.Visible)
+    end)
     center.Activated:Connect(function()
         close()
         if activeId then
@@ -56,8 +63,22 @@ return function(gui: ScreenGui, cb: Callbacks)
         setOpen = function(open: boolean)
             backdrop.Visible = open
             if open then
+                selected = 1
                 GuiService.SelectedObject = slots[1].button
+            else
+                close()
             end
+        end,
+        step = function(delta: number)
+            selected = ((selected - 1 + delta) % WheelSlots.MAX_SLOTS) + 1
+            GuiService.SelectedObject = slots[selected].button
+        end,
+        choose = function()
+            fireSlot(selected)
+        end,
+        catalog = function()
+            close()
+            cb.onOpenMenu()
         end,
         triggerSlot = fireSlot,
         render = function(state: any)
@@ -70,7 +91,7 @@ return function(gui: ScreenGui, cb: Callbacks)
             end
             local wheel = state and state.Wheel or {}
             for i = 1, WheelSlots.MAX_SLOTS do
-                local id = wheel[i]
+                local id = if wheel[i] == "" then nil else wheel[i]
                 slotEmotes[i] = id
                 slots[i].set(if id then byId[id] else nil, activeId)
             end

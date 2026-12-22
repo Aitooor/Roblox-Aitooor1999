@@ -20,6 +20,8 @@ export type Profile = {
     milestoneTimes: { [string]: number },
     megaUntil: number,
     coins: number,
+    emotesOwned: { [string]: boolean },
+    emoteWheel: { [string]: string } | false,
     essences: { [string]: number },
     ownedTools: { [string]: boolean },
     equippedTool: string,

@@ -9,8 +9,9 @@ function Visual.corner(parent: Instance, radius: number)
     corner.Parent = parent
 end
 
-function Visual.stroke(parent: Instance, color: Color3, thickness: number)
+function Visual.stroke(parent: Instance, color: Color3, thickness: number, mode: Enum.ApplyStrokeMode?)
     local stroke = Instance.new("UIStroke")
+    stroke.ApplyStrokeMode = mode or Enum.ApplyStrokeMode.Contextual
     stroke.Color, stroke.Thickness, stroke.Parent = color, thickness, parent
 end
 

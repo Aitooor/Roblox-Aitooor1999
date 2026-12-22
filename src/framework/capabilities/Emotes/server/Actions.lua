@@ -59,11 +59,13 @@ function Actions.handle(env: any, player: Player, op: any, arg1: any, arg2: any)
         end
         return false, "not owned"
     elseif op == "unlock" then
-        local ok, reason = Catalog.canUnlock(owned, env.economy.get(player), emote)
+        local ok, reason = Catalog.canUnlock(owned, math.huge, emote)
         if not ok then
             return false, reason
         end
-        env.economy.add(player, -emote.Cost, "emote")
+        if not env.spend(player, emote.Cost) then
+            return false, "not enough coins"
+        end
         owned[emote.Id] = true
         WheelSlots.equip(wheel, owned, emote.Id, nil)
         env.push(player)

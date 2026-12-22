@@ -2,7 +2,8 @@
 -- Public shared exports for the Emotes capability.
 
 return {
-    Catalog = require("./Catalog"),
-    WheelSlots = require("./WheelSlots"),
-    Keyframes = require("./Keyframes"),
+    Id = "Emotes",
+    Catalog = require("@self/Catalog"),
+    WheelSlots = require("@self/WheelSlots"),
+    Keyframes = require("@self/Keyframes"),
 }

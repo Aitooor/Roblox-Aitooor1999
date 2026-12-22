@@ -18,6 +18,9 @@ return function(gui: ScreenGui)
     number.Size, number.BackgroundTransparency = UDim2.fromScale(1, 1), 1
     number.Font, number.TextColor3, number.TextSize = Enum.Font.GothamBlack, Theme.TEXT, 16
     number.TextStrokeTransparency, number.Parent = 0.35, hp
+    require(script.Parent.TopHudLayout)(gui)
+    local emotes = gui.Parent:FindFirstChild("EmotesGui")
+    local emotesButton = if emotes then emotes:FindFirstChild("EmotesHudButton") :: GuiObject? else nil
     local function show(name: string, visible: boolean)
         local node = gui:FindFirstChild(name)
         if node and node:IsA("GuiObject") then
@@ -26,7 +29,12 @@ return function(gui: ScreenGui)
     end
     local function update()
         local overlay = gui:FindFirstChild("HatchCinematicOverlay") or gui:FindFirstChild("ActionShield")
-        local hidden = overlay ~= nil or gui:GetAttribute("PanelOpen") == true
+        local emotesOpen = emotes ~= nil
+            and (emotes:GetAttribute("WheelOpen") == true or emotes:GetAttribute("CatalogOpen") == true)
+        local hidden = overlay ~= nil or gui:GetAttribute("PanelOpen") == true or emotesOpen
+        if emotesButton then
+            emotesButton.Visible = not hidden
+        end
         gui:SetAttribute("HudHidden", hidden)
         prompts.Enabled = not hidden
         for _, id in { "CurrencyStrip", "QuickActions", "MusicToggle", "EggTabs" } do
@@ -54,6 +62,10 @@ return function(gui: ScreenGui)
     end
     gui.ChildAdded:Connect(update)
     gui.ChildRemoved:Connect(update)
+    if emotes then
+        emotes:GetAttributeChangedSignal("WheelOpen"):Connect(update)
+        emotes:GetAttributeChangedSignal("CatalogOpen"):Connect(update)
+    end
     local function bind(char: Model)
         local h = char:WaitForChild("Humanoid", 8)
         if h and h:IsA("Humanoid") then

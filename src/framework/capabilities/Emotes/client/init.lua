@@ -1,6 +1,4 @@
 --!strict
--- Emotes (client): HUD button, 8-slot radial wheel, catalog menu, and R15 Motor6D playback.
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -22,7 +20,8 @@ function Emotes.Init(ctx: any): any
     local api: any = { feedback = nil }
 
     local gui = Instance.new("ScreenGui")
-    gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "EmotesGui", false, true, 25
+    gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder =
+        "EmotesGui", false, Enum.ScreenInsets.CoreUISafeInsets, 25
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
     Responsive(gui)
 
@@ -42,6 +41,9 @@ function Emotes.Init(ctx: any): any
             menu.setOpen(false)
         end
         wheel.setOpen(not wheel.isOpen())
+        if wheel.isOpen() then
+            task.spawn(invoke, "state", nil, nil)
+        end
     end
     local function send(op: string)
         return function(arg: any)
@@ -64,7 +66,7 @@ function Emotes.Init(ctx: any): any
         end,
     })
 
-    local inputConn = bindInput({ wheel = wheel, menu = menu, toggleWheel = toggleWheel })
+    local unbindInput = bindInput({ wheel = wheel, menu = menu, toggleWheel = toggleWheel })
     local stateConn = stateEvent.OnClientEvent:Connect(function(state: any)
         wheel.render(state)
         menu.render(state)
@@ -81,7 +83,7 @@ function Emotes.Init(ctx: any): any
     api.cleanup = function()
         stateConn:Disconnect()
         playConn:Disconnect()
-        inputConn:Disconnect()
+        unbindInput()
         animator.destroy()
         gui:Destroy()
     end

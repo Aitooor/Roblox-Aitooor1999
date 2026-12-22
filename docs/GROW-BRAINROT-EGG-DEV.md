@@ -182,6 +182,14 @@ The star marks the extra slot. Public title changes are separate.
 
 ## Release checks
 
+- After rebuilding the plaza in Studio, run `scripts/studio/build-physical-leaderboards.luau`
+  in Edit mode. Check three clear travel lines to each plot bridge (center and
+  3 studs either side) and verify that the four screens render live player data
+  in Play. The physical leaderboards rank players in the current server.
+- Check the compact HUD in landscape phone mode and the emote wheel with a
+  simulated console controller. D-pad Down opens the wheel, Left/Right moves
+  between slots, A plays the selected emote and Y opens the paginated catalog.
+
 - Export each generated rig as assets/skins/<id>.rbxm before rebuilding.
   Rojo maps that directory to ReplicatedStorage.SkinsR15.
   Verify SkinsR15 children 1 through 7, upright movement, respawn,

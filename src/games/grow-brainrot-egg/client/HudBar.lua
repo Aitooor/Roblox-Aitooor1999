@@ -58,14 +58,17 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
     local function arrange()
         local compact = gui:GetAttribute("CompactHud") == true
         layout.FillDirectionMaxCells = if compact then 2 else 1
-        rail.AnchorPoint = if compact then Vector2.zero else Vector2.new(0, 0.5)
-        rail.Position = if compact then UDim2.fromOffset(14, 140) else UDim2.new(0, 14, 0.55, 0)
+        rail.Position = if gui:GetAttribute("TopHudRails")
+            then UDim2.fromOffset(14, 106)
+            else UDim2.new(0, 14, if compact then 0.49 else 0.55, 0)
         rail.Size = if compact then UDim2.fromOffset(142, 142) else UDim2.fromOffset(72, 302)
     end
     arrange()
     local connection = gui:GetAttributeChangedSignal("CompactHud"):Connect(arrange)
+    local rails = gui:GetAttributeChangedSignal("TopHudRails"):Connect(arrange)
     rail.Destroying:Connect(function()
         connection:Disconnect()
+        rails:Disconnect()
     end)
     return {
         setBadges = function(flags: { [string]: boolean })

@@ -1,5 +1,5 @@
 --!strict
--- Smooth R15 Motor6D procedural animator running on RunService.Stepped.
+-- Apply procedural R15 emote poses after the Animator updates the joints.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +14,7 @@ local Animator = {}
 type Session = {
     character: Model,
     humanoid: Humanoid?,
-    joints: { [string]: Motor6D },
+    joints: { [string]: RigJoints.Joint },
     emoteId: string,
     startedAt: number,
     duration: number,
@@ -52,7 +52,7 @@ function Animator.new(onAutoStop: () -> ())
         }
     end
 
-    local stepped = RunService.Stepped:Connect(function()
+    local stepped = RunService.PreSimulation:Connect(function()
         local now = os.clock()
         for player, s in pairs(sessions) do
             local elapsed = now - s.startedAt

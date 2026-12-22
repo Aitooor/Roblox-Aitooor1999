@@ -1,6 +1,4 @@
 --!strict
--- Sleek SurfaceGui renderer for plaza leaderboard monument screens.
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BoardFormat = require(ReplicatedStorage.Games.GrowBrainrotEgg.BoardFormat)
@@ -32,6 +30,7 @@ function BoardDisplay.attach(screen: BasePart, title: string, tint: Color3, mode
     local gui = Instance.new("SurfaceGui")
     gui.Name, gui.Face, gui.CanvasSize, gui.LightInfluence =
         "LeaderboardGui", Enum.NormalId.Front, Vector2.new(640, 460), 0
+    gui.Adornee, gui.MaxDistance, gui.ZIndexBehavior = screen, 120, Enum.ZIndexBehavior.Sibling
     gui.Parent = screen
 
     local bg = Instance.new("Frame")

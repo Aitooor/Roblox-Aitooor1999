@@ -8,6 +8,8 @@ return function(): PlayerTypes.Profile
         hasPaidCurrency = false,
         megaUntil = 0,
         coins = 75,
+        emotesOwned = {},
+        emoteWheel = false,
         essences = {},
         ownedTools = { wooden_bat = true },
         equippedTool = "wooden_bat",

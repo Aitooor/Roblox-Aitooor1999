@@ -11,7 +11,7 @@ local HudBar = require(script.Parent.HudBar)
 local buildBossBar = require(script.Parent.HudBossBar)
 local NumberFormat = require(script.Parent.NumberFormat)
 local StatusBanner = require(script.Parent.StatusBanner)
-local UiIcons = require(script.Parent.UiIcons)
+local makePill = require(script.Parent.HudCurrencyPill)
 local UiTheme = require(script.Parent.UiTheme)
 local text = require(script.Parent.UiText)
 
@@ -20,27 +20,13 @@ local rgb = Color3.fromRGB
 local function t(key: string): string
     return LocalePack.t(LocalizationService.RobloxLocaleId, key)
 end
-local function makePill(p: Instance, col: Color3, rim: Color3, order: number, icon: string, txt: string): TextLabel
-    local pill = Instance.new("Frame")
-    pill.Size, pill.LayoutOrder, pill.BackgroundColor3, pill.ClipsDescendants, pill.Parent =
-        UDim2.fromOffset(156, 44), order, col, true, p
-    UiTheme.corner(pill, 14)
-    UiTheme.stroke(pill, rim, 2.5)
-    UiTheme.gloss(pill, col)
-    UiIcons.badge(pill, icon, UDim2.fromOffset(24, 24), UDim2.fromOffset(8, 10))
-    local lbl = Instance.new("TextLabel")
-    lbl.Size, lbl.Position, lbl.BackgroundTransparency = UDim2.new(1, -40, 1, 0), UDim2.fromOffset(35, 0), 1
-    lbl.Font, lbl.TextSize, lbl.TextColor3 = Enum.Font.GothamBlack, 16, UiTheme.TEXT
-    lbl.TextStrokeTransparency, lbl.TextScaled, lbl.ZIndex, lbl.Text, lbl.Parent = 0.25, true, 3, txt, pill
-    return lbl
-end
 function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ())?, onToggleAuto: (() -> ())?): any
     local chatWindow = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
     if chatWindow then
         chatWindow.HeightScale = 0.5
     end
     local gui = Instance.new("ScreenGui")
-    gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset = "GrowBrainrotHud", false, true
+    gui.Name, gui.ResetOnSpawn, gui.ScreenInsets = "GrowBrainrotHud", false, Enum.ScreenInsets.CoreUISafeInsets
     gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
     UiTheme.responsiveScale(gui)
     local dock = Instance.new("Frame")
@@ -52,13 +38,22 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     list.SortOrder, list.Parent = Enum.SortOrder.LayoutOrder, dock
     local coinsLbl = makePill(dock, rgb(186, 128, 22), UiTheme.GOLD, 1, "coins", "75")
     local cpsLbl = makePill(dock, rgb(32, 142, 92), UiTheme.GREEN, 2, "cps", "+0 | R0")
-    local rebirthLbl = makePill(dock, rgb(94, 58, 174), UiTheme.BORDER, 3, "rebirth", "R0")
+    local rebirthLbl = makePill(dock, rgb(94, 58, 174), UiTheme.BORDER, 3, nil, "R0")
     rebirthLbl.Parent.Size = UDim2.fromOffset(80, 44)
     rebirthLbl.Position, rebirthLbl.Size = UDim2.fromOffset(6, 0), UDim2.new(1, -12, 1, 0)
     local actions = Instance.new("Frame")
     actions.Name, actions.BackgroundTransparency = "QuickActions", 1
-    actions.AnchorPoint, actions.Position = Vector2.new(1, 0.5), UDim2.new(1, -14, 0.4, 0)
+    actions.AnchorPoint = Vector2.new(1, 0.5)
     actions.Size, actions.Parent = UDim2.fromOffset(118, 126), gui
+    local function arrange()
+        local compact = gui:GetAttribute("CompactHud") == true
+        actions.Position = if gui:GetAttribute("TopHudRails")
+            then UDim2.new(1, -14, 0, 100)
+            else UDim2.new(1, -14, if compact then 0.36 else 0.4, 0)
+    end
+    arrange()
+    gui:GetAttributeChangedSignal("CompactHud"):Connect(arrange)
+    gui:GetAttributeChangedSignal("TopHudRails"):Connect(arrange)
     local nextDest = "plot"
     local tile = require(script.Parent.QuickTile)
     local tpBtn, tpLbl = tile(actions, "plot", text("plot"), rgb(134, 72, 240), 0)

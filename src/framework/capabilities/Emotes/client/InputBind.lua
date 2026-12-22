@@ -2,6 +2,8 @@
 -- Keyboard & gamepad bindings for the Emotes wheel and catalog menu.
 
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local GAMEPAD_ACTION = "EmoteWheelControls"
 
 local NUMBER_KEYS: { [Enum.KeyCode]: number } = {
     [Enum.KeyCode.One] = 1,
@@ -20,8 +22,39 @@ type BindHandlers = {
     toggleWheel: () -> (),
 }
 
-return function(h: BindHandlers): RBXScriptConnection
-    return UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+return function(h: BindHandlers): () -> ()
+    local function onPad(_name: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+        if not h.wheel.isOpen() then
+            return Enum.ContextActionResult.Pass
+        end
+        if state == Enum.UserInputState.Begin then
+            local key = input.KeyCode
+            if key == Enum.KeyCode.ButtonA then
+                h.wheel.choose()
+            elseif key == Enum.KeyCode.ButtonY then
+                h.wheel.catalog()
+            elseif key == Enum.KeyCode.ButtonB then
+                h.wheel.setOpen(false)
+            else
+                h.wheel.step(if key == Enum.KeyCode.DPadLeft or key == Enum.KeyCode.ButtonL1 then -1 else 1)
+            end
+        end
+        return Enum.ContextActionResult.Sink
+    end
+    ContextActionService:BindActionAtPriority(
+        GAMEPAD_ACTION,
+        onPad,
+        false,
+        Enum.ContextActionPriority.High.Value,
+        Enum.KeyCode.ButtonA,
+        Enum.KeyCode.ButtonB,
+        Enum.KeyCode.ButtonY,
+        Enum.KeyCode.ButtonL1,
+        Enum.KeyCode.ButtonR1,
+        Enum.KeyCode.DPadLeft,
+        Enum.KeyCode.DPadRight
+    )
+    local inputConn = UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
         if gameProcessed then
             return
         end
@@ -53,4 +86,8 @@ return function(h: BindHandlers): RBXScriptConnection
             end
         end
     end)
+    return function()
+        inputConn:Disconnect()
+        ContextActionService:UnbindAction(GAMEPAD_ACTION)
+    end
 end

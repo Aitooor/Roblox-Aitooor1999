@@ -1,19 +1,20 @@
 --!strict
--- Motor6D lookup and reset helpers for R15 procedural emotes.
+-- Joint lookup and reset helpers for R15 procedural emotes.
 
 local RigJoints = {}
+export type Joint = Motor6D | AnimationConstraint
 
-function RigJoints.collect(character: Model): { [string]: Motor6D }
-    local map: { [string]: Motor6D } = {}
+function RigJoints.collect(character: Model): { [string]: Joint }
+    local map: { [string]: Joint } = {}
     for _, inst in ipairs(character:GetDescendants()) do
-        if inst:IsA("Motor6D") then
+        if inst:IsA("Motor6D") or inst:IsA("AnimationConstraint") then
             map[inst.Name] = inst
         end
     end
     return map
 end
 
-function RigJoints.reset(joints: { [string]: Motor6D })
+function RigJoints.reset(joints: { [string]: Joint })
     for _, joint in pairs(joints) do
         if joint.Parent then
             joint.Transform = CFrame.identity
@@ -21,7 +22,7 @@ function RigJoints.reset(joints: { [string]: Motor6D })
     end
 end
 
-function RigJoints.apply(joints: { [string]: Motor6D }, pose: { [string]: any }, blend: number)
+function RigJoints.apply(joints: { [string]: Joint }, pose: { [string]: any }, blend: number)
     for name, jp in pairs(pose) do
         local joint = joints[name]
         if joint and joint.Parent then

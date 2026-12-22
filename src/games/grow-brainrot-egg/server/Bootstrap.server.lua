@@ -42,6 +42,7 @@ if bw and bw:IsA("Folder") then
         require(script.Parent.PlazaNpcs).build(bw)
     end
 end
+require(ServerScriptService.Framework.Capability.Emotes).gameStore = require(script.Parent.EmoteStore)
 local booted = Runner.startServer(Game)
 local remotes = Remotes.get()
 
