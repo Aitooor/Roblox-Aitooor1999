@@ -2,6 +2,7 @@
 local gui = game:GetService("GuiService")
 local inputs = game:GetService("UserInputService")
 local keys = Enum.KeyCode
+local tabs = require(script.Parent.ModalTabs).ids
 local PanelInput = {}
 
 function PanelInput.handle(key: Enum.KeyCode, _shell: Frame, current: string?, open: (string) -> (), close: () -> ())
@@ -22,7 +23,6 @@ function PanelInput.handle(key: Enum.KeyCode, _shell: Frame, current: string?, o
     if not current or (key ~= keys.ButtonL1 and key ~= keys.ButtonR1) then
         return
     end
-    local tabs = { "pets", "book", "avatars", "store" }
     local index = table.find(tabs, current)
     if not index and #tabs > 0 then
         open(tabs[1])

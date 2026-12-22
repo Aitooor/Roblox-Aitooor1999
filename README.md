@@ -1,6 +1,7 @@
 # Roblox GameFramework (`Aitooor1999`)
 
 For Grow a Brainrot Egg v10, see [Cloud DEV checks and progression](docs/GROW-BRAINROT-EGG-DEV.md).
+See [Simulator UI](docs/guides/simulator-ui.md) for shared components and responsive layout.
 
 Personal modular, server-authoritative, plug-and-play **Luau** framework for Roblox experiences — engineered so both human developers and any AI model (including lightweight models) can compose, verify, playtest, and ship Roblox games without rewriting core systems.
 

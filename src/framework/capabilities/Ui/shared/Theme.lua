@@ -8,6 +8,7 @@
 
 local ThemeDefaults = require("./ThemeDefaults")
 local ThemeValidate = require("./ThemeValidate")
+local SimulatorTheme = require("./SimulatorTheme")
 
 local Theme = {}
 
@@ -28,9 +29,18 @@ function Theme.normalise(config: any): Spec
         error("Ui must be a table", 2)
     end
 
-    local spec = ThemeDefaults.clone(ThemeDefaults.DEFAULTS)
+    if configured.Preset ~= nil and configured.Preset ~= "Simulator" and configured.Preset ~= "ArcadePurple" then
+        error("Ui.Preset must be Simulator or ArcadePurple", 2)
+    end
+    local base = if configured.Preset == "Simulator"
+        then SimulatorTheme
+        elseif configured.Preset == "ArcadePurple" then ThemeDefaults.ARCADE_PURPLE
+        else ThemeDefaults.DEFAULTS
+    local spec = ThemeDefaults.clone(base)
     for key, value in pairs(configured :: { [string]: any }) do
-        ThemeValidate.applyEntry(spec, key, value)
+        if key ~= "Preset" then
+            ThemeValidate.applyEntry(spec, key, value)
+        end
     end
     return spec
 end

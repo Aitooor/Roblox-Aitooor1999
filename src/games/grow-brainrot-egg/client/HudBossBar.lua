@@ -26,7 +26,7 @@ return function(gui: ScreenGui, tr: (string) -> string)
     bt.TextStrokeTransparency, bt.ZIndex, bt.Text, bt.Parent = 0.25, 3, tr("boss_soon"), boss
     return function(b: any)
         game.Players.LocalPlayer:SetAttribute("BossWait", if b.active then 0 else math.ceil(b.timeLeft or 0))
-        gui:SetAttribute("BossActive", b.active and b.maxHp > 0)
+        gui:SetAttribute("BossActive", b.active == true and (b.maxHp or 0) > 0)
         if b.active and b.maxHp > 0 then
             fill.Size = UDim2.fromScale(math.clamp(b.hp / b.maxHp, 0, 1), 1)
             bt.Text = tr("boss_title")

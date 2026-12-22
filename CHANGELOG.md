@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added the shared Simulator UI preset, responsive HUD layout, modal and dialog surfaces,
+  and reusable button feedback. Migrated Grow a Brainrot Egg's HUD and panels.
+- Moved the player health indicator clear of the compact menu rail and included Settings in
+  gamepad tab navigation.
+
 ## [10.0.0-beta1] — Grow a Brainrot Egg
 
 - Added a free first hatch, guided nest feeding and rotating progression challenges.

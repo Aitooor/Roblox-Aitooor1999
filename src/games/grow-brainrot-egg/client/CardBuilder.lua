@@ -1,7 +1,6 @@
 --!strict
 -- Glossy arcade card builder with opaque vibrant color, border, live 3D ViewportFrame, and price pill.
 
-local TweenService = game:GetService("TweenService")
 local UiTheme = require(script.Parent.UiTheme)
 local ViewportPreview = require(script.Parent.ViewportPreview)
 
@@ -27,7 +26,7 @@ function CardBuilder.make(
     local btn = Instance.new("TextButton")
     btn.Text, btn.Size, btn.AutoButtonColor = "", size, false
     btn.BackgroundColor3, btn.BackgroundTransparency = color, 0
-    btn.BorderSizePixel, btn.ClipsDescendants, btn.ZIndex, btn.Parent = 0, true, 5, parent
+    btn.BorderSizePixel, btn.ZIndex, btn.Parent = 0, 5, parent
     UiTheme.corner(btn, 12)
     UiTheme.stroke(btn, color:Lerp(Color3.new(1, 1, 1), 0.55), 2.4)
     UiTheme.gloss(btn, color)
@@ -48,7 +47,7 @@ function CardBuilder.make(
     titleLbl.Position = UDim2.fromOffset(leftPad, 5)
     titleLbl.Parent = btn
     local tLimit = Instance.new("UITextSizeConstraint")
-    tLimit.MaxTextSize, tLimit.Parent = 14, titleLbl
+    tLimit.MaxTextSize, tLimit.Parent = 16, titleLbl
 
     if sub then
         local pill = Instance.new("Frame")
@@ -64,25 +63,11 @@ function CardBuilder.make(
         subLbl.TextColor3, subLbl.TextStrokeTransparency = UiTheme.GOLD, 0.3
         subLbl.Text, subLbl.ZIndex, subLbl.Parent = sub, 8, pill
         local sLimit = Instance.new("UITextSizeConstraint")
-        sLimit.MaxTextSize, sLimit.Parent = 12, subLbl
+        sLimit.MaxTextSize, sLimit.Parent = 14, subLbl
     end
 
     if onClick then
-        local scale = Instance.new("UIScale")
-        scale.Parent = btn
-        local spring = TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-        btn.MouseEnter:Connect(function()
-            TweenService:Create(scale, spring, { Scale = 1.04 }):Play()
-        end)
-        btn.MouseLeave:Connect(function()
-            TweenService:Create(scale, spring, { Scale = 1 }):Play()
-        end)
-        btn.MouseButton1Down:Connect(function()
-            TweenService:Create(scale, spring, { Scale = 0.95 }):Play()
-        end)
-        btn.MouseButton1Up:Connect(function()
-            TweenService:Create(scale, spring, { Scale = 1.04 }):Play()
-        end)
+        UiTheme.feedback(btn)
         btn.Activated:Connect(onClick)
     end
     return btn

@@ -41,8 +41,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         local order = focus.before(grid)
         clearGrid(grid)
         local dense = tab == "store" or tab == "book"
-        layout.CellSize = if dense then UDim2.fromOffset(146, 56) else UDim2.fromOffset(188, 62)
-        layout.CellPadding = if dense then UDim2.fromOffset(8, 6) else UDim2.fromOffset(8, 8)
+        require(script.Parent.PanelLayout)(layout, dense)
         if tab == "rewards" then
             require(script.Parent.DailyCards)(grid, lastState, remotes, t, addCard)
         end

@@ -35,7 +35,10 @@ function ModalRender.tab(
         local gui = game.Players.LocalPlayer.PlayerGui:FindFirstChild("GrowBrainrotHud")
         if gui then
             local reduced = gui:GetAttribute("ReducedEffects") == true
-            add("EFECTOS REDUCIDOS\n" .. (if reduced then "ON" else "OFF"), UiTheme.GREEN, function()
+            local label = if game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+                then "EFECTOS REDUCIDOS"
+                else "REDUCED EFFECTS"
+            add(label .. "\n" .. (if reduced then "ON" else "OFF"), UiTheme.GREEN, function()
                 gui:SetAttribute("ReducedEffects", not reduced)
                 navigate("settings")
             end)

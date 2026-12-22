@@ -2,50 +2,9 @@
 local Gui = game:GetService("GuiService")
 local Input = game:GetService("UserInputService")
 local Theme = require(script.Parent.UiTheme)
-local shared = game.ReplicatedStorage.Games.GrowBrainrotEgg
-local pack = require(shared.LocalePack)
-local locale = game:GetService("LocalizationService").RobloxLocaleId
-local es = locale:sub(1, 2) == "es"
-
-local function describe(d: any): string
-    if d.kind == "sell" then
-        return string.format(
-            if es then "Vender %d mascotas\n+%d monedas\n−%d CPS" else "Sell %d pets\n+%d coins\n−%d CPS",
-            d.count,
-            d.payout,
-            d.loss
-        )
-    elseif d.kind == "feed" then
-        return string.format(
-            if es then "Alimentar huevo\n%s ×%d\n+%d energía" else "Feed egg\n%s ×%d\n+%d energy",
-            d.name,
-            d.count,
-            d.energy
-        )
-    end
-    if d.kind == "rebirth" then
-        local taskName = require(script.Parent.JourneyText)(d.challenge)
-        local goal = (if d.ready then "✓ " else "• ") .. taskName
-        local pets = if es then "Conservas" else "Pets kept"
-        local damage = if es then "Daño" else "Pet damage"
-        return string.format(
-            "%s  R%d    •    %d $\n%s\n%s: %d    •    +1 💎\n%s → 75 $\n×%g CPS    •    %s ×%g",
-            if es then "Renacer" else "Rebirth",
-            d.level,
-            d.cost,
-            goal,
-            pets,
-            d.count,
-            d.balance,
-            d.factor,
-            damage,
-            d.damage
-        )
-    end
-    local name = if d.kind == "egg" then pack.t(locale, d.name) .. " ×" .. d.count else d.name
-    local bonus = if d.kind == "zone" then (if es then "Gratis en R" else "Free at R") .. d.level else ""
-    return string.format("%s\n%d $\n%d → %d\n%s", name, d.cost, d.balance, math.max(0, d.balance - d.cost), bonus)
-end
+local dialog = require(script.Parent.Parent.Parent.Framework.Capability.Ui.DialogSurface)
+local es = game:GetService("LocalizationService").RobloxLocaleId:sub(1, 2) == "es"
+local describe = require(script.Parent.ConfirmText)
 
 return function(gui: ScreenGui, remote: RemoteEvent)
     local close: ((boolean) -> ())? = nil
@@ -59,19 +18,12 @@ return function(gui: ScreenGui, remote: RemoteEvent)
             close(false)
         end
         local prev = Gui.SelectedObject
-        local shield = Instance.new("TextButton")
-        shield.Name, shield.Text, shield.Selectable = "ActionShield", "", false
-        shield.Size, shield.BackgroundColor3, shield.BackgroundTransparency = UDim2.fromScale(1, 1), Theme.BG_DARK, 0.28
-        shield.ZIndex, shield.Parent = 120, gui
-        local card = Instance.new("Frame")
-        card.Size, card.Position = UDim2.fromOffset(470, 308), UDim2.new(0.5, -235, 0.5, -154)
-        card.BackgroundColor3, card.ZIndex, card.Parent = Theme.BG_TOP, 121, shield
-        Theme.corner(card, 24)
-        Theme.stroke(card, Theme.BORDER, 3)
-        local label = Instance.new("TextLabel")
-        label.Size, label.Position = UDim2.new(1, -32, 0, 203), UDim2.fromOffset(16, 12)
-        label.Text, label.TextColor3, label.TextScaled = describe(d), Theme.TEXT, true
-        label.Font, label.BackgroundTransparency, label.ZIndex, label.Parent = Enum.Font.GothamBold, 1, 122, card
+        local shield, card = dialog(gui, describe(d), {
+            dark = Theme.BG_DARK,
+            surface = Theme.BG_TOP,
+            border = Theme.BORDER,
+            text = Theme.TEXT,
+        })
         local size = UDim2.fromOffset(204, 58)
         local cancel =
             Theme.pillButton(card, if es then "Volver" else "Back", Theme.CLOSE_RED, UDim2.fromOffset(20, 228), size)

@@ -1,17 +1,15 @@
 --!strict
 -- Pet Sim 99 style compact vertical left rail with 4 glossy arcade square buttons.
 
-local TweenService = game:GetService("TweenService")
 local UiIcons = require(script.Parent.UiIcons)
 local UiTheme = require(script.Parent.UiTheme)
 
 local HudBar = {}
-local SPRING = TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
 local function makeTile(parent: Instance, id: string, caption: string, color: Color3, order: number)
     local btn = Instance.new("TextButton")
     btn.Name, btn.LayoutOrder, btn.Text, btn.AutoButtonColor = id, order, "", false
-    btn.Size, btn.BackgroundColor3, btn.ClipsDescendants, btn.Parent = UDim2.fromOffset(66, 66), color, true, parent
+    btn.Size, btn.BackgroundColor3, btn.Parent = UDim2.fromOffset(66, 66), color, parent
     UiTheme.corner(btn, 14)
     UiTheme.stroke(btn, Color3.new(1, 1, 1), 2.5)
     UiTheme.gloss(btn, color)
@@ -29,14 +27,7 @@ local function makeTile(parent: Instance, id: string, caption: string, color: Co
     dot.BorderSizePixel, dot.Visible, dot.ZIndex, dot.Parent = 0, false, 4, btn
     UiTheme.corner(dot, 99)
     UiTheme.stroke(dot, Color3.fromRGB(24, 16, 48), 1.5)
-    local scale = Instance.new("UIScale")
-    scale.Parent = btn
-    btn.MouseEnter:Connect(function()
-        TweenService:Create(scale, SPRING, { Scale = 1.08 }):Play()
-    end)
-    btn.MouseLeave:Connect(function()
-        TweenService:Create(scale, SPRING, { Scale = 1 }):Play()
-    end)
+    UiTheme.feedback(btn)
     return btn, dot
 end
 
@@ -51,10 +42,9 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
         { id = "book", label = t("collection"), color = rgb(138, 78, 228) },
         { id = "store", label = t("store"), color = rgb(242, 178, 34) },
     }
-    local layout = Instance.new("UIListLayout")
-    layout.FillDirection, layout.Padding = Enum.FillDirection.Vertical, UDim.new(0, 10)
-    layout.HorizontalAlignment, layout.VerticalAlignment =
-        Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
+    local layout = Instance.new("UIGridLayout")
+    layout.CellSize, layout.CellPadding = UDim2.fromOffset(66, 66), UDim2.fromOffset(10, 10)
+    layout.SortOrder, layout.FillDirection = Enum.SortOrder.LayoutOrder, Enum.FillDirection.Horizontal
     layout.Parent = rail
 
     local badges = {}
@@ -65,7 +55,18 @@ function HudBar.build(gui: ScreenGui, t: (string) -> string, onOpen: (string) ->
         end)
         badges[item.id] = dot
     end
-    rail.Size = UDim2.fromOffset(72, 4 * 66 + 3 * 10 + 8)
+    local function arrange()
+        local compact = gui:GetAttribute("CompactHud") == true
+        layout.FillDirectionMaxCells = if compact then 2 else 1
+        rail.AnchorPoint = if compact then Vector2.zero else Vector2.new(0, 0.5)
+        rail.Position = if compact then UDim2.fromOffset(14, 90) else UDim2.new(0, 14, 0.44, 0)
+        rail.Size = if compact then UDim2.fromOffset(142, 142) else UDim2.fromOffset(72, 302)
+    end
+    arrange()
+    local connection = gui:GetAttributeChangedSignal("CompactHud"):Connect(arrange)
+    rail.Destroying:Connect(function()
+        connection:Disconnect()
+    end)
     return {
         setBadges = function(flags: { [string]: boolean })
             for id, dot in pairs(badges) do

@@ -55,16 +55,7 @@ return {
         },
         Ui = {
             Title = "Grow a Brainrot Egg!",
-            Background = { 17, 19, 49 },
-            Surface = { 69, 39, 122 },
-            Accent = { 188, 136, 255 },
-            Text = { 255, 255, 255 },
-            Muted = { 185, 173, 212 },
-            Disabled = { 104, 96, 136 },
-            Corner = 14,
-            Font = "GothamBold",
-            Style = "Chunky",
-            StrokeThickness = 2,
+            Preset = "Simulator",
         },
     },
 }

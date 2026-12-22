@@ -12,6 +12,7 @@ local NumberFormat = require(script.Parent.NumberFormat)
 local StatusBanner = require(script.Parent.StatusBanner)
 local UiIcons = require(script.Parent.UiIcons)
 local UiTheme = require(script.Parent.UiTheme)
+local text = require(script.Parent.UiText)
 
 local HudController = {}
 local rgb = Color3.fromRGB
@@ -60,13 +61,13 @@ function HudController.build(onOpen: (string) -> (), onTeleport: ((string) -> ()
     actions.AnchorPoint, actions.Position = Vector2.new(1, 0.5), UDim2.new(1, -14, 0.4, 0)
     actions.Size, actions.Parent = UDim2.fromOffset(118, 126), gui
     local nextDest = "plot"
-    local tpBtn, tpLbl = dockBtn(actions, "TeleportPlotBtn", 3, 120, rgb(134, 72, 240), "\u{1F95A} PARCELA")
+    local tpBtn, tpLbl = dockBtn(actions, "TeleportPlotBtn", 3, 120, rgb(134, 72, 240), "🥚 " .. text("plot"))
     tpBtn.Activated:Connect(function()
         if onTeleport then
             onTeleport(nextDest)
         end
         nextDest = if nextDest == "plot" then "plaza" else "plot"
-        tpLbl.Text = if nextDest == "plot" then "\u{1F95A} PARCELA" else "\u{1F31F} PLAZA"
+        tpLbl.Text = if nextDest == "plot" then "🥚 " .. text("plot") else "🌟 " .. text("plaza")
     end)
     local autoBtn, autoLbl = dockBtn(actions, "AutoSmashBtn", 4, 110, rgb(38, 178, 92), "\u{26A1} AUTO: ON")
     autoBtn.Position = UDim2.fromOffset(0, 68)

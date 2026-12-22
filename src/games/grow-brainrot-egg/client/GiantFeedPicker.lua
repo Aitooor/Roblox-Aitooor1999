@@ -60,20 +60,15 @@ return function(gui: ScreenGui, remote: RemoteEvent)
                 UDim2.fromOffset(130, 32), UDim2.fromOffset(12 + ((i - 1) % 3) * 136, 48 + math.floor((i - 1) / 3) * 38)
             b.TextColor3, b.Font, b.TextSize, b.ZIndex, b.Parent = Theme.TEXT, Enum.Font.GothamBold, 16, 112, card
             Theme.corner(b, 8)
+            Theme.stroke(b, Theme.BORDER, 1)
+            Theme.feedback(b)
             buttons[mut.id] = b
             b.Activated:Connect(function()
                 selected, count = mut.id, 1
                 refresh()
             end)
         end
-        local function button(text: string, x: number, y: number, w: number, action: () -> ())
-            local b = Instance.new("TextButton")
-            b.Size, b.Position, b.Text, b.TextColor3 = UDim2.fromOffset(w, 38), UDim2.fromOffset(x, y), text, Theme.TEXT
-            b.BackgroundColor3, b.Font, b.TextSize, b.ZIndex, b.Parent =
-                Theme.BG_DARK, Enum.Font.GothamBold, 15, 112, card
-            Theme.corner(b, 8)
-            b.Activated:Connect(action)
-        end
+        local button = require(script.Parent.FeedButton)(card)
         button("−", 12, 234, 90, function()
             count -= 1
             refresh()

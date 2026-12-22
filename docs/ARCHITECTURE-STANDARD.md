@@ -21,6 +21,8 @@
 - **Mode-specific customization:** extend shared components via options/accent/callbacks — never build a parallel modal, toast, porch, or HUD from scratch.
 
 ### Components to Reuse (Plaza + In-Game)
+The Simulator palette and responsive UI components are documented in
+[Simulator UI](guides/simulator-ui.md).
 **A. Global / Plaza / Framework:**
 1. Modals & tabs (`Ui`): same shell, header, `LB`/`RB` tab switching, close via `×`, `Esc`, `ButtonB`, or backdrop click.
 2. Toasts & alerts (`Feedback`): single global queue so notices never overlap.

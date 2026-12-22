@@ -2,6 +2,7 @@
 -- Top modal tab strip with luminous active underline, LB/RB hints, and click-outside backdrop.
 
 local UiTheme = require(script.Parent.UiTheme)
+local text = require(script.Parent.UiText)
 
 local ModalTabs = {}
 
@@ -10,27 +11,28 @@ local TABS = {
     { id = "book", key = "collection" },
     { id = "avatars", key = "avatars" },
     { id = "store", key = "store" },
-    { id = "settings", label = "AJUSTES" },
+    { id = "settings", label = "settings" },
 }
-local EXTRA_TITLES: { [string]: string } = {
-    pets = "MIS PETS BRAINROT",
-    rewards = "PREMIOS Y RULETA",
-    wheel = "RULETA GRATIS",
-    season = "PASE DE BATALLA",
-    tools = "HERRAMIENTAS",
-    eggs = "HUEVOS",
-    fuse = "FUSIÓN x3",
-    rebirth = "RENACER",
-    trade = "INTERCAMBIO",
-    settings = "AJUSTES",
+ModalTabs.ids = { "pets", "book", "avatars", "store", "settings" }
+local EXTRA_TITLES = {
+    pets = true,
+    rewards = true,
+    wheel = true,
+    season = true,
+    tools = true,
+    eggs = true,
+    fuse = true,
+    rebirth = true,
+    trade = true,
+    settings = true,
 }
 
-local function makeHint(parent: Instance, text: string, order: number)
+local function makeHint(parent: Instance, hint: string, order: number)
     local lbl = Instance.new("TextLabel")
     lbl.Size, lbl.LayoutOrder, lbl.BackgroundTransparency = UDim2.fromOffset(26, 24), order, 1
     lbl.Font, lbl.TextSize, lbl.TextColor3 = Enum.Font.GothamBlack, 10, UiTheme.BORDER
     lbl.ZIndex = 5
-    lbl.Text, lbl.Parent = text, parent
+    lbl.Text, lbl.Parent = hint, parent
 end
 
 function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, onOpen: (string) -> (), onClose: () -> ())
@@ -60,9 +62,11 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
         btn.ZIndex = 5
         btn.Name, btn.LayoutOrder, btn.Size = "Tab_" .. entry.id, i, UDim2.fromOffset(92, 28)
         btn.BackgroundColor3, btn.TextColor3 = UiTheme.BG_DARK, UiTheme.TEXT
-        btn.Font, btn.TextSize, btn.TextTruncate = Enum.Font.GothamBold, 10, Enum.TextTruncate.AtEnd
-        btn.Text, btn.Parent = if entry.label then entry.label else t(entry.key or ""), strip
-        UiTheme.corner(btn, 6)
+        btn.Font, btn.TextSize, btn.TextTruncate = Enum.Font.GothamBlack, 12, Enum.TextTruncate.AtEnd
+        btn.Text, btn.Parent = if entry.label then text(entry.label) else t(entry.key or ""), strip
+        UiTheme.corner(btn, 8)
+        UiTheme.stroke(btn, UiTheme.BORDER, 1)
+        UiTheme.feedback(btn)
         local bar = Instance.new("Frame")
         bar.Size, bar.AnchorPoint = UDim2.new(1, -8, 0, 3), Vector2.new(0.5, 1)
         bar.Position, bar.BackgroundColor3 = UDim2.new(0.5, 0, 1, -1), UiTheme.GOLD
@@ -81,7 +85,7 @@ function ModalTabs.build(gui: ScreenGui, shell: Frame, t: (string) -> string, on
             backdrop.Visible = tab ~= nil
             if header then
                 local custom = if tab then EXTRA_TITLES[tab] else nil
-                header.Text = if custom then custom elseif tab then string.upper(t(tab)) else t("title")
+                header.Text = if custom and tab then text(tab) elseif tab then string.upper(t(tab)) else t("title")
             end
             for id, btn in pairs(buttons) do
                 local active = id == tab
