@@ -7,7 +7,7 @@ local offers = require(script.Parent.FallbackOffers)
 local busy: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 return function(player: Player, info: any): Enum.ProductPurchaseDecision?
-    local pack = packs.byProduct(info.ProductId)
+    local pack = packs.byProduct(info.ProductId, game.GameId)
     if not pack then
         return nil
     end

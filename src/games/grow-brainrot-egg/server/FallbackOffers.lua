@@ -9,7 +9,7 @@ local prompting: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: an
 
 function Offers.send(player: Player, remotes: any, id: string, label: string, cost: number)
     local p = state.get(player)
-    local pack = packs.quote(math.max(0, cost - p.coins), p.fallbackUses or 0)
+    local pack = packs.quote(math.max(0, cost - p.coins), p.fallbackUses or 0, game.GameId)
     if not pack then
         return
     end
@@ -32,7 +32,7 @@ function Offers.prompt(player: Player, remotes: any)
         return
     end
     local p = state.get(player)
-    local current = packs.quote(math.max(0, offer.cost - p.coins), p.fallbackUses or 0)
+    local current = packs.quote(math.max(0, offer.cost - p.coins), p.fallbackUses or 0, game.GameId)
     if not current or current.productId <= 0 or current.productId ~= offer.pack.productId then
         remotes.ToastMsg:FireClient(player, "Please refresh the purchase offer.")
         return

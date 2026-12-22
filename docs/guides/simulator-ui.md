@@ -9,8 +9,10 @@ game previews. The migration adds no paid assets.
 
 Grow a Brainrot Egg renders six cards per page using the shared PageModel and PageControls.
 The page remains selected during state updates. Navigation supports touch and gamepad.
-Coin-pack product IDs live in FallbackPacks. Configure each tier in the matching Roblox
-experience with the intended ascending prices. Each ID must grant one fixed amount.
+Coin-pack product IDs live in FallbackPacks and are scoped by universe ID. DEV has six
+amounts (50, 500, 5,000, 50,000, 500,000 and 5,000,000) with four prices each. The
+first pack costs 5, 7, 9 or 12 Robux and the largest costs 100, 140, 180 or 240.
+Each completed purchase advances the price tier up to the fourth tier. Each ID grants one fixed amount.
 Unconfigured products remain unavailable. Test receipts without spending Robux.
 
 ## Configure a game
@@ -50,5 +52,5 @@ health indicator, leaving the movement and jump controls clear. Modal tabs suppo
 LB/RB navigation, B to close and focus restoration during refresh.
 
 For validation, run `scripts/verify.sh`, then playtest the DEV experience on desktop and a
-landscape phone simulator. Check the health indicator, modal scrolling, confirmation buttons,
+landscape phone simulator. Check the health indicator, page navigation, confirmation buttons,
 focus and the Studio output. Physical controller behavior requires a controller playtest.

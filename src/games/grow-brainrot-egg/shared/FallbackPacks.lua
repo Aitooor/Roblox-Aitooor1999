@@ -2,32 +2,42 @@
 -- Each product ID must always grant the same coin amount. Configure IDs per experience.
 local Packs = {}
 local amounts = { 50, 500, 5000, 50000, 500000, 5000000 }
-local ids = {
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
+local productsByUniverse: { [number]: { { number } } } = {
+    [10791950585] = {
+        { 3749760185, 3749760236, 3749760244, 3749760250 },
+        { 3749760254, 3749760257, 3749760261, 3749760262 },
+        { 3749760265, 3749760270, 3749760275, 3749760282 },
+        { 3749760287, 3749760293, 3749760297, 3749760303 },
+        { 3749760307, 3749760312, 3749760319, 3749760323 },
+        { 3749760327, 3749760332, 3749760336, 3749760342 },
+    },
 }
 
-function Packs.quote(deficit: number, uses: number): any?
+function Packs.quote(deficit: number, uses: number, universeId: number?): any?
     if deficit <= 0 then
         return nil
+    end
+    local ids = productsByUniverse[universeId or 0]
+    local function product(i: number, tier: number): number
+        return if ids and ids[i] then ids[i][tier] or 0 else 0
     end
     for i, amount in amounts do
         if amount >= deficit then
             local tier = math.clamp(math.floor(uses) + 1, 1, 4)
-            return { amount = amount, tier = tier, productId = ids[i][tier] }
+            return { amount = amount, tier = tier, productId = product(i, tier) }
         end
     end
     -- Large late-game costs can be covered through multiple fixed-value packs.
     local tier = math.clamp(math.floor(uses) + 1, 1, 4)
-    return { amount = amounts[#amounts], tier = tier, productId = ids[#amounts][tier] }
+    return { amount = amounts[#amounts], tier = tier, productId = product(#amounts, tier) }
 end
 
-function Packs.byProduct(id: number): any?
+function Packs.byProduct(id: number, universeId: number?): any?
     if id <= 0 then
+        return nil
+    end
+    local ids = productsByUniverse[universeId or 0]
+    if not ids then
         return nil
     end
     for i, row in ids do
