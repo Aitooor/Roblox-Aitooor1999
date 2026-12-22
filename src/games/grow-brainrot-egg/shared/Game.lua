@@ -26,6 +26,7 @@ return {
         "Hud",
         "MorphR15",
         "Auras",
+        "Emotes",
         "PlayerTags",
         "RobuxFallback",
         "RobuxStore",

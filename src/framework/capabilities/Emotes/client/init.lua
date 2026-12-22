@@ -1,88 +1,98 @@
 --!strict
--- Emotes (client): registers the EMOTES tab in Ui and plays procedural flourishes.
+-- Emotes (client): HUD button, 8-slot radial wheel, catalog menu, and R15 Motor6D playback.
 
-local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Catalog = require(ReplicatedStorage.Framework.Capability.Emotes.Catalog)
+local Responsive = require(script.Parent.Ui.Responsive)
+local Animator = require(script.Animator)
+local buildHudButton = require(script.HudButton)
+local bindInput = require(script.InputBind)
+local buildMenuUi = require(script.MenuUi)
+local buildWheelUi = require(script.WheelUi)
 
 local Emotes = { Id = "Emotes", Depends = { "Ui" } }
-local DEFINITION = { Folder = "Emotes", Events = { "State", "Play" }, Functions = { "Trigger" } }
-
-local function playFlourish(player: Player, emoteId: string, duration: number?)
-    local char = player.Character
-    if not char then
-        return
-    end
-    local hum = char:FindFirstChildOfClass("Humanoid")
-    local root = char:FindFirstChild("HumanoidRootPart")
-    if hum and (emoteId == "JumpJoy" or emoteId == "VictoryPose" or emoteId == "Wave") then
-        hum.Jump = true
-    end
-    if root and root:IsA("BasePart") and (emoteId == "Spin" or emoteId == "VictoryPose") then
-        local info = TweenInfo.new((duration or 0.8) * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-        TweenService:Create(root, info, { CFrame = root.CFrame * CFrame.Angles(0, math.pi, 0) }):Play()
-    end
-end
+local DEFINITION = { Folder = "Emotes", Events = { "State", "Play" }, Functions = { "Action", "Trigger" } }
 
 function Emotes.Init(ctx: any): any
-    local ui = ctx.get("Ui")
     local remotes = ctx.Remotes.client(DEFINITION)
     local stateEvent, playEvent = remotes.State :: RemoteEvent, remotes.Play :: RemoteEvent
-    local triggerFn = remotes.Trigger :: RemoteFunction
-    local state: any = nil
+    local actionFn, catalog = remotes.Action :: RemoteFunction, Catalog.catalog(ctx.Config)
     local api: any = { feedback = nil }
 
-    local function rows(): { any }
-        local list: { any } = {}
-        local coins = state.Coins or 0
-        for _, emote in ipairs(state.Emotes or {}) do
-            table.insert(list, {
-                Id = emote.Id,
-                Label = emote.Title,
-                Value = if emote.Owned then "PLAY" else `{emote.Cost} coins`,
-                Action = "buy",
-                Enabled = emote.Owned or coins >= emote.Cost,
-            })
-        end
-        return list
-    end
+    local gui = Instance.new("ScreenGui")
+    gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "EmotesGui", false, true, 25
+    gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    Responsive(gui)
 
-    local function render()
-        if not state then
+    local function invoke(op: string, a1: any, a2: any)
+        local ok, reason = actionFn:InvokeServer(op, a1, a2)
+        if not ok and type(reason) == "string" and api.feedback and type(api.feedback.notify) == "function" then
+            api.feedback.notify(reason)
+        end
+    end
+    local animator = Animator.new(function()
+        task.spawn(invoke, "stop", nil, nil)
+    end)
+
+    local menu: any, wheel: any
+    local function toggleWheel()
+        if menu.isOpen() then
+            menu.setOpen(false)
+        end
+        wheel.setOpen(not wheel.isOpen())
+    end
+    local function send(op: string)
+        return function(arg: any)
+            task.spawn(invoke, op, arg, nil)
+        end
+    end
+    local hudBtn = buildHudButton(gui, toggleWheel)
+    wheel = buildWheelUi(gui, {
+        onPlay = send("play"),
+        onStop = send("stop"),
+        onOpenMenu = function()
+            menu.setOpen(true)
+        end,
+    })
+    menu = buildMenuUi(gui, {
+        onPlay = send("play"),
+        onUnlock = send("unlock"),
+        onToggleEquip = function(id: string, slot: number?)
+            task.spawn(invoke, if slot then "unequip" else "equip", if slot then slot else id, nil)
+        end,
+    })
+
+    local inputConn = bindInput({ wheel = wheel, menu = menu, toggleWheel = toggleWheel })
+    local stateConn = stateEvent.OnClientEvent:Connect(function(state: any)
+        wheel.render(state)
+        menu.render(state)
+        hudBtn.setActive(state and state.ActiveId ~= nil)
+    end)
+    local playConn = playEvent.OnClientEvent:Connect(function(target: Player, id: any, dur: number?, loop: boolean?)
+        if type(id) ~= "string" then
+            animator.stop(target)
             return
         end
-        ui.render("emotes", "EMOTES", rows(), function(id: string)
-            local ok, reason = triggerFn:InvokeServer(id)
-            if not ok and reason and api.feedback and type(api.feedback.notify) == "function" then
-                api.feedback.notify(reason)
-            end
-        end)
-    end
-
-    local stateConn = stateEvent.OnClientEvent:Connect(function(pushed: any)
-        state = pushed
-        render()
+        local spec = Catalog.getEmote(catalog, id)
+        animator.play(target, id, dur or 0, loop == true, if spec then spec.Accent else { 120, 200, 255 })
     end)
-    local playConn = playEvent.OnClientEvent:Connect(function(target: Player, emoteId: string, duration: number?)
-        playFlourish(target, emoteId, duration)
-    end)
-
     api.cleanup = function()
         stateConn:Disconnect()
         playConn:Disconnect()
+        inputConn:Disconnect()
+        animator.destroy()
+        gui:Destroy()
     end
     return api
 end
-
 function Emotes.Start(ctx: any, api: any)
-    local feedback = ctx.get("Feedback")
-    if feedback then
-        api.feedback = feedback
-    end
+    api.feedback = ctx.get("Feedback")
 end
-
 function Emotes.Destroy(_ctx: any, api: any)
     if api and type(api.cleanup) == "function" then
         api.cleanup()
     end
 end
-
 return Emotes
