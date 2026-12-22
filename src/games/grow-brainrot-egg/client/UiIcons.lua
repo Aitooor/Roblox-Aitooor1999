@@ -13,7 +13,7 @@ local TILE_MODELS: { [string]: { kind: any, id: any, color: Color3 } } = {
     fuse = { kind = "crystal", id = "crystal", color = Color3.fromRGB(218, 86, 255) },
     book = { kind = "book", id = "book", color = Color3.fromRGB(168, 108, 255) },
     rebirth = { kind = "meteor", id = "meteor", color = Color3.fromRGB(255, 148, 56) },
-    avatars = { kind = "avatar", id = 7, color = Color3.fromRGB(255, 96, 198) },
+    avatars = { kind = "helmet", id = 7, color = Color3.fromRGB(255, 96, 198) },
     store = { kind = "store", id = "store", color = Color3.fromRGB(255, 206, 56) },
     plot = { kind = "plot", id = "plot", color = Color3.fromRGB(82, 255, 168) },
     auto = { kind = "auto", id = "auto", color = Color3.fromRGB(82, 255, 168) },

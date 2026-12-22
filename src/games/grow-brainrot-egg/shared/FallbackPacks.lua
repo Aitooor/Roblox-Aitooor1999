@@ -21,7 +21,9 @@ function Packs.quote(deficit: number, uses: number): any?
             return { amount = amount, tier = tier, productId = ids[i][tier] }
         end
     end
-    return nil
+    -- Large late-game costs can be covered through multiple fixed-value packs.
+    local tier = math.clamp(math.floor(uses) + 1, 1, 4)
+    return { amount = amounts[#amounts], tier = tier, productId = ids[#amounts][tier] }
 end
 
 function Packs.byProduct(id: number): any?

@@ -30,6 +30,7 @@ function GiftService.start(remotes: { [string]: RemoteEvent }, announceFn: ((str
         local ok, reason = GiftCatalog.canGift(sender.UserId, target.UserId, senderProfile.coins, giftId)
         if not ok then
             if reason == "coins" then
+                require(script.Parent.FallbackOffers).send(sender, remotes, gift.id, gift.label, gift.cost)
                 remotes.ToastMsg:FireClient(sender, "Not enough coins!")
             end
             return

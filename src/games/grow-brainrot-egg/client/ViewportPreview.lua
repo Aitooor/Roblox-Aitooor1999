@@ -13,6 +13,7 @@ export type PreviewSpec = {
         | "crystal"
         | "meteor"
         | "tree"
+        | "helmet"
         | "book"
         | "store"
         | "plot"
@@ -79,7 +80,15 @@ function ViewportPreview.attach(parent: Instance, spec: PreviewSpec, size: UDim2
     cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0, box.Y * 0.14, dist), cf.Position)
     cam.Parent, vp.CurrentCamera = vp, cam
 
-    local icon = spec.kind == "book" or spec.kind == "store" or spec.kind == "plot" or spec.kind == "auto"
+    local icon = spec.kind == "book"
+        or spec.kind == "store"
+        or spec.kind == "plot"
+        or spec.kind == "auto"
+        or spec.kind == "helmet"
+    if icon then
+        cam.FieldOfView = 55
+        cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0.22 * dist, box.Y * 0.14, dist * 0.85), cf.Position)
+    end
     table.insert(active, {
         vp = vp,
         model = model,

@@ -6,6 +6,7 @@ local grant = require("../../src/games/grow-brainrot-egg/shared/FallbackGrant")
 Assert.equal(Packs.quote(51, 0).amount, 500, "smallest sufficient pack")
 Assert.equal(Packs.quote(50, 2).tier, 3, "completed purchases raise the tier")
 Assert.equal(Packs.quote(50, 99).tier, 4, "price tier is capped")
+Assert.equal(Packs.quote(9000000, 1).amount, 5000000, "large deficits can use multiple packs")
 Assert.equal(Packs.quote(0, 0), nil, "no offer without a deficit")
 Assert.equal(Packs.byProduct(0), nil, "unconfigured IDs are never accepted")
 local p: any = { ledger = { receipts = {} }, coins = 10, totalEarned = 10 }
