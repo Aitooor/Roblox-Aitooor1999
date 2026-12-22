@@ -1,8 +1,10 @@
 # Grow a Brainrot Egg! — DEV checks
 
-Private DEV belongs to Aitooor1999 (9648253642). Match universe 10791950585
+Private DEV belongs to MOKUVA (302986171). Match universe 10791950585
 and root place 92895541223483 before saving. The place itself may have the
 default localized name. The universe display name is the player-facing title.
+Private production belongs to the same group, with universe 10792505334
+and root place 86391078640989. Keep the two product catalogs separate.
 
 ## v10 progression
 

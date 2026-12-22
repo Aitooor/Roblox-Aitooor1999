@@ -1,6 +1,7 @@
 {
   "name": "Grow a Brainrot Egg! [☄️ METEOR]",
+  "description": "🥚 Rompe meteoritos, abre huevos y colecciona mascotas cósmicas. Equipa tu pico, haz crecer el huevo gigante de tu parcela y explora nuevas islas. ¡Reúne criaturas, fusiona mutaciones y haz equipo contra el jefe meteórico!",
   "environment": "production",
-  "universeId": 0,
-  "placeId": 0
+  "universeId": 10792505334,
+  "placeId": 86391078640989
 }
