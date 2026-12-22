@@ -3,13 +3,11 @@
 local G = game:GetService("ReplicatedStorage").Games.GrowBrainrotEgg
 local Brainrots, Eggs, FusionRules = require(G.Brainrots), require(G.Eggs), require(G.FusionRules)
 local MeteorMath, Mutations, Tools = require(G.MeteorMath), require(G.Mutations), require(G.Tools)
-local inventory = require(G.PetInventory)
-local CreatureSpawn = require(script.Parent.CreatureSpawn)
-local FriendBoostService = require(script.Parent.FriendBoostService)
-local FunnelTracker = require(script.Parent.FunnelTracker)
-local PlayerState = require(script.Parent.PlayerState)
-local QuestService = require(script.Parent.QuestService)
-
+local inventory, Hub = require(G.PetInventory), require(script.Parent.AnalyticsHub)
+local CreatureSpawn, FriendBoostService =
+    require(script.Parent.CreatureSpawn), require(script.Parent.FriendBoostService)
+local FunnelTracker, PlayerState, QuestService =
+    require(script.Parent.FunnelTracker), require(script.Parent.PlayerState), require(script.Parent.QuestService)
 local FloorPadActions, rng = {}, Random.new()
 
 function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: RemoteEvent }, countOpt: number?)
@@ -30,6 +28,9 @@ function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: 
         return
     end
     p.coins -= total
+    if total > 0 then
+        Hub.coinSink(plr, total, p.coins, nil, egg.id)
+    end
     require(G.Journey).record(p, "hatch", count)
     local luck = PlayerState.luck(p, FriendBoostService.count(plr))
     local results = {}
@@ -39,6 +40,7 @@ function FloorPadActions.hatch(plr: Player, egg: Eggs.Egg, remotes: { [string]: 
         end, luck, nil)
         local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
         local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
+        Hub.rareHatch(plr, b, m)
         local sold = inventory(p, b, m)
         p.collection[b.id] = true
         if sold > 0 then
@@ -61,6 +63,7 @@ function FloorPadActions.upgradeTool(plr: Player, remotes: { [string]: RemoteEve
         if not p.ownedTools[tool.id] then
             if p.coins >= tool.cost then
                 p.coins, p.ownedTools[tool.id], p.equippedTool = p.coins - tool.cost, true, tool.id
+                Hub.coinSink(plr, tool.cost, p.coins, nil, tool.id)
                 FunnelTracker.step(plr, 4, "FirstToolUpgraded")
                 remotes.ToastMsg:FireClient(plr, "New pickaxe equipped!")
                 PlayerState.sync(plr)

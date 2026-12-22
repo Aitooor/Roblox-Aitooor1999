@@ -30,6 +30,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
             return
         else
             p.coins -= tool.cost
+            require(script.Parent.AnalyticsHub).coinSink(player, tool.cost, p.coins, nil, tool.id)
             p.ownedTools[tool.id] = true
             p.equippedTool = tool.id
             FunnelTracker.step(player, 4, "FirstToolUpgraded")
@@ -58,6 +59,7 @@ function ShopIncubator.start(remotes: { [string]: RemoteEvent })
             return
         end
         p.coins -= total
+        require(script.Parent.AnalyticsHub).coinSink(player, total, p.coins, nil, egg.id)
         p.eggs[egg.id] = (p.eggs[egg.id] or 0) + count
         PlayerState.sync(player)
     end)

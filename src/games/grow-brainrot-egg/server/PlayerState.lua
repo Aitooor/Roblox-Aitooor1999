@@ -49,11 +49,17 @@ function PlayerState.pulse(player: Player, cps: number)
     end
 end
 
-function PlayerState.addCoins(player: Player, amount: number)
+function PlayerState.addCoins(player: Player, amount: number, txType: string?, itemSku: string?)
     if amount > 0 then
         local p, delta = PlayerState.get(player), math.floor(amount)
         p.coins += delta
         p.totalEarned += delta
+        local hub = require(script.Parent.AnalyticsHub)
+        if txType then
+            hub.coinSource(player, delta, p.coins, txType, itemSku)
+        else
+            hub.queueCoins(player, delta, p.coins)
+        end
     end
 end
 

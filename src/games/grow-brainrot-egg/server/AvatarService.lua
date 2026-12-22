@@ -88,6 +88,7 @@ function AvatarService.start(remotes: { [string]: RemoteEvent }, morphApi: any)
             return
         end
         p.coins -= spec.cost
+        require(script.Parent.AnalyticsHub).coinSink(player, spec.cost, p.coins, nil, "avatar_" .. tostring(id))
         p.ownedAvatars[id] = true
         p.equippedAvatar = id
         applyAvatar(player, id)

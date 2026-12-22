@@ -24,6 +24,7 @@ function EnchantService.start(remotes: { [string]: RemoteEvent }, announceFn: ((
             return
         end
         p.coins -= cost
+        require(script.Parent.AnalyticsHub).coinSink(player, cost, p.coins, nil, "enchant")
         local rolled = EnchantRules.roll(math.random)
         p.toolEnchant = rolled.id
         remotes.ToastMsg:FireClient(player, `✨ Enchanted: {rolled.label}!`)

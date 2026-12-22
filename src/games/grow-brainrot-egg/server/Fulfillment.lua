@@ -28,7 +28,7 @@ return function(spawnBossFn: any, announceFn: any, triggerShowerFn: ((Player?) -
             p.ownedPasses[key] = true
             require(script.Parent.PassPerks)(player, p, player.Character)
         elseif key == "server_meteor_shower" then
-            PlayerState.addCoins(player, 2500)
+            PlayerState.addCoins(player, 2500, Enum.AnalyticsEconomyTransactionType.IAP.Name, "server_meteor_shower")
             p.eggs.neon_egg = (p.eggs.neon_egg or 0) + 1
             if triggerShowerFn then
                 triggerShowerFn(player)

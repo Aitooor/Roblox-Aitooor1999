@@ -24,6 +24,13 @@ return function(player: Player, info: any): Enum.ProductPurchaseDecision?
     if not ok or not saved then
         return retry
     end
+    require(script.Parent.AnalyticsHub).coinSource(
+        player,
+        pack.amount,
+        state.get(player).coins,
+        Enum.AnalyticsEconomyTransactionType.IAP.Name,
+        "coins_" .. tostring(pack.amount)
+    )
     offers.delivered(player)
     state.sync(player)
     return Enum.ProductPurchaseDecision.PurchaseGranted

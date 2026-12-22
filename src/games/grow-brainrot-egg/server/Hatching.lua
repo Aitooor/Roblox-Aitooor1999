@@ -61,6 +61,7 @@ return function(remotes: { [string]: RemoteEvent })
             end, luck, if i == 1 then essenceId else nil)
             local b = Brainrots.byId(roll.creatureId) or Brainrots.list()[1]
             local m = Mutations.byId(roll.mutationId) or Mutations.list()[1]
+            require(script.Parent.AnalyticsHub).rareHatch(player, b, m)
             local sold = inventory(p, b, m)
             table.insert(results, { id = b.id, mutation = m.id, sold = sold })
             p.collection[b.id] = true

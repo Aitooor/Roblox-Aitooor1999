@@ -38,6 +38,7 @@ function Confirm.rebirth(player: Player, r: any)
     }, function()
         if Journey.ascend(p, level, cost) then
             require(script.Parent.FunnelTracker).step(player, 5, "FirstRebirth")
+            require(script.Parent.AnalyticsHub).custom(player, "RebirthCompleted", p.rebirths)
             if p.rebirths == 2 then
                 require(script.Parent.JourneyMetrics)(player, p, "SecondRebirth")
             end

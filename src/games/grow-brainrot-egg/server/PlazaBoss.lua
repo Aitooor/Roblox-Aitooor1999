@@ -72,7 +72,8 @@ function PlazaBoss.onHit(plr: Player, dmg: number, remotes: { [string]: RemoteEv
         for k, r in pairs(MeteorMath.bossRewards(damageByKey, 1200)) do
             local target = playerByKey[k]
             if target and target.Parent then
-                PlayerState.addCoins(target, r.coins)
+                PlayerState.addCoins(target, r.coins, Enum.AnalyticsEconomyTransactionType.Gameplay.Name, "plaza_boss")
+                require(script.Parent.AnalyticsHub).custom(target, "BossDefeated", damageByKey[k])
                 local p = PlayerState.get(target)
                 require(script.Parent.BossContribution)(target, p, r, damageByKey[k], remotes)
                 p.eggs.crystal_egg = (p.eggs.crystal_egg or 0) + r.bonusEggs

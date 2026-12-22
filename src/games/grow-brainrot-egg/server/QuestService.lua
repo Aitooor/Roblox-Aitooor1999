@@ -26,7 +26,12 @@ function QuestService.start(remotes: { [string]: RemoteEvent })
             return
         end
         if def.coins > 0 then
-            PlayerState.addCoins(player, def.coins)
+            PlayerState.addCoins(
+                player,
+                def.coins,
+                Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
+                "quest_" .. questId
+            )
         end
         if def.freeSpins > 0 then
             p.freeSpins += def.freeSpins
