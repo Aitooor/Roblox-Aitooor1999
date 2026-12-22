@@ -1,6 +1,7 @@
 --!strict
 local Theme = require(script.Parent.UiTheme)
 local text = require(script.Parent.UiText)
+local Format = require(script.Parent.NumberFormat)
 local Gold = Theme.GOLD
 local blue = Theme.BG_TOP
 local sections = {
@@ -24,9 +25,18 @@ return function(tab: string, state: any, remotes: any, t: any, add: any, navigat
             end, art)
         end
     elseif tab == "wheel" then
-        add(t("spin_now") .. "\n×" .. tostring(state.freeSpins or 0), Gold, function()
-            remotes.SpinWheel:FireServer()
-        end, "wheel")
+        local spins = state.freeSpins or 0
+        local left = math.max(0, math.ceil((state.nextFreeSpin or 0) - workspace:GetServerTimeNow()))
+        if spins > 0 or left == 0 then
+            add(t("spin_now") .. "\n" .. (if spins > 0 then "×" .. spins else t("free")), Gold, function()
+                remotes.SpinWheel:FireServer()
+            end, "wheel")
+        else
+            add(text("next_spin") .. "\n" .. Format.timer(left), blue, nil, "wheel")
+            add(text("five_spins"), blue, function()
+                navigate("product:spins_x5")
+            end, "coins")
+        end
         add(t("odds"), blue, function()
             navigate("spin_odds")
         end, "book")

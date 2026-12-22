@@ -57,12 +57,7 @@ function RetentionEvents.start(remotes: { [string]: RemoteEvent })
         elseif now - p.lastSpin >= 900 then
             p.lastSpin = now
         else
-            remotes.RobuxPrompt:FireClient(player, {
-                itemId = "spins_x5",
-                label = "spin_now",
-                coinCost = 0,
-                robuxPrice = 79,
-            })
+            PlayerState.sync(player)
             return
         end
         local roll = rng:NextNumber()

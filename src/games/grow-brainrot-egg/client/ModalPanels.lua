@@ -3,7 +3,7 @@ local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalePack = require(ReplicatedStorage.Games.GrowBrainrotEgg.LocalePack)
-local ModalRender = require(script.Parent.ModalRender)
+local draw = require(script.Parent.MenuContents)
 local ModalTabs = require(script.Parent.ModalTabs)
 local UiTheme = require(script.Parent.UiTheme)
 local egg = require(script.Parent.EggControls)
@@ -34,25 +34,23 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         open(id)
     end, close)
     local render: (string) -> ()
+    local wheelCooldown = require(script.Parent.WheelCooldown)(function()
+        if currentTab == "wheel" then
+            render("wheel")
+        end
+    end)
     local pages = require(script.Parent.PagedCards)(shell, function()
         if currentTab then
             render(currentTab)
         end
     end)
-    local addCard = pages.add
     render = function(tab: string)
-        pages.begin(tab)
-        if tab == "daily" then
-            require(script.Parent.DailyCards)(lastState, remotes, t, addCard)
-        elseif tab == "codes" then
-            require(script.Parent.CodeEntry)(pages.widget, remotes, t, addCard)
-        end
-        ModalRender.tab(tab, lastState, remotes, t, addCard, function()
+        draw(tab, lastState, remotes, t, pages, function()
             if currentTab then
                 render(currentTab)
             end
         end, open)
-        pages.draw()
+        wheelCooldown(tab, lastState)
     end
     open = function(tab: string)
         if not currentTab then
@@ -82,6 +80,7 @@ function ModalPanels.build(gui: ScreenGui, remotes: { [string]: RemoteEvent }): 
         setBalance = tabs.setBalance,
         updateState = function(s: any)
             tabs.setBalance(s.coins or 0)
+            s.nextFreeSpin = workspace:GetServerTimeNow() + (s.spinCooldown or 0)
             lastState = s
             refresh()
         end,
