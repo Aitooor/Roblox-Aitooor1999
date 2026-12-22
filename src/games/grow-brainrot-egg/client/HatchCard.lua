@@ -27,7 +27,7 @@ function HatchCard.create(row: Instance, item: any, multi: boolean)
     card.Size, card.BackgroundColor3, card.ZIndex, card.Parent = UDim2.fromOffset(w, h), UiTheme.BG_DARK, 92, row
     UiTheme.corner(card, 18)
     UiTheme.stroke(card, mCol, 3.5)
-    UiTheme.gradient(card)
+    UiTheme.gloss(card, UiTheme.BG_DARK)
     local eggVp = ViewportPreview.attach(
         card,
         { kind = "egg", id = b.id, color = col },

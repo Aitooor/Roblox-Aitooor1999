@@ -8,13 +8,13 @@ local HatchVfx = require(script.Parent.HatchVfx)
 
 local HatchCinematic3D = {}
 
-function HatchCinematic3D.play(gui: ScreenGui, items: { any })
+function HatchCinematic3D.play(gui: ScreenGui, items: { any }): TextButton?
     local old = gui:FindFirstChild("HatchCinematicOverlay")
     if old then
         old:Destroy()
     end
     if not items or #items == 0 then
-        return
+        return nil
     end
     local count, multi = math.min(3, #items), #items > 1
     local overlay = Instance.new("TextButton")
@@ -76,6 +76,7 @@ function HatchCinematic3D.play(gui: ScreenGui, items: { any })
         end
         Debris:AddItem(overlay, 2.6)
     end)
+    return overlay
 end
 
 return HatchCinematic3D
