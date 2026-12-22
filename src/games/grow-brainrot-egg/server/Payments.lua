@@ -2,7 +2,6 @@
 local Players = game:GetService("Players")
 local Market = game:GetService("MarketplaceService")
 local RS = game:GetService("ReplicatedStorage")
-local Ledger = require(RS.Framework.Capability.ReceiptLedger.Reservation)
 local Ids = require(RS.Games.GrowBrainrotEgg.MonetizationIds)
 local State = require(script.Parent.PlayerState)
 local Payments = {}
@@ -29,9 +28,10 @@ local function refresh(player: Player, onlyId: number?)
     State.sync(player)
 end
 
-function Payments.start(fulfill: any)
+function Payments.start(fulfill: any, remotes: any)
     local offers = require(script.Parent.FallbackOffers)
     local packReceipt = require(script.Parent.PackReceipt)
+    local productReceipt = require(script.Parent.ProductReceipt)
     Market.PromptProductPurchaseFinished:Connect(offers.finished)
     Players.PlayerAdded:Connect(function(player)
         refresh(player, nil)
@@ -56,17 +56,7 @@ function Payments.start(fulfill: any)
         end
         for _, item in Ids.list(game.GameId) do
             if item.kind == "product" and item.id == info.ProductId and Payments.enabled[item.key] then
-                local p = State.get(player)
-                if Ledger.grantReceipt(p.ledger, info.PurchaseId, item.key) then
-                    if item.key == "secret_egg_pack" or item.key == "spins_x5" then
-                        p.hasPaidCurrency = true
-                    end
-                    fulfill(player, item.key)
-                end
-                if State.save(player) then
-                    return Enum.ProductPurchaseDecision.PurchaseGranted
-                end
-                return retry
+                return productReceipt(player, info, item, fulfill, remotes)
             end
         end
         return retry

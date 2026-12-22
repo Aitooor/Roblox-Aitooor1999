@@ -5,25 +5,24 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Avatars = require(ReplicatedStorage.Games.GrowBrainrotEgg.Avatars)
 local MonetizationIds = require(ReplicatedStorage.Games.GrowBrainrotEgg.MonetizationIds)
+local Season = require(ReplicatedStorage.Games.GrowBrainrotEgg.Season)
 local PlayerState = require(script.Parent.PlayerState)
 
-return function(remotes: any, spawnBossFn: any, announceFn: any, triggerShowerFn: ((Player?) -> ())?)
+return function(spawnBossFn: any, announceFn: any, triggerShowerFn: ((Player?) -> ())?)
     return function(player: Player, key: string)
         local p = PlayerState.get(player)
         local avatarId = tonumber(string.match(key, "^avatar_(%d+)$") or "")
         if avatarId and Avatars.byId(avatarId) then
             local skins = ReplicatedStorage:FindFirstChild("SkinsR15")
             if not skins or not skins:FindFirstChild(tostring(avatarId)) then
-                return
+                return false
             end
             p.ownedAvatars[avatarId] = true
-            remotes.ToastMsg:FireClient(player, "Avatar unlocked!")
-            PlayerState.sync(player)
-            return
+            return true
         end
         local prod = MonetizationIds.byKey(key)
         if not prod then
-            return
+            return false
         end
         if prod.kind == "pass" then
             p.ownedPasses[key] = true
@@ -69,11 +68,10 @@ return function(remotes: any, spawnBossFn: any, announceFn: any, triggerShowerFn
                 require(script.Parent.PassPerks)(player, p, player.Character)
             end
         elseif key == "season_pass_premium" or key == "skip_pass_tier" then
-            require(ReplicatedStorage.Games.GrowBrainrotEgg.Season).upgrade(p, key)
+            Season.upgrade(p, key)
         else
-            return
+            return false
         end
-        remotes.ToastMsg:FireClient(player, "Unlocked: " .. prod.label)
-        PlayerState.sync(player)
+        return true
     end
 end

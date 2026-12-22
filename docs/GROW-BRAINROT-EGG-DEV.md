@@ -32,15 +32,21 @@ lighting effects and pet meshes. Re-export these assets after changes in Studio.
 - ReceiptLedger marks the purchase in the profile. Retried receipts must
   save successfully before acknowledgement. Exercise failure, redelivery
   and reconnect in DEV before setting any sale IDs.
-- The allowlist now covers all 12 developer products: instant hatch, server
-  meteor shower, glitch boss, both boosts, skip rebirth, secret egg pack,
-  spins, premium season access, tier skips, flash sale and gift VIP.
+- Each universe has eight game passes, 24 fixed-value coin products (six
+  amounts at four price levels) and ten active developer products: both
+  boosts, skip rebirth, secret egg pack, spins, premium season access, tier
+  skips and the three Robux avatars. Five other catalog products remain
+  unavailable pending their activation and delivery checks.
   The first track uses 10 XP per tier. Claims are separate for each track.
   Before a season reset, migrate the claim keys and XP together. A redundant
   receipt already in flight grants one secret egg. Gift VIP grants two secret
   eggs when VIP is already owned. Verify these compensations before activating
-  sales. Use distinct catalogs per universe. Never copy a DEV purchase ID into
-  production.
+  its sales. Use distinct catalogs per universe. Never copy a DEV purchase ID
+  into production.
+- DEV version 96 and production version 9 passed isolated Studio receipt
+  simulations for all 34 active developer products in each universe, including
+  rejected fulfillment, a failed save and duplicate receipt delivery. These
+  tests used fresh in-memory profiles and did not spend Robux.
 
 ## Studio results on private DEV
 

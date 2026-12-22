@@ -14,9 +14,9 @@ function StoreService.start(
     announceFn: ((string, string, string) -> ())?,
     triggerShowerFn: ((Player?) -> ())?
 )
-    local fulfill = require(script.Parent.Fulfillment)(remotes, spawnBossFn, announceFn, triggerShowerFn)
+    local fulfill = require(script.Parent.Fulfillment)(spawnBossFn, announceFn, triggerShowerFn)
     local payments = require(script.Parent.Payments)
-    payments.start(fulfill)
+    payments.start(fulfill, remotes)
     remotes.BuyRobuxItem.OnServerEvent:Connect(function(player: Player, itemKey: any)
         if type(itemKey) ~= "string" then
             return
