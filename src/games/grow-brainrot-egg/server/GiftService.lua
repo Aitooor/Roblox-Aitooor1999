@@ -27,6 +27,17 @@ function GiftService.start(remotes: { [string]: RemoteEvent }, announceFn: ((str
         if sender.Parent ~= Players or target.Parent ~= Players then
             return
         end
+        if senderProfile.hasPaidCurrency or targetProfile.hasPaidCurrency then
+            local policy = require(script.Parent.PurchasePolicy)
+            if
+                not policy.tradeAllowed(sender)
+                or not policy.tradeAllowed(target)
+                or not policy.randomAllowed(target)
+            then
+                remotes.ToastMsg:FireClient(sender, "This gift is unavailable.")
+                return
+            end
+        end
         local ok, reason = GiftCatalog.canGift(sender.UserId, target.UserId, senderProfile.coins, giftId)
         if not ok then
             if reason == "coins" then
@@ -36,6 +47,9 @@ function GiftService.start(remotes: { [string]: RemoteEvent }, announceFn: ((str
             return
         end
         senderProfile.coins -= gift.cost
+        if senderProfile.hasPaidCurrency then
+            targetProfile.hasPaidCurrency = true
+        end
         if gift.kind == "egg" and gift.eggId then
             targetProfile.eggs[gift.eggId] = (targetProfile.eggs[gift.eggId] or 0) + gift.amount
         elseif gift.kind == "spins" then
